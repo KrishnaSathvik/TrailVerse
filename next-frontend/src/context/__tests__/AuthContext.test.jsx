@@ -38,6 +38,9 @@ vi.mock('../../utils/analytics', () => ({
   logUserLogin: vi.fn(),
   logUserLogout: vi.fn(),
   logUserSignup: vi.fn(),
+  logUserVerified: vi.fn(),
+  identifyRestoredSession: vi.fn(),
+  resetAnalyticsIdentity: vi.fn(),
 }));
 
 const TestComponent = () => {

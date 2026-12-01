@@ -45,6 +45,12 @@ const ALLOWED_PROPERTIES = new Set([
   'has_itinerary',
   'duration_ms',
   'matched',
+  'entry',
+  'turn_id',
+  'input',
+  'first_save',
+  'content_type',
+  'rating',
 ]);
 
 export const isAnalyticsAllowed = () => {
@@ -261,18 +267,50 @@ export const logDistributionCta = ({ destination } = {}) => {
   if (destination) captureNavigation('distribution', destination);
 };
 
-export const logPlanAiSessionStart = () => {
-  capture('trailie_chat_started', { signed_in: isSignedIn() });
+/**
+ * Trailie funnel events. Semantics (see docs/TRAILIE-ANALYTICS-EVENTS.md):
+ *   trailie_viewed            — the chat screen was shown for a conversation scope
+ *   trailie_first_message     — the first traveler message of a conversation was sent
+ *   trailie_message_submitted — any traveler send (turn_id pairs it with its outcome)
+ *   trailie_response_completed — exactly one terminal outcome per turn_id
+ * No message text, trip content, or free-form park names are ever sent.
+ */
+export const logTrailieViewed = ({ entry = 'direct', parkCode = null } = {}) => {
+  capture('trailie_viewed', { entry, park_code: parkCode, signed_in: isSignedIn() });
 };
 
-export const logTrailieMessageSubmitted = ({ messageLength = 0, turnIndex = null } = {}) => {
+export const logTrailieFirstMessage = ({ entry = 'direct', parkCode = null, turnId = null, input = 'composer' } = {}) => {
+  capture('trailie_first_message', {
+    entry, park_code: parkCode, turn_id: turnId, input, signed_in: isSignedIn(),
+  });
+};
+
+export const logTrailieMessageSubmitted = ({ messageLength = 0, turnIndex = null, turnId = null, input = 'composer' } = {}) => {
   capture('trailie_message_submitted', {
     signed_in: isSignedIn(),
     message_length: Number(messageLength) || 0,
     turn_index: Number.isFinite(turnIndex) ? turnIndex : undefined,
+    turn_id: turnId,
+    input,
   });
 };
 
+export const TRAILIE_RESPONSE_OUTCOMES = Object.freeze([
+  'success', 'retryable_failure', 'failed', 'connection_lost', 'aborted', 'guest_limit', 'unavailable',
+]);
+
+export const logTrailieResponseOutcome = ({ turnId = null, outcome, durationMs = null, hasItinerary = false } = {}) => {
+  if (!TRAILIE_RESPONSE_OUTCOMES.includes(outcome)) return;
+  capture('trailie_response_completed', {
+    outcome,
+    turn_id: turnId,
+    duration_ms: Number.isFinite(durationMs) && durationMs >= 0 ? Math.round(durationMs) : undefined,
+    has_itinerary: Boolean(hasItinerary),
+    signed_in: isSignedIn(),
+  });
+};
+
+/** Legacy helper kept for useAnalytics consumers; Trailie chat uses logTrailieResponseOutcome. */
 export const logAIChat = (message, responseTime = 0, success = true, extra = {}) => {
   capture('trailie_response_completed', {
     outcome: success ? 'success' : 'failed',
@@ -281,6 +319,11 @@ export const logAIChat = (message, responseTime = 0, success = true, extra = {})
     has_itinerary: Boolean(extra?.hasItinerary),
     signed_in: isSignedIn(),
   });
+};
+
+/** Fired only after the server confirms the trip was persisted. */
+export const logTripSaved = ({ firstSave = false } = {}) => {
+  capture('trip_saved', { first_save: Boolean(firstSave), signed_in: isSignedIn() });
 };
 
 export const logItineraryOpened = () => {
@@ -314,6 +357,22 @@ export const logTripArchiveChanged = (action) => {
 export const logUserSignup = (userId = null) => {
   capture('signup_completed', { signed_in: true });
   identifyPostHog(userId);
+};
+
+/** Email verification signs the user in: identify so later sessions join this person. */
+export const logUserVerified = (userId = null) => {
+  capture('email_verified', { signed_in: true });
+  identifyPostHog(userId);
+};
+
+/** Restored session (token still valid): identify without emitting an event. */
+export const identifyRestoredSession = (userId = null) => {
+  identifyPostHog(userId);
+};
+
+/** Session ended without an explicit logout (expiry, 401, other-tab logout). */
+export const resetAnalyticsIdentity = () => {
+  resetPostHog();
 };
 
 export const logUserLogin = (userId = null) => {
@@ -363,10 +422,29 @@ export const logBlogView = () => {};
 export const logParkTabView = () => {};
 export const logParkEngagement = () => {};
 export const logUserAction = () => {};
-export const logShare = () => {};
+const SHARE_ACTIONS = new Set(['copy_link', 'native_share', 'save_pdf', 'twitter', 'x', 'facebook', 'linkedin', 'reddit', 'pinterest', 'email', 'whatsapp']);
+
+/** Share button used. The shared title/URL is never sent — only the action and content type. */
+export const logShare = (action, _title, contentType = null) => {
+  const normalized = String(action || '').toLowerCase().replace(/[^a-z_]/g, '');
+  capture('content_shared', {
+    action: SHARE_ACTIONS.has(normalized) ? normalized : 'other',
+    content_type: typeof contentType === 'string' ? contentType.slice(0, 32) : null,
+    signed_in: isSignedIn(),
+  });
+};
 export const logWeatherWidgetUsage = () => {};
-export const logAIFeedback = () => {};
-export const logTripShareCreated = () => {};
+
+/** Thumbs up/down given on a Trailie reply (the click; persistence is separate). */
+export const logAIFeedback = (rating) => {
+  if (rating !== 'up' && rating !== 'down') return;
+  capture('trailie_feedback', { rating, signed_in: isSignedIn() });
+};
+
+/** A share link for a Trailie trip was created; action says how it was used. */
+export const logTripShareCreated = (action = 'created') => {
+  capture('trip_share_created', { action, signed_in: isSignedIn() });
+};
 export const logEventView = () => {};
 export const logEventRegister = () => {};
 export const logReviewCreate = () => {};

@@ -21,7 +21,27 @@ import conversationService from '../../services/conversationService';
 import aiService from '../../services/aiService';
 import api from '../../services/api';
 import feedbackService from '../../services/feedbackService';
-import { logAIChat, logPlanAiSessionStart, logTrailieMessageSubmitted } from '../../utils/analytics';
+import {
+  logAIFeedback,
+  logTripShareCreated,
+  logTrailieFirstMessage,
+  logTrailieMessageSubmitted,
+  logTrailieResponseOutcome,
+  logTrailieViewed,
+  logTripSaved,
+} from '../../utils/analytics';
+import {
+  claimFirstMessage,
+  claimTrailieView,
+  createTurnTelemetry,
+  outcomeFromTurnData,
+  outcomeFromTurnError,
+  priorTravelerTurns,
+  trailieEntryParkCode,
+  trailieEntrySource,
+  trailieScopeKey,
+  turnHasItinerary,
+} from '@/lib/trailieTelemetry';
 import { truncatePlainText } from '@/utils/stripMarkdown';
 import ChatInput from '../ai-chat/ChatInput';
 import MessageBubble from '../ai-chat/MessageBubble';
@@ -266,7 +286,7 @@ const TripPlannerChat = ({
   // server stage arrives, resolveThinkingStageCopy (thinkingStageCopy.js)
   // takes over unchanged; this string is never shown once that happens.
   const [thinkingMessage, setThinkingMessage] = useState('Working on that…');
-  const [thinkingStartTime, setThinkingStartTime] = useState(null);
+  const [, setThinkingStartTime] = useState(null);
   const [thinkingSources, setThinkingSources] = useState(null);
   const [, setIsRestoredSession] = useState(false);
   const [tripHistory, setTripHistory] = useState([]);
@@ -553,14 +573,17 @@ const TripPlannerChat = ({
     }
   }, [messages.length, isGenerating]);
 
+  // trailie_viewed: once per conversation scope per page session. Remounting
+  // the same conversation (e.g. back from the itinerary view) is not a new view.
   useEffect(() => {
     if (sessionStartTrackedRef.current) return;
     sessionStartTrackedRef.current = true;
-    logPlanAiSessionStart({
-      userType: isAuthenticated ? 'authenticated' : 'anonymous',
-      parkCode: formData?.parkCode || null,
+    if (!claimTrailieView(trailieScopeKey({ tripId: existingTripId, guestConversationId }))) return;
+    logTrailieViewed({
+      entry: trailieEntrySource(entryContext),
+      parkCode: trailieEntryParkCode(entryContext),
     });
-  }, [isAuthenticated, formData?.parkCode]);
+  }, [existingTripId, guestConversationId, entryContext]);
 
   // Helper functions that need to be defined before loadExistingTrip
   const calculateDays = () => {
@@ -1572,10 +1595,32 @@ const TripPlannerChat = ({
   const handleSendMessage = async (messageText, options = {}) => {
     const { hiddenFromUi = false, dayByDayPlanIntake = false, intakeParkName = null, intakeParkNames = null } = options;
     if (!messageText.trim() || conversationSendBlocked({generating:isGenerating,recovering:historySyncBusy,recoveryPending:historyRecovery,restoreStatus:isAnonymous?anonymousRestoreStatus:authRestoreStatus})) return;
+
+    // Stage 14.8A.2 §5/§9 — one stable id per submission. The server uses it to
+    // de-duplicate a retry or a second tab; the browser uses it to find and
+    // clear this exact optimistic turn if the request fails. Analytics pairs
+    // the submit event with exactly one outcome event through it.
+    const clientTurnId = createGuestClientTurnId();
+    const telemetryInput = hiddenFromUi ? 'retry' : 'composer';
     logTrailieMessageSubmitted({
       messageLength: messageText.trim().length,
-      turnIndex: messages.filter((message) => message.role === 'user' && !message.hiddenFromUi).length + 1,
+      turnIndex: priorTravelerTurns(messages) + 1,
+      turnId: clientTurnId,
+      input: telemetryInput,
     });
+    if (claimFirstMessage({
+      scopeKey: trailieScopeKey({ tripId: currentTripIdRef.current || existingTripId, guestConversationId }),
+      messages,
+      hiddenFromUi,
+    })) {
+      logTrailieFirstMessage({
+        entry: trailieEntrySource(entryContext),
+        parkCode: trailieEntryParkCode(entryContext),
+        turnId: clientTurnId,
+        input: telemetryInput,
+      });
+    }
+    const turnTelemetry = createTurnTelemetry({ turnId: clientTurnId, emit: logTrailieResponseOutcome });
 
     primeCompletionSound?.();
     pendingParkImagesRef.current = [];
@@ -1588,6 +1633,7 @@ const TripPlannerChat = ({
 
     // Check if providers are available
     if (providers.length === 0) {
+      turnTelemetry.finish('unavailable');
       showToast('No AI providers available. Please configure API keys.', 'error');
       return;
     }
@@ -1617,11 +1663,6 @@ const TripPlannerChat = ({
         if (draftPreviewEnabled()) setPreviewOutcome('uncertain');
       }
     }, { once: true });
-
-    // Stage 14.8A.2 §5/§9 — one stable id per submission. The server uses it to
-    // de-duplicate a retry or a second tab; the browser uses it to find and
-    // clear this exact optimistic turn if the request fails.
-    const clientTurnId = createGuestClientTurnId();
 
     // Add user message
     const userMessage = {
@@ -2369,7 +2410,7 @@ const TripPlannerChat = ({
       if (earlyCoordinator) {
         await earlyCoordinator.drain();
         if (earlyOwnsTurn()) {
-          logAIChat(messageText.trim(), Date.now() - thinkingStartTime, true, { hasItinerary: Boolean(data?.plan?.days?.length) });
+          turnTelemetry.finish(outcomeFromTurnData(data, classifyTrailieTurnOutcome(data)), { hasItinerary: turnHasItinerary(data) });
           setIsGenerating(false);
           setThinkingStartTime(null);
           setThinkingSources(null);
@@ -2449,7 +2490,7 @@ const TripPlannerChat = ({
         });
         
         // Add the conversion message to the chat
-        const responseTime = Date.now() - thinkingStartTime;
+        const responseTime = turnTelemetry.elapsedMs();
         const assistantMessage = {
           id: Date.now() + 1,
           role: 'assistant',
@@ -2464,6 +2505,7 @@ const TripPlannerChat = ({
         // The sixth attempt was blocked before admission — it is not a
         // completed turn and must not be mirrored as one.
         settleGuestOptimisticTurn('failed');
+        turnTelemetry.finish('guest_limit');
         setMessages(prev => [...prev, assistantMessage]);
         setIsGenerating(false);
         setThinkingStartTime(null);
@@ -2472,7 +2514,7 @@ const TripPlannerChat = ({
       }
 
       // Add AI response
-      const responseTime = Date.now() - thinkingStartTime;
+      const responseTime = turnTelemetry.elapsedMs();
 
       applyActiveTripContextFromResult(data);
 
@@ -2672,10 +2714,13 @@ const TripPlannerChat = ({
         persistSessionToStorage(data.tripId, updatedMessagesForSave, planForSave);
         setSaveState('saved');
         refreshTrips?.();
+        // Server-confirmed save only. A new trip, or a turn that changed the
+        // itinerary; plain conversation updates are not counted as saves.
+        const firstSave = !requestMetadata.tripId;
+        if (firstSave || turnHasItinerary(data)) logTripSaved({ firstSave });
       }
 
-      // Track AI chat interaction
-      logAIChat(messageText.trim(), responseTime, true, { hasItinerary: Boolean(data?.plan?.days?.length) });
+      turnTelemetry.finish(outcomeFromTurnData(data, outcomeClass), { hasItinerary: turnHasItinerary(data) });
 
       // Phase 6A.1 — the server's own guest ledger (anonymousTurnLedger.js's
       // failGuestTurn, called from routes/ai.js for EVERY
@@ -2720,6 +2765,7 @@ const TripPlannerChat = ({
         isAnonymous
       });
       
+      turnTelemetry.finish(outcomeFromTurnError(error, { connectionLost: isUncertainConnectionLossError(error) }));
       if (error.name === 'AbortError') {
         cancelStreamFlush();
         settleGuestOptimisticTurn('failed');
@@ -2731,10 +2777,6 @@ const TripPlannerChat = ({
       // marked failed and dropped from the mirror, and the composer is freed.
       // The server consumed no allowance for it, so a retry is admissible.
       settleGuestOptimisticTurn('failed');
-      
-      // Track failed AI chat interaction
-      const failedResponseTime = Date.now() - thinkingStartTime;
-      logAIChat(messageText.trim(), failedResponseTime, false);
       
       // Extract error details from response
       const errorDetails = error.response?.data;
@@ -3196,6 +3238,7 @@ ${[
       if (data.success || data.shareId) {
         const id = data.shareId || data.data?.shareId;
         const url = `${window.location.origin}/plan-ai/shared/${id}`;
+        logTripShareCreated('created');
         setShareUrl(url);
         setShowShareModal(true);
       } else {
@@ -3212,6 +3255,7 @@ ${[
     if (!shareUrl) return;
     try {
       await navigator.clipboard.writeText(shareUrl);
+      logTripShareCreated('copy_link');
       showToast('Link copied to clipboard!', 'success');
     } catch {
       const el = document.createElement('textarea');
@@ -3220,6 +3264,7 @@ ${[
       el.select();
       document.execCommand('copy');
       document.body.removeChild(el);
+      logTripShareCreated('copy_link');
       showToast('Link copied!', 'success');
     }
   };
@@ -3229,6 +3274,7 @@ ${[
     const text = `I planned my ${parkLabel} trip with Trailie 🏔️\n${shareUrl}`;
     try {
       await navigator.clipboard.writeText(text);
+      logTripShareCreated('copy_caption');
       showToast('Social caption copied!', 'success');
     } catch {
       showToast('Could not copy', 'error');
@@ -3781,6 +3827,7 @@ ${[
                     console.log('🚀 Message ID:', message.id);
                     console.log('🚀 Current Trip ID:', currentTripId);
                     
+                    logAIFeedback(type);
                     try {
                       console.log('👍 Feedback submitted:', {
                         type,

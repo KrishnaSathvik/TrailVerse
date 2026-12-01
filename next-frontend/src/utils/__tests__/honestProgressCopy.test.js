@@ -33,8 +33,9 @@ describe('A — the fabricated wall-clock progress rotation is gone', () => {
     expect(SOURCE).not.toMatch(/thinkingSources\]/);
   });
 
-  it('thinkingStartTime survives, because response-time telemetry is not progress', () => {
-    expect(SOURCE).toMatch(/Date\.now\(\) - thinkingStartTime/);
+  it('response-time telemetry survives, because it is not progress', () => {
+    // Measured from the per-turn start, not a stale React-state closure.
+    expect(SOURCE).toMatch(/turnTelemetry\.elapsedMs\(\)/);
   });
 
   it('setThinkingMessage is only reachable from event handlers and turn reset', () => {

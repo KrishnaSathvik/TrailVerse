@@ -4,7 +4,16 @@ import { getApiBaseUrl } from '@/lib/apiBase';
 import authService, { AUTH_SESSION_EXPIRED_EVENT, AUTH_TOKEN_COOKIE } from '../services/authService';
 import { migrateLegacyTrips } from '../services/tripHistoryService';
 import { invalidateCache } from '../utils/cacheUtils';
-import { logAnonymousChatMigrated, logLoginPromptShown, logUserLogin, logUserLogout, logUserSignup } from '../utils/analytics';
+import {
+  identifyRestoredSession,
+  logAnonymousChatMigrated,
+  logLoginPromptShown,
+  logUserLogin,
+  logUserLogout,
+  logUserSignup,
+  logUserVerified,
+  resetAnalyticsIdentity,
+} from '../utils/analytics';
 import LoginModal from '../components/auth/LoginModal';
 import { isValidGuestSessionId } from '@/lib/guestSessionIdentity';
 import { tripSurfacePath } from '@/lib/tripSurfacePath';
@@ -155,6 +164,7 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
 
   useEffect(() => {
     const handleSessionExpired = () => {
+      resetAnalyticsIdentity();
       authService.logout();
       setUser(null);
       setUserDataLoaded(false);
@@ -173,6 +183,7 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
       if (e.key === 'token') {
         if (!e.newValue) {
           // Token removed in another tab — log out here too
+          resetAnalyticsIdentity();
           setUser(null);
           setUserDataLoaded(false);
         }
@@ -186,6 +197,7 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
           } catch { /* ignore parse errors */ }
         } else {
           // User removed in another tab — log out here too
+          resetAnalyticsIdentity();
           setUser(null);
           setUserDataLoaded(false);
         }
@@ -224,6 +236,8 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
             setUser(freshUser);
             // Mark as fully loaded with server data
             setUserDataLoaded(true);
+            // Returning signed-in visitors join their existing analytics person.
+            identifyRestoredSession(freshUser._id || freshUser.id || null);
             // Update localStorage with fresh data
             localStorage.setItem('user', JSON.stringify(freshUser));
             console.log('✅ AuthContext: Updated localStorage with fresh user data');
@@ -258,6 +272,7 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
 
           // Clear stale session — don't keep sending an invalid token as anonymous
           if (error.response?.status === 401) {
+            resetAnalyticsIdentity();
             authService.logout();
             setUser(null);
             setUserDataLoaded(false);
@@ -354,6 +369,7 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
     setUser(userData);
     setUserDataLoaded(true);
     setLoading(false);
+    logUserVerified(userData?._id || userData?.id || null);
 
     const redirectedToChat = await migrateAnonymousChat(token);
     if (redirectedToChat) {

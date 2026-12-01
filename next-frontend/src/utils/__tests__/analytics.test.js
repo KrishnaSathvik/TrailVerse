@@ -19,7 +19,18 @@ import {
   captureSearch,
   isAnalyticsAllowed,
   logAIChat,
+  logAIFeedback,
   logPageView,
+  logShare,
+  logTrailieFirstMessage,
+  logTrailieMessageSubmitted,
+  logTrailieResponseOutcome,
+  logTrailieViewed,
+  logTripSaved,
+  logTripShareCreated,
+  logUserVerified,
+  identifyRestoredSession,
+  resetAnalyticsIdentity,
   logSearch,
   logUserLogin,
   logUserLogout,
@@ -112,5 +123,72 @@ describe('analytics', () => {
     expect(window.gtag).not.toHaveBeenCalled();
     expect(capture).not.toHaveBeenCalled();
     expect(optOut).toHaveBeenCalled();
+  });
+
+  describe('Trailie funnel events', () => {
+    it('trailie_viewed carries entry and park code, never the chat_started name', () => {
+      logTrailieViewed({ entry: 'park_cta', parkCode: 'yell' });
+      expect(capture).toHaveBeenCalledWith('trailie_viewed', { entry: 'park_cta', park_code: 'yell', signed_in: false });
+      expect(capture.mock.calls.map((c) => c[0])).not.toContain('trailie_chat_started');
+    });
+
+    it('first message and submit share a turn id and never include text', () => {
+      logTrailieMessageSubmitted({ messageLength: 12, turnIndex: 1, turnId: 'gtt_abc', input: 'composer' });
+      logTrailieFirstMessage({ entry: 'direct', parkCode: null, turnId: 'gtt_abc', input: 'composer' });
+      expect(capture).toHaveBeenCalledWith('trailie_message_submitted', expect.objectContaining({ turn_id: 'gtt_abc', turn_index: 1, input: 'composer' }));
+      expect(capture).toHaveBeenCalledWith('trailie_first_message', { entry: 'direct', turn_id: 'gtt_abc', input: 'composer', signed_in: false });
+    });
+
+    it('records each supported outcome and drops unknown ones', () => {
+      for (const outcome of ['success', 'retryable_failure', 'failed', 'connection_lost', 'aborted', 'guest_limit', 'unavailable']) {
+        logTrailieResponseOutcome({ turnId: 't', outcome, durationMs: 1500.4, hasItinerary: outcome === 'success' });
+      }
+      logTrailieResponseOutcome({ turnId: 't', outcome: 'made_up' });
+      expect(capture).toHaveBeenCalledTimes(7);
+      expect(capture).toHaveBeenCalledWith('trailie_response_completed', { outcome: 'success', turn_id: 't', duration_ms: 1500, has_itinerary: true, signed_in: false });
+    });
+
+    it('omits an implausible duration instead of sending it', () => {
+      logTrailieResponseOutcome({ turnId: 't', outcome: 'failed', durationMs: -5 });
+      expect(capture.mock.calls[0][1]).not.toHaveProperty('duration_ms');
+    });
+
+    it('trip_saved reports only whether it was the first save', () => {
+      logTripSaved({ firstSave: true });
+      expect(capture).toHaveBeenCalledWith('trip_saved', { first_save: true, signed_in: false });
+    });
+  });
+
+  describe('share and feedback', () => {
+    it('content_shared sends the action and type, never the title or URL', () => {
+      logShare('Twitter', 'My secret Zion route https://x.test/p', 'itinerary');
+      logShare('copy_link', 'whatever', 'park');
+      logShare('something-new', 'x', 'park');
+      expect(capture).toHaveBeenNthCalledWith(1, 'content_shared', { action: 'twitter', content_type: 'itinerary', signed_in: false });
+      expect(capture).toHaveBeenNthCalledWith(3, 'content_shared', expect.objectContaining({ action: 'other' }));
+      expect(JSON.stringify(capture.mock.calls)).not.toContain('secret');
+    });
+
+    it('trip share and feedback events', () => {
+      logTripShareCreated('copy_link');
+      logAIFeedback('down');
+      logAIFeedback('maybe');
+      expect(capture).toHaveBeenCalledWith('trip_share_created', { action: 'copy_link', signed_in: false });
+      expect(capture).toHaveBeenCalledWith('trailie_feedback', { rating: 'down', signed_in: false });
+      expect(capture).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('identity', () => {
+    it('identifies on verification and session restore; resets on expiry', () => {
+      logUserVerified('u1');
+      expect(capture).toHaveBeenCalledWith('email_verified', { signed_in: true });
+      expect(identify).toHaveBeenCalledWith('u1');
+      identifyRestoredSession('u2');
+      expect(identify).toHaveBeenCalledWith('u2');
+      expect(capture).toHaveBeenCalledTimes(1);
+      resetAnalyticsIdentity();
+      expect(reset).toHaveBeenCalled();
+    });
   });
 });

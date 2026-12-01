@@ -214,6 +214,9 @@ vi.mock('../../utils/analytics', () => ({
   logUserLogin: vi.fn(),
   logUserLogout: vi.fn(),
   logUserSignup: vi.fn(),
+  logUserVerified: vi.fn(),
+  identifyRestoredSession: vi.fn(),
+  resetAnalyticsIdentity: vi.fn(),
 }));
 
 describe('Stage 14.8G.1 §4 — session restore leaks nothing', () => {
