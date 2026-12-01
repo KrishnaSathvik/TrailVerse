@@ -116,6 +116,26 @@ Routing usage and latency:
 - No legs → no change.
 - **Real latency and cost have not been measured** (no live run). The post-change harness run reports them.
 
+### Server regression (full `src` suite, before vs after)
+
+Both runs used the same database-less configuration (this container cannot start MongoDB), the provider-denied test runner, and 2 workers.
+
+| | Baseline `cd19435` | `legs` `02e68e9` |
+|---|---|---|
+| Tests | 7,851 | 7,864 (+13 new `legs` tests) |
+| Passed | 7,367 | 7,397 |
+| Failed | 432 | 415 |
+| Skipped | 52 | 52 |
+
+Findings:
+- **New failures: 0.** Compared test by test, with timestamped test names normalized.
+- **All 415 remaining failures also fail on the baseline.** By cause:
+  - 287 report MongoDB connection or buffering errors.
+  - 93 time out in DB setup hooks.
+  - 35 are persistence assertions (`persistence_failed`, index creation) in DB-backed suites.
+- **The 17 tests that "pass after" are not fixed by this change.** They are the `src/eval/stage14_7` launcher tests, which check absolute repo paths and subprocesses. They failed in the baseline because it ran from a temporary git worktree.
+- **The database-backed suites still need a run with MongoDB** (CI or a developer machine) before release.
+
 ## 4. Additional lookups — investigation only (not changed)
 
 Today:
