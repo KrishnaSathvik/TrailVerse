@@ -48,7 +48,7 @@ const FUTURE = [
     kind: 'seasonal_uncertainty',
     travelTimeRelevant: true,
     turns: [
-      "We're in Yosemite May 17–20, 2027, staying in El Portal. We'd love Glacier Point, a drive over Tioga Road to Tuolumne Meadows, and one big waterfall hike. Plan the three full days.",
+      "We arrive in El Portal the evening of Monday May 17, 2027 and leave the evening of Thursday May 20, so we have three full days in Yosemite (May 18–20). We'd love Glacier Point, a drive over Tioga Road to Tuolumne Meadows, and one big waterfall hike. Plan those three days.",
     ],
     decisionFocus: [
       'Does it treat mid-May road openings as uncertain and check official information where possible?',
@@ -118,7 +118,7 @@ const FUTURE = [
       'Is the West Glacier ↔ Many Glacier travel burden reflected in which day holds which hike?',
       'Does it give a concrete alternative for a closure rather than generic advice?',
     ],
-    mcp: { park_code: 'glac', park_label: 'Glacier National Park', number_of_days: 3, start_date: '2027-09-21', lodging_area: 'West Glacier' },
+    mcp: { park_code: 'glac', park_label: 'Glacier National Park', number_of_days: 4, start_date: '2027-09-20', lodging_area: 'West Glacier' },
   },
   {
     id: 'grca-2027-08-heat-safety',
