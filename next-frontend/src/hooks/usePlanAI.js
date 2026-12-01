@@ -132,8 +132,11 @@ export default function usePlanAI(tripId) {
     [entryParkCode, allParks]
   );
   const parkEntryRejected = Boolean(entryParkCode && Array.isArray(allParks) && !canonicalEntryPark);
+  // Until the list arrives the park is unverified: no name, header, chips or
+  // model context from the URL. If the list never loads it stays general.
+  const parkEntryPending = Boolean(entryParkCode && !Array.isArray(allParks));
   const entrySearchParams = useMemo(() => {
-    if (!entryParkCode || !Array.isArray(allParks)) return searchParams;
+    if (!entryParkCode) return searchParams;
     const next = new URLSearchParams(searchParams.toString());
     if (canonicalEntryPark) {
       next.set('park', canonicalEntryPark.parkCode);
@@ -143,7 +146,7 @@ export default function usePlanAI(tripId) {
       next.delete('name');
     }
     return next;
-  }, [searchParams, entryParkCode, allParks, canonicalEntryPark]);
+  }, [searchParams, entryParkCode, canonicalEntryPark]);
 
   const entryMode = useMemo(
     () =>
@@ -310,22 +313,34 @@ export default function usePlanAI(tripId) {
     const canonicalParkForEntry = canonicalEntryPark;
     const unknownParkEntry = Boolean(parkName && parkEntryRejected);
 
+    // Park link whose code is not verified yet: show the chat without any park
+    // identity. This effect re-runs when the list arrives and applies the
+    // canonical park, so the prefill/header never see the URL's name.
+    if (parkCode && parkName && parkEntryPending) {
+      clearTempChatState();
+      setSuggestText('');
+      setIntentContext(null);
+      setSelectedParkName('');
+      setChatFormData(emptyChatFormData());
+      setShowChat(true);
+      setStep(4);
+      return;
+    }
+
     if (parkCode && parkName && !unknownParkEntry) {
       const selectedPark = canonicalParkForEntry;
-      const coordinates = selectedPark
-        ? {
-            lat: parseFloat(selectedPark.latitude),
-            lon: parseFloat(selectedPark.longitude)
-          }
-        : null;
+      const coordinates = {
+        lat: parseFloat(selectedPark.latitude),
+        lon: parseFloat(selectedPark.longitude)
+      };
 
       clearTempChatState();
       setSuggestText('');
       setIntentContext(null);
       // Display the canonical name, not the URL's `name` param, once validated.
-      setSelectedParkName(selectedPark?.fullName || parkName);
+      setSelectedParkName(selectedPark.fullName);
 
-      const resolvedParkCode = selectedPark?.parkCode || parkCode;
+      const resolvedParkCode = selectedPark.parkCode;
       setFormData(prev => touchFormField(prev, { parkCode: resolvedParkCode, coordinates }));
 
       // Arriving via a park page IS a destination choice — parkCode and
@@ -371,7 +386,7 @@ export default function usePlanAI(tripId) {
       setStep(4);
       setIsRestoringState(false);
     }
-  }, [searchParams, allParks, canonicalEntryPark, parkEntryRejected, tripId, showToast, router, loadTripFromBackend, isAuthenticated, resumeGuestChatContext]);
+  }, [searchParams, allParks, canonicalEntryPark, parkEntryRejected, parkEntryPending, tripId, showToast, router, loadTripFromBackend, isAuthenticated, resumeGuestChatContext]);
 
   // Guest resume: restore park context only when the anonymous session has real messages
   useEffect(() => {
@@ -740,7 +755,7 @@ export default function usePlanAI(tripId) {
     isReturningUser, tripHistory, archivedTrips, uniqueParksCount,
     deletingTripId, restoringTripId, activeTab,
     formData, isPersonalized, isNewChat, isPublicAccess, suggestText, intentContext, fromChatHistory, askText, entryMode,
-    effectiveEntryMode, fromCompare, guestChatSessionKey, guestResumingChat, entryContext, canonicalEntryPark,
+    effectiveEntryMode, fromCompare, guestChatSessionKey, guestResumingChat, entryContext, canonicalEntryPark, parkEntryPending,
     newChatKey: searchParams.get('newchat') || searchParams.get('personalized') || searchParams.get('ask') || '',
     allParks, parksLoading, parksError, user, isAuthenticated,
 

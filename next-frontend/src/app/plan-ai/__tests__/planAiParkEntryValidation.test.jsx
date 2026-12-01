@@ -135,10 +135,32 @@ describe('park entry validation (Phase 2)', () => {
     expect(props.entryContext.requestedDestinations).toEqual([]);
   });
 
-  it('while the park list is still loading the existing entry proceeds unvalidated (no park chips)', () => {
-    const props = renderWith('park=yell&name=Yellowstone+National+Park', { data: undefined, isLoading: true });
+  it('while the park list is loading, the URL name never becomes context; the canonical name arrives after', () => {
+    globalThis.__planAiTestSearchParams = new URLSearchParams('park=yell&name=Spoofed+Name');
+    globalThis.__planAiTestParks = { data: undefined, isLoading: true };
+    const { rerender } = render(<PlanAIContent tripId={null} />);
+    let props = mountLog.lastProps;
+    expect(props.entryParkPending).toBe(true);
     expect(props.entryPark).toBeNull();
-    expect(props.entryMode).toBe('park');
+    expect(props.parkName).toBe('');
+    expect(props.entryMode).toBe('general');
+    expect(JSON.stringify(props.entryContext)).not.toContain('Spoofed');
+
+    globalThis.__planAiTestParks = { data: { data: LITE }, isLoading: false };
+    rerender(<PlanAIContent tripId={null} />);
+    props = mountLog.lastProps;
+    expect(props.entryParkPending).toBe(false);
     expect(props.parkName).toBe('Yellowstone National Park');
+    expect(props.entryMode).toBe('park');
+    expect(props.entryPark.parkCode).toBe('yell');
+    // The verified entry reaches the same mounted chat (no remount).
+    expect(mountLog.count).toBe(1);
+  });
+
+  it('if the park list never loads, the link stays a general entry', () => {
+    const props = renderWith('park=yell&name=Yellowstone+National+Park', { data: undefined, isLoading: false, error: new Error('down') });
+    expect(props.entryPark).toBeNull();
+    expect(props.parkName).toBe('');
+    expect(props.entryMode).toBe('general');
   });
 });

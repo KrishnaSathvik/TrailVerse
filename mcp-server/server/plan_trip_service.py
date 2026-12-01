@@ -117,37 +117,42 @@ def build_plan_trip_message(payload: PlanTripInput, park_label: str | None = Non
         return base
 
     park_label = park_label or payload.park_name or payload.park_code or "the destination"
-    days = payload.number_of_days or 1
-    parts = [f"Plan a {days}-day itinerary for {park_label}"]
 
+    # One well-formed request sentence. Only facts the host actually supplied
+    # are stated: no default party size, no default trip length.
+    head = (
+        f"Plan a {payload.number_of_days}-day itinerary for {park_label}"
+        if payload.number_of_days
+        else f"Plan an itinerary for {park_label}"
+    )
     if payload.start_date:
-        parts.append(f"starting {payload.start_date}")
+        head += f" starting {payload.start_date}"
     elif payload.travel_month:
-        parts.append(f"in {payload.travel_month}")
+        head += f" in {payload.travel_month}"
 
-    traveler_bits = []
+    party = []
     if payload.adults:
-        traveler_bits.append(f"{payload.adults} adult{'s' if payload.adults != 1 else ''}")
+        party.append(f"{payload.adults} adult{'s' if payload.adults != 1 else ''}")
     if payload.children:
-        traveler_bits.append(f"{payload.children} child{'ren' if payload.children != 1 else ''}")
-    if traveler_bits:
-        parts.append(f"for {', '.join(traveler_bits)}")
+        party.append(f"{payload.children} child{'ren' if payload.children != 1 else ''}")
+    if party:
+        head += f" for {' and '.join(party)}"
+    sentences = [head + "."]
 
+    prefs = []
     if payload.difficulty:
-        parts.append(f"with {', '.join(payload.difficulty)} hikes")
+        prefs.append(f"{' or '.join(payload.difficulty)} hikes")
     if payload.max_hike_miles is not None:
         miles = (
             int(payload.max_hike_miles)
             if payload.max_hike_miles == int(payload.max_hike_miles)
             else payload.max_hike_miles
         )
-        parts.append(f"keeping hikes at or under {miles} miles")
+        prefs.append(f"hikes at or under {miles} miles")
     if payload.interests:
-        parts.append(f"focused on {', '.join(payload.interests)}")
+        prefs.append(f"interested in {', '.join(payload.interests)}")
     if payload.lodging_area:
-        parts.append(f"staying near {payload.lodging_area}")
-
-    prefs = []
+        prefs.append(f"staying near {payload.lodging_area}")
     if payload.sunrise:
         prefs.append("sunrise photography")
     if payload.sunset:
@@ -155,12 +160,13 @@ def build_plan_trip_message(payload: PlanTripInput, park_label: str | None = Non
     if payload.relaxed_afternoon:
         prefs.append("one relaxed afternoon")
     if prefs:
-        parts.append(f"with {', '.join(prefs)}")
+        sentences.append(f"Preferences: {'; '.join(prefs)}.")
 
-    if payload.message:
-        parts.append(payload.message.strip())
-
-    return ". ".join(parts) + "."
+    # The traveler's own words, unchanged, as their own paragraph.
+    text = " ".join(sentences)
+    if payload.message and payload.message.strip():
+        text += "\n\n" + payload.message.strip()
+    return text
 
 
 def build_plan_trip_form_data(payload: PlanTripInput) -> dict[str, Any]:

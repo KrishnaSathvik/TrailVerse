@@ -35,8 +35,12 @@ describe('TripPlannerChat park-aware welcome chips (Phase 2)', () => {
     expect(SOURCE).toMatch(/usePark\(parkChipsEligible \? entryPark\.parkCode : null\)/);
   });
 
+  it('shows no chips while a park link is still being verified', () => {
+    expect(SOURCE).toMatch(/entryParkPending = false,/);
+    expect(SOURCE).toMatch(/: entryParkPending \? \[\] : \(parkStarterPrompts \|\| TRAILIE_DEMO_PROMPTS\)/);
+  });
+
   it('keeps the general and personalized sets as the fallbacks', () => {
-    expect(SOURCE).toMatch(/: \(parkStarterPrompts \|\| TRAILIE_DEMO_PROMPTS\)/);
     expect(SOURCE).toMatch(/isPersonalized\s*\?\s*TRAILIE_PERSONALIZED_PROMPTS/);
     expect(SOURCE).toMatch(/prompts=\{welcomePrompts\}/);
   });

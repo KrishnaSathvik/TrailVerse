@@ -31,9 +31,9 @@ NUMBER_OF_DAYS = (
     "itineraries; trips longer than 14 days are rejected — suggest splitting them."
 )
 
-ADULTS = "Number of adult travelers, 1–20 (default 1)."
+ADULTS = "Number of adult travelers, 1–20. Omit when the traveler has not said; do not assume one."
 
-CHILDREN = "Number of child travelers, 0–20 (default 0). Use 1 or more when kids are coming."
+CHILDREN = "Number of child travelers, 0–20. Use 1 or more when kids are coming; 0 only when the traveler said no kids; omit when unknown."
 
 INTERESTS = (
     "Trip interests such as photography, wildlife, scenic-drives, history. "

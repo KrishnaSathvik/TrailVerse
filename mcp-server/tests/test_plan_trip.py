@@ -247,3 +247,54 @@ async def test_plan_trip_missing_park_validation():
     assert result.isError is True
     structured = result.structuredContent or {}
     assert structured["error"]["code"] == "MISSING_PARK"
+
+
+# ---------- request text fidelity (unknown stays unknown, well-formed) ----------
+
+
+def test_unknown_party_size_is_not_invented():
+    payload = PlanTripInput(park_code="olym", number_of_days=5, travel_month="September")
+    msg = build_plan_trip_message(payload, park_label="Olympic National Park")
+    assert msg == "Plan a 5-day itinerary for Olympic National Park in September."
+    assert "adult" not in msg and "child" not in msg
+    form = build_plan_trip_form_data(payload)
+    for key in ("adults", "groupSize", "children", "hasKids"):
+        assert key not in form
+
+
+def test_stated_party_is_kept_and_sentence_is_well_formed():
+    payload = PlanTripInput(
+        park_code="yell", number_of_days=4, travel_month="July", adults=2, children=2,
+        difficulty=["easy", "moderate"], max_hike_miles=3, interests=["wildlife"], sunrise=True,
+    )
+    msg = build_plan_trip_message(payload, park_label="Yellowstone National Park")
+    assert msg == (
+        "Plan a 4-day itinerary for Yellowstone National Park in July for 2 adults and 2 children. "
+        "Preferences: easy or moderate hikes; hikes at or under 3 miles; interested in wildlife; sunrise photography."
+    )
+    assert ". in " not in msg and ". for " not in msg and ".." not in msg
+    form = build_plan_trip_form_data(payload)
+    assert form["adults"] == 2 and form["children"] == 2 and form["groupSize"] == 4 and form["hasKids"] is True
+
+
+def test_traveler_words_are_forwarded_verbatim_as_their_own_paragraph():
+    words = "We're going over Thanksgiving and have a dinner reservation in Port Angeles."
+    payload = PlanTripInput(park_code="olym", number_of_days=5, travel_month="November", message=words)
+    msg = build_plan_trip_message(payload, park_label="Olympic National Park")
+    assert msg.endswith("\n\n" + words)
+    assert msg.startswith("Plan a 5-day itinerary for Olympic National Park in November.")
+
+
+def test_missing_length_is_not_defaulted_to_one_day():
+    payload = PlanTripInput(park_code="zion")
+    assert build_plan_trip_message(payload, park_label="Zion National Park") == "Plan an itinerary for Zion National Park."
+
+
+def test_explicit_no_kids_and_legacy_group_size():
+    explicit = PlanTripInput(park_code="zion", number_of_days=2, adults=1, children=0)
+    assert build_plan_trip_message(explicit, park_label="Zion National Park") == (
+        "Plan a 2-day itinerary for Zion National Park for 1 adult."
+    )
+    assert build_plan_trip_form_data(explicit)["hasKids"] is False
+    legacy = PlanTripInput(park_code="zion", number_of_days=2, group_size=3, has_kids=True)
+    assert legacy.adults == 3 and legacy.children == 1

@@ -24,8 +24,15 @@ It scores **decisions, not wording.** Scenarios carry neutral `decisionFocus` qu
 ```bash
 node scripts/trailie-eval/run-trailie-eval.js                     # plan + estimate, no dispatch
 node scripts/trailie-eval/run-trailie-eval.js --surfaces=web --only=gen-short-factual
-node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=10 --variant=baseline   # after approval
+node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline    # after approval
+node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --mongo-uri=mongodb://127.0.0.1:27017/   # existing disposable mongod
 ```
+
+Failure handling:
+- A non-200 turn is recorded and the rest of that scenario is skipped; other scenarios continue.
+- Budget exhaustion or provider-credit exhaustion stops the run. Partial results are kept, and `summary.json` reports `complete: false` with `stoppedReason`.
+- Nothing is retried.
+- `--mongo-uri` accepts loopback addresses only. It uses a fresh random database and drops it at the end.
 
 Outputs: `results.jsonl`, `summary.json` (per surface: latency p50/p95, cost, turns with research or an itinerary, median length) and `scoring.md` (grading sheet).
 
@@ -36,7 +43,8 @@ Current estimate for one full variant: 26 runs / 28 turns ≈ $3.4 typical, $5.0
 ## Requires
 
 - `OPENAI_API_KEY` for a live run.
-- `mongodb-memory-server` able to download its binary (blocked in some sandboxes).
+- `mongodb-memory-server` able to download its binary (blocked in some sandboxes), **or** a disposable local `mongod` passed with `--mongo-uri`.
+- The research provider keys production uses (NPS, Google Maps, Brave/Tavily/Serper, RIDB, weather). Without them the baseline does not represent production.
 - `python3` with `pydantic` for the MCP surface.
 
 ## Documented MCP coverage gaps
@@ -44,4 +52,4 @@ Current estimate for one full variant: 26 runs / 28 turns ≈ $3.4 typical, $5.0
 These are recorded, not worked around:
 - Non-itinerary questions (advice, availability, single facts, comparisons) go through the MCP host model plus REST tools, not the shared planner.
 - `plan_trip` caps trips at 14 days.
-- **Phase 3 candidate:** `build_plan_trip_message` writes "for 1 adult" whenever `adults` is not passed (the field defaults to 1). It also joins fragments like "…Olympic National Park. in November."
+- Fixed: `build_plan_trip_message` used to write "for 1 adult" whenever `adults` was missing (the field defaulted to 1). It also produced fragments like "…Olympic National Park. in November." Unknown party size and trip length now stay unstated.

@@ -11,6 +11,13 @@
  *   node scripts/trailie-eval/run-trailie-eval.js                # plan + estimate
  *   node scripts/trailie-eval/run-trailie-eval.js --surfaces=web --only=gen-short-factual
  *   node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=10 --variant=baseline
+ *   ... --mongo-uri=mongodb://127.0.0.1:27017/  (use an existing DISPOSABLE local mongod
+ *       instead of downloading one; loopback only, a fresh random database is used)
+ *
+ * Failures: a non-200 turn is recorded and the rest of that scenario is skipped
+ * (later turns depend on it); other scenarios continue. Budget exhaustion or a
+ * provider credit error stops the run cleanly: results so far are kept and
+ * summary.json says complete:false with the reason. Nothing is retried.
  *
  * Runs in-process against an in-memory MongoDB, never the configured app DB,
  * and never in production. Output (outside the repo by default):
@@ -67,7 +74,7 @@ function meterModelCalls(cap) {
     if (!price) throw new Error(`unpriced_model:${body.model}`);
     const reserve = ((Buffer.byteLength(JSON.stringify(body)) + 2048) * price.inputPerMillion * 1.25
       + (body.max_output_tokens || 10000) * price.outputPerMillion) / 1e6;
-    if (meter.reservedOrSpent + reserve > cap) throw new Error('eval_budget_exhausted');
+    if (meter.reservedOrSpent + reserve > cap) { meter.stopReason = 'eval_budget_exhausted'; throw new Error('eval_budget_exhausted'); }
     meter.reservedOrSpent += reserve;
     meter.calls += 1;
     const settle = (usage) => {
@@ -77,7 +84,14 @@ function meterModelCalls(cap) {
         + usage.output_tokens * price.outputPerMillion) / 1e6;
       meter.reservedOrSpent -= reserve - actual;
     };
-    const result = await create.call(this, body, ...rest);
+    let result;
+    try {
+      result = await create.call(this, body, ...rest);
+    } catch (error) {
+      if (error?.code === 'insufficient_quota' || error?.type === 'insufficient_quota') meter.stopReason = 'insufficient_quota';
+      meter.reservedOrSpent -= reserve;
+      throw error;
+    }
     if (result?.[Symbol.asyncIterator]) {
       return (async function* stream() {
         let usage;
@@ -113,7 +127,52 @@ function captureTelemetry() {
   return { byResponse, restore: () => { console.info = original; } };
 }
 
-async function live({ runs, scenarios, cap, outDir }) {
+/** Loopback-only, disposable database for an existing mongod. */
+function resolveMongoUri(raw) {
+  if (!raw) return null;
+  const url = new URL(raw);
+  if (url.protocol !== 'mongodb:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
+    throw new Error('mongo_uri_not_local: the eval only uses a disposable loopback mongod');
+  }
+  url.pathname = `/trailie_eval_${crypto.randomBytes(6).toString('hex')}`;
+  return url.toString();
+}
+
+const STOP_ERRORS = new Set(['eval_budget_exhausted', 'credit_balance_exhausted', 'insufficient_quota']);
+
+/**
+ * Run every planned turn with an injectable `send`, so failure and partial-run
+ * handling is testable without a backend or spend.
+ */
+async function executeRuns({ runs, scenarios, send, onRow = () => {} }) {
+  const byId = new Map(scenarios.map((s) => [s.id, s]));
+  const rows = [];
+  for (const run of runs) {
+    const scenario = byId.get(run.scenarioId);
+    const state = { anonymousId: crypto.randomUUID(), messages: [] };
+    for (const [turnIndex, prompt] of scenario.turns.entries()) {
+      let outcome;
+      try {
+        outcome = await send({ run, scenario, turnIndex, prompt, state });
+      } catch (error) {
+        const code = error.code || error.message;
+        const row = { ...H.resultRow({ scenarioId: run.scenarioId, surface: run.surface, variant: run.variant, turnIndex, prompt,
+          httpStatus: null, body: null, telemetry: null, wallMs: null }), error: code };
+        rows.push(row);
+        onRow(row);
+        if (STOP_ERRORS.has(error.message) || STOP_ERRORS.has(error.code)) return { rows, complete: false, stoppedReason: code };
+        break;
+      }
+      const row = H.resultRow({ scenarioId: run.scenarioId, surface: run.surface, variant: run.variant, turnIndex, prompt, ...outcome });
+      rows.push(row);
+      onRow(row);
+      if (outcome.httpStatus !== 200) break;
+    }
+  }
+  return { rows, complete: true, stoppedReason: null };
+}
+
+async function live({ runs, scenarios, cap, outDir, mongoUri }) {
   process.chdir(path.resolve(__dirname, '../..'));
   require('dotenv').config();
   if (process.env.NODE_ENV === 'production') throw new Error('local_only');
@@ -122,57 +181,57 @@ async function live({ runs, scenarios, cap, outDir }) {
   process.env.TRAILIE_REVIEW_ENQUEUE_ENABLED = 'false';
   const meter = meterModelCalls(cap);
   const telemetry = captureTelemetry();
-  const { MongoMemoryReplSet } = require('mongodb-memory-server');
   const mongoose = require('mongoose');
-  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, ip: '127.0.0.1', name: 'trailie_eval' } });
-  process.env.MONGODB_URI = mongo.getUri();
-  const rows = [];
+  let mongo = null;
+  let uri = mongoUri;
+  if (!uri) {
+    const { MongoMemoryReplSet } = require('mongodb-memory-server');
+    mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, ip: '127.0.0.1', name: 'trailie_eval' } });
+    uri = mongo.getUri();
+  }
+  process.env.MONGODB_URI = uri;
   let server;
+  let result;
   try {
-    await mongoose.connect(mongo.getUri());
+    await mongoose.connect(uri);
     require('../../src/config/anonymousChatLimits').ANONYMOUS_USER_MESSAGE_LIMIT = 100;
     const loaded = require('../../src/app');
     server = loaded.server;
     const request = require('supertest');
-    const byId = new Map(scenarios.map((s) => [s.id, s]));
-    for (const run of runs) {
-      const scenario = byId.get(run.scenarioId);
-      let anonymousId = crypto.randomUUID();
-      const messages = [];
-      for (const [turnIndex, prompt] of scenario.turns.entries()) {
-        let route; let payload;
-        if (run.surface === 'web') {
-          messages.push({ role: 'user', content: prompt });
-          route = '/api/ai/chat-anonymous';
-          payload = { anonymousId, clientTurnId: crypto.randomUUID(), messages, metadata: {} };
-        } else {
-          const built = buildMcpRequest(scenario, turnIndex, prompt);
-          messages.push({ role: 'user', content: built.message });
-          route = '/api/ai/plan-itinerary';
-          payload = { anonymousId, messages, provider: 'auto',
-            metadata: { skipUserContext: true, source: 'mcp', parkCode: built.parkCode || undefined, formData: built.formData } };
-        }
-        const started = Date.now();
-        const res = await request(loaded.app).post(route).set('User-Agent', 'TrailieEval/1').send(payload).timeout({ deadline: 240000 });
-        const body = res.body?.data || res.body;
-        anonymousId = body?.anonymousId || anonymousId;
-        const row = H.resultRow({
-          scenarioId: run.scenarioId, surface: run.surface, variant: run.variant, turnIndex, prompt,
-          httpStatus: res.status, body, telemetry: telemetry.byResponse.get(body?.responseId), wallMs: Date.now() - started,
-        });
-        rows.push(row);
-        fs.appendFileSync(path.join(outDir, 'results.jsonl'), `${JSON.stringify(row)}\n`);
-        process.stdout.write(`${run.scenarioId} ${run.surface} t${turnIndex + 1}: ${res.status} ${row.responseStatus} ${row.wallMs}ms $${meter.reservedOrSpent.toFixed(3)}\n`);
-        if (body?.content) messages.push({ role: 'assistant', content: body.content });
+    const send = async ({ run, scenario, turnIndex, prompt, state }) => {
+      let route;
+      let payload;
+      if (run.surface === 'web') {
+        state.messages.push({ role: 'user', content: prompt });
+        route = '/api/ai/chat-anonymous';
+        payload = { anonymousId: state.anonymousId, clientTurnId: crypto.randomUUID(), messages: state.messages, metadata: {} };
+      } else {
+        const built = buildMcpRequest(scenario, turnIndex, prompt);
+        state.messages.push({ role: 'user', content: built.message });
+        route = '/api/ai/plan-itinerary';
+        payload = { anonymousId: state.anonymousId, messages: state.messages, provider: 'auto',
+          metadata: { skipUserContext: true, source: 'mcp', parkCode: built.parkCode || undefined, formData: built.formData } };
       }
-    }
+      const started = Date.now();
+      const res = await request(loaded.app).post(route).set('User-Agent', 'TrailieEval/1').send(payload).timeout({ deadline: 240000 });
+      if (meter.stopReason) throw new Error(meter.stopReason);
+      const body = res.body?.data || res.body;
+      state.anonymousId = body?.anonymousId || state.anonymousId;
+      if (body?.content) state.messages.push({ role: 'assistant', content: body.content });
+      return { httpStatus: res.status, body, telemetry: telemetry.byResponse.get(body?.responseId), wallMs: Date.now() - started };
+    };
+    result = await executeRuns({ runs, scenarios, send, onRow: (row) => {
+      fs.appendFileSync(path.join(outDir, 'results.jsonl'), `${JSON.stringify(row)}\n`);
+      process.stdout.write(`${row.scenarioId} ${row.surface} t${row.turnIndex + 1}: ${row.httpStatus ?? row.error} ${row.responseStatus || ''} ${row.wallMs ?? '-'}ms $${meter.reservedOrSpent.toFixed(3)}\n`);
+    } });
   } finally {
     telemetry.restore();
     server?.close();
+    await mongoose.connection.dropDatabase().catch(() => {});
     await mongoose.disconnect();
-    await mongo.stop();
+    await mongo?.stop();
   }
-  return { rows, meter };
+  return { ...result, meter };
 }
 
 async function main() {
@@ -192,8 +251,10 @@ async function main() {
   const cap = H.resolveBudget(args['budget-usd']);
   const outDir = typeof args.out === 'string' ? args.out : fs.mkdtempSync(path.join(os.tmpdir(), `trailie-eval-${variant}-`));
   fs.mkdirSync(outDir, { recursive: true });
-  const { rows, meter } = await live({ runs, scenarios: SCENARIOS, cap, outDir });
-  const summary = { ...H.summarize(rows), spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
+  const mongoUri = resolveMongoUri(typeof args['mongo-uri'] === 'string' ? args['mongo-uri'] : null);
+  const { rows, meter, complete, stoppedReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri });
+  const summary = { ...H.summarize(rows), complete, stoppedReason, plannedRuns: runs.length,
+    spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
   fs.writeFileSync(path.join(outDir, 'scoring.md'), H.scoringSheet(rows, SCENARIOS));
   console.log(JSON.stringify(summary, null, 2));
@@ -207,4 +268,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, buildMcpRequest };
+module.exports = { parseArgs, buildMcpRequest, meterModelCalls, captureTelemetry, executeRuns, resolveMongoUri };

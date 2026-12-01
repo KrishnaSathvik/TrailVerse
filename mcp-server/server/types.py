@@ -65,17 +65,19 @@ class PlanTripInput(BaseModel):
         le=14,
         description="Trip length in destination days (1–14). Required for new itineraries.",
     )
-    adults: int = Field(
-        1,
+    # Unknown party size stays unknown (None) — never defaulted into the
+    # planner's input as "1 adult" / "no kids".
+    adults: int | None = Field(
+        None,
         ge=1,
         le=20,
-        description="Number of adult travelers.",
+        description="Number of adult travelers. Leave unset when the traveler has not said.",
     )
-    children: int = Field(
-        0,
+    children: int | None = Field(
+        None,
         ge=0,
         le=20,
-        description="Number of child travelers.",
+        description="Number of child travelers. Leave unset when the traveler has not said.",
     )
     interests: list[str] | None = Field(
         None,
@@ -188,11 +190,11 @@ class PlanTripInput(BaseModel):
         merged = dict(data)
         if merged.get("number_of_days") is None and merged.get("days") is not None:
             merged["number_of_days"] = merged["days"]
-        if merged.get("adults", 1) == 1 and merged.get("group_size") is not None:
+        if merged.get("adults") is None and merged.get("group_size") is not None:
             merged["adults"] = merged["group_size"]
         if merged.get("difficulty") is None and merged.get("fitness_level"):
             merged["difficulty"] = [merged["fitness_level"]]
-        if merged.get("children", 0) == 0 and merged.get("has_kids"):
+        if not merged.get("children") and merged.get("has_kids"):
             merged["children"] = 1
         if merged.get("lodging_area") is None and merged.get("accommodation"):
             merged["lodging_area"] = merged["accommodation"]

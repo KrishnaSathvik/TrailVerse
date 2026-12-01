@@ -152,3 +152,72 @@ describe('MCP request bridge', () => {
     expect(second.message).toBe(switchCase.turns[1]);
   });
 });
+
+describe('runner mechanics (no spend, no backend)', () => {
+  const runner = require('../../../scripts/trailie-eval/run-trailie-eval');
+
+  test('the spending guard reserves per call, settles to real usage, and stops at the cap', async () => {
+    const { Responses } = require('openai/resources/responses/responses');
+    const Chat = require('openai/resources/chat/completions').Completions;
+    const Claude = require('@anthropic-ai/sdk/resources/messages').Messages;
+    const saved = [Responses.prototype.create, Chat.prototype.create, Claude.prototype.create];
+    Responses.prototype.create = async () => ({ usage: { input_tokens: 10000, output_tokens: 2000, input_tokens_details: { cached_tokens: 0 } } });
+    try {
+      const meter = runner.meterModelCalls(0.15);
+      const body = { model: 'gpt-6.1-sol', max_output_tokens: 10000, input: 'x' };
+      await Responses.prototype.create.call({}, body);
+      // settled to actual: 10k in @ $2/M + 2k out @ $10/M = $0.04
+      expect(meter.calls).toBe(1);
+      expect(meter.reservedOrSpent).toBeCloseTo(0.04, 3);
+      // each reservation is ~$0.105 (10k max output at $10/M); after two settled calls ($0.08) the third would exceed $0.15
+      await Responses.prototype.create.call({}, body);
+      await expect(Responses.prototype.create.call({}, body)).rejects.toThrow('eval_budget_exhausted');
+      expect(meter.stopReason).toBe('eval_budget_exhausted');
+      await expect(Chat.prototype.create.call({}, {})).rejects.toThrow('unexpected_dispatch');
+      await expect(Responses.prototype.create.call({}, { ...body, model: 'not-a-model' })).rejects.toThrow('unpriced_model');
+    } finally {
+      [Responses.prototype.create, Chat.prototype.create, Claude.prototype.create] = saved;
+    }
+  });
+
+  test('runtime telemetry is captured by responseId and other logs pass through quietly', () => {
+    const capture = runner.captureTelemetry();
+    try {
+      console.info('[Trailie model_first]', JSON.stringify({ responseId: 'r9', tools: [], modelCalls: 2 }));
+      console.info('[Trailie model_first]', JSON.stringify({ responseId: 'r9', event: 'content_published' }));
+      expect(capture.byResponse.get('r9')).toMatchObject({ modelCalls: 2 });
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test('a failed turn skips the rest of that scenario; other scenarios continue', async () => {
+    const scenarios = [{ id: 'a', turns: ['1', '2'] }, { id: 'b', turns: ['1'] }];
+    const runs = [{ scenarioId: 'a', surface: 'web', variant: 'v', turns: 2 }, { scenarioId: 'b', surface: 'web', variant: 'v', turns: 1 }];
+    const send = async ({ run }) => (run.scenarioId === 'a'
+      ? { httpStatus: 503, body: { content: '' }, telemetry: null, wallMs: 5 }
+      : { httpStatus: 200, body: { content: 'ok' }, telemetry: null, wallMs: 5 });
+    const result = await runner.executeRuns({ runs, scenarios, send });
+    expect(result.complete).toBe(true);
+    expect(result.rows.map((r) => `${r.scenarioId}:${r.turnIndex}:${r.httpStatus}`)).toEqual(['a:0:503', 'b:0:200']);
+  });
+
+  test('budget exhaustion stops the whole run cleanly and keeps partial results', async () => {
+    const scenarios = [{ id: 'a', turns: ['1'] }, { id: 'b', turns: ['1'] }, { id: 'c', turns: ['1'] }];
+    const runs = scenarios.map((s) => ({ scenarioId: s.id, surface: 'web', variant: 'v', turns: 1 }));
+    let n = 0;
+    const send = async () => { n += 1; if (n === 2) throw new Error('eval_budget_exhausted'); return { httpStatus: 200, body: { content: 'ok' }, wallMs: 1 }; };
+    const result = await runner.executeRuns({ runs, scenarios, send });
+    expect(result).toMatchObject({ complete: false, stoppedReason: 'eval_budget_exhausted' });
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows[1].error).toBe('eval_budget_exhausted');
+    expect(n).toBe(2);
+  });
+
+  test('an existing mongod is only accepted on loopback, with a fresh random database', () => {
+    expect(runner.resolveMongoUri(null)).toBeNull();
+    expect(runner.resolveMongoUri('mongodb://127.0.0.1:27017/app')).toMatch(/^mongodb:\/\/127\.0\.0\.1:27017\/trailie_eval_[0-9a-f]{12}$/);
+    expect(() => runner.resolveMongoUri('mongodb+srv://cluster.example.net/prod')).toThrow('mongo_uri_not_local');
+    expect(() => runner.resolveMongoUri('mongodb://db.internal:27017/')).toThrow('mongo_uri_not_local');
+  });
+});

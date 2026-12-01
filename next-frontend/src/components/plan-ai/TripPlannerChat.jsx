@@ -213,6 +213,7 @@ const TripPlannerChat = ({
   entryMode = 'general',
   entryContext = null,
   entryPark = null,
+  entryParkPending = false,
   fromCompare = false,
   refreshTrips = null,
   onOpenQuickFill = null,
@@ -509,9 +510,11 @@ const TripPlannerChat = ({
     const prompts = getParkStarterPrompts(entryPark, parkDetailsQuery.data || null);
     return prompts.length === 4 ? prompts : null;
   }, [parkChipsEligible, entryPark, parkDetailsQuery.isLoading, parkDetailsQuery.data]);
+  // A park link still being verified shows no chips yet, so general chips never
+  // swap to park chips under the cursor.
   const welcomePrompts = isPersonalized
     ? TRAILIE_PERSONALIZED_PROMPTS
-    : (parkStarterPrompts || TRAILIE_DEMO_PROMPTS);
+    : entryParkPending ? [] : (parkStarterPrompts || TRAILIE_DEMO_PROMPTS);
 
 
   const hasUserMessages = messages.some((m) => m.role === 'user' && !m.hiddenFromUi);

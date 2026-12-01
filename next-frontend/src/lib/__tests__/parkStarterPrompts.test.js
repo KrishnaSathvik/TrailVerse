@@ -138,3 +138,18 @@ describe('labels', () => {
     expect(visitLengthPhrase({ fullName: 'Ford’s Theatre', designation: 'National Historic Site' })).toBe('a day visit to');
   });
 });
+
+describe('tag matching tolerance', () => {
+  it('treats spelling variants of the same NPS tag as equal', async () => {
+    const { tagKey, matchedPatternIds } = await import('../parkStarterPrompts');
+    expect(tagKey('Tide Pools')).toBe(tagKey('tidepools'));
+    expect(tagKey('Caves, Caverns and Karst')).toBe(tagKey('Caves, Caverns & Karst'));
+    expect(matchedPatternIds({ topics: ['tide-pools'] })).toContain('tidepools');
+    expect(matchedPatternIds({ activities: [{ name: 'WILDLIFE WATCHING' }] })).toContain('wildlife');
+  });
+
+  it('ignores unknown or malformed tags and falls back to broader questions', () => {
+    const chips = getParkStarterPrompts(OLYM, { activities: [{ name: 'Underwater Basket Weaving' }, null, 42, {}], topics: 'nope' });
+    expect(chips.map((c) => c.id.replace('park-olym-', ''))).toEqual(['plan', 'timing', 'access', 'explore']);
+  });
+});

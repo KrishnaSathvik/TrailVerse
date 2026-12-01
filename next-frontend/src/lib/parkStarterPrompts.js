@@ -22,7 +22,7 @@ import { promptRequestsLiveData } from '@/lib/trailieDemoPrompts';
  */
 const TAG_PATTERNS = [
   { id: 'geothermal', topics: ['Geothermal', 'Hot Springs', 'Geysers'], icon: 'mapPin', text: (n) => `How should I plan a day around the geothermal areas in ${n}?` },
-  { id: 'tidepools', activities: ['Tidepooling'], topics: ['Tides', 'Tide Pools'], icon: 'calendar', text: (n) => `How do I time a visit to the tide pools in ${n}?` },
+  { id: 'tidepools', activities: ['Tidepooling', 'Tide Pooling'], topics: ['Tide Pools', 'Tidepools', 'Tides'], icon: 'calendar', text: (n) => `How do I time a visit to the tide pools in ${n}?` },
   { id: 'caves', activities: ['Caving', 'Cave Tours'], topics: ['Caves, Caverns and Karst'], icon: 'mapPin', text: (n) => `What should I know before touring the caves at ${n}?` },
   { id: 'wildlife', activities: ['Wildlife Watching'], icon: 'mapPin', text: (n) => `Where are the best places to watch wildlife in ${n}?` },
   { id: 'glaciers', topics: ['Glaciers'], icon: 'mapPin', text: (n) => `What are good ways to see the glaciers in ${n}?` },
@@ -59,16 +59,34 @@ export function visitLengthPhrase(park) {
   return 'a day visit to';
 }
 
+/**
+ * Tolerant tag key: case, punctuation, "&"/"and", spacing and a trailing plural
+ * "s" are ignored, so "Tide Pools", "tidepools" and "Tide-Pool" compare equal.
+ * Tags that match no pattern are simply ignored (graceful fallback).
+ */
+export function tagKey(name) {
+  if (typeof name !== 'string') return '';
+  const key = name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+  return key.length > 3 ? key.replace(/s$/, '') : key;
+}
+
 function tagNames(list) {
   return new Set((Array.isArray(list) ? list : [])
     .map((item) => (typeof item === 'string' ? item : item?.name))
-    .filter((name) => typeof name === 'string' && name.trim())
-    .map((name) => name.trim().toLowerCase()));
+    .map(tagKey)
+    .filter(Boolean));
 }
 
 function matches(pattern, activities, topics) {
-  return (pattern.activities || []).some((n) => activities.has(n.toLowerCase()))
-    || (pattern.topics || []).some((n) => topics.has(n.toLowerCase()));
+  return (pattern.activities || []).some((n) => activities.has(tagKey(n)))
+    || (pattern.topics || []).some((n) => topics.has(tagKey(n)));
+}
+
+/** Which patterns a park's tags select (for coverage checks against live NPS data). */
+export function matchedPatternIds(details) {
+  const activities = tagNames(details?.activities);
+  const topics = tagNames(details?.topics);
+  return TAG_PATTERNS.filter((pattern) => matches(pattern, activities, topics)).map((p) => p.id);
 }
 
 /**
