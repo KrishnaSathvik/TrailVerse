@@ -33,7 +33,7 @@ Client-side only (`next-frontend/src/utils/analytics.js` → `lib/posthogClient.
 
 `entry` values come from the app's own entry context (`buildPlanAiEntryContext`): `direct`, `park_cta`, `quick_fill`, `compare`, `intent_guide`, `personalized`, `saved_trip`, `guest_resume`. **The referrer never sets entry or park.** Use PostHog's `$referring_domain` for traffic source.
 
-`park_code` is a 4-letter code from the explicit `?park=` entry link. It is **shape-checked only** until Phase 2 validates it against the park list.
+`park_code` comes from the explicit `?park=` entry link. Since Phase 2, the code is validated against the canonical park list once that list has loaded, and unknown codes produce a general entry. A view captured while the list was still loading carries the shape-checked code.
 
 ## Other Trailie and engagement events
 
@@ -41,6 +41,7 @@ Client-side only (`next-frontend/src/utils/analytics.js` → `lib/posthogClient.
 |---|---|
 | `itinerary_opened` | The traveler opened the itinerary view from a reply card (unchanged) |
 | `itinerary_revised` | A manual edit in the plan workspace (unchanged; chat edits show as `has_itinerary` turns) |
+| `trailie_suggestion_selected` | A welcome chip filled the composer (`source`: general, park or personalized). It never sends by itself |
 | `trailie_feedback` | Thumbs up/down clicked on a reply (`rating`) |
 | `trip_share_created` | A Trailie share link was created (`action: created`), then copied (`copy_link`) or its caption copied (`copy_caption`) |
 | `content_shared` | Site share buttons (`action`: copy_link, native_share, save_pdf, twitter, facebook, … or `other`; `content_type`) |
