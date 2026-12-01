@@ -71,6 +71,8 @@ function summarizeTelemetry(event) {
       provider: p.provider, topic: p.topic, status: p.status, reasonCode: p.reasonCode || null, durationMs: p.durationMs ?? null,
     })),
     evidenceCount: Array.isArray(tool.fulfilledFacts) ? tool.fulfilledFacts.length : 0,
+    // Planning-time travel legs (absent before Phase 3): counts only.
+    routeLegs: tool.routeLegs || null,
   }));
   return {
     status: event.terminalStatus || null,
@@ -115,6 +117,9 @@ function summarize(rows) {
       wallMsP95: percentile(mine.map((r) => r.wallMs), 95),
       modelCostUsd: +mine.reduce((n, r) => n + (r.telemetry?.modelCostUsd || 0), 0).toFixed(4),
       turnsWithResearch: mine.filter((r) => (r.telemetry?.toolCalls || 0) > 0).length,
+      turnsWithLegs: mine.filter((r) => (r.telemetry?.tools || []).some((t) => (t.routeLegs?.requested || 0) > 0)).length,
+      legsMeasured: mine.reduce((n, r) => n + (r.telemetry?.tools || []).reduce((m, t) => m + (t.routeLegs?.measured || 0), 0), 0),
+      legsUnknown: mine.reduce((n, r) => n + (r.telemetry?.tools || []).reduce((m, t) => m + (t.routeLegs?.unresolved || 0) + (t.routeLegs?.notMeasured || 0), 0), 0),
       turnsWithItinerary: mine.filter((r) => r.hasItinerary).length,
       medianContentChars: percentile(mine.map((r) => r.contentChars), 50),
     };

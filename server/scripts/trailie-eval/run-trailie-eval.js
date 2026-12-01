@@ -253,7 +253,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const mongoUri = resolveMongoUri(typeof args['mongo-uri'] === 'string' ? args['mongo-uri'] : null);
   const { rows, meter, complete, stoppedReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri });
-  const summary = { ...H.summarize(rows), complete, stoppedReason, plannedRuns: runs.length,
+  const commit = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim() || null;
+  const dirty = Boolean(spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).stdout.trim());
+  const summary = { ...H.summarize(rows), codeVersion: { commit, dirty }, complete, stoppedReason, plannedRuns: runs.length,
     spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
   fs.writeFileSync(path.join(outDir, 'scoring.md'), H.scoringSheet(rows, SCENARIOS));

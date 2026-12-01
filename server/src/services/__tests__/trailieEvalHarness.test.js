@@ -120,7 +120,7 @@ describe('records', () => {
     const summary = H.summarizeTelemetry(telemetry);
     expect(summary.tools[0]).toEqual({
       name: 'read_travel', topics: ['alerts_closures'], status: 'ok',
-      providers: [{ provider: 'nps', topic: 'alerts_closures', status: 'ok', reasonCode: null, durationMs: 300 }], evidenceCount: 1,
+      providers: [{ provider: 'nps', topic: 'alerts_closures', status: 'ok', reasonCode: null, durationMs: 300 }], evidenceCount: 1, routeLegs: null,
     });
     expect(JSON.stringify(summary)).not.toMatch(/sister|secret|Olympic/);
   });
@@ -130,7 +130,10 @@ describe('records', () => {
       body: { anonymousId: 'guest_x', content: 'Answer', hasItinerary: true }, telemetry, wallMs: 1200 });
     expect(JSON.stringify(row)).not.toContain('guest_x');
     const summary = H.summarize([row, { ...row, surface: 'mcp', httpStatus: 500, hasItinerary: false }]);
-    expect(summary.bySurface.web).toMatchObject({ turns: 1, errors: 0, turnsWithResearch: 1, turnsWithItinerary: 1 });
+    expect(summary.bySurface.web).toMatchObject({ turns: 1, errors: 0, turnsWithResearch: 1, turnsWithItinerary: 1, turnsWithLegs: 0, legsMeasured: 0 });
+    const withLegs = H.resultRow({ scenarioId: 's', surface: 'web', variant: 'v', turnIndex: 0, prompt: 'p', httpStatus: 200, body: {},
+      telemetry: { ...telemetry, tools: [{ ...telemetry.tools[0], routeLegs: { requested: 3, measured: 2, unresolved: 1, notMeasured: 0 } }] }, wallMs: 1 });
+    expect(H.summarize([withLegs]).bySurface.web).toMatchObject({ turnsWithLegs: 1, legsMeasured: 2, legsUnknown: 1 });
     expect(summary.bySurface.mcp.errors).toBe(1);
     expect(H.scoringSheet([row], SCENARIOS.map((s) => ({ ...s, id: 's' })).slice(0, 1))).toMatch(/\| Factual grounding \|/);
   });

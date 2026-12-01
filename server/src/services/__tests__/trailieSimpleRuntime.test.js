@@ -291,7 +291,7 @@ test('live evidence observed during a fetch survives freshness validation', asyn
 
 test('model request hides provider choreography and coordinate input', () => {
   const { READ_TOOL } = require('../trailieTravelData');
-  expect(Object.keys(READ_TOOL.input_schema.properties)).toEqual(['destination', 'question', 'topics', 'dates', 'constraints', 'context', 'places', 'resources', 'travelMode']);
+  expect(Object.keys(READ_TOOL.input_schema.properties)).toEqual(['destination', 'question', 'topics', 'dates', 'constraints', 'context', 'places', 'resources', 'travelMode', 'legs']);
   expect(JSON.stringify(READ_TOOL.input_schema)).not.toMatch(/latitude|longitude|provider|routeScope/);
 });
 

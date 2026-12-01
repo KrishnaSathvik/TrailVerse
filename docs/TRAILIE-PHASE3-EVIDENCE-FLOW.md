@@ -1,6 +1,9 @@
 # Trailie Phase 3 — planning-time travel evidence (investigation and proposal)
 
-Status: **investigation only.** No runtime, policy, lookup-budget, Context.dev or itinerary-editing changes have been made.
+Status:
+- **§3 (`legs`) implemented** on `claude/keen-edison-ubmful` after commit `cd19435`.
+- Not changed: policy text, lookup budget, model-call limit, correction round, Context.dev, itinerary editing.
+- **Baseline = commit `cd19435`** (before `legs`). Run it there; see §5.
 
 ## 1. How a feasibility decision is made today (verified in code)
 
@@ -71,6 +74,48 @@ Tests to add with the change (no live calls):
 
 Limit to know: this covers places the model can name when it makes its one research call. That includes every traveler-named stop, which is all six Reddit day-feasibility cases. Stops the model discovers *during* research cannot be timed before deciding without a second lookup (§4).
 
+## 3a. What was implemented
+
+Files:
+- `server/src/services/trailieTravelData.js`
+- `server/src/services/trailieSimpleRuntime.js` (telemetry only)
+- `server/scripts/trailie-eval/harness.js` and `run-trailie-eval.js` (leg counts, code version)
+- Tests: `server/src/services/__tests__/trailiePlanningTimeLegs.test.js` (new); schema-key test updated in `trailieSimpleRuntime.test.js`
+
+What changed:
+- **Schema.** `read_travel.legs`: optional, `[{from, to}]`, `maxItems` = the configured limit. The limit is `createSimpleTravelTools({ maxRouteLegs })`, 0–6, default 6. The description mentions no providers (an existing invariant test).
+- **Validation.**
+  - Malformed legs, or more than 24 entries → `invalid_legs`.
+  - Duplicates (case/spacing-insensitive) and place-to-itself legs are dropped.
+  - Legs beyond the limit are returned as `not_measured / leg_limit_reached`.
+- **Grounding.** Leg endpoints join the existing requested-place batch: `resolveNamedPlaces` → `groundCoordinates`.
+- **Measuring.**
+  - Uses the existing `routes()`.
+  - The mode comes from the existing `transferRouteMode(planningState.transportation, { requestedMode: travelMode })`, the same function finalization uses.
+  - No usable mode (car-free, no alternative requested) → `unresolved / no_usable_travel_mode`, and no routing request.
+- **Model context.** `travelTimes[]`:
+  - measured: `minutes`, `miles`, `mode`, `evidenceId`, provider, `observedAt`
+  - or `unresolved` with a reason: `place_unresolved`, `location_unknown`, `route_unavailable`, `no_usable_travel_mode`
+  - or `not_measured`
+  - plus a note that unknown is not zero.
+
+  This is the `function_call_output` the model reads **before** it proposes.
+- **Reuse.** `routes()` now skips a pair only when a still-usable (unexpired) measurement exists for the same origin, destination and mode (`measuredRoute`). Finalization therefore reuses a planning-time measurement only when inputs are equivalent and it has not expired: route evidence is currently valid for 30 minutes. A different mode or the reverse direction is measured separately.
+- **Validation unchanged.** A missing measurement still produces an `unverified` edge with `durationSeconds: null`, never zero (asserted).
+- **Description.** It no longer claims "dependent routes"; it says times are measured only for listed legs.
+- **Telemetry.** Per research call: `routeLegs` counts plus statuses and modes only, no place names. The harness summarizes `turnsWithLegs`, `legsMeasured` and `legsUnknown`, and records the git commit.
+- **Parity.** All five Trailie routes, including MCP's `/plan-itinerary`, share one handler and one `createSimpleTravelTools()`. A test asserts this.
+
+Evidence the model gets times before deciding:
+- `trailiePlanningTimeLegs.test.js` › "the model sees measured travel times before it proposes". It reads the second model call's input and finds the measured leg.
+- The same test shows exactly one routing request for the whole turn, because finalization reused it.
+
+Routing usage and latency:
+- One routing request per *new* measured leg (at most 6 per turn), in parallel inside the existing research phase timeout (30 s).
+- Equivalent legs are not re-measured at finalization, so for a plan whose stop order matches the requested legs the routing work moves earlier rather than doubling.
+- No legs → no change.
+- **Real latency and cost have not been measured** (no live run). The post-change harness run reports them.
+
 ## 4. Additional lookups — investigation only (not changed)
 
 Today:
@@ -92,12 +137,12 @@ A safe design, if the baseline shows it is needed:
 
 Recommendation: ship §3 first, measure, and only then decide on §4.
 
-## 5. Proposed baseline run (not yet approved)
+## 5. Baseline run (approved: $6 cap, local only)
 
 | Item | Value |
 |---|---|
 | Command | `node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline` (`--mongo-uri=` if a local disposable mongod is used) |
-| Code under test | Current `main` + Phase 1/2 branch. No reasoning changes yet |
+| Code under test | **Commit `cd19435`**: Phase 1/2 work, no `legs` |
 | Coverage | All 16 scenarios on web; 10 overlapping scenarios on MCP (6 documented exclusions) → 26 runs, 28 turns |
 | Expected calls | About 56 model calls typical, 84 maximum; Google routing calls only at finalization of itinerary turns |
 | Estimated cost | About $3.36 typical, $5.04 maximum (15k input + 3k output tokens per call at $2/$10 per 1M) |
@@ -113,3 +158,22 @@ Recommendation: ship §3 first, measure, and only then decide on §4.
 - `python3` with `pydantic` for the MCP surface.
 
 The natural place is a developer machine with the server's development `.env`.
+
+**How to run it (local development machine):**
+
+```bash
+git fetch origin claude/keen-edison-ubmful && git checkout cd19435
+cd server && npm ci
+node scripts/trailie-eval/run-trailie-eval.js                       # dry run: expect 26 runs / 28 turns
+node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline --out=../trailie-eval-baseline
+```
+
+- Add `--mongo-uri=mongodb://127.0.0.1:27017/` if `mongodb-memory-server` can't download its binary.
+- Keep `trailie-eval-baseline/` (results, summary, scoring sheet) **outside git**. It contains model output.
+- Then check out the branch head and run the same command with `--variant=after-legs --out=../trailie-eval-after-legs` **only once that second run is approved**.
+- Prompts, provider configuration and Context.dev settings must be identical between the two runs.
+
+Status in this session:
+- **Not run.** This cloud container has no OpenAI key or OpenAI network access, no production research keys, and cannot fetch a MongoDB binary.
+- No folder on the owner's computer is shared with the session.
+- No results were simulated.

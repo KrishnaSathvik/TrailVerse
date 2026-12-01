@@ -395,7 +395,10 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         && !result.unresolved?.length;
       telemetry.timings.travelDataMs += Date.now() - dataStarted;
       telemetry.providerAttempts += result.providerAttemptCount || 0;
-      telemetry.tools.push({ name: call.name, requestedTopics: call.input?.topics || null, constraints: call.input?.constraints || null, requestedGoal: call.input?.question || null, namedEntities: [call.input?.destination, ...(call.input?.places || [])].filter(Boolean),
+      telemetry.tools.push({ name: call.name, requestedTopics: call.input?.topics || null,
+        // Counts and statuses only; leg place names stay out of telemetry.
+        routeLegs: result.routeLegs || null,
+        routeLegStatuses: Array.isArray(result.travelTimes) ? result.travelTimes.map(t => ({ status: t.status, reason: t.reason || null, mode: t.mode || null })) : null, constraints: call.input?.constraints || null, requestedGoal: call.input?.question || null, namedEntities: [call.input?.destination, ...(call.input?.places || [])].filter(Boolean),
         evidenceDelivery: result.evidenceDelivery || null,
         modelContextBytes: Buffer.byteLength(JSON.stringify(result.modelContext || result)),
         dates: call.input?.dates || null, scope: call.input?.context || null, status: result.status,

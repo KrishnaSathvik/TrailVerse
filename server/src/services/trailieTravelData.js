@@ -25,7 +25,7 @@ const { routeWebSearchProvider } = require('./contextDev/contextDevConfig');
 // Discovery (search) providers: their rows are followed to the official page.
 const SEARCH_PROVIDERS = new Set(['brave', 'serper', 'tavily', 'context_dev']);
 const text = { type: 'string', maxLength: 2000 };
-const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel facts and grounded places. Named places are explicit identity-resolution requests, independent of search documents. Ask once for the traveler problem. The backend resolves sources, coordinates and dependent routes. Returned unresolved facts are unknown, not negative findings. Use existing fact topics only when narrowing the question; omit them for planning context.',
+const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel facts and grounded places. Named places are explicit identity-resolution requests, independent of search documents. Ask once for the traveler problem. The backend resolves sources and coordinates. Travel times are measured only for the legs you list here; stop-to-stop routes for a proposed itinerary are measured after you propose it. Returned unresolved facts and unmeasured legs are unknown, not negative findings. Use existing fact topics only when narrowing the question; omit them for planning context.',
   input_schema: { type: 'object', additionalProperties: false, required: ['destination', 'question'], properties: {
     destination: text, question: text, topics: { type: 'array', maxItems: 8, items: text },
     dates: { type: 'object', properties: { startDate: text, endDate: text }, additionalProperties: false },
@@ -39,7 +39,11 @@ const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel f
       },
     } },
     travelMode: { type: 'string', enum: ['driving', 'walking', 'transit', 'bicycling'] },
+    legs: { type: 'array', maxItems: 6, description: 'Optional. Ordered pairs of named places whose travel time matters to this decision (for example whether a day fits). Each is measured as a route; omit when travel time does not matter.', items: {
+      type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: text, to: text },
+    } },
   } } };
+const DEFAULT_MAX_ROUTE_LEGS = 6;
 const TOPIC_PROVIDERS = {
   destination_identity: ['nps', 'known_place'], overview: ['nps', 'direct_official_page', 'tavily'],
   activities: ['nps', 'known_place', 'direct_official_page', 'tavily'], alerts_closures: ['nps', 'direct_official_page', 'brave'],
@@ -59,6 +63,24 @@ const OPERATIONAL_TOPICS = new Set(['alerts_closures', 'roads', 'trail_condition
   'permits_reservations', 'parking', 'accessibility']);
 const isOfficialRecord = row => (row?.quality?.authorityClass || row?.source?.sourceClass) === 'official_owner'
   && row?.source?.provider !== 'named_place';
+/** Valid, de-duplicated legs (same pair once; a place to itself is not a leg). */
+function normalizeLegs(legs) {
+  const seen = new Set();
+  const out = [];
+  for (const leg of Array.isArray(legs) ? legs : []) {
+    const from = typeof leg?.from === 'string' ? leg.from.trim() : '';
+    const to = typeof leg?.to === 'string' ? leg.to.trim() : '';
+    if (!from || !to) continue;
+    const key = `${nameKey(from)}=>${nameKey(to)}`;
+    if (nameKey(from) === nameKey(to) || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ from, to });
+  }
+  return out;
+}
+function requestedPlaceNames(args, legs = []) {
+  return uniqueNames([...(args.places || []), ...legs.flatMap(l => [l.from, l.to]), args.context?.start, args.context?.end, args.context?.lodging]);
+}
 function uniqueNames(names) {
   const unique = new Map();
   for (const name of names) if (typeof name === 'string' && name.trim() && !unique.has(nameKey(name))) unique.set(nameKey(name), name.trim());
@@ -169,8 +191,12 @@ async function bounded(work, signal) {
 }
 
 function createSimpleTravelTools({ broker, now = () => new Date(), destinationResolver = resolveDestination,
-  reserveDiscovery = false, modelContextCeilingBytes = 36000, maxProviderRequests = 32, maxNamedPlaces = 48, placeBatchSize = 6, providerTimeoutMs = 8000, phaseTimeoutMs = 30000 } = {}) {
+  reserveDiscovery = false, modelContextCeilingBytes = 36000, maxProviderRequests = 32, maxNamedPlaces = 48, placeBatchSize = 6, providerTimeoutMs = 8000, phaseTimeoutMs = 30000,
+  maxRouteLegs = DEFAULT_MAX_ROUTE_LEGS } = {}) {
   if (![maxProviderRequests, maxNamedPlaces, placeBatchSize].every(n => Number.isInteger(n) && n > 0)) throw new TypeError('Invalid research budget');
+  if (!Number.isInteger(maxRouteLegs) || maxRouteLegs < 0 || maxRouteLegs > DEFAULT_MAX_ROUTE_LEGS) throw new TypeError('Invalid route leg limit');
+  const toolDefinition = maxRouteLegs === DEFAULT_MAX_ROUTE_LEGS ? READ_TOOL : structuredClone(READ_TOOL);
+  if (maxRouteLegs !== DEFAULT_MAX_ROUTE_LEGS) toolDefinition.input_schema.properties.legs.maxItems = maxRouteLegs;
   if (typeof reserveDiscovery !== 'boolean') throw new TypeError('Invalid reserve discovery switch');
   if (!Number.isInteger(modelContextCeilingBytes) || modelContextCeilingBytes <= 0) throw new TypeError('Invalid model context ceiling');
   const reader = createEvidenceReader({ broker, now });
@@ -348,12 +374,17 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       else s.unresolved.push({ place: v.name, topic: 'stop_coordinates', status: 'unresolved' });
     }));
   }
+  /** A still-usable measured route for exactly this pair and mode, or null. */
+  function measuredRoute(s, a, b, mode) {
+    return s.evidence.find(e => e.topic === 'driving_time' && e.scope?.route?.originEntityId === a?.evidenceId
+      && e.scope?.route?.destinationEntityId === b?.evidenceId && e.scope?.route?.travelMode === mode
+      && usableEvidence(e, now())) || null;
+  }
   async function routes(s, pairs, context, mode) {
     if (!mode) return;
     await Promise.all(pairs.map(async ([a, b]) => {
       if (!validLocation(a?.claim?.normalizedValue?.location) || !validLocation(b?.claim?.normalizedValue?.location)) return;
-      if (s.evidence.some(e => e.topic === 'driving_time' && e.scope?.route?.originEntityId === a.evidenceId
-        && e.scope?.route?.destinationEntityId === b.evidenceId && e.scope.route.travelMode === mode)) return;
+      if (measuredRoute(s, a, b, mode)) return;
       const rows = await read(s, 'google_maps', 'driving_time', s.entity || {}, context, { routeScope: {
         origin: { entityId: a.evidenceId }, destination: { entityId: b.evidenceId }, travelMode: mode,
         departureTimeBucket: s.request?.dates?.startDate || now().toISOString() } });
@@ -424,6 +455,9 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
   }
   async function research(args, context, s) {
     s.request = args;
+    const allLegs = normalizeLegs(args.legs);
+    const measuredLegs = allLegs.slice(0, maxRouteLegs);
+    const legMode = transferRouteMode(context.snapshot?.planningState?.transportation || {}, { requestedMode: args.travelMode }).mode;
     const started = Date.now(), phase = scopedSignal(context.signal, Math.max(1, phaseTimeoutMs - s.researchMs));
     const ctx = { ...context, signal: phase.signal };
     try {
@@ -459,7 +493,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       await Promise.all([...topics.filter(t => locationReady || !dependent.includes(t)).map(t => fact(s, t, ctx)), ...(topics.length ? [parkAccess(s, ctx)] : [])]);
       // Traveler-requested places first so destination locality grounding cannot
       // starve their named-place budget or reorder their diagnostics.
-      const requestedPlaces = uniqueNames([...(args.places || []), args.context?.start, args.context?.end, args.context?.lodging]);
+      const requestedPlaces = requestedPlaceNames(args, measuredLegs);
       await resolveNamedPlaces(s, requestedPlaces, ctx);
       // Non-NPS destinations (place:query / place:known without catalog coords) resolve
       // as a locality through the same named_place path — no extra provider or model call.
@@ -514,6 +548,11 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       // activity fan-out from multiplying geocoder work.
       const places = requestedPlaces.map(name => placeRow(s, name)).filter(Boolean);
       await groundCoordinates(s, places, ctx);
+      // Planning-time travel evidence: only the legs the model asked for, through
+      // the same routing path finalization uses (so a measured leg is reused there).
+      if (measuredLegs.length && legMode) {
+        await routes(s, measuredLegs.map(l => [placeRow(s, l.from), placeRow(s, l.to)]).filter(([a, b]) => a && b), ctx, legMode);
+      }
       if (!locationReady) await Promise.all(dependent.map(t => fact(s, t, ctx)));
       await resourceLinks(s, args.resources, ctx);
       // Transfer routing is finalized against the proposed stop order and activity groups.
@@ -530,7 +569,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     // Synthesis budget order: places the model asked to resolve, then official
     // access/safety facts, then other named places, then the rest. Access facts
     // must never be crowded out by discovery records.
-    const requestedIds = new Set(uniqueNames([...(args.places || []), args.context?.start, args.context?.end, args.context?.lodging])
+    const requestedIds = new Set(requestedPlaceNames(args, measuredLegs)
       .map(name => placeRow(s, name)?.evidenceId).filter(Boolean));
     // Test-only opt-in: visibility does not promote a row into guard authority.
     // Only records the existing exact-name promotion path can ground without a
@@ -541,7 +580,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       && validLocation(e.claim?.normalizedValue?.location) && usableEvidence(e, now(), { authoritative: true })) : [];
     const selectionPool = [...s.evidence, ...discoverable];
     const parkWideAccess = tripGuidanceFromRules(parkRules(s), transferDates(context.snapshot?.planningState?.dates));
-    const requestedNameKeys = new Set(uniqueNames([...(args.places || []), args.context?.start, args.context?.end, args.context?.lodging]).map(nameKey));
+    const requestedNameKeys = new Set(requestedPlaceNames(args, measuredLegs).map(nameKey));
     const accessRequested = /\b(shuttle|transit|transfer|access)\b/i.test(args.question || '');
     const deduplicatedSelection = deduplicateModelSelection(selectionPool);
     const selectionTier = e => {
@@ -572,7 +611,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       if (facts.length >= 48 || bytes + size > 28000) continue;
       facts.push(fact); bytes += size;
     }
-    const namedPlaceResolutions = uniqueNames([...(args.places || []), args.context?.start, args.context?.end, args.context?.lodging]).map(name => {
+    const namedPlaceResolutions = requestedPlaceNames(args, measuredLegs).map(name => {
       const row=placeRow(s,name); return {requestedName:name,status:row?'resolved':'unresolved',evidenceRef:row?.evidenceId || null,canonicalPlaceId:row?.claim?.identity || null,mapEligible:validLocation(row?.claim?.normalizedValue?.location), alternatives:s.evidence.filter(e=>e.claim?.normalizedValue?.alternativeFor===name && validLocation(e.claim?.normalizedValue?.location)).map(e=>({name:e.claim.normalizedValue.name,canonicalPlaceId:e.claim.identity,evidenceRef:e.evidenceId,resolutionKind:'grounded_alternative'}))};
     });
     const accessBundle = { evidence: s.evidence.filter(row => usableEvidence(row, now(), { authoritative: true })) };
@@ -581,7 +620,27 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       evidenceRef: p.evidenceRef, name: p.requestedName,
       ...resolveOperationalAccess([factsForStop({ name: p.requestedName, evidenceRef: p.evidenceRef }, accessIndex)], transferDates(context.snapshot?.planningState?.dates)),
     }));
+    const travelTimes = allLegs.map((leg, index) => {
+      const base = { from: leg.from, to: leg.to, mode: legMode || null };
+      if (index >= maxRouteLegs) return { ...base, status: 'not_measured', reason: 'leg_limit_reached' };
+      if (!legMode) return { ...base, status: 'unresolved', reason: 'no_usable_travel_mode' };
+      const a = placeRow(s, leg.from), b = placeRow(s, leg.to);
+      if (!a || !b) return { ...base, status: 'unresolved', reason: 'place_unresolved' };
+      if (!validLocation(a.claim?.normalizedValue?.location) || !validLocation(b.claim?.normalizedValue?.location)) {
+        return { ...base, status: 'unresolved', reason: 'location_unknown' };
+      }
+      const route = measuredRoute(s, a, b, legMode);
+      const seconds = route?.claim?.normalizedValue?.durationSeconds;
+      if (!Number.isFinite(seconds) || seconds < 0) return { ...base, status: 'unresolved', reason: 'route_unavailable' };
+      const meters = route.claim.normalizedValue.distanceMeters;
+      return { ...base, status: 'measured', minutes: Math.round(seconds / 60),
+        ...(Number.isFinite(meters) ? { miles: Math.round((meters / 1609.344) * 10) / 10 } : {}),
+        evidenceId: route.evidenceId, provider: route.source?.provider || null, observedAt: route.observation?.observedAt || null };
+    });
+    const routeLegs = { requested: allLegs.length, measured: travelTimes.filter(t => t.status === 'measured').length,
+      unresolved: travelTimes.filter(t => t.status === 'unresolved').length, notMeasured: travelTimes.filter(t => t.status === 'not_measured').length };
     let modelContext = { facts, namedPlaceResolutions, operationalAccess,
+      ...(allLegs.length ? { travelTimes, travelTimesNote: 'Measured only for the listed legs. An unresolved or not_measured leg has unknown time, not zero.' } : {}),
       ...(args.resources?.length ? { resourceLinks: s.resourceLinks } : {}),
       parkWideAccess,
       omittedFactCount: selectionPool.length - facts.length, unresolved: s.unresolved,
@@ -602,7 +661,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       }
     }
     const modelContextBytes = Buffer.byteLength(JSON.stringify(modelContext));
-    return { namedPlaceResolutions, status: s.evidence.length ? 'fulfilled' : 'unresolved', evidence: structuredClone(s.evidence),
+    return { namedPlaceResolutions, routeLegs, travelTimes, status: s.evidence.length ? 'fulfilled' : 'unresolved', evidence: structuredClone(s.evidence),
       namedPlaceDiagnostics: structuredClone(s.namedDiagnostics), unresolved: structuredClone(s.unresolved), providerOutcomes: structuredClone(s.attempts),
       providerAttemptCount: s.attempts.reduce((n, a) => n + (a.providerAttemptCount || 0), 0), durationMs: Date.now() - started,
       // Numeric accounting stays outside model context and guard authority.
@@ -618,14 +677,16 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       modelContext };
 
   }
-  return { definitions: [READ_TOOL], async execute(name, args, context) {
+  return { definitions: [toolDefinition], async execute(name, args, context) {
     const s = sessionFor(context.requestId);
     const invalid = name !== 'read_travel' ? 'unsupported_tool'
       : typeof args?.destination !== 'string' || !args.destination.trim() || args.destination.length > 2000 ? 'invalid_destination'
       : typeof args?.question !== 'string' || !args.question.trim() || args.question.length > 2000 ? 'invalid_question'
       : args.topics != null && (!Array.isArray(args.topics) || args.topics.some(t => typeof t !== 'string') || args.topics.length > 8) ? 'invalid_topics'
       : args.resources != null && (!Array.isArray(args.resources) || args.resources.length > 3 || args.resources.some(r => !validResourceRequest(r) || Object.keys(r).some(key => !['name', 'destination', 'kind'].includes(key)))) ? 'invalid_resources'
-      : args.places != null && (!Array.isArray(args.places) || args.places.some(p => typeof p !== 'string' || p.length > 2000)) ? 'invalid_places' : null;
+      : args.places != null && (!Array.isArray(args.places) || args.places.some(p => typeof p !== 'string' || p.length > 2000)) ? 'invalid_places'
+      : args.legs != null && (!Array.isArray(args.legs) || args.legs.length > 24 || args.legs.some(l => !l || typeof l !== 'object'
+        || typeof l.from !== 'string' || typeof l.to !== 'string' || l.from.length > 2000 || l.to.length > 2000)) ? 'invalid_legs' : null;
     if (invalid) return {status:'unsupported',evidence:[],unresolved:[{reasonCode:invalid,reason:`Travel request rejected: ${invalid}.`}],providerOutcomes:[]};
     return research(args, context, s);
   }, async finalizeProposal(proposal, context) {
