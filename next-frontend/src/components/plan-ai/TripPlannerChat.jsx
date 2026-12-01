@@ -23,6 +23,7 @@ import api from '../../services/api';
 import feedbackService from '../../services/feedbackService';
 import {
   logAIFeedback,
+  logTrailieSuggestionSelected,
   logTripShareCreated,
   logTrailieFirstMessage,
   logTrailieMessageSubmitted,
@@ -54,6 +55,8 @@ import { tripSurfacePath } from '@/lib/tripSurfacePath';
 import { formatIntentGuideContextForPrompt } from '@/lib/intentPlanAi';
 import { buildGuestLimitIntro } from '@/lib/guestLimitMessage';
 import { TRAILIE_DEMO_PROMPTS, TRAILIE_PERSONALIZED_PROMPTS } from '@/lib/trailieDemoPrompts';
+import { getParkStarterPrompts } from '@/lib/parkStarterPrompts';
+import { usePark } from '@/hooks/useParks';
 import {
   installTrailieDemoObserver,
   recordTrailieDemoSubmission,
@@ -209,6 +212,7 @@ const TripPlannerChat = ({
   intentContext = null,
   entryMode = 'general',
   entryContext = null,
+  entryPark = null,
   fromCompare = false,
   refreshTrips = null,
   onOpenQuickFill = null,
@@ -485,6 +489,29 @@ const TripPlannerChat = ({
 
   const showComposerToolbar =
     !isWelcomeState && messages.some((m) => m.role === 'user' && !m.hiddenFromUi);
+
+  // Park-aware welcome chips: only for a fresh conversation that entered from a
+  // validated park (entryPark is the canonical record, never the URL name).
+  // Built from the park's own NPS record — no model call, no per-park lists.
+  const parkChipsEligible = Boolean(
+    entryPark?.parkCode
+    && !isPersonalized
+    && !isNewChat
+    && !existingTripId
+    && !fromChatHistory
+    && sessionEntryMode === PLAN_AI_ENTRY.PARK
+  );
+  const parkDetailsQuery = usePark(parkChipsEligible ? entryPark.parkCode : null);
+  const parkStarterPrompts = useMemo(() => {
+    if (!parkChipsEligible) return null;
+    // Wait for the park record (or its failure) so the chips don't swap under the cursor.
+    if (parkDetailsQuery.isLoading) return [];
+    const prompts = getParkStarterPrompts(entryPark, parkDetailsQuery.data || null);
+    return prompts.length === 4 ? prompts : null;
+  }, [parkChipsEligible, entryPark, parkDetailsQuery.isLoading, parkDetailsQuery.data]);
+  const welcomePrompts = isPersonalized
+    ? TRAILIE_PERSONALIZED_PROMPTS
+    : (parkStarterPrompts || TRAILIE_DEMO_PROMPTS);
 
 
   const hasUserMessages = messages.some((m) => m.role === 'user' && !m.hiddenFromUi);
@@ -3967,8 +3994,11 @@ ${[
                   )}
                   <SuggestedPrompts
                     hideTitle={Boolean(onOpenQuickFill || isPersonalized)}
-                    prompts={isPersonalized ? TRAILIE_PERSONALIZED_PROMPTS : TRAILIE_DEMO_PROMPTS}
-                    onSelect={(text) => setComposerDraft({ text })}
+                    prompts={welcomePrompts}
+                    onSelect={(text) => {
+                      setComposerDraft({ text });
+                      logTrailieSuggestionSelected(isPersonalized ? 'personalized' : (parkStarterPrompts?.length ? 'park' : 'general'));
+                    }}
                     title={isPersonalized ? 'Suggestions for you' : 'Try asking...'}
                     subtitle={null}
                   />

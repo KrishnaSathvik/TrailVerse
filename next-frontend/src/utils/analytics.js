@@ -321,6 +321,11 @@ export const logAIChat = (message, responseTime = 0, success = true, extra = {})
   });
 };
 
+/** A welcome chip filled the composer (it never sends by itself). `source`: general | park | personalized. */
+export const logTrailieSuggestionSelected = (source = 'general') => {
+  capture('trailie_suggestion_selected', { source, signed_in: isSignedIn() });
+};
+
 /** Fired only after the server confirms the trip was persisted. */
 export const logTripSaved = ({ firstSave = false } = {}) => {
   capture('trip_saved', { first_save: Boolean(firstSave), signed_in: isSignedIn() });

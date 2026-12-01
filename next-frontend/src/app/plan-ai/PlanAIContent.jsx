@@ -56,6 +56,7 @@ const PlanAIContent = ({ tripId }) => {
     guestChatSessionKey,
     guestResumingChat,
     entryContext,
+    canonicalEntryPark,
     newChatKey
   } = usePlanAI(tripId);
   const [quickFillOpen, setQuickFillOpen] = useState(false);
@@ -187,6 +188,7 @@ const PlanAIContent = ({ tripId }) => {
           intentContext={intentContext}
           entryMode={effectiveEntryMode}
           entryContext={entryContext}
+          entryPark={canonicalEntryPark}
           fromCompare={fromCompare}
           fromChatHistory={fromChatHistory}
           refreshTrips={refetchUserTrips}

@@ -1,5 +1,6 @@
 'use client';
 import { resolveTripEntryIntent, TRIP_ENTRY } from '@/lib/tripEntryIntent';
+import { resolveCanonicalPark } from '@/lib/parkStarterPrompts';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { resolvePlanAiEntryMode, PLAN_AI_ENTRY, isFromComparePage } from '@/lib/planAiHeaderMeta';
@@ -123,14 +124,35 @@ export default function usePlanAI(tripId) {
 
   const fromCompare = isFromComparePage(searchParams);
 
+  // Park entry is trusted only after the `park` code matches the canonical
+  // park list. The URL `name` is display input, never park identity.
+  const entryParkCode = searchParams.get('park');
+  const canonicalEntryPark = useMemo(
+    () => resolveCanonicalPark(entryParkCode, allParks),
+    [entryParkCode, allParks]
+  );
+  const parkEntryRejected = Boolean(entryParkCode && Array.isArray(allParks) && !canonicalEntryPark);
+  const entrySearchParams = useMemo(() => {
+    if (!entryParkCode || !Array.isArray(allParks)) return searchParams;
+    const next = new URLSearchParams(searchParams.toString());
+    if (canonicalEntryPark) {
+      next.set('park', canonicalEntryPark.parkCode);
+      next.set('name', canonicalEntryPark.fullName);
+    } else {
+      next.delete('park');
+      next.delete('name');
+    }
+    return next;
+  }, [searchParams, entryParkCode, allParks, canonicalEntryPark]);
+
   const entryMode = useMemo(
     () =>
       resolvePlanAiEntryMode({
-        searchParams,
+        searchParams: entrySearchParams,
         tripId,
         fromChatHistory,
       }),
-    [searchParams, tripId, fromChatHistory]
+    [entrySearchParams, tripId, fromChatHistory]
   );
 
   const startsNewTrip = resolveTripEntryIntent(searchParams, tripId) === TRIP_ENTRY.NEW;
@@ -154,14 +176,14 @@ export default function usePlanAI(tripId) {
       ? 'guest_resume'
       : null;
     return buildPlanAiEntryContext({
-      searchParams,
+      searchParams: entrySearchParams,
       tripId,
       coordinates,
       formData: chatFormData || null,
       intentContext,
       source,
     });
-  }, [searchParams, tripId, chatFormData, formData?.coordinates, intentContext, guestResumingChat, entryMode]);
+  }, [entrySearchParams, tripId, chatFormData, formData?.coordinates, intentContext, guestResumingChat, entryMode]);
 
   const resumeGuestChatContext = useCallback(() => {
     setSuggestText('');
@@ -281,8 +303,15 @@ export default function usePlanAI(tripId) {
       }
     }
 
-    if (parkCode && parkName) {
-      const selectedPark = allParks?.find(p => p.parkCode === parkCode);
+    // Once the canonical park list is available, an unknown code is not a
+    // park entry: fall through to the general /plan-ai welcome instead of
+    // trusting the URL's display name. While the list is still loading the
+    // entry proceeds as before and is corrected when this effect re-runs.
+    const canonicalParkForEntry = canonicalEntryPark;
+    const unknownParkEntry = Boolean(parkName && parkEntryRejected);
+
+    if (parkCode && parkName && !unknownParkEntry) {
+      const selectedPark = canonicalParkForEntry;
       const coordinates = selectedPark
         ? {
             lat: parseFloat(selectedPark.latitude),
@@ -293,19 +322,30 @@ export default function usePlanAI(tripId) {
       clearTempChatState();
       setSuggestText('');
       setIntentContext(null);
-      setSelectedParkName(parkName);
+      // Display the canonical name, not the URL's `name` param, once validated.
+      setSelectedParkName(selectedPark?.fullName || parkName);
 
-      setFormData(prev => touchFormField(prev, { parkCode, coordinates }));
+      const resolvedParkCode = selectedPark?.parkCode || parkCode;
+      setFormData(prev => touchFormField(prev, { parkCode: resolvedParkCode, coordinates }));
 
       // Arriving via a park page IS a destination choice — parkCode and
       // coordinates are traveler-owned; everything else stays a default.
-      setChatFormData(touchFormField(emptyChatFormData(), { parkCode, coordinates }));
+      setChatFormData(touchFormField(emptyChatFormData(), { parkCode: resolvedParkCode, coordinates }));
       setShowChat(true);
       setStep(4);
       setIsRestoringState(false);
     } else if (showChatDirectly && tripId) {
       // If chat=true parameter is present and we have a tripId, load trip data from backend and show chat directly
       loadTripFromBackend(tripId);
+    } else if (unknownParkEntry) {
+      clearTempChatState();
+      setSuggestText('');
+      setIntentContext(null);
+      setSelectedParkName('');
+      setChatFormData(emptyChatFormData());
+      setShowChat(true);
+      setStep(4);
+      setIsRestoringState(false);
     } else if (!tripId) {
       // Generic /plan-ai — do not resurrect park-only browse from earlier "Plan with Trailie" clicks
       setSuggestText('');
@@ -331,7 +371,7 @@ export default function usePlanAI(tripId) {
       setStep(4);
       setIsRestoringState(false);
     }
-  }, [searchParams, allParks, tripId, showToast, router, loadTripFromBackend, isAuthenticated, resumeGuestChatContext]);
+  }, [searchParams, allParks, canonicalEntryPark, parkEntryRejected, tripId, showToast, router, loadTripFromBackend, isAuthenticated, resumeGuestChatContext]);
 
   // Guest resume: restore park context only when the anonymous session has real messages
   useEffect(() => {
@@ -700,7 +740,7 @@ export default function usePlanAI(tripId) {
     isReturningUser, tripHistory, archivedTrips, uniqueParksCount,
     deletingTripId, restoringTripId, activeTab,
     formData, isPersonalized, isNewChat, isPublicAccess, suggestText, intentContext, fromChatHistory, askText, entryMode,
-    effectiveEntryMode, fromCompare, guestChatSessionKey, guestResumingChat, entryContext,
+    effectiveEntryMode, fromCompare, guestChatSessionKey, guestResumingChat, entryContext, canonicalEntryPark,
     newChatKey: searchParams.get('newchat') || searchParams.get('personalized') || searchParams.get('ask') || '',
     allParks, parksLoading, parksError, user, isAuthenticated,
 

@@ -1,0 +1,210 @@
+'use strict';
+
+/**
+ * Trailie decision-quality evaluation: website (guest chat route) vs MCP
+ * (plan_trip's real request builder → /api/ai/plan-itinerary), same backend.
+ *
+ * DEFAULT IS A DRY RUN: prints the run plan and a cost estimate, dispatches
+ * nothing. A paid run needs BOTH `--live` and `--budget-usd=<n>` (n ≤ 10), and
+ * is metered per model call against that cap (reserve-then-settle).
+ *
+ *   node scripts/trailie-eval/run-trailie-eval.js                # plan + estimate
+ *   node scripts/trailie-eval/run-trailie-eval.js --surfaces=web --only=gen-short-factual
+ *   node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=10 --variant=baseline
+ *
+ * Runs in-process against an in-memory MongoDB, never the configured app DB,
+ * and never in production. Output (outside the repo by default):
+ *   results.jsonl  one row per turn (content, tools, outcome, latency, cost)
+ *   summary.json   per-surface latency/cost/research/itinerary counts
+ *   scoring.md     grading sheet (rubric.js) — graded by people, not the runtime
+ * No user identifiers are recorded; scenarios are synthetic/paraphrased.
+ */
+
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const { SCENARIOS } = require('./scenarios');
+const H = require('./harness');
+
+function parseArgs(argv) {
+  const args = {};
+  for (const raw of argv) {
+    if (!raw.startsWith('--')) continue;
+    const [key, value] = raw.slice(2).split('=');
+    args[key] = value === undefined ? true : value;
+  }
+  return args;
+}
+
+function list(value) {
+  return typeof value === 'string' ? value.split(',').map((v) => v.trim()).filter(Boolean) : null;
+}
+
+function buildMcpRequest(scenario, turnIndex, prompt) {
+  // Turn 1: plan_trip args + the traveler's own words. Later turns: revision_request.
+  const args = turnIndex === 0
+    ? { ...scenario.mcp, message: prompt }
+    : { park_code: scenario.mcp.park_code, revision_request: prompt };
+  const parkLabel = args.park_label || null;
+  delete args.park_label;
+  const result = spawnSync('python3', [path.resolve(__dirname, '../../../mcp-server/scripts/eval_build_plan_trip_request.py')], {
+    input: JSON.stringify({ args, park_label: parkLabel }), encoding: 'utf8', timeout: 20000,
+  });
+  if (result.status !== 0) throw new Error(`mcp_request_build_failed: ${(result.stderr || '').split('\n').filter(Boolean).pop()}`);
+  return JSON.parse(result.stdout);
+}
+
+function meterModelCalls(cap) {
+  const { resolveModelPrice } = require('../../src/config/trailiePricingRegistry');
+  const meter = { reservedOrSpent: 0, calls: 0, cap };
+  const Responses = require('openai/resources/responses/responses').Responses;
+  const create = Responses.prototype.create;
+  Responses.prototype.create = async function metered(body, ...rest) {
+    const price = resolveModelPrice({ provider: 'openai', model: body.model, at: new Date() });
+    if (!price) throw new Error(`unpriced_model:${body.model}`);
+    const reserve = ((Buffer.byteLength(JSON.stringify(body)) + 2048) * price.inputPerMillion * 1.25
+      + (body.max_output_tokens || 10000) * price.outputPerMillion) / 1e6;
+    if (meter.reservedOrSpent + reserve > cap) throw new Error('eval_budget_exhausted');
+    meter.reservedOrSpent += reserve;
+    meter.calls += 1;
+    const settle = (usage) => {
+      if (!usage) return;
+      const cached = usage.input_tokens_details?.cached_tokens || 0;
+      const actual = ((usage.input_tokens - cached) * price.inputPerMillion + cached * (price.cacheReadPerMillion ?? price.inputPerMillion)
+        + usage.output_tokens * price.outputPerMillion) / 1e6;
+      meter.reservedOrSpent -= reserve - actual;
+    };
+    const result = await create.call(this, body, ...rest);
+    if (result?.[Symbol.asyncIterator]) {
+      return (async function* stream() {
+        let usage;
+        try { for await (const event of result) { if (event.response?.usage) usage = event.response.usage; yield event; } } finally { settle(usage); }
+      })();
+    }
+    settle(result.usage);
+    return result;
+  };
+  for (const blocked of [
+    ['@anthropic-ai/sdk/resources/messages', 'Messages'],
+    ['openai/resources/chat/completions', 'Completions'],
+  ]) {
+    require(blocked[0])[blocked[1]].prototype.create = async () => { throw new Error('unexpected_dispatch'); };
+  }
+  return meter;
+}
+
+/** Collect runtime telemetry events (tools, model calls, cost) by responseId. */
+function captureTelemetry() {
+  const byResponse = new Map();
+  const original = console.info;
+  console.info = (...parts) => {
+    if (parts[0] === '[Trailie model_first]' && typeof parts[1] === 'string') {
+      try {
+        const event = JSON.parse(parts[1]);
+        if (event?.responseId && Array.isArray(event.tools)) byResponse.set(event.responseId, event);
+        return;
+      } catch { /* fall through */ }
+    }
+    if (process.env.TRAILIE_EVAL_VERBOSE) original(...parts);
+  };
+  return { byResponse, restore: () => { console.info = original; } };
+}
+
+async function live({ runs, scenarios, cap, outDir }) {
+  process.chdir(path.resolve(__dirname, '../..'));
+  require('dotenv').config();
+  if (process.env.NODE_ENV === 'production') throw new Error('local_only');
+  process.env.NODE_ENV = 'development';
+  process.env.TRAILIE_REVIEW_WORKER_ENABLED = 'false';
+  process.env.TRAILIE_REVIEW_ENQUEUE_ENABLED = 'false';
+  const meter = meterModelCalls(cap);
+  const telemetry = captureTelemetry();
+  const { MongoMemoryReplSet } = require('mongodb-memory-server');
+  const mongoose = require('mongoose');
+  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, ip: '127.0.0.1', name: 'trailie_eval' } });
+  process.env.MONGODB_URI = mongo.getUri();
+  const rows = [];
+  let server;
+  try {
+    await mongoose.connect(mongo.getUri());
+    require('../../src/config/anonymousChatLimits').ANONYMOUS_USER_MESSAGE_LIMIT = 100;
+    const loaded = require('../../src/app');
+    server = loaded.server;
+    const request = require('supertest');
+    const byId = new Map(scenarios.map((s) => [s.id, s]));
+    for (const run of runs) {
+      const scenario = byId.get(run.scenarioId);
+      let anonymousId = crypto.randomUUID();
+      const messages = [];
+      for (const [turnIndex, prompt] of scenario.turns.entries()) {
+        let route; let payload;
+        if (run.surface === 'web') {
+          messages.push({ role: 'user', content: prompt });
+          route = '/api/ai/chat-anonymous';
+          payload = { anonymousId, clientTurnId: crypto.randomUUID(), messages, metadata: {} };
+        } else {
+          const built = buildMcpRequest(scenario, turnIndex, prompt);
+          messages.push({ role: 'user', content: built.message });
+          route = '/api/ai/plan-itinerary';
+          payload = { anonymousId, messages, provider: 'auto',
+            metadata: { skipUserContext: true, source: 'mcp', parkCode: built.parkCode || undefined, formData: built.formData } };
+        }
+        const started = Date.now();
+        const res = await request(loaded.app).post(route).set('User-Agent', 'TrailieEval/1').send(payload).timeout({ deadline: 240000 });
+        const body = res.body?.data || res.body;
+        anonymousId = body?.anonymousId || anonymousId;
+        const row = H.resultRow({
+          scenarioId: run.scenarioId, surface: run.surface, variant: run.variant, turnIndex, prompt,
+          httpStatus: res.status, body, telemetry: telemetry.byResponse.get(body?.responseId), wallMs: Date.now() - started,
+        });
+        rows.push(row);
+        fs.appendFileSync(path.join(outDir, 'results.jsonl'), `${JSON.stringify(row)}\n`);
+        process.stdout.write(`${run.scenarioId} ${run.surface} t${turnIndex + 1}: ${res.status} ${row.responseStatus} ${row.wallMs}ms $${meter.reservedOrSpent.toFixed(3)}\n`);
+        if (body?.content) messages.push({ role: 'assistant', content: body.content });
+      }
+    }
+  } finally {
+    telemetry.restore();
+    server?.close();
+    await mongoose.disconnect();
+    await mongo.stop();
+  }
+  return { rows, meter };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const surfaces = list(args.surfaces) || H.SURFACES;
+  const only = list(args.only);
+  const variant = typeof args.variant === 'string' ? args.variant : 'current';
+  const runs = H.planRuns(SCENARIOS, { surfaces, only, variant });
+  const estimate = H.estimateCost(runs);
+  const skippedMcp = SCENARIOS.filter((s) => !s.mcp && (!only || only.includes(s.id)))
+    .map((s) => ({ id: s.id, reason: s.mcpReason }));
+  console.log(JSON.stringify({ mode: args.live ? 'live' : 'dry_run', variant, surfaces, runs, estimate, skippedMcp }, null, 2));
+  if (!args.live) {
+    console.log('\nDry run only — nothing dispatched. Re-run with --live --budget-usd=<n≤10> after approval.');
+    return;
+  }
+  const cap = H.resolveBudget(args['budget-usd']);
+  const outDir = typeof args.out === 'string' ? args.out : fs.mkdtempSync(path.join(os.tmpdir(), `trailie-eval-${variant}-`));
+  fs.mkdirSync(outDir, { recursive: true });
+  const { rows, meter } = await live({ runs, scenarios: SCENARIOS, cap, outDir });
+  const summary = { ...H.summarize(rows), spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
+  fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
+  fs.writeFileSync(path.join(outDir, 'scoring.md'), H.scoringSheet(rows, SCENARIOS));
+  console.log(JSON.stringify(summary, null, 2));
+  console.log(`\nWrote ${outDir}/results.jsonl, summary.json, scoring.md`);
+}
+
+if (require.main === module) {
+  main().then(() => process.exit(0)).catch((error) => {
+    console.error('EVAL_FAILED', error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { parseArgs, buildMcpRequest };
