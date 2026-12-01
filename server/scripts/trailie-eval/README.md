@@ -6,10 +6,11 @@ It scores **decisions, not wording.** Scenarios carry neutral `decisionFocus` qu
 
 | File | Purpose |
 |---|---|
-| `scenarios.js` | 6 Reddit + 10 unfamiliar scenarios (feasible-as-is, genuinely overloaded, short factual, comparison/no itinerary, destination switch, seasonal uncertainty, heat safety, accessibility, multi-park family, permits) |
+| `scenarios.js` | 14 trips dated in **2027** across 8+ parks and seasons, plus 4 re-dated historical regression cases. Covers no-car transit, seasonal roads, family pacing, multi-park routing, seasonal services, access uncertainty, heat safety, preference fit, an overloaded day, a plan that already works, a short factual question, a destination switch, accessibility and a comparison. Each carries a grader-only `travelTimeRelevant` label |
 | `rubric.js` | 7 criteria × 0–2: grounding, feasibility, intent, alternatives, uncertainty, length, verification; plus critical flags |
 | `harness.js` | Pure helpers: run plan, cost estimate, budget gate, telemetry summary, result rows, scoring sheet |
-| `run-trailie-eval.js` | CLI (dry run by default) |
+| `run-trailie-eval.js` | CLI (dry run by default). `--server-root` runs this harness against another checkout's Trailie |
+| `compare-runs.js` | Pairs two runs into a blind X/Y grading sheet, a separate key, and numeric metrics |
 | `../../../mcp-server/scripts/eval_build_plan_trip_request.py` | Builds the exact MCP request with the production `build_plan_trip_message` / `build_plan_trip_form_data` |
 
 ## Rules
@@ -36,9 +37,9 @@ Failure handling:
 
 Outputs: `results.jsonl`, `summary.json` (per surface: latency p50/p95, cost, turns with research or an itinerary, median length) and `scoring.md` (grading sheet).
 
-Current estimate for one full variant: 26 runs / 28 turns ≈ $3.4 typical, $5.0 max.
+Current estimate for one full run: 30 runs / 32 turns, about $3.84 typical and $5.76 maximum. That fits the approved $6 cap, which is enforced per model call.
 - Assumes ~15k input + ~3k output tokens per model call, 2–3 calls per turn.
-- A baseline-vs-after comparison is two variants, so each needs its own approval within the cap.
+- A before/after comparison is two runs, and each needs its own approval.
 
 ## Requires
 
@@ -53,3 +54,23 @@ These are recorded, not worked around:
 - Non-itinerary questions (advice, availability, single facts, comparisons) go through the MCP host model plus REST tools, not the shared planner.
 - `plan_trip` caps trips at 14 days.
 - Fixed: `build_plan_trip_message` used to write "for 1 adult" whenever `adults` was missing (the field defaulted to 1). It also produced fragments like "…Olympic National Park. in November." Unknown party size and trip length now stay unstated.
+
+## Before/after comparison (same questions, same rubric, same providers)
+
+Always run **this** harness (branch head) so both runs use identical scenarios, rubric and `.env`. Point it at the code under test with `--server-root`.
+
+```bash
+REPO=$(git rev-parse --show-toplevel)
+git worktree add "$REPO/../trailverse-baseline" cd19435
+(cd "$REPO/../trailverse-baseline/server" && npm ci)
+cd "$REPO/server" && npm ci
+node scripts/trailie-eval/run-trailie-eval.js --server-root="$REPO/../trailverse-baseline/server"          # dry run
+node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline \
+  --server-root="$REPO/../trailverse-baseline/server" --out="$REPO/../trailie-eval-baseline"            # approved
+# only after separate approval:
+node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=after-legs --out="$REPO/../trailie-eval-after-legs"
+node scripts/trailie-eval/compare-runs.js "$REPO/../trailie-eval-baseline" "$REPO/../trailie-eval-after-legs" "$REPO/../trailie-eval-compare"
+```
+
+- `summary.json` records the Trailie commit under test and the harness commit separately.
+- Grade `blind-sheet.md` before opening `blind-key.json`.

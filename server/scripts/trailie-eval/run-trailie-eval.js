@@ -11,6 +11,8 @@
  *   node scripts/trailie-eval/run-trailie-eval.js                # plan + estimate
  *   node scripts/trailie-eval/run-trailie-eval.js --surfaces=web --only=gen-short-factual
  *   node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=10 --variant=baseline
+ *   ... --server-root=/path/to/other/checkout/server  (run THIS harness — same scenarios,
+ *       rubric and provider .env — against another commit's Trailie, e.g. the baseline)
  *   ... --mongo-uri=mongodb://127.0.0.1:27017/  (use an existing DISPOSABLE local mongod
  *       instead of downloading one; loopback only, a fresh random database is used)
  *
@@ -32,6 +34,14 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
+const { createRequire } = require('module');
+
+const HARNESS_SERVER = path.resolve(__dirname, '../..');
+
+/** Require modules from the Trailie checkout under test (default: this one). */
+function requireFrom(serverRoot) {
+  return createRequire(path.join(serverRoot, 'package.json'));
+}
 
 const { SCENARIOS } = require('./scenarios');
 const H = require('./harness');
@@ -64,10 +74,11 @@ function buildMcpRequest(scenario, turnIndex, prompt) {
   return JSON.parse(result.stdout);
 }
 
-function meterModelCalls(cap) {
+function meterModelCalls(cap, appRequire = require) {
+  // Prices always come from the harness checkout, so both runs are metered identically.
   const { resolveModelPrice } = require('../../src/config/trailiePricingRegistry');
   const meter = { reservedOrSpent: 0, calls: 0, cap };
-  const Responses = require('openai/resources/responses/responses').Responses;
+  const Responses = appRequire('openai/resources/responses/responses').Responses;
   const create = Responses.prototype.create;
   Responses.prototype.create = async function metered(body, ...rest) {
     const price = resolveModelPrice({ provider: 'openai', model: body.model, at: new Date() });
@@ -105,7 +116,7 @@ function meterModelCalls(cap) {
     ['@anthropic-ai/sdk/resources/messages', 'Messages'],
     ['openai/resources/chat/completions', 'Completions'],
   ]) {
-    require(blocked[0])[blocked[1]].prototype.create = async () => { throw new Error('unexpected_dispatch'); };
+    appRequire(blocked[0])[blocked[1]].prototype.create = async () => { throw new Error('unexpected_dispatch'); };
   }
   return meter;
 }
@@ -172,20 +183,22 @@ async function executeRuns({ runs, scenarios, send, onRow = () => {} }) {
   return { rows, complete: true, stoppedReason: null };
 }
 
-async function live({ runs, scenarios, cap, outDir, mongoUri }) {
-  process.chdir(path.resolve(__dirname, '../..'));
-  require('dotenv').config();
+async function live({ runs, scenarios, cap, outDir, mongoUri, serverRoot = HARNESS_SERVER }) {
+  const appRequire = requireFrom(serverRoot);
+  // One provider configuration for every run: the harness checkout's .env.
+  require('dotenv').config({ path: path.join(HARNESS_SERVER, '.env') });
+  process.chdir(serverRoot);
   if (process.env.NODE_ENV === 'production') throw new Error('local_only');
   process.env.NODE_ENV = 'development';
   process.env.TRAILIE_REVIEW_WORKER_ENABLED = 'false';
   process.env.TRAILIE_REVIEW_ENQUEUE_ENABLED = 'false';
-  const meter = meterModelCalls(cap);
+  const meter = meterModelCalls(cap, appRequire);
   const telemetry = captureTelemetry();
-  const mongoose = require('mongoose');
+  const mongoose = appRequire('mongoose');
   let mongo = null;
   let uri = mongoUri;
   if (!uri) {
-    const { MongoMemoryReplSet } = require('mongodb-memory-server');
+    const { MongoMemoryReplSet } = appRequire('mongodb-memory-server');
     mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, ip: '127.0.0.1', name: 'trailie_eval' } });
     uri = mongo.getUri();
   }
@@ -194,10 +207,10 @@ async function live({ runs, scenarios, cap, outDir, mongoUri }) {
   let result;
   try {
     await mongoose.connect(uri);
-    require('../../src/config/anonymousChatLimits').ANONYMOUS_USER_MESSAGE_LIMIT = 100;
-    const loaded = require('../../src/app');
+    appRequire('./src/config/anonymousChatLimits').ANONYMOUS_USER_MESSAGE_LIMIT = 100;
+    const loaded = appRequire('./src/app');
     server = loaded.server;
-    const request = require('supertest');
+    const request = appRequire('supertest');
     const send = async ({ run, scenario, turnIndex, prompt, state }) => {
       let route;
       let payload;
@@ -252,10 +265,14 @@ async function main() {
   const outDir = typeof args.out === 'string' ? args.out : fs.mkdtempSync(path.join(os.tmpdir(), `trailie-eval-${variant}-`));
   fs.mkdirSync(outDir, { recursive: true });
   const mongoUri = resolveMongoUri(typeof args['mongo-uri'] === 'string' ? args['mongo-uri'] : null);
-  const { rows, meter, complete, stoppedReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri });
-  const commit = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim() || null;
-  const dirty = Boolean(spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).stdout.trim());
-  const summary = { ...H.summarize(rows), codeVersion: { commit, dirty }, complete, stoppedReason, plannedRuns: runs.length,
+  const serverRoot = typeof args['server-root'] === 'string' ? path.resolve(args['server-root']) : HARNESS_SERVER;
+  const gitAt = (cwd, gitArgs) => spawnSync('git', gitArgs, { cwd, encoding: 'utf8' }).stdout.trim() || null;
+  const { rows, meter, complete, stoppedReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri, serverRoot });
+  // The Trailie code under test and the harness/scenarios used, recorded separately.
+  const commit = gitAt(serverRoot, ['rev-parse', 'HEAD']);
+  const dirty = Boolean(gitAt(serverRoot, ['status', '--porcelain']));
+  const harnessCommit = gitAt(HARNESS_SERVER, ['rev-parse', 'HEAD']);
+  const summary = { ...H.summarize(rows, SCENARIOS), codeVersion: { commit, dirty, harnessCommit, serverRoot }, complete, stoppedReason, plannedRuns: runs.length,
     spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
   fs.writeFileSync(path.join(outDir, 'scoring.md'), H.scoringSheet(rows, SCENARIOS));
@@ -270,4 +287,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, buildMcpRequest, meterModelCalls, captureTelemetry, executeRuns, resolveMongoUri };
+module.exports = { parseArgs, buildMcpRequest, meterModelCalls, captureTelemetry, executeRuns, resolveMongoUri, requireFrom };

@@ -94,6 +94,11 @@ function resultRow({ scenarioId, surface, variant, turnIndex, prompt, httpStatus
     responseStatus: body?.trailieV2?.status || body?.status || null,
     hasItinerary: Boolean(body?.hasItinerary || body?.itineraryData || body?.itinerary),
     itineraryDays: Array.isArray(body?.itinerary?.days) ? body.itinerary.days.length : (Array.isArray(body?.canonicalPlan?.days) ? body.canonicalPlan.days.length : null),
+    // Shape only (no place names): how full each day is, for before/after comparison.
+    stopsPerDay: Array.isArray(body?.itinerary?.days) ? body.itinerary.days.map((d) => (Array.isArray(d?.stops) ? d.stops.length : 0)) : null,
+    verifiedTransfers: Array.isArray(body?.itinerary?.days)
+      ? body.itinerary.days.reduce((n, d) => n + (Array.isArray(d?.travelEdges) ? d.travelEdges.filter((e) => e?.status === 'verified').length : 0), 0)
+      : null,
     contentChars: typeof body?.content === 'string' ? body.content.length : 0,
     content: typeof body?.content === 'string' ? body.content : null,
     telemetry: summarizeTelemetry(telemetry),
@@ -106,7 +111,19 @@ function percentile(values, p) {
   return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
 }
 
-function summarize(rows) {
+const legsRequested = (row) => (row.telemetry?.tools || []).some((t) => (t.routeLegs?.requested || 0) > 0);
+
+/** Leg-request rate split by the grader label `travelTimeRelevant` (first turns only). */
+function legsByRelevance(rows, scenarios) {
+  const label = new Map((scenarios || []).map((s) => [s.id, s.travelTimeRelevant]));
+  const bucket = (value) => {
+    const mine = rows.filter((r) => r.turnIndex === 0 && label.get(r.scenarioId) === value);
+    return { turns: mine.length, withLegs: mine.filter(legsRequested).length };
+  };
+  return { relevant: bucket(true), notRelevant: bucket(false) };
+}
+
+function summarize(rows, scenarios = null) {
   const bySurface = {};
   for (const surface of new Set(rows.map((r) => r.surface))) {
     const mine = rows.filter((r) => r.surface === surface);
@@ -124,7 +141,12 @@ function summarize(rows) {
       medianContentChars: percentile(mine.map((r) => r.contentChars), 50),
     };
   }
-  return { totalTurns: rows.length, bySurface };
+  const out = { totalTurns: rows.length, bySurface };
+  if (scenarios) {
+    out.legsByRelevance = {};
+    for (const surface of Object.keys(bySurface)) out.legsByRelevance[surface] = legsByRelevance(rows.filter((r) => r.surface === surface), scenarios);
+  }
+  return out;
 }
 
 /** Markdown sheet for blind-ish grading: scenario focus + response + empty rubric. */
@@ -152,5 +174,5 @@ function scoringSheet(rows, scenarios) {
 
 module.exports = {
   SURFACES, EST, HARD_BUDGET_CAP_USD,
-  perCallUsd, planRuns, estimateCost, resolveBudget, summarizeTelemetry, resultRow, summarize, scoringSheet,
+  perCallUsd, planRuns, estimateCost, resolveBudget, summarizeTelemetry, resultRow, summarize, scoringSheet, legsByRelevance,
 };

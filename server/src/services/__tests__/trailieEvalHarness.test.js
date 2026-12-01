@@ -24,10 +24,38 @@ function walk(dir, out = []) {
 }
 
 describe('scenarios', () => {
-  test('six Reddit cases and ten unfamiliar ones, unique ids', () => {
-    expect(SCENARIOS.filter((s) => s.source === 'reddit')).toHaveLength(6);
-    expect(SCENARIOS.filter((s) => s.source === 'generalization')).toHaveLength(10);
-    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(16);
+  test('future 2027 trips are the focus; historical cases are a small re-dated regression set', () => {
+    const future = SCENARIOS.filter((s) => s.source === 'future');
+    const regression = SCENARIOS.filter((s) => s.source === 'regression');
+    expect(future.length).toBeGreaterThanOrEqual(12);
+    expect(regression.length).toBeLessThanOrEqual(4);
+    expect(future.length + regression.length).toBe(SCENARIOS.length);
+    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(SCENARIOS.length);
+  });
+
+  test('every trip is dated in 2027 or later — no past dates as of Dec 2026', () => {
+    for (const s of SCENARIOS) {
+      const text = s.turns.join(' ');
+      const years = [...text.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+      expect(years.length).toBeGreaterThan(0);
+      for (const year of years) expect(year).toBeGreaterThanOrEqual(2027);
+      for (const date of [s.mcp?.start_date, s.mcp?.travel_month].filter(Boolean)) expect(date >= '2027').toBe(true);
+    }
+  });
+
+  test('covers several parks, seasons and travel modes', () => {
+    const parks = new Set(SCENARIOS.map((s) => s.id.split('-')[0]).filter((p) => p !== 'reg'));
+    expect(parks.size).toBeGreaterThanOrEqual(7);
+    const months = new Set(SCENARIOS.flatMap((s) => [...s.turns.join(' ').matchAll(/\b(January|March|April|May|June|July|August|September|October|November)\b/g)].map((m) => m[1])));
+    expect(months.size).toBeGreaterThanOrEqual(8);
+    expect(SCENARIOS.some((s) => /no car|without a car/i.test(s.turns.join(' ')))).toBe(true);
+    expect(SCENARIOS.some((s) => /wheelchair/i.test(s.turns.join(' ')))).toBe(true);
+  });
+
+  test('travel-time relevance is a grader label on every scenario, with both values present', () => {
+    for (const s of SCENARIOS) expect(typeof s.travelTimeRelevant).toBe('boolean');
+    expect(SCENARIOS.filter((s) => s.travelTimeRelevant).length).toBeGreaterThan(3);
+    expect(SCENARIOS.filter((s) => !s.travelTimeRelevant).length).toBeGreaterThan(3);
   });
 
   test('every scenario has traveler turns and decision-focus questions, never an expected answer', () => {
@@ -53,7 +81,7 @@ describe('scenarios', () => {
 
   test('covers the required decision shapes', () => {
     const kinds = new Set(SCENARIOS.map((s) => s.kind));
-    for (const kind of ['day_feasibility', 'short_factual', 'comparison', 'multi_turn_switch', 'seasonal_uncertainty', 'availability_uncertainty']) {
+    for (const kind of ['day_feasibility', 'short_factual', 'comparison', 'multi_turn_switch', 'seasonal_uncertainty', 'availability_uncertainty', 'multi_destination', 'safety', 'accessibility']) {
       expect(kinds.has(kind)).toBe(true);
     }
     expect(SCENARIOS.some((s) => s.turns.length > 1)).toBe(true);
@@ -84,10 +112,10 @@ describe('runtime isolation', () => {
 describe('planning and cost', () => {
   test('MCP runs exist only for overlapping scenarios', () => {
     const runs = H.planRuns(SCENARIOS);
-    expect(runs.filter((r) => r.surface === 'web')).toHaveLength(16);
+    expect(runs.filter((r) => r.surface === 'web')).toHaveLength(SCENARIOS.length);
     expect(runs.filter((r) => r.surface === 'mcp')).toHaveLength(SCENARIOS.filter((s) => s.mcp).length);
-    expect(H.planRuns(SCENARIOS, { surfaces: ['web'], only: ['gen-short-factual'] })).toEqual([
-      { scenarioId: 'gen-short-factual', surface: 'web', variant: 'current', turns: 1 },
+    expect(H.planRuns(SCENARIOS, { surfaces: ['web'], only: ['glac-2027-07-short-factual'] })).toEqual([
+      { scenarioId: 'glac-2027-07-short-factual', surface: 'web', variant: 'current', turns: 1 },
     ]);
   });
 
@@ -145,12 +173,12 @@ describe('MCP request bridge', () => {
 
   maybe('uses the production plan_trip builders (turn 1 args + words, later turns as revisions)', () => {
     const { buildMcpRequest } = require('../../../scripts/trailie-eval/run-trailie-eval');
-    const switchCase = SCENARIOS.find((s) => s.id === 'gen-destination-switch');
+    const switchCase = SCENARIOS.find((s) => s.id === 'zion-to-bryce-2027-04-switch');
     const first = buildMcpRequest(switchCase, 0, switchCase.turns[0]);
     expect(first.parkCode).toBe('zion');
     expect(first.message).toContain('Zion National Park');
     expect(first.message).toContain(switchCase.turns[0]);
-    expect(first.formData).toMatchObject({ days: 3, travelMonth: 'April', adults: 2 });
+    expect(first.formData).toMatchObject({ days: 3, startDate: '2027-04-19', adults: 2 });
     const second = buildMcpRequest(switchCase, 1, switchCase.turns[1]);
     expect(second.message).toBe(switchCase.turns[1]);
   });
@@ -222,5 +250,40 @@ describe('runner mechanics (no spend, no backend)', () => {
     expect(runner.resolveMongoUri('mongodb://127.0.0.1:27017/app')).toMatch(/^mongodb:\/\/127\.0\.0\.1:27017\/trailie_eval_[0-9a-f]{12}$/);
     expect(() => runner.resolveMongoUri('mongodb+srv://cluster.example.net/prod')).toThrow('mongo_uri_not_local');
     expect(() => runner.resolveMongoUri('mongodb://db.internal:27017/')).toThrow('mongo_uri_not_local');
+  });
+});
+
+describe('before/after comparison', () => {
+  const runner = require('../../../scripts/trailie-eval/run-trailie-eval');
+  const { compare } = require('../../../scripts/trailie-eval/compare-runs');
+
+  test('the harness can load Trailie from another checkout (same scenarios, rubric and .env)', () => {
+    const req = runner.requireFrom(SERVER_ROOT);
+    expect(typeof req.resolve('./src/app')).toBe('string');
+    expect(req.resolve('openai/resources/responses/responses')).toBe(require.resolve('openai/resources/responses/responses'));
+  });
+
+  const row = (scenarioId, content, legs) => H.resultRow({ scenarioId, surface: 'web', variant: 'v', turnIndex: 0, prompt: 'p', httpStatus: 200,
+    body: { content, hasItinerary: true, itinerary: { days: [{ stops: [{}, {}], travelEdges: [{ status: 'verified' }, { status: 'unverified' }] }] } },
+    telemetry: { tools: [{ name: 'read_travel', routeLegs: legs }] }, wallMs: 1000 });
+  const run = (dir, rows) => ({ dir, rows, summary: { complete: true, spendUsd: 1, modelCalls: 2, codeVersion: { commit: dir } } });
+
+  test('blind sheet hides which run is which; the key maps it back; metrics stay numeric', () => {
+    const a = run('cd19435', [row('yell-2027-07-family-pacing', 'ANSWER ONE', null), row('grca-2027-08-heat-safety', 'ANSWER THREE', null)]);
+    const b = run('02e68e9', [row('yell-2027-07-family-pacing', 'ANSWER TWO', { requested: 3, measured: 3, unresolved: 0, notMeasured: 0 }), row('grca-2027-08-heat-safety', 'ANSWER FOUR', null)]);
+    let flip = 0;
+    const result = compare(a, b, { random: () => (flip++ % 2) });
+    expect(result.sheet).not.toMatch(/cd19435|02e68e9|baseline|after-legs/i);
+    expect(result.sheet).toContain('ANSWER ONE');
+    expect(result.sheet).toContain('ANSWER TWO');
+    expect(result.blindKey['grca-2027-08-heat-safety|web|0']).toEqual({ X: 'A', Y: 'B' }); // keys are sorted: grca draws first
+    expect(result.blindKey['yell-2027-07-family-pacing|web|0']).toEqual({ X: 'B', Y: 'A' });
+    expect(result.metrics.B.legsByRelevance.web).toEqual({ relevant: { turns: 1, withLegs: 1 }, notRelevant: { turns: 1, withLegs: 0 } });
+    expect(result.metrics.A.perScenario['yell-2027-07-family-pacing|web']).toMatchObject({ stopsPerDay: [2], verifiedTransfers: 1 });
+  });
+
+  test('runs from a different scenario set are refused', () => {
+    const a = run('x', [row('gen-destination-switch', 'old', null)]);
+    expect(() => compare(a, run('y', []))).toThrow('scenario_mismatch');
   });
 });

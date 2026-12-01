@@ -157,43 +157,32 @@ A safe design, if the baseline shows it is needed:
 
 Recommendation: ship §3 first, measure, and only then decide on §4.
 
-## 5. Baseline run (approved: $6 cap, local only)
+## 5. Baseline and comparison runs (baseline approved: $6 cap, local only)
 
 | Item | Value |
 |---|---|
-| Command | `node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline` (`--mongo-uri=` if a local disposable mongod is used) |
-| Code under test | **Commit `cd19435`**: Phase 1/2 work, no `legs` |
-| Coverage | All 16 scenarios on web; 10 overlapping scenarios on MCP (6 documented exclusions) → 26 runs, 28 turns |
-| Expected calls | About 56 model calls typical, 84 maximum; Google routing calls only at finalization of itinerary turns |
-| Estimated cost | About $3.36 typical, $5.04 maximum (15k input + 3k output tokens per call at $2/$10 per 1M) |
-| Proposed cap | $6, enforced per call (reserve-then-settle); the run stops cleanly before exceeding it |
-| Failures | Non-200 turn → recorded, rest of that scenario skipped, others continue. Budget or credit exhaustion → run stops, partial results kept, `summary.json` `complete:false` + reason. No retries |
-| Outputs | `results.jsonl`, `summary.json`, `scoring.md` in a temp dir (outside the repo) |
-| Grading | People, with `rubric.js`; never fed back into the runtime |
+| Scenarios | 14 trips dated in 2027 + 4 re-dated historical regression cases (`server/scripts/trailie-eval/scenarios.js`). The Thanksgiving case is now Nov 24–28, 2027 and is regression only |
+| Harness | Branch head for **both** runs (same scenarios, rubric and `.env`); `--server-root` selects the Trailie code |
+| Before | `cd19435` (no `legs`) through a git worktree |
+| After | `02e68e9` or later branch head (with `legs`). **Needs separate approval** |
+| Coverage | 18 scenarios on web + 12 overlapping on MCP (6 documented exclusions) → 30 runs, 32 turns per run |
+| Expected calls | About 64 model calls typical, 96 maximum, per run |
+| Estimated cost | About $3.84 typical, $5.76 maximum per run (15k input + 3k output tokens per call at $2/$10 per 1M) |
+| Cap | $6 per run, enforced per call; the run stops cleanly before exceeding it |
+| Failures | Non-200 turn → recorded, rest of that scenario skipped. Budget or credit exhaustion → run stops, partial results kept, `complete:false`. No retries |
+| Outputs | `results.jsonl`, `summary.json`, `scoring.md` per run; `compare-runs.js` → `blind-sheet.md`, `blind-key.json`, `metrics.json` |
+| What it measures | Leg-request rate where travel time matters vs where it doesn't (grader label), stops per day, verified transfers, research use, latency, cost, errors; decision quality only from blind grading |
 
-**Environment requirements** (none are met in this cloud container today):
-- `OPENAI_API_KEY` and network to `api.openai.com`.
-- The same research provider keys production uses: NPS, Google Maps, Brave/Tavily/Serper, RIDB, weather. Without them research degrades and the baseline would not represent production.
-- A MongoDB: either `mongodb-memory-server` able to download its binary, or a disposable local `mongod` passed with `--mongo-uri` (loopback only, fresh random database, dropped at the end).
-- `python3` with `pydantic` for the MCP surface.
+Commands: `server/scripts/trailie-eval/README.md` › "Before/after comparison".
 
-The natural place is a developer machine with the server's development `.env`.
+**Environment requirements** (none are met in this cloud container):
+- `OPENAI_API_KEY` and the same research provider keys production uses.
+- Network to those providers.
+- A MongoDB (`mongodb-memory-server` download or `--mongo-uri`).
+- `python3` with `pydantic`.
 
-**How to run it (local development machine):**
+**Status:** not run. No folder on the owner's computer is shared with this session, and no results were simulated.
 
-```bash
-git fetch origin claude/keen-edison-ubmful && git checkout cd19435
-cd server && npm ci
-node scripts/trailie-eval/run-trailie-eval.js                       # dry run: expect 26 runs / 28 turns
-node scripts/trailie-eval/run-trailie-eval.js --live --budget-usd=6 --variant=baseline --out=../trailie-eval-baseline
-```
-
-- Add `--mongo-uri=mongodb://127.0.0.1:27017/` if `mongodb-memory-server` can't download its binary.
-- Keep `trailie-eval-baseline/` (results, summary, scoring sheet) **outside git**. It contains model output.
-- Then check out the branch head and run the same command with `--variant=after-legs --out=../trailie-eval-after-legs` **only once that second run is approved**.
-- Prompts, provider configuration and Context.dev settings must be identical between the two runs.
-
-Status in this session:
-- **Not run.** This cloud container has no OpenAI key or OpenAI network access, no production research keys, and cannot fetch a MongoDB binary.
-- No folder on the owner's computer is shared with the session.
-- No results were simulated.
+### Other validation still open
+- **Database-backed server tests:** `cd server && npm test` on a machine where `mongodb-memory-server` can start (or CI). Compare against `cd19435` only if anything fails.
+- **NPS tag coverage:** `node server/scripts/export-park-tags-snapshot.js /tmp/park-tags.json`, then `cd next-frontend && PARK_TAGS_SNAPSHOT=/tmp/park-tags.json npx vitest run src/lib/__tests__/parkStarterPrompts.live.test.js`. This needs `NPS_API_KEY` and access to `developer.nps.gov`.
