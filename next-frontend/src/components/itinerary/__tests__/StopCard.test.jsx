@@ -21,3 +21,16 @@ describe('StopCard schedule precision', () => {
     expect(screen.getByText(/9:30 AM/)).toBeInTheDocument();
   });
 });
+
+describe('StopCard measured drive time', () => {
+  it('formats a fractional measured drive (seconds / 60) as whole minutes', () => {
+    render(<StopCard {...baseProps} stop={{ id: 's3', name: 'Overlook', type: 'viewpoint', startTime: '', duration: 30, drivingTimeFromPreviousMin: 1523 / 60 }} />);
+    expect(screen.getByText(/25 min drive/)).toBeInTheDocument();
+    expect(screen.queryByText(/25\.38/)).not.toBeInTheDocument();
+  });
+
+  it('formats long drives in hours and minutes', () => {
+    render(<StopCard {...baseProps} stop={{ id: 's4', name: 'Far valley', type: 'viewpoint', startTime: '', duration: 30, drivingTimeFromPreviousMin: 6720 / 60 }} />);
+    expect(screen.getByText(/1 hr 52 min drive/)).toBeInTheDocument();
+  });
+});

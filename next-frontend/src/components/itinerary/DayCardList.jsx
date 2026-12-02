@@ -1,6 +1,6 @@
 'use client';
 
-import { groundedPlaceType } from '@/lib/tripPresentation';
+import { formatTravelMinutes, groundedPlaceType } from '@/lib/tripPresentation';
 import { iconTint, stopTypeColor } from '@/lib/iconSemantics';
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Mountain, Tent, Info, Home, Utensils, Car, Clock, MoreVertical, Plus, ArrowLeft, ExternalLink, Trash2 } from '@components/icons';
@@ -141,7 +141,7 @@ function CompactStopCard({ stop, dayId, allDays, selectedStopId, onStopClick, on
         )}
         {stop.drivingTimeFromPreviousMin > 0 && (
           <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-tertiary)' }}>
-            {stop.drivingTimeFromPreviousMin}min drive
+            {formatTravelMinutes(stop.drivingTimeFromPreviousMin)} drive
           </span>
         )}
 

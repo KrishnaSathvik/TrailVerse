@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { stopTypeColor } from '@/lib/iconSemantics';
+import { formatTravelMinutes } from '@/lib/tripPresentation';
 import { GripVertical, X, Edit2, Check, MapPin, Mountain, Tent, Info, Home, Utensils, Car, Clock } from '@components/icons';
 
 const TYPE_ICONS = {
@@ -127,7 +128,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
               </p>
               {stop.drivingTimeFromPreviousMin > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-tertiary)' }}>
-                  {stop.drivingTimeFromPreviousMin}min drive
+                  {formatTravelMinutes(stop.drivingTimeFromPreviousMin)} drive
                 </span>
               )}
             </div>
