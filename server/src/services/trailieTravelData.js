@@ -45,9 +45,13 @@ const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel f
   } } };
 const DEFAULT_MAX_ROUTE_LEGS = 6;
 const PRE_LEGS_READ_TOOL_DESCRIPTION = 'Get answer-ready travel facts and grounded places. Named places are explicit identity-resolution requests, independent of search documents. Ask once for the traveler problem. The backend resolves sources, coordinates and dependent routes. Returned unresolved facts are unknown, not negative findings. Use existing fact topics only when narrowing the question; omit them for planning context.';
-/** TRAILIE_PLANNING_LEGS=off disables planning-time legs (experimental until re-evaluated). */
+/**
+ * Planning-time legs are opt-in: TRAILIE_PLANNING_LEGS=on enables them. Unset or any
+ * other value gives the model exactly the pre-legs read_travel tool. Off by default
+ * for the initial production rollout, until live behaviour has been verified.
+ */
 function planningLegsLimit(env = process.env) {
-  return String(env.TRAILIE_PLANNING_LEGS || '').trim().toLowerCase() === 'off' ? 0 : DEFAULT_MAX_ROUTE_LEGS;
+  return String(env.TRAILIE_PLANNING_LEGS || '').trim().toLowerCase() === 'on' ? DEFAULT_MAX_ROUTE_LEGS : 0;
 }
 const TOPIC_PROVIDERS = {
   destination_identity: ['nps', 'known_place'], overview: ['nps', 'direct_official_page', 'tavily'],
@@ -470,7 +474,8 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
   }
   async function research(args, context, s) {
     s.request = args;
-    const allLegs = normalizeLegs(args.legs);
+    // Legs disabled: ignore any `legs` argument entirely, exactly as before the capability.
+    const allLegs = maxRouteLegs === 0 ? [] : normalizeLegs(args.legs);
     const measuredLegs = allLegs.slice(0, maxRouteLegs);
     const legMode = transferRouteMode(context.snapshot?.planningState?.transportation || {}, { requestedMode: args.travelMode }).mode;
     const started = Date.now(), phase = scopedSignal(context.signal, Math.max(1, phaseTimeoutMs - s.researchMs));

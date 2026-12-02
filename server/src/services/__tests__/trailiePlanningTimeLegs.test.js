@@ -33,7 +33,8 @@ function backend({ routeFails = false, overrides = {} } = {}) {
     }
     return { status: 'unsupported', reasonCode: 'provider_not_configured', normalizedCandidates: [] };
   }) };
-  const tools = createSimpleTravelTools({ broker, now: () => NOW,
+  // Legs are opt-in in production; these tests exercise the enabled capability.
+  const tools = createSimpleTravelTools({ broker, now: () => NOW, maxRouteLegs: 6,
     destinationResolver: async () => ({ entityId: 'nps:park:exmp', displayName: 'Example Park', latitude: 40, longitude: -110, sourceClass: 'official_owner' }),
     ...overrides });
   return { broker, tools };
@@ -123,9 +124,11 @@ describe('read_travel legs', () => {
     expect(malformed.unresolved[0].reasonCode).toBe('invalid_legs');
   });
 
-  test('TRAILIE_PLANNING_LEGS=off restores the pre-legs tool and measures no legs', async () => {
+  test('legs are opt-in (TRAILIE_PLANNING_LEGS=on); off restores the pre-legs tool and measures no legs', async () => {
     const { planningLegsLimit, PRE_LEGS_READ_TOOL_DESCRIPTION } = require('../trailieTravelData');
-    expect(planningLegsLimit({})).toBe(6);
+    expect(planningLegsLimit({})).toBe(0);
+    expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: 'yes' })).toBe(0);
+    expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: ' ON ' })).toBe(6);
     expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: 'off' })).toBe(0);
     expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: 'on' })).toBe(6);
     const off = backend({ overrides: { maxRouteLegs: 0 } });
@@ -135,7 +138,10 @@ describe('read_travel legs', () => {
     expect(READ_TOOL.input_schema.properties.legs).toBeDefined();
     const result = await research(off, ask({ legs: [{ from: 'First Overlook', to: 'Second Overlook' }] }));
     expect(routeCalls(off)).toHaveLength(0);
-    expect(result.routeLegs).toMatchObject({ measured: 0 });
+    expect(result.routeLegs).toMatchObject({ requested: 0, measured: 0 });
+    // A stray `legs` argument is ignored entirely: nothing about legs reaches the model.
+    expect(result.modelContext).toBeDefined();
+    expect(result.modelContext).not.toHaveProperty('travelTimes');
   });
 
   test('the tool description no longer claims routes are resolved during research', () => {
