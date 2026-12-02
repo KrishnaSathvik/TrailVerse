@@ -284,10 +284,10 @@ a[data-button-component="true"] * {
   transition: background-color 0.2s ease, border-color 0.2s ease !important;
 }
 
-/* Ensure Button component text is always visible and inherits color */
-button[data-button-component="true"], 
-button[data-button-component="true"] *, 
-a[data-button-component="true"], 
+/* Children pick up the variant color set on the button. The button itself
+   keeps its own color — inherit !important here was overriding filled
+   variants (success/danger) so white labels rendered as body text. */
+button[data-button-component="true"] *,
 a[data-button-component="true"] * {
   color: inherit !important;
 }
