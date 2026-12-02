@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getAllParkSlugs } from '@/lib/parkApi';
+import { getApiBaseUrl } from '@/lib/apiBase';
 import { GUIDES } from '@/data/guides';
 import { INTENT_LANDINGS } from '@/data/intentLandings';
 import { COMPARE_LANDINGS } from '@/data/compareLandings';
@@ -8,11 +9,9 @@ import { PUBLIC_ITINERARIES } from '@/data/publicItineraries';
 import { blogSitemapEntries, latestBlogDateModified } from '@/lib/blogDates';
 
 const BASE_URL = 'https://www.nationalparksexplorerusa.com';
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production'
-    ? 'https://trailverse.onrender.com/api'
-    : 'http://localhost:5001/api');
+// Same server-side resolution as every other server fetch (API_URL first; a
+// relative NEXT_PUBLIC_API_URL such as /api only works in the browser).
+const API_URL = getApiBaseUrl();
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static routes. Dynamic hubs (/, /events, /explore, /where-next, /discover/*)
