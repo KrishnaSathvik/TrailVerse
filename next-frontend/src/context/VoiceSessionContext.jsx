@@ -49,7 +49,11 @@ export function VoiceSessionProvider({ children }) {
   const startedParkRef = useRef(null);
   const prevHiddenRef = useRef(false);
   const uiModeRef = useRef(uiMode);
-  uiModeRef.current = uiMode;
+  // Keep the ref in sync after commit (never write refs during render). Declared
+  // before the route effect below, so that effect reads the committed mode.
+  useEffect(() => {
+    uiModeRef.current = uiMode;
+  }, [uiMode]);
 
   const hidden = isVoiceHiddenPath(pathname);
   const parkCode = useMemo(() => {
