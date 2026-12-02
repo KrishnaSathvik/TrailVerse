@@ -29,9 +29,22 @@ describe('getFeeFreeInfo', () => {
     expect(result?.days.some((d) => /Theodore Roosevelt/i.test(d.label))).toBe(true);
   });
 
-  test('fee keyword queries still return upcoming fee-free days', () => {
-    const result = getFeeFreeInfo('Are there any fee-free entrance days this year?');
-    expect(result?.hasOverlap).toBe(true);
-    expect(result?.days.length).toBeGreaterThan(0);
+  describe('general fee questions (controlled clock)', () => {
+    afterEach(() => jest.useRealTimers());
+
+    test('fee keyword queries return the fee-free days still ahead', () => {
+      jest.useFakeTimers({ now: new Date('2026-06-01T12:00:00') });
+      const result = getFeeFreeInfo('Are there any fee-free entrance days this year?');
+      expect(result?.hasOverlap).toBe(true);
+      expect(result?.days.length).toBeGreaterThan(0);
+      expect(result.days.every((d) => d.date >= '2026-06-01')).toBe(true);
+    });
+
+    test('after the last fee-free day of the year, the calendar is returned without claiming one is upcoming', () => {
+      jest.useFakeTimers({ now: new Date('2026-12-31T20:00:00') });
+      const result = getFeeFreeInfo('Are there any fee-free entrance days this year?');
+      expect(result?.hasOverlap).toBe(false);
+      expect(result?.days.length).toBeGreaterThan(0);
+    });
   });
 });
