@@ -17,9 +17,9 @@ November conclusions; see "Current decision" below.
   for overview and discovery topics. `TRAILIE_WEB_SEARCH_PROVIDER` is not set.
   Context.dev search was slower and ranked the park's own page first less
   often than Brave.
-- **Official-page reader:** the direct reader stays the default.
-  `TRAILIE_OFFICIAL_PAGE_READER` is not set. Context.dev remains available as
-  a later, targeted option for PDFs and for failed direct fetches.
+- **Official-page reader:** direct-first for HTML in every configuration.
+  Setting `TRAILIE_OFFICIAL_PAGE_READER=contextdev` adds Context.dev only for
+  PDFs and failed direct fetches (see "Reader strategy as implemented").
 - **No search-provider fallback today.** A web requirement goes to exactly one
   provider (`allowedFallbackProviders = []` in `webEvidencePolicyService.js`).
   A failed or empty search leaves that topic unresolved (unknown), and no
@@ -27,20 +27,25 @@ November conclusions; see "Current decision" below.
   and it applies only when the Context.dev reader is turned on.
 - The integration code stays in place.
 
-## Known limitation: direct reader 8,000-character cut
+## Reader strategy as implemented (commit ef3cd9de, 2026-12-01)
 
-The direct official-page reader (`directOfficialPageEvidenceProvider.js`)
-keeps only the first 8,000 characters of stripped page text. Rules stated
-further down a long page are lost. In the 2026-12-01 audit this hid 2 rules
-on the Zion shuttle page and 5 on the Rocky Mountain timed-entry page; with a
-40,000-character cut the direct reader found them without Context.dev. The
-direct reader also cannot read PDFs.
+- **Direct reader:** keeps up to 40,000 characters of stripped page text (was
+  8,000). Each read records `pageRead: { reader, truncated, textChars,
+  keptChars }`. PDF bytes are refused (`official_page_unreadable_pdf`), never
+  turned into text.
+- **With `TRAILIE_OFFICIAL_PAGE_READER=contextdev`:** HTML is read directly
+  first, with Context.dev as the fallback when the direct read fails. PDFs go
+  to Context.dev first (waiting at most 1.5 s for a slot), with the direct
+  reader as the fallback.
+- **Concurrency:** every Context.dev call in the process shares one FIFO slot
+  pool sized by `CONTEXT_DEV_MAX_CONCURRENCY` (default 1, the plan limit). A
+  waiter fails fast with `context_dev_queue_timeout` and never draws a 429.
+- **Telemetry:** `providerOutcomes[].pageReads` records reader, truncation,
+  `fallbackFrom` and `fallbackReason` for each page. No page text is stored.
+- **Without the flag:** direct reader only, so PDFs remain unreadable.
 
-Planned as a separate change, after the travel-legs evaluation and outside it:
-raise the cut to about 40,000 characters with output and memory safeguards;
-read PDFs through Context.dev; find out why Context.dev found one fewer rule
-on Acadia's vehicle-reservations page; widen the discovery-search benchmark
-before reconsidering Tavily.
+Still open: why Context.dev found one fewer rule on Acadia's
+vehicle-reservations page, and a wider discovery-search benchmark.
 
 ## 1. Official-page reader (`TRAILIE_OFFICIAL_PAGE_READER=contextdev`)
 
@@ -54,8 +59,11 @@ cannot read PDFs.
 The output is the same `{url, title, text, status}` shape, so the broker,
 allowlist, relevance check, deterministic extractors and reviewer are unchanged.
 
+**Superseded routing:** this section describes the original Context.dev-primary
+design. The current routing is direct-first for HTML, as described above.
+
 **How it fails:** any Context.dev error (outage, timeout, no credits, unreadable
-page) falls back to the axios reader for that page. The one exception is the
+page, queue timeout) falls back to the other reader for that page. The one exception is the
 test tripwire, which is never bypassed.
 
 **Audit (30 pages, Nov 19 2026):** the extractors found more facts on 6 pages,
