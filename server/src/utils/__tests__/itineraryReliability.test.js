@@ -80,3 +80,90 @@ test('a park homepage is never labelled as an alerts page', () => {
   expect(normalizeGuidanceLinkLabels(sections, [], sections)[0]).toBe(sections[0]);
   expect(normalizeGuidanceLinkLabels([{ markdown: `[Plan your visit](${home})` }], [])[0].markdown).toBe(`[Plan your visit](${home})`);
 });
+
+describe('unsupported guidance links: sanitize only pointer-only links', () => {
+  const { sanitizeUnsupportedGuidanceLinks } = require('../itineraryReliability');
+  const UNREAD = 'https://www.nps.gov/glac/planyourvisit/trailstatusreports.htm';
+  const READ = 'https://www.nps.gov/glac/planyourvisit/conditions.htm';
+  const evidence = [{ source: { url: READ } }];
+  const run = (markdown, prior = []) => sanitizeUnsupportedGuidanceLinks([{ heading: 'Before you go', markdown }], evidence, prior);
+
+  test.each([
+    [`Check the [trail status reports](${UNREAD}) before you go.`, 'Check the trail status reports before you go.'],
+    [`See [Glacier trail status](${UNREAD}) for updates.`, 'See Glacier trail status for updates.'],
+    [`Before hiking, review the [alerts and closures page](${UNREAD}).`, 'Before hiking, review the alerts and closures page.'],
+    [`Learn more on the [official park site](${UNREAD})`, 'Learn more on the official park site'],
+    [`- Check the [trail status reports](${UNREAD}) the morning of your hike.`, '- Check the trail status reports the morning of your hike.'],
+    [`For the latest conditions, see the [Glacier trail status](${UNREAD}) page.`, 'For the latest conditions, see the Glacier trail status page.'],
+  ])('pointer sentence keeps the guidance, drops the link: %s', (markdown, expected) => {
+    const out = run(markdown);
+    expect(out.sections[0].markdown).toBe(expected);
+    expect(out.removed).toEqual([{ section: 0, host: 'www.nps.gov' }]);
+    expect(validateGuidanceLinks(out.sections, evidence)).toEqual([]);
+  });
+
+  test.each([
+    // The sentence asserts a current operational fact the unread page might be the source for.
+    [`The Highline Trail is closed until July 4; check [trail status](${UNREAD}).`],
+    [`Check [trail status](${UNREAD}): the Highline currently has snow.`],
+    [`Check [timed entry](${UNREAD}) — vehicle reservations are required from May 23.`],
+    [`Logan Pass opens at 7 am; see [status](${UNREAD}).`],
+    [`Check [fees](${UNREAD}); the entrance fee is $35.`],
+    [`According to the [NPS](${UNREAD}), the shuttle runs every 15 minutes; check it.`],
+    [`I checked the [trail status page](${UNREAD}) and the trail is clear.`],
+    // Booking actions depend on the link itself.
+    [`Reserve a site on [Recreation.gov](https://www.recreation.gov/camping/campgrounds/999999).`],
+    [`Check and book [the campground](https://www.recreation.gov/camping/campgrounds/999999).`],
+    // Claims the blacklist approach would miss; the pointer template rejects them.
+    [`The shuttle runs every 15 minutes; check [the schedule](${UNREAD}).`],
+    [`Check [the schedule](${UNREAD}); the shuttle runs often.`],
+    [`Check [trail status](${UNREAD}) — the Highline usually melts out late.`],
+    [`Check [trail status](${UNREAD}) because the Highline is popular.`],
+    [`Rangers recommend you check [trail status](${UNREAD}).`],
+    // No pointer verb: the link is the content.
+    [`Highline Trail: [current status](${UNREAD}).`],
+    // A claim in the label itself.
+    [`Check [Highline closed until July](${UNREAD}).`],
+  ])('claim-bearing or non-pointer sentence keeps the link so the guard still rejects: %s', (markdown) => {
+    const out = run(markdown);
+    expect(out.removed).toEqual([]);
+    expect(out.sections[0].markdown).toBe(markdown);
+    expect(validateGuidanceLinks(out.sections, evidence)).toEqual(['guidance_link_unsupported']);
+  });
+
+  test('a label that is itself a URL is never shown as plain text', () => {
+    const markdown = `Check [nps.gov/glac/trailstatus](${UNREAD}).`;
+    expect(run(markdown).removed).toEqual([]);
+  });
+
+  test('non-http, credentialed, reference-style and autolinks are not sanitized', () => {
+    for (const markdown of ['Check [the page](javascript:alert(1)).', 'Check [the page](https://u:p@example.com/x).',
+      `Check [the page][1].\n\n[1]: ${UNREAD}`, `Check <${UNREAD}> before you go.`]) {
+      const out = run(markdown);
+      expect(out.removed).toEqual([]);
+      expect(validateGuidanceLinks(out.sections, evidence)).toEqual(['guidance_link_unsupported']);
+    }
+  });
+
+  test('supported links are untouched and no URL is ever added or substituted', () => {
+    const markdown = `Check [conditions](${READ}) and [trail status](${UNREAD}).`;
+    const out = run(markdown);
+    expect(out.sections[0].markdown).toBe(`Check [conditions](${READ}) and trail status.`);
+    const urls = out.sections[0].markdown.match(/https?:\/\/[^\s)]+/g);
+    expect(urls).toEqual([READ]);
+  });
+
+  test('only the pointer sentence is sanitized; a claim-bearing sentence in the same section still rejects', () => {
+    const markdown = `Check the [trail reports](${UNREAD}) before you go. Going-to-the-Sun Road is closed until June 20 ([status](${UNREAD})).`;
+    const out = run(markdown);
+    expect(out.removed).toHaveLength(1);
+    expect(validateGuidanceLinks(out.sections, evidence)).toEqual(['guidance_link_unsupported']);
+  });
+
+  test('sections carried unchanged from the prior plan are left alone', () => {
+    const section = { heading: 'Before you go', markdown: `Check the [trail status reports](${UNREAD}).` };
+    const out = sanitizeUnsupportedGuidanceLinks([section], evidence, [section]);
+    expect(out.removed).toEqual([]);
+    expect(out.sections[0]).toBe(section);
+  });
+});

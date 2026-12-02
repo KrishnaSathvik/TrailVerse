@@ -43,6 +43,64 @@ function validateGuidanceLinks(sections = [], evidence = [], priorSections = [])
   return [];
 }
 
+// ── Unsupported guidance-link sanitization ───────────────────────────────────
+// A link the model wrote but no retrieved evidence returned is never shown as a
+// source. The guard cannot verify free prose, so a link is removed without another
+// model round ONLY when its whole sentence is a pure pointer that stands on its own
+// once the link is gone ("Check the trail status reports before you go."). The
+// sentence must match a fixed pointer template (whitelist, not a list of bad
+// phrasings), and the link label may carry no claim, number or URL. Everything else
+// keeps the existing guidance_link_unsupported rejection. Never adds or substitutes a URL.
+const INLINE_LINK = /\[([^\]]*)\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)/g;
+const TARGET = '\u0001', OTHER = '\u0002';
+const LINKS = `(?:${OTHER}(?:,\\s*|\\s+and\\s+|\\s+or\\s+))*(?:the\\s+)?(?:park'?s\\s+|official\\s+|nps\\s+)?${TARGET}(?:\\s+(?:page|site|website|pages))?(?:(?:,\\s*|\\s+and\\s+|\\s+or\\s+)${OTHER})*`;
+const LEAD = '(?:(?:before|prior to)\\s+(?:you go|you leave|you head out|your trip|your visit|setting out|heading out|hiking|driving|starting out)\\s*,?\\s+)?(?:please\\s+)?(?:always\\s+)?';
+const TAIL = '(?:\\s+(?:before (?:you go|you leave|you head out|your trip|your visit|setting out|heading out|hiking|driving|starting out)|for (?:the\\s+)?(?:latest\\s+|current\\s+)?(?:updates|conditions|alerts|information|details|status)|the morning of your (?:hike|drive|visit)))?';
+const POINTER_SENTENCE = new RegExp(`^(?:${LEAD}(?:check|see|visit|review|consult|monitor|look at|refer to|read)\\s+${LINKS}${TAIL}`
+  + `|(?:learn more|more (?:information|info|details))\\s*(?::|on|at|from)?\\s*${LINKS}`
+  + `|for (?:more |the latest |current )?(?:information|details|updates|conditions),?\\s+(?:see|check|visit)\\s+${LINKS})$`, 'i');
+// The label is shown as plain text, so it must name a page, not state anything.
+const LABEL_CLAIM = /\d|https?:|www\.|\b[\w-]+\.(?:gov|com|org|net|us|edu|io)\b|\b(?:is|are|was|were|closed|open|opens|reopens?|required|requires?|must|reserve|book|buy|purchase|apply|according|verified|confirmed|checked)\b/i;
+
+/** The sentence holding the link at [start, end): that link → TARGET, other links → OTHER. */
+function pointerSentence(markdown, start, end) {
+  const before = markdown.slice(0, start);
+  const boundary = Math.max(before.lastIndexOf('\n'), ...['. ', '! ', '? '].map(t => before.lastIndexOf(t) + 1));
+  const after = markdown.slice(end);
+  const stop = after.search(/[.!?](?:\s|$)|\n/);
+  const head = before.slice(Math.max(0, boundary)), tail = stop < 0 ? after : after.slice(0, stop);
+  const others = text => text.replace(INLINE_LINK, OTHER);
+  // Bullets and emphasis are layout, not wording. Clauses joined by ; : or a dash stay in
+  // the sentence, so a claim after them fails the template.
+  return (others(head) + TARGET + others(tail)).replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/[*_]/g, '').trim();
+}
+
+/**
+ * Returns { sections, removed } where `removed` lists { section, host } for each
+ * unsupported inline link that was reduced to its plain label. Sections copied
+ * unchanged from the prior plan are left alone, as in validateGuidanceLinks.
+ * A link that may not be removed is kept, so validateGuidanceLinks still rejects it.
+ */
+function sanitizeUnsupportedGuidanceLinks(sections = [], evidence = [], priorSections = []) {
+  const urls = evidenceUrls(evidence);
+  const removed = [];
+  const next = (sections || []).map((section, index) => {
+    if (!section?.markdown || priorSections.some(prior => JSON.stringify(prior) === JSON.stringify(section))) return section;
+    const markdown = String(section.markdown);
+    const markdownOut = markdown.replace(INLINE_LINK, (match, label, href, offset) => {
+      const url = resourceUrl(href);
+      if (url && urls.has(url)) return match;
+      const text = label.trim();
+      if (!url || !text || LABEL_CLAIM.test(text)) return match;
+      if (!POINTER_SENTENCE.test(pointerSentence(markdown, offset, offset + match.length))) return match;
+      removed.push({ section: index, host: new URL(url).hostname.toLowerCase() });
+      return text;
+    });
+    return markdownOut === markdown ? section : { ...section, markdown: markdownOut };
+  });
+  return { sections: next, removed };
+}
+
 // Booking-help replies are conversational, so they do not pass the mutation
 // guard. Remove unsupported hyperlinks without another model round.
 function stripUnverifiedLinks(markdown, evidence = [], priorSections = []) {
@@ -84,4 +142,4 @@ function normalizeGuidanceLinkLabels(sections = [], evidence = [], priorSections
   });
 }
 
-module.exports = { stripUnverifiedLinks, validateOvernightLimit, validateGuidanceLinks, normalizeGuidanceLinkLabels };
+module.exports = { stripUnverifiedLinks, validateOvernightLimit, validateGuidanceLinks, normalizeGuidanceLinkLabels, sanitizeUnsupportedGuidanceLinks };

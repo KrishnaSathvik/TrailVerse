@@ -159,7 +159,7 @@ describe('records', () => {
       mutationStatus: 'rejected', mutationIssues: ['day_over_capacity', { code: 'unverified_place', detail: 'Hurricane Ridge' }],
       correctionAttempted: true, correctionIssues: ['day_over_capacity'],
     } });
-    expect(summary.mutationOutcome).toEqual({ status: 'rejected', issues: ['day_over_capacity', 'unverified_place'], correctionIssues: ['day_over_capacity'] });
+    expect(summary.mutationOutcome).toEqual({ status: 'rejected', issues: ['day_over_capacity', 'unverified_place'], correctionIssues: ['day_over_capacity'], guidanceLinksRemoved: 0 });
     expect(JSON.stringify(summary)).not.toContain('Hurricane Ridge');
   });
 

@@ -44,13 +44,37 @@ test.each(['Would an early flight work?', 'We only want one hotel change.'])('ad
 
 test('new guidance rejects an invented resource and accepts a sourced resource', () => {
   const candidate = plan();
-  candidate.narrativeSections = [{ placement: 'after_plan', heading: 'Shuttle', markdown: 'Check [the schedule](https://www.nps.gov/schedule.htm).' }];
+  // A claim rides on the link, so the unread source cannot simply be removed.
+  candidate.narrativeSections = [{ placement: 'after_plan', heading: 'Shuttle', markdown: 'The shuttle runs every 15 minutes; check [the schedule](https://www.nps.gov/schedule.htm).' }];
   const args = { proposal: { response: 'Your trip.', plan: candidate }, message: 'Plan a day', evidence: [source()], now: NOW };
   expect(validateSimpleMutation(args).issues).toContain('guidance_link_unsupported');
   args.evidence[0].source.url = 'https://www.nps.gov/schedule.htm';
   expect(validateSimpleMutation(args).issues).not.toContain('guidance_link_unsupported');
   args.evidence[0].observation.expiresAt = '2025-01-01T00:00:00Z';
   expect(validateSimpleMutation(args).issues).toContain('guidance_link_unsupported');
+});
+
+test('a pointer-only unsupported link is removed, the guidance kept, and the removal recorded', () => {
+  const candidate = plan();
+  candidate.narrativeSections = [{ placement: 'after_plan', heading: 'Before you go', markdown: 'Check [the shuttle schedule](https://www.nps.gov/schedule.htm) before you go.' }];
+  const verdict = validateSimpleMutation({ proposal: { response: 'Your trip.', plan: candidate }, message: 'Plan a day', evidence: [source()], now: NOW });
+  expect(verdict.issues).not.toContain('guidance_link_unsupported');
+  expect(verdict.plan.narrativeSections[0].markdown).toBe('Check the shuttle schedule before you go.');
+  expect(verdict.guidanceLinksRemoved).toEqual([{ section: 0, host: 'www.nps.gov' }]);
+  // The proposal itself is not mutated.
+  expect(candidate.narrativeSections[0].markdown).toContain('](https://www.nps.gov/schedule.htm)');
+});
+
+test('the runtime records sanitized links in the mutation outcome without a correction round', async () => {
+  const candidate = plan();
+  candidate.narrativeSections = [{ placement: 'after_plan', heading: 'Before you go', markdown: 'See the [trail status reports](https://www.nps.gov/glac/planyourvisit/trailstatusreports.htm) before you go.' }];
+  const h = harness([call('read_travel', {}), proposal({ response: 'Your trip.', plan: candidate })]);
+  h.travelTools.execute.mockResolvedValue({ status: 'fulfilled', evidence: [source()] });
+  const result = await h.run({ message: 'Create a short trip.' });
+  expect(result.telemetry.corrections).toBe(0);
+  expect(result.telemetry.mutationOutcome).toMatchObject({ mutationStatus: 'accepted', mutationIssues: [],
+    guidanceLinksRemoved: 1, guidanceLinkRemovedHosts: ['www.nps.gov'] });
+  expect(JSON.stringify(result.response.itineraryData.narrativeSections)).not.toContain('trailstatusreports');
 });
 
 test.each(['success', 'conflict', 'failure'])('completed-action reply is withheld until commit: %s', async outcome => {

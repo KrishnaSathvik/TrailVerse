@@ -88,7 +88,7 @@ describe('correction round', () => {
     expect(feedback.correctionPurpose).toMatch(/Never invent a reason such as locked/);
     expect(tools.finalizeProposal.mock.calls[0][1].narrow).toBe(false);
     expect(r.response.artifactStatus).toMatchObject({ status: 'save_failed' });
-    expect(r.telemetry.mutationOutcome).toEqual({ mutationStatus: 'rejected_answered', mutationIssues: ['stop_identity_unresolved'], correctionAttempted: true, correctionIssues: [] });
+    expect(r.telemetry.mutationOutcome).toEqual({ mutationStatus: 'rejected_answered', mutationIssues: ['stop_identity_unresolved'], correctionAttempted: true, correctionIssues: [], guidanceLinksRemoved: 0, guidanceLinkRemovedHosts: [] });
   });
   test('a corrected proposal is re-grounded narrowly and an accepted note-only patch is recorded as accepted', async () => {
     const tools = travelTools();

@@ -92,6 +92,7 @@ function summarizeTelemetry(event) {
       status: event.mutationOutcome.mutationStatus || null,
       issues: issueCodes(event.mutationOutcome.mutationIssues),
       correctionIssues: issueCodes(event.mutationOutcome.correctionIssues),
+      guidanceLinksRemoved: Number.isInteger(event.mutationOutcome.guidanceLinksRemoved) ? event.mutationOutcome.guidanceLinksRemoved : 0,
     } : null,
     tools,
   };

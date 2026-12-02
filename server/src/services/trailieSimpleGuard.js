@@ -24,7 +24,7 @@ const {
   stampTripSchemaVersion,
 } = require('../../../shared/tripSchemaVersion.cjs');
 const { evaluateUsPlanGeography } = require('../utils/usPlanGeography');
-const { validateOvernightLimit, validateGuidanceLinks, normalizeGuidanceLinkLabels } = require('../utils/itineraryReliability');
+const { validateOvernightLimit, validateGuidanceLinks, normalizeGuidanceLinkLabels, sanitizeUnsupportedGuidanceLinks } = require('../utils/itineraryReliability');
 
 // Reuse storage shapes, without the old prompt's quality/stance instructions or
 // advanced surfaces this small validator does not yet validate.
@@ -466,8 +466,14 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
     }
   }
   if (plan || prior) issues.push(...validateOvernightLimit(plan || prior, state.lodging));
+  let guidanceLinksRemoved = [];
   if (plan?.narrativeSections?.length) {
     plan = { ...plan, narrativeSections: normalizeGuidanceLinkLabels(plan.narrativeSections, evidence.filter(row => usableEvidence(row, now)), prior?.narrativeSections || []) };
+    // Pointer-only unsupported links lose the link, keep the guidance; any link whose
+    // sentence may depend on the unread page stays, and is rejected just below.
+    const sanitized = sanitizeUnsupportedGuidanceLinks(plan.narrativeSections, evidence.filter(row => usableEvidence(row, now)), prior?.narrativeSections || []);
+    if (sanitized.removed.length) plan = { ...plan, narrativeSections: sanitized.sections };
+    guidanceLinksRemoved = sanitized.removed;
   }
   if (plan) issues.push(...validateGuidanceLinks(plan.narrativeSections || [], evidence.filter(row => usableEvidence(row, now)), prior?.narrativeSections || []));
   if (!plan && prior?.days?.length && Number.isInteger(state.dates?.durationDays)
@@ -482,7 +488,7 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
     else plan = stampTripSchemaVersion(plan);
   }
   return { ok: uniqueIssues.length === 0, issues: uniqueIssues, planningState: state, plan, touchedDayNumbers: touched,
-    restrictionFindings, durationFindings, activeRestrictions: validationConstraints };
+    restrictionFindings, durationFindings, activeRestrictions: validationConstraints, guidanceLinksRemoved };
 }
 
 module.exports = { PROPOSE_TOOL, validateSimpleMutation };

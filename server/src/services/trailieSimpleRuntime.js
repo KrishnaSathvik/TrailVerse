@@ -102,6 +102,9 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         mutationIssues: telemetry.mutationRounds[0]?.issues || [],
         correctionAttempted: telemetry.corrections > 0,
         correctionIssues: telemetry.mutationRounds[1]?.issues || [],
+        // Unsupported pointer links removed by the guard (hosts only), for follow-up diagnosis.
+        guidanceLinksRemoved: telemetry.mutationRounds.reduce((n, round) => n + (round.linksRemoved?.length || 0), 0),
+        guidanceLinkRemovedHosts: [...new Set(telemetry.mutationRounds.flatMap(round => round.linksRemoved || []))].slice(0, 8),
       };
       const result = { status, response, ...extra, telemetry: { ...telemetry, latencyMs: Date.now() - started } };
       try {
@@ -319,7 +322,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
           if (retained.ok) {
             telemetry.timings.validationMs += Date.now() - validationStarted;
             telemetry.mutationIssues = verdict.issues;
-            telemetry.mutationRounds.push({ issues: [...verdict.issues] });
+            telemetry.mutationRounds.push({ issues: [...verdict.issues], ...((retained.guidanceLinksRemoved || []).length ? { linksRemoved: retained.guidanceLinksRemoved.map(r => r.host) } : {}) });
             telemetry.memoryFactsDropped = updates.length - kept.length;
             try {
               captureProposal({ responseId, proposed: mutationCall.input, issues: verdict.issues, accepted: true,
@@ -334,7 +337,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         }
         telemetry.timings.validationMs += Date.now() - validationStarted;
         telemetry.mutationIssues = verdict.issues || [];
-        telemetry.mutationRounds.push({ issues: [...telemetry.mutationIssues] });
+        telemetry.mutationRounds.push({ issues: [...telemetry.mutationIssues], ...((verdict.guidanceLinksRemoved || []).length ? { linksRemoved: verdict.guidanceLinksRemoved.map(r => r.host) } : {}) });
         try {
           captureProposal({
             responseId,

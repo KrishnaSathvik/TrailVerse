@@ -19,6 +19,9 @@ async function recordMutationOutcome({ responseId, userId = null, outcome, now =
     mutationIssues: codes(outcome.mutationIssues),
     correctionAttempted: outcome.correctionAttempted === true,
     correctionIssues: codes(outcome.correctionIssues),
+    guidanceLinksRemoved: Number.isInteger(outcome.guidanceLinksRemoved) && outcome.guidanceLinksRemoved > 0 ? Math.min(outcome.guidanceLinksRemoved, 99) : 0,
+    guidanceLinkRemovedHosts: (Array.isArray(outcome.guidanceLinkRemovedHosts) ? outcome.guidanceLinkRemovedHosts : [])
+      .filter(h => typeof h === 'string' && /^[a-z0-9.-]{1,253}$/.test(h)).slice(0, 8),
     recordedAt: now,
   };
   await TrailieAiTurn.updateOne({ responseId: String(responseId) }, {
