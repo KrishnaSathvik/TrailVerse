@@ -166,3 +166,46 @@ describe('direct reader honesty', () => {
     await expect(provider().fetch(provider().buildRequest(requirement))).rejects.toMatchObject({ code: 'official_page_unreadable_pdf' });
   });
 });
+
+describe('provider failures and telemetry', () => {
+  test('when both readers fail the read fails: no page is invented', async () => {
+    const fail = (name, status) => ({ name, fetchPage: async () => { throw Object.assign(new Error(name), { response: { status } }); } });
+    await expect(routedReader(fail('direct', 503), fail('context_dev', 429)).fetchPage(PAGE)).rejects.toThrow('context_dev');
+    await expect(routedReader(fail('direct', 503), fail('context_dev', 429)).fetchPage(PDF)).rejects.toThrow('direct');
+  });
+
+  test('a Context.dev 429 or timeout falls back with that reason', async () => {
+    const direct = { name: 'direct', fetchPage: async (url) => ({ url, text: 'd', reader: 'axios', pageRead: { reader: 'direct', truncated: false, textChars: 1, keptChars: 1 } }) };
+    for (const [error, reason] of [[{ response: { status: 429 } }, 'rate_limited'], [{ code: 'ECONNABORTED' }, 'timeout']]) {
+      const cd = { name: 'context_dev', fetchPage: async () => { throw Object.assign(new Error('x'), error); } };
+      expect((await routedReader(direct, cd).fetchPage(PDF)).pageRead).toMatchObject({ reader: 'direct', fallbackReason: reason });
+    }
+  });
+
+  test('reader provenance (reader, truncation, fallback) reaches research telemetry, without page text', async () => {
+    const { createSimpleTravelTools } = require('../trailieTravelData');
+    const pageRead = { reader: 'direct', truncated: true, textChars: 52000, keptChars: 40000, fallbackFrom: 'context_dev', fallbackReason: 'queue_timeout' };
+    const broker = { dispatchEphemeral: jest.fn(async ({ requirement }) => {
+      const providers = requirement.preferredProviders || [];
+      if (providers.includes('brave')) {
+        // Discovery surfaces an official page; the direct reader then follows it.
+        return { status: 'fulfilled', providerAttemptCount: 1, normalizedCandidates: [{ topic: requirement.topic, entityId: 'nps:park:test', observedAt: NOW.toISOString(),
+          claim: { identity: `search:${PAGE}`, text: 'Directions', normalizedValue: { url: PAGE, title: 'Directions' } },
+          source: { provider: 'brave', sourceClass: 'official_owner', url: PAGE } }] };
+      }
+      if (!providers.includes('direct_official_page')) return { status: 'unsupported', reasonCode: 'provider_not_configured', normalizedCandidates: [] };
+      return { status: 'fulfilled', providerAttemptCount: 1, normalizedCandidates: [{ topic: requirement.topic, entityId: 'nps:park:test', observedAt: NOW.toISOString(),
+        claim: { identity: 'official-page:x', text: 'Long official page text', normalizedValue: { sourceUrl: PAGE, title: 'Directions', pageRead } },
+        source: { provider: 'direct_official_page', sourceClass: 'official_owner', url: PAGE } }] };
+    }) };
+    const tools = createSimpleTravelTools({ broker, now: () => NOW, reserveDiscovery: false,
+      destinationResolver: async () => ({ entityId: 'nps:park:test', displayName: 'Test Park' }) });
+    const result = await tools.execute('read_travel', { destination: 'Test Park', question: 'Current closures', topics: ['alerts_closures'] },
+      { requestId: 'pr', userMessage: 'Vehicle size limits', snapshot: { planningState: {} } });
+    tools.dispose('pr');
+    const outcomes = result.providerOutcomes.filter((o) => o.provider === 'direct_official_page' && o.pageReads);
+    expect(outcomes.length).toBeGreaterThan(0);
+    expect(outcomes[0].pageReads).toEqual([{ reader: 'direct', truncated: true, fallbackFrom: 'context_dev', fallbackReason: 'queue_timeout' }]);
+    expect(JSON.stringify(result.providerOutcomes)).not.toContain('Long official page text');
+  });
+});
