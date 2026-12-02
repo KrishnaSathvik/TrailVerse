@@ -9,13 +9,18 @@ const {
   resolveManualPlace,
 } = require('../services/manualPlaceResolution');
 const { projectOwnerTrip } = require('../utils/planProjection');
+const { createManualEditRouteMeasurer } = require('../services/manualEditRoutes');
+
+let defaultMeasurer = null;
+const routeMeasurer = () => (defaultMeasurer ||= createManualEditRouteMeasurer());
 
 /**
  * @desc    Apply a typed owner manual TripPlan mutation
  * @route   POST /api/trips/:tripId/manual-mutations
  * @access  Private
  */
-async function applyManualTripMutation(req, res, next) {
+function createApplyManualTripMutation({ measurer = null } = {}) {
+  return async function applyManualTripMutation(req, res, next) {
   try {
     const trip = await TripPlan.findById(req.params.tripId);
     if (!trip) {
@@ -97,9 +102,24 @@ async function applyManualTripMutation(req, res, next) {
       });
     }
 
+    // Measure only the segments this edit created; unaffected ones were kept as-is.
+    // Failure leaves them unverified ("timing not verified"), never estimated.
+    let editedPlan = applied.plan;
+    if (applied.pendingEdges?.length) {
+      try {
+        const measuredResult = await (measurer || routeMeasurer()).measurePendingEdges(applied.plan, applied.pendingEdges, {
+          planningState: snapshot.planningState || null, signal: req.signal || null,
+        });
+        editedPlan = measuredResult.plan;
+        if (res.locals) res.locals.manualRouteTelemetry = measuredResult.telemetry;
+      } catch {
+        editedPlan = applied.plan;
+      }
+    }
+
     const prepared = prepareManualPlanCommit({
       snapshot,
-      plan: applied.plan,
+      plan: editedPlan,
       targetTripId: req.params.tripId,
     });
     if (!prepared.ok) {
@@ -150,6 +170,9 @@ async function applyManualTripMutation(req, res, next) {
   } catch (error) {
     return next(error);
   }
+  };
 }
 
-module.exports = { applyManualTripMutation };
+const applyManualTripMutation = createApplyManualTripMutation();
+
+module.exports = { applyManualTripMutation, createApplyManualTripMutation };

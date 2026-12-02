@@ -258,3 +258,70 @@ test('add_place resolved persists grounded stop', async () => {
   expect(written.plan.days[0].stops.every((s) => s.latitude === undefined)).toBe(true);
   expect(written.plan.itineraryHash).not.toBe('stale-hash');
 });
+
+describe('Phase 4: a manual edit measures only the segment it created', () => {
+  const { createApplyManualTripMutation } = require('../manualTripMutationController');
+  function threeStopTrip() {
+    const stored = storedTrip();
+    const day = stored.plan.days[0];
+    day.stops.push({ id: 's3', order: 3, type: 'viewpoint', name: 'Third', note: '', timeWindow: 'Afternoon', duration: 30 });
+    day.dayStructure.blocks[0].stopIds = ['s1', 's2', 's3'];
+    day.travelEdges = [{ sourceStopId: 's1', targetStopId: 's2', relationship: 'transfer', modeIntent: 'drive', travelMode: 'driving',
+      status: 'verified', durationSeconds: 600, distanceMeters: 6000, source: { evidenceId: 'ev-r1', provider: 'google_maps', url: null } }];
+    stored.planningState = { transportation: { rentalCar: true } };
+    return stored;
+  }
+  function capture(stored) {
+    const box = {};
+    TripPlan.findById.mockResolvedValue(stored);
+    TripPlan.findOneAndUpdate.mockImplementation((_filter, update) => {
+      box.written = update.$set;
+      return { toObject: () => ({ ...stored, ...update.$set, __v: stored.__v + 1 }) };
+    });
+    return box;
+  }
+
+  test('the measured segment is saved with the edit; the unaffected one is unchanged', async () => {
+    const stored = threeStopTrip();
+    const box = capture(stored);
+    const measurer = { measurePendingEdges: jest.fn(async (plan, pending, { planningState }) => {
+      const next = JSON.parse(JSON.stringify(plan));
+      const edge = next.days[0].travelEdges.find((e) => e.sourceStopId === pending[0].sourceStopId);
+      Object.assign(edge, { status: 'verified', travelMode: 'driving', durationSeconds: 900, source: { evidenceId: 'ev-new', provider: 'google_maps', url: null } });
+      expect(planningState).toEqual({ transportation: { rentalCar: true } });
+      return { plan: next, telemetry: {} };
+    }) };
+    const res = mockRes();
+    await createApplyManualTripMutation({ measurer })(reqFor({ op: 'move_stop', stopId: 's3', toDayId: 'day-1', index: 0 }), res, jest.fn());
+    expect(res.statusCode).toBe(200);
+    expect(measurer.measurePendingEdges).toHaveBeenCalledTimes(1);
+    expect(measurer.measurePendingEdges.mock.calls[0][1]).toEqual([{ dayId: 'day-1', sourceStopId: 's3', targetStopId: 's1' }]);
+    expect(box.written.plan.days[0].travelEdges).toEqual([
+      expect.objectContaining({ sourceStopId: 's3', targetStopId: 's1', status: 'verified', durationSeconds: 900 }),
+      expect.objectContaining({ sourceStopId: 's1', targetStopId: 's2', status: 'verified', durationSeconds: 600, source: { evidenceId: 'ev-r1', provider: 'google_maps', url: null } }),
+    ]);
+    expect(box.written.plan.itineraryHash).toBe(hashPayload(extractStoredItineraryData(box.written.plan)));
+  });
+
+  test('a routing failure still saves the edit, with the new segment unverified', async () => {
+    const stored = threeStopTrip();
+    const box = capture(stored);
+    const measurer = { measurePendingEdges: jest.fn(async () => { throw new Error('routing down'); }) };
+    const res = mockRes();
+    await createApplyManualTripMutation({ measurer })(reqFor({ op: 'remove_stop', stopId: 's2' }), res, jest.fn());
+    expect(res.statusCode).toBe(200);
+    expect(box.written.plan.days[0].travelEdges).toEqual([
+      expect.objectContaining({ sourceStopId: 's1', targetStopId: 's3', status: 'unverified', durationSeconds: null, source: null }),
+    ]);
+  });
+
+  test('an edit that creates no new segment makes no routing call', async () => {
+    const stored = threeStopTrip();
+    capture(stored);
+    const measurer = { measurePendingEdges: jest.fn() };
+    const res = mockRes();
+    await createApplyManualTripMutation({ measurer })(reqFor({ op: 'remove_stop', stopId: 's3' }), res, jest.fn());
+    expect(res.statusCode).toBe(200);
+    expect(measurer.measurePendingEdges).not.toHaveBeenCalled();
+  });
+});

@@ -1,7 +1,5 @@
 'use strict';
 
-const { normalizeDayTravelEdges } = require('../utils/travelEdgeValidation');
-
 const OPS = Object.freeze(['remove_stop', 'move_stop', 'add_day', 'remove_day', 'add_place']);
 
 function clonePlan(plan) {
@@ -97,11 +95,73 @@ function syncDayStructureStopIds(day) {
     shape = { ...shape, blocks };
   }
 
-  const next = { ...day, dayStructure: shape };
+  return { ...day, dayStructure: shape };
+}
+
+const pairKey = (sourceStopId, targetStopId) => `${sourceStopId}->${targetStopId}`;
+
+/** Consecutive stop pairs that are transfers (pairs inside one activity group are not). */
+function transferPairs(day) {
+  const stops = Array.isArray(day?.stops) ? day.stops : [];
+  const groups = Array.isArray(day?.activityGroups) ? day.activityGroups : [];
+  const pairs = [];
+  for (let i = 1; i < stops.length; i += 1) {
+    const a = stops[i - 1]?.id; const b = stops[i]?.id;
+    if (!a || !b) continue;
+    if (groups.some((g) => g?.stopIds?.includes(a) && g.stopIds.includes(b))) continue;
+    pairs.push([a, b]);
+  }
+  return pairs;
+}
+
+/** Same unverified shape the model-first guard writes when no measurement exists. */
+function unverifiedEdge(sourceStopId, targetStopId) {
   return {
-    ...next,
-    travelEdges: normalizeDayTravelEdges(next),
+    sourceStopId, targetStopId, relationship: 'transfer', modeIntent: null,
+    travelMode: null, status: 'unverified', durationSeconds: null, distanceMeters: null, source: null,
   };
+}
+
+/**
+ * Phase 4: after a manual edit, keep every transfer whose two stops are still
+ * adjacent in the same order exactly as it was (verified time included). Only a
+ * newly adjacent pair gets a fresh, unverified edge, returned as `pending` so the
+ * caller can measure just that segment. A stop keeps `drivingTimeFromPreviousMin`
+ * only when the stop before it is unchanged; otherwise the old figure is removed,
+ * never carried to a different route.
+ */
+function reconcileDayTravel(priorDay, day) {
+  const priorStops = Array.isArray(priorDay?.stops) ? priorDay.stops : [];
+  const ids = (list) => (Array.isArray(list) ? list : []).map((stop) => stop?.id).join('\u0000');
+  // Same stops in the same order: nothing about this day's travel changed.
+  if (priorDay && ids(priorStops) === ids(day.stops)) {
+    return { day, pending: [] };
+  }
+  const priorPredecessor = new Map(priorStops.map((stop, i) => [stop.id, i > 0 ? priorStops[i - 1].id : null]));
+  const priorAdjacent = new Set(priorStops.slice(1).map((stop, i) => pairKey(priorStops[i].id, stop.id)));
+  const priorEdges = new Map((Array.isArray(priorDay?.travelEdges) ? priorDay.travelEdges : [])
+    .map((edge) => [pairKey(edge?.sourceStopId, edge?.targetStopId), edge]));
+
+  const pending = [];
+  const travelEdges = [];
+  for (const [a, b] of transferPairs(day)) {
+    const key = pairKey(a, b);
+    if (priorAdjacent.has(key)) {
+      // Unaffected segment: unchanged, including the absence of an edge.
+      if (priorEdges.has(key)) travelEdges.push(JSON.parse(JSON.stringify(priorEdges.get(key))));
+    } else {
+      travelEdges.push(unverifiedEdge(a, b));
+      pending.push({ dayId: day.id, sourceStopId: a, targetStopId: b });
+    }
+  }
+  const stops = (day.stops || []).map((stop, i) => {
+    const predecessor = i > 0 ? day.stops[i - 1].id : null;
+    if (priorPredecessor.has(stop.id) && priorPredecessor.get(stop.id) === predecessor) return stop;
+    if (stop.drivingTimeFromPreviousMin === undefined) return stop;
+    const { drivingTimeFromPreviousMin, ...rest } = stop;
+    return rest;
+  });
+  return { day: { ...day, stops, travelEdges }, pending };
 }
 
 function findStopDay(days, stopId) {
@@ -117,7 +177,7 @@ function reindexStops(stops) {
 
 /**
  * Apply a typed manual mutation. Pure: returns a new plan or a failure code.
- * @returns {{ ok: true, plan, touchedDayNumbers: number[] } | { ok: false, code: string }}
+ * @returns {{ ok: true, plan, touchedDayNumbers: number[], pendingEdges: {dayId, sourceStopId, targetStopId}[] } | { ok: false, code: string }}
  */
 function applyManualMutation(plan, body = {}) {
   const op = body?.op;
@@ -129,6 +189,7 @@ function applyManualMutation(plan, body = {}) {
   const next = clonePlan(plan);
   let days = next.days;
   const touched = new Set();
+  const priorDays = new Map(clonePlan(plan).days.map((day) => [day.id, day]));
 
   if (op === 'remove_stop') {
     const stopId = body.stopId;
@@ -240,19 +301,26 @@ function applyManualMutation(plan, body = {}) {
       inserted,
       ...day.stops.slice(index),
     ]);
-    // Stop order changed — drop day route edges rather than trusting stale ones.
-    day.travelEdges = [];
     days[dayIndex] = syncDayStructureStopIds(day);
     touched.add(days[dayIndex].dayNumber);
   }
 
+  // Travel segments: unaffected ones stay exactly as they were; new adjacencies
+  // are unverified until measured (see manualEditRoutes).
+  const pendingEdges = [];
+  days = days.map((day) => {
+    const reconciled = reconcileDayTravel(priorDays.get(day.id) || null, day);
+    pendingEdges.push(...reconciled.pending);
+    return reconciled.day;
+  });
   next.days = days;
-  return { ok: true, plan: next, touchedDayNumbers: [...touched].sort((a, b) => a - b) };
+  return { ok: true, plan: next, touchedDayNumbers: [...touched].sort((a, b) => a - b), pendingEdges };
 }
 
 module.exports = {
   OPS,
   applyManualMutation,
   syncDayStructureStopIds,
+  reconcileDayTravel,
   emptyDayStructure,
 };
