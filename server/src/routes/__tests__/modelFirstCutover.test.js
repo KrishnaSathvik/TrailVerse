@@ -384,3 +384,57 @@ test('rejected mutation with usable prose is one successful SSE terminal and a p
   expect(reload.body.completedGuestTurns).toBe(1);
   expect(await TripPlan.countDocuments()).toBe(0);
 });
+
+describe('web ↔ MCP (/plan-itinerary) parity: one runtime, one guard', () => {
+  const surfaces = ['/chat-anonymous', '/plan-itinerary'];
+  const strip = (call) => {
+    const copy = JSON.parse(JSON.stringify(call));
+    // Per-request identities differ by construction; everything the model reasons over must not.
+    return JSON.parse(JSON.stringify(copy).replace(/"(?:requestId|responseId|anonymousId|clientTurnId|conversationId)":"[^"]*"/g, '"$id":"x"')
+      .replace(/\\"now\\":\\"[^\\"]*\\"/g, '\\"now\\":\\"t\\"'));
+  };
+
+  test('the same traveler words give the model identical instructions, tools and input', async () => {
+    const seen = {};
+    for (const endpoint of surfaces) {
+      mockModel.mockClear();
+      const res = await request(app).post('/api/ai' + endpoint).send({ message: 'Two easy days in Zion in May.', clientTurnId: `p-${endpoint}` });
+      expect(res.status).toBe(200);
+      seen[endpoint] = strip(mockModel.mock.calls[0][0]);
+    }
+    expect(seen['/plan-itinerary'].instructions).toEqual(seen['/chat-anonymous'].instructions);
+    expect(seen['/plan-itinerary'].tools).toEqual(seen['/chat-anonymous'].tools);
+    expect(seen['/plan-itinerary'].input).toEqual(seen['/chat-anonymous'].input);
+  });
+
+  const now = new Date();
+  const evidence = normalizeEvidenceLocation({ evidenceId: 'place', entityId: 'place', topic: 'activities',
+    claim: { identity: 'official-place', normalizedValue: { name: 'Recorded viewpoint', latitude: 40, longitude: -110 } },
+    source: { provider: 'nps', sourceClass: 'official_owner' },
+    observation: { observedAt: now.toISOString(), expiresAt: new Date(+now + 86400000).toISOString() } });
+  const planWith = (markdown) => withDayStructure({ intro: 'One day', narrativeSections: [{ placement: 'after_plan', heading: 'Before you go', markdown }],
+    days: [{ id: 'd1', dayNumber: 1, label: 'A morning', stops: [{ id: 's1', order: 1, type: 'viewpoint', name: 'Recorded viewpoint', evidenceRef: 'place', duration: 30, note: '', startTime: '' }] }] });
+  const UNREAD = 'https://www.nps.gov/zion/planyourvisit/trailstatus.htm';
+
+  test.each(surfaces)('%s: a pointer-only unsupported link is removed, the guidance kept', async (endpoint) => {
+    mockExecute.mockResolvedValue({ status: 'fulfilled', evidence: [evidence], provider: 'nps' });
+    mockModel.mockResolvedValueOnce(tool('read_travel', {}))
+      .mockResolvedValueOnce(tool('propose_trip_update', { response: 'Your day.', plan: planWith(`Check the [trail status page](${UNREAD}) before you go.`) }));
+    const res = await request(app).post('/api/ai' + endpoint).send({ message: 'Plan one day.', clientTurnId: `ok-${endpoint}` });
+    expect(res.status).toBe(200);
+    expect(res.body.data.itineraryData.narrativeSections[0].markdown).toBe('Check the trail status page before you go.');
+    expect(mockObserve).toHaveBeenCalledWith(expect.objectContaining({
+      mutationOutcome: expect.objectContaining({ mutationStatus: 'accepted', guidanceLinksRemoved: 1 }) }));
+  });
+
+  test.each(surfaces)('%s: an unsupported link carrying a claim still goes to correction', async (endpoint) => {
+    mockExecute.mockResolvedValue({ status: 'fulfilled', evidence: [evidence], provider: 'nps' });
+    const bad = planWith(`The rim trail is closed until June 1; check [trail status](${UNREAD}).`);
+    mockModel.mockResolvedValueOnce(tool('read_travel', {}))
+      .mockResolvedValueOnce(tool('propose_trip_update', { response: 'Your day.', plan: bad }))
+      .mockResolvedValueOnce(tool('propose_trip_update', { response: 'Your day.', plan: bad }));
+    await request(app).post('/api/ai' + endpoint).send({ message: 'Plan one day.', clientTurnId: `bad-${endpoint}` });
+    expect(mockObserve).toHaveBeenCalledWith(expect.objectContaining({
+      mutationOutcome: expect.objectContaining({ mutationIssues: expect.arrayContaining(['guidance_link_unsupported']), guidanceLinksRemoved: 0 }) }));
+  });
+});
