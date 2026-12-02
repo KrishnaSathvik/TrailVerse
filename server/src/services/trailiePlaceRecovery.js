@@ -5,6 +5,29 @@ const { validLocation } = require('../utils/trailieCanonicalLocation');
 
 const normalized = text => String(text || '').normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const mentions = (text, name) => Boolean(normalized(name)) && (` ${normalized(text)} `).includes(` ${normalized(name)} `);
+// Feature-type words a planner may legitimately rephrase ("Highline Trail" →
+// "Highline hike"). Only these are dropped; every distinctive word must remain.
+const GENERIC_FEATURE_WORDS = new Set(['the', 'trail', 'trails', 'trailhead', 'hike', 'hikes', 'hiking', 'walk', 'loop', 'path']);
+// Landform words are kept in the core but cannot be its only content: "Lake Trail"
+// shortened to "lake" would let any lake experience stand in for it.
+const LANDFORM_WORDS = new Set(['lake', 'lakes', 'falls', 'river', 'creek', 'canyon', 'peak', 'point', 'overlook', 'valley',
+  'beach', 'ridge', 'mountain', 'mount', 'glacier', 'pass', 'spring', 'springs', 'basin', 'meadow', 'meadows', 'rim', 'cove', 'arch', 'dome']);
+function distinctiveName(name) {
+  const words = normalized(name).split(' ').filter(Boolean);
+  const core = words.filter(word => !GENERIC_FEATURE_WORDS.has(word));
+  if (!core.length || core.length === words.length) return null;
+  return core.some(word => !LANDFORM_WORDS.has(word)) ? core.join(' ') : null;
+}
+/**
+ * An explicit experience block represents a traveler-required place when it names
+ * that place: the full name in its label or note, or the place's distinctive words
+ * in its label. A block about something else never qualifies.
+ */
+function experienceRepresents(block, name) {
+  if (mentions(block.label, name) || mentions(block.note, name)) return true;
+  const core = distinctiveName(name);
+  return Boolean(core) && mentions(block.label, core);
+}
 
 // Conservative, turn-local provenance, not a new traveler-memory authority.
 // A traveler mention is protected even if its intent is ambiguous. Assistant
@@ -70,7 +93,7 @@ function requiredPlaceRecoveryIssues(recovery, plan, evidence = [], now = new Da
   return recovery?.failedPlaces.some(place => place.provenance === 'traveler_required_place'
     && !stops.some(stop => normalized(stop.name) === normalized(place.name)
       || normalized(stop.experience?.name) === normalized(place.name))
-    && !experiences.some(block => mentions(block.label, place.name))
+    && !experiences.some(block => experienceRepresents(block, place.name))
     && !representedIdentity(place))
     ? ['traveler_required_place_unresolved'] : [];
 }

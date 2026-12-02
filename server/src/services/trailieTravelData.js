@@ -44,6 +44,11 @@ const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel f
     } },
   } } };
 const DEFAULT_MAX_ROUTE_LEGS = 6;
+const PRE_LEGS_READ_TOOL_DESCRIPTION = 'Get answer-ready travel facts and grounded places. Named places are explicit identity-resolution requests, independent of search documents. Ask once for the traveler problem. The backend resolves sources, coordinates and dependent routes. Returned unresolved facts are unknown, not negative findings. Use existing fact topics only when narrowing the question; omit them for planning context.';
+/** TRAILIE_PLANNING_LEGS=off disables planning-time legs (experimental until re-evaluated). */
+function planningLegsLimit(env = process.env) {
+  return String(env.TRAILIE_PLANNING_LEGS || '').trim().toLowerCase() === 'off' ? 0 : DEFAULT_MAX_ROUTE_LEGS;
+}
 const TOPIC_PROVIDERS = {
   destination_identity: ['nps', 'known_place'], overview: ['nps', 'direct_official_page', 'tavily'],
   activities: ['nps', 'known_place', 'direct_official_page', 'tavily'], alerts_closures: ['nps', 'direct_official_page', 'brave'],
@@ -192,11 +197,15 @@ async function bounded(work, signal) {
 
 function createSimpleTravelTools({ broker, now = () => new Date(), destinationResolver = resolveDestination,
   reserveDiscovery = false, modelContextCeilingBytes = 36000, maxProviderRequests = 32, maxNamedPlaces = 48, placeBatchSize = 6, providerTimeoutMs = 8000, phaseTimeoutMs = 30000,
-  maxRouteLegs = DEFAULT_MAX_ROUTE_LEGS } = {}) {
+  maxRouteLegs = planningLegsLimit() } = {}) {
   if (![maxProviderRequests, maxNamedPlaces, placeBatchSize].every(n => Number.isInteger(n) && n > 0)) throw new TypeError('Invalid research budget');
   if (!Number.isInteger(maxRouteLegs) || maxRouteLegs < 0 || maxRouteLegs > DEFAULT_MAX_ROUTE_LEGS) throw new TypeError('Invalid route leg limit');
   const toolDefinition = maxRouteLegs === DEFAULT_MAX_ROUTE_LEGS ? READ_TOOL : structuredClone(READ_TOOL);
-  if (maxRouteLegs !== DEFAULT_MAX_ROUTE_LEGS) toolDefinition.input_schema.properties.legs.maxItems = maxRouteLegs;
+  if (maxRouteLegs === 0) {
+    // Planning-time legs disabled: the model sees exactly the pre-legs tool.
+    delete toolDefinition.input_schema.properties.legs;
+    toolDefinition.description = PRE_LEGS_READ_TOOL_DESCRIPTION;
+  } else if (maxRouteLegs !== DEFAULT_MAX_ROUTE_LEGS) toolDefinition.input_schema.properties.legs.maxItems = maxRouteLegs;
   if (typeof reserveDiscovery !== 'boolean') throw new TypeError('Invalid reserve discovery switch');
   if (!Number.isInteger(modelContextCeilingBytes) || modelContextCeilingBytes <= 0) throw new TypeError('Invalid model context ceiling');
   const reader = createEvidenceReader({ broker, now });
@@ -229,8 +238,14 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       ...extra }, { ...context, signal: scope.signal, evidence: s.evidence }), scope.signal); }
     catch { result = { status: 'unavailable', evidence: [], reasonCode: scope.signal.aborted ? 'deadline_or_cancelled' : 'request_failed' }; }
     finally { scope.dispose(); }
+    // Official pages: which reader served each page, whether it was cut, and why a fallback happened.
+    const pageReads = provider === 'direct_official_page'
+      ? (result.evidence || []).map(e => e.claim?.normalizedValue?.pageRead).filter(Boolean)
+        .map(({ reader, truncated, fallbackFrom = null, fallbackReason = null }) => ({ reader, truncated, fallbackFrom, fallbackReason }))
+      : [];
     s.attempts.push({ provider, topic, status: result.status, reasonCode: result.reasonCode || null,
-      providerAttemptCount: result.providerAttemptCount ?? null, cost: result.cost || { costStatus: 'unknown', costUsd: null }, durationMs: Date.now() - started });
+      providerAttemptCount: result.providerAttemptCount ?? null, cost: result.cost || { costStatus: 'unknown', costUsd: null }, durationMs: Date.now() - started,
+      ...(pageReads.length ? { pageReads } : {}) });
     if (provider === 'named_place') s.namedDiagnostics.push({ inputName: entity.displayName,
       querySent: result.placeDiagnostics?.querySent || null, providerStatus: result.status,
       resolutionStatus: result.evidence?.some(e=>!e.claim?.normalizedValue?.alternativeFor) ? 'resolved' : 'unresolved',
@@ -754,4 +769,4 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     return { evidence: s.evidence, parkRules: parkRules(s), namedPlaceDiagnostics: s.namedDiagnostics, providerOutcomes: s.attempts, unresolved: s.unresolved, providerAttemptCount: s.attempts.reduce((n,a) => n + (a.providerAttemptCount || 0), 0) };
   }, dispose: requestId => sessions.delete(requestId) };
 }
-module.exports = { createSimpleTravelTools, READ_TOOL };
+module.exports = { createSimpleTravelTools, READ_TOOL, planningLegsLimit, PRE_LEGS_READ_TOOL_DESCRIPTION };

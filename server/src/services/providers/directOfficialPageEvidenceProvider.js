@@ -5,7 +5,7 @@ const { classifyWebError, defaultStageRaw, hash, officialFollowUrl, officialHost
 const { verifyWebDestinationRelevance } = require('../webDestinationRelevance');
 const { officialPageOperationalFacts } = require('../../utils/operationalFactExtraction');
 const { officialPageParkRules } = require('../../utils/parkWideAccess');
-const { scrapePage } = require('../contextDev/contextDevClient');
+const { scrapePage, NOT_CONFIGURED } = require('../contextDev/contextDevClient');
 const { officialPageReaderUsesContextDev } = require('../contextDev/contextDevConfig');
 
 const OFFICIAL_DOMAINS = Object.freeze(new Set([
@@ -26,52 +26,102 @@ function officialUrl(value, relationship = null) {
  * text — past the cut — but at ~3,800 of the main-content Markdown.
  */
 const CONTEXT_DEV_TEXT_LIMIT = 40000;
+// The 2026-12-01 reader audit: with the same 40k cut, direct nps.gov text gave the
+// extractors the same rule counts as Context.dev on HTML (the 8k cut was the loss).
+const DIRECT_TEXT_LIMIT = 40000;
+// How long a page read may wait for a shared Context.dev slot before using the
+// direct reader instead. Far below the 8 s provider deadline.
+const CONTEXT_DEV_QUEUE_MS = 1500;
 
-function contextDevClient() { return { async fetchPage(url, { signal } = {}) {
-  const page = await scrapePage(url, { signal, timeoutMs: 7000 });
+/** What was actually read; travels with the evidence and into telemetry. */
+function pageRead(reader, fullChars, keptChars, extra = {}) {
+  return { reader, truncated: fullChars > keptChars, textChars: fullChars, keptChars, ...extra };
+}
+
+function contextDevClient({ queueTimeoutMs = CONTEXT_DEV_QUEUE_MS } = {}) { return { name: 'context_dev', async fetchPage(url, { signal } = {}) {
+  const page = await scrapePage(url, { signal, timeoutMs: 7000, queueTimeoutMs });
+  const full = String(page.text);
+  const text = full.slice(0, CONTEXT_DEV_TEXT_LIMIT);
   return {
     url: page.url,
     title: page.title,
-    text: String(page.text).slice(0, CONTEXT_DEV_TEXT_LIMIT),
+    text,
     status: page.status,
     reader: 'context_dev',
     creditsUsed: page.creditsUsed,
+    pageRead: pageRead('context_dev', full.length, text.length),
   };
 } }; }
 
+/** Why a primary read was not used, in a small fixed vocabulary. */
+function fallbackReason(error) {
+  const status = error?.response?.status;
+  if (error?.code === 'context_dev_queue_timeout') return 'queue_timeout';
+  if (status === 429) return 'rate_limited';
+  if (error?.code === NOT_CONFIGURED) return 'not_configured';
+  if (error?.code === 'ECONNABORTED' || /timeout/i.test(String(error?.code || error?.message || ''))) return 'timeout';
+  if (error?.code === 'official_page_unreadable_pdf') return 'pdf_unreadable';
+  if (error?.code === 'official_page_empty') return 'empty_content';
+  if (Number.isInteger(status)) return `http_${status}`;
+  return 'error';
+}
+
 /**
- * Prefer Context.dev when enabled; fall back to the axios reader on ANY
- * Context.dev failure (outage, timeout, no credits, unreadable page) so the
- * flag can never make an official page unreachable. The test-mode live
- * provider tripwire is the one error that must propagate, not fall back.
+ * Use `primary`; on ANY failure use `fallback`, so a reader choice can never make
+ * an official page unreachable. The page records which reader served it and why
+ * the primary was not used. The test-mode live-provider tripwire and caller
+ * cancellation propagate instead of falling back.
  */
 function readerWithFallback(primary, fallback) { return { async fetchPage(url, options = {}) {
   try {
     return await primary.fetchPage(url, options);
   } catch (error) {
     if (error?.code === 'live_provider_forbidden_in_test' || options.signal?.aborted) throw error;
-    return fallback.fetchPage(url, options);
+    const page = await fallback.fetchPage(url, options);
+    return { ...page, pageRead: { ...(page.pageRead || { reader: page.reader || 'unknown' }),
+      fallbackFrom: primary.name || 'context_dev', fallbackReason: fallbackReason(error) } };
   }
 } }; }
 
+const isPdfUrl = (url) => { try { return /\.pdf$/i.test(new URL(url).pathname); } catch { return false; } };
+
+/**
+ * Context.dev enabled: HTML is read directly first (same coverage, ~30× faster, no
+ * shared-slot contention) with Context.dev as the fallback; PDFs, which the direct
+ * reader cannot parse, go to Context.dev first.
+ */
+function routedReader(direct, contextDev) {
+  const htmlFirst = readerWithFallback(direct, contextDev);
+  const pdfFirst = readerWithFallback(contextDev, direct);
+  return { async fetchPage(url, options = {}) {
+    return (isPdfUrl(url) ? pdfFirst : htmlFirst).fetchPage(url, options);
+  } };
+}
+
 function defaultClient() {
   return officialPageReaderUsesContextDev()
-    ? readerWithFallback(contextDevClient(), axiosClient())
+    ? routedReader(axiosClient(), contextDevClient())
     : axiosClient();
 }
 
-function axiosClient() { return { async fetchPage(url, { signal } = {}) {
+function axiosClient() { return { name: 'direct', async fetchPage(url, { signal } = {}) {
   recordExternalProviderHttpRequest('direct_official_page'); const axios = require('axios');
   const response = await axios.get(url, { timeout: 7000, signal, maxContentLength: 512000, responseType: 'text' });
   const finalUrl = response.request?.res?.responseUrl || url;
+  // Binary PDF bytes are not page text; never let them become "content".
+  const contentType = String(response.headers?.['content-type'] || '');
+  if (/application\/pdf/i.test(contentType) || isPdfUrl(finalUrl)) {
+    throw Object.assign(new Error('Direct reader cannot read PDFs'), { code: 'official_page_unreadable_pdf' });
+  }
   const html = String(response.data || '');
-  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.replace(/\s+/g, ' ').trim() || null;
-  // 8000 chars of stripped text: enough that a rule stated after a long nav
-  // header still reaches normalization (Glacier's directions.htm states its
-  // vehicle limit at ~char 4050). Stored claim text is separately capped.
-  const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 8000);
-  return { url: finalUrl, title, text, status: response.status, reader: 'axios' };
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim() || null;
+  // Stripped text up to DIRECT_TEXT_LIMIT so rules far down a long page still reach
+  // the extractors. Stored claim text is separately capped; truncation is recorded.
+  const full = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!full) throw Object.assign(new Error('Official page has no readable text'), { code: 'official_page_empty' });
+  const text = full.slice(0, DIRECT_TEXT_LIMIT);
+  return { url: finalUrl, title, text, status: response.status, reader: 'axios', pageRead: pageRead('direct', full.length, text.length) };
 } }; }
 
 function createDirectOfficialPageEvidenceProvider({ officialPageClient = null, stageRaw = defaultStageRaw, now = () => new Date() } = {}) {
@@ -146,7 +196,9 @@ function createDirectOfficialPageEvidenceProvider({ officialPageClient = null, s
         : [];
       return [{
         entityId: request.parameters.entityId, topic: request.parameters.topic, evidenceType: request.parameters.evidenceType,
-        claim: { identity: `official-page:${hash(raw.url)}`, text: String(raw.text).slice(0, 4000), normalizedValue: { sourceUrl: raw.url, title: raw.title || null, ...(operationalFacts.length ? { operationalFacts } : {}), ...(parkRules.length ? { parkRules } : {}) }, unit: null, status: 'official_page_content', subjectId: request.parameters.entityId, objectId: raw.url, qualifiers, polarity: 'positive' },
+        claim: { identity: `official-page:${hash(raw.url)}`, text: String(raw.text).slice(0, 4000), normalizedValue: { sourceUrl: raw.url, title: raw.title || null, ...(operationalFacts.length ? { operationalFacts } : {}), ...(parkRules.length ? { parkRules } : {}),
+          // What was read: which reader, whether the page was cut, and any fallback.
+          ...(raw.pageRead ? { pageRead: raw.pageRead } : {}) }, unit: null, status: 'official_page_content', subjectId: request.parameters.entityId, objectId: raw.url, qualifiers, polarity: 'positive' },
         scope: { geographicEntityIds: [request.parameters.entityId], validFrom: null, validThrough: null, audience: 'public', locale: 'en-US' },
         source: { provider: 'direct_official_page', sourceClass, sourceId: raw.url, url: raw.url, title: raw.title || null, publishedAt: null, sourceUpdatedAt: null },
         observedAt: metadata.fetchedAt,
@@ -162,4 +214,4 @@ function createDirectOfficialPageEvidenceProvider({ officialPageClient = null, s
   };
 }
 
-module.exports = { OFFICIAL_DOMAINS, CONTEXT_DEV_TEXT_LIMIT, createDirectOfficialPageEvidenceProvider, readerWithFallback };
+module.exports = { OFFICIAL_DOMAINS, CONTEXT_DEV_TEXT_LIMIT, DIRECT_TEXT_LIMIT, createDirectOfficialPageEvidenceProvider, readerWithFallback, routedReader, fallbackReason };

@@ -50,8 +50,11 @@ function parseArgs(argv) {
   const args = {};
   for (const raw of argv) {
     if (!raw.startsWith('--')) continue;
-    const [key, value] = raw.slice(2).split('=');
-    args[key] = value === undefined ? true : value;
+    // Split at the FIRST '=' only: values such as a Mongo URI query string contain '='.
+    const body = raw.slice(2);
+    const eq = body.indexOf('=');
+    if (eq === -1) args[body] = true;
+    else args[body.slice(0, eq)] = body.slice(eq + 1);
   }
   return args;
 }
@@ -67,7 +70,7 @@ function buildMcpRequest(scenario, turnIndex, prompt) {
     : { park_code: scenario.mcp.park_code, revision_request: prompt };
   const parkLabel = args.park_label || null;
   delete args.park_label;
-  const result = spawnSync('python3', [path.resolve(__dirname, '../../../mcp-server/scripts/eval_build_plan_trip_request.py')], {
+  const result = spawnSync(process.env.TRAILIE_EVAL_PYTHON || 'python3', [path.resolve(__dirname, '../../../mcp-server/scripts/eval_build_plan_trip_request.py')], {
     input: JSON.stringify({ args, park_label: parkLabel }), encoding: 'utf8', timeout: 20000,
   });
   if (result.status !== 0) throw new Error(`mcp_request_build_failed: ${(result.stderr || '').split('\n').filter(Boolean).pop()}`);
@@ -180,7 +183,32 @@ async function executeRuns({ runs, scenarios, send, onRow = () => {} }) {
       if (outcome.httpStatus !== 200) break;
     }
   }
-  return { rows, complete: true, stoppedReason: null };
+  return { rows, ...completeness(rows) };
+}
+
+/**
+ * A run is complete only when every planned turn returned 200. Failed turns do not
+ * stop the run, but they make it incomplete; failures are counted per surface so
+ * "every MCP turn failed" can never read as a finished run.
+ */
+function completeness(rows) {
+  const failed = rows.filter((r) => r.httpStatus !== 200);
+  if (!failed.length) return { complete: true, stoppedReason: null, failedTurns: 0 };
+  const failedBySurface = {};
+  for (const r of failed) failedBySurface[r.surface] = (failedBySurface[r.surface] || 0) + 1;
+  const allFailed = Object.keys(failedBySurface).filter((s) => rows.filter((r) => r.surface === s).every((r) => r.httpStatus !== 200));
+  return { complete: false, stoppedReason: null, failedTurns: failed.length, failedBySurface,
+    incompleteReason: allFailed.length ? `all_turns_failed:${allFailed.join(',')}` : 'turn_failures' };
+}
+
+/** Fail before any spend if the MCP request builder cannot run (e.g. the `mcp` Python package is missing). */
+function preflightMcp(runs, scenarios) {
+  const run = runs.find((r) => r.surface === 'mcp');
+  if (!run) return;
+  const scenario = scenarios.find((s) => s.id === run.scenarioId);
+  try { buildMcpRequest(scenario, 0, scenario.turns[0]); } catch (error) {
+    throw new Error(`mcp_preflight_failed: ${error.message} — install mcp-server/requirements.txt into a venv and put it first on PATH (or set TRAILIE_EVAL_PYTHON)`);
+  }
 }
 
 async function live({ runs, scenarios, cap, outDir, mongoUri, serverRoot = HARNESS_SERVER }) {
@@ -206,7 +234,8 @@ async function live({ runs, scenarios, cap, outDir, mongoUri, serverRoot = HARNE
   let server;
   let result;
   try {
-    await mongoose.connect(uri);
+    // Bounded: a bad URI must fail loudly, not leave a pending promise that drains the event loop.
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
     appRequire('./src/config/anonymousChatLimits').ANONYMOUS_USER_MESSAGE_LIMIT = 100;
     const loaded = appRequire('./src/app');
     server = loaded.server;
@@ -262,17 +291,19 @@ async function main() {
     return;
   }
   const cap = H.resolveBudget(args['budget-usd']);
+  preflightMcp(runs, SCENARIOS);
   const outDir = typeof args.out === 'string' ? args.out : fs.mkdtempSync(path.join(os.tmpdir(), `trailie-eval-${variant}-`));
   fs.mkdirSync(outDir, { recursive: true });
   const mongoUri = resolveMongoUri(typeof args['mongo-uri'] === 'string' ? args['mongo-uri'] : null);
   const serverRoot = typeof args['server-root'] === 'string' ? path.resolve(args['server-root']) : HARNESS_SERVER;
   const gitAt = (cwd, gitArgs) => spawnSync('git', gitArgs, { cwd, encoding: 'utf8' }).stdout.trim() || null;
-  const { rows, meter, complete, stoppedReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri, serverRoot });
+  const { rows, meter, complete, stoppedReason, failedTurns, failedBySurface, incompleteReason } = await live({ runs, scenarios: SCENARIOS, cap, outDir, mongoUri, serverRoot });
   // The Trailie code under test and the harness/scenarios used, recorded separately.
   const commit = gitAt(serverRoot, ['rev-parse', 'HEAD']);
   const dirty = Boolean(gitAt(serverRoot, ['status', '--porcelain']));
   const harnessCommit = gitAt(HARNESS_SERVER, ['rev-parse', 'HEAD']);
-  const summary = { ...H.summarize(rows, SCENARIOS), codeVersion: { commit, dirty, harnessCommit, serverRoot }, complete, stoppedReason, plannedRuns: runs.length,
+  const summary = { ...H.summarize(rows, SCENARIOS), codeVersion: { commit, dirty, harnessCommit, serverRoot }, complete, stoppedReason,
+    failedTurns, ...(failedBySurface ? { failedBySurface, incompleteReason } : {}), plannedRuns: runs.length,
     spendUsd: +meter.reservedOrSpent.toFixed(4), modelCalls: meter.calls, cap };
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
   fs.writeFileSync(path.join(outDir, 'scoring.md'), H.scoringSheet(rows, SCENARIOS));
@@ -281,10 +312,14 @@ async function main() {
 }
 
 if (require.main === module) {
+  // Non-zero unless main() resolves: if a pending promise ever lets the event loop
+  // drain (e.g. a hung DB connect), the process must not report success.
+  process.exitCode = 1;
+  process.on('beforeExit', () => console.error('EVAL_FAILED event loop drained before the run finished'));
   main().then(() => process.exit(0)).catch((error) => {
     console.error('EVAL_FAILED', error.message);
     process.exit(1);
   });
 }
 
-module.exports = { parseArgs, buildMcpRequest, meterModelCalls, captureTelemetry, executeRuns, resolveMongoUri, requireFrom };
+module.exports = { parseArgs, buildMcpRequest, meterModelCalls, captureTelemetry, executeRuns, completeness, preflightMcp, resolveMongoUri, requireFrom };

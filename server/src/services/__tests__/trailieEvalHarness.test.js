@@ -151,6 +151,16 @@ describe('records', () => {
       providers: [{ provider: 'nps', topic: 'alerts_closures', status: 'ok', reasonCode: null, durationMs: 300 }], evidenceCount: 1, routeLegs: null,
     });
     expect(JSON.stringify(summary)).not.toMatch(/sister|secret|Olympic/);
+    expect(summary.mutationOutcome).toBeNull();
+  });
+
+  test('a rejected plan keeps its validator issue codes (codes only) for diagnosis', () => {
+    const summary = H.summarizeTelemetry({ ...telemetry, terminalStatus: 'mutation_rejected', mutationOutcome: {
+      mutationStatus: 'rejected', mutationIssues: ['day_over_capacity', { code: 'unverified_place', detail: 'Hurricane Ridge' }],
+      correctionAttempted: true, correctionIssues: ['day_over_capacity'],
+    } });
+    expect(summary.mutationOutcome).toEqual({ status: 'rejected', issues: ['day_over_capacity', 'unverified_place'], correctionIssues: ['day_over_capacity'] });
+    expect(JSON.stringify(summary)).not.toContain('Hurricane Ridge');
   });
 
   test('result rows never include anonymous ids and summaries aggregate per surface', () => {
@@ -229,8 +239,45 @@ describe('runner mechanics (no spend, no backend)', () => {
       ? { httpStatus: 503, body: { content: '' }, telemetry: null, wallMs: 5 }
       : { httpStatus: 200, body: { content: 'ok' }, telemetry: null, wallMs: 5 });
     const result = await runner.executeRuns({ runs, scenarios, send });
-    expect(result.complete).toBe(true);
     expect(result.rows.map((r) => `${r.scenarioId}:${r.turnIndex}:${r.httpStatus}`)).toEqual(['a:0:503', 'b:0:200']);
+    // The run continued, but it is not complete.
+    expect(result).toMatchObject({ complete: false, stoppedReason: null, failedTurns: 1, failedBySurface: { web: 1 }, incompleteReason: 'turn_failures' });
+  });
+
+  test('every MCP turn failing (e.g. request builder missing) is never reported as complete', async () => {
+    const scenarios = [{ id: 'a', turns: ['1'] }, { id: 'b', turns: ['1'] }];
+    const runs = [
+      { scenarioId: 'a', surface: 'web', variant: 'v', turns: 1 }, { scenarioId: 'a', surface: 'mcp', variant: 'v', turns: 1 },
+      { scenarioId: 'b', surface: 'mcp', variant: 'v', turns: 1 },
+    ];
+    const send = async ({ run }) => {
+      if (run.surface === 'mcp') throw new Error("mcp_request_build_failed: ModuleNotFoundError: No module named 'mcp'");
+      return { httpStatus: 200, body: { content: 'ok' }, wallMs: 1 };
+    };
+    const result = await runner.executeRuns({ runs, scenarios, send });
+    expect(result).toMatchObject({ complete: false, failedTurns: 2, failedBySurface: { mcp: 2 }, incompleteReason: 'all_turns_failed:mcp' });
+  });
+
+  test('a fully successful run is complete', () => {
+    expect(runner.completeness([{ surface: 'web', httpStatus: 200 }, { surface: 'mcp', httpStatus: 200 }]))
+      .toEqual({ complete: true, stoppedReason: null, failedTurns: 0 });
+  });
+
+  test('arguments split at the first "=" only, so URIs with query strings survive', () => {
+    expect(runner.parseArgs(['--mongo-uri=mongodb://127.0.0.1:27118/?replicaSet=trailie_eval', '--live', '--budget-usd=6', 'positional']))
+      .toEqual({ 'mongo-uri': 'mongodb://127.0.0.1:27118/?replicaSet=trailie_eval', live: true, 'budget-usd': '6' });
+  });
+
+  test('the MCP preflight fails before any spend when the Python builder cannot run', () => {
+    const saved = process.env.TRAILIE_EVAL_PYTHON;
+    process.env.TRAILIE_EVAL_PYTHON = '/nonexistent/python3';
+    try {
+      const scenarios = [{ id: 'a', turns: ['hi'], mcp: { park_code: 'yose' } }];
+      expect(() => runner.preflightMcp([{ scenarioId: 'a', surface: 'mcp' }], scenarios)).toThrow('mcp_preflight_failed');
+      expect(() => runner.preflightMcp([{ scenarioId: 'a', surface: 'web' }], scenarios)).not.toThrow();
+    } finally {
+      if (saved === undefined) delete process.env.TRAILIE_EVAL_PYTHON; else process.env.TRAILIE_EVAL_PYTHON = saved;
+    }
   });
 
   test('budget exhaustion stops the whole run cleanly and keeps partial results', async () => {

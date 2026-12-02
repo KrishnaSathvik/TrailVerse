@@ -52,3 +52,26 @@ test('supported anchor survives the provider and canonical guard without renamin
  delete alternative.claim.normalizedValue.requestedName; delete alternative.claim.normalizedValue.experience; delete alternative.claim.normalizedValue.mapAnchor;
  expect(validateSimpleMutation({proposal:{response:'A gentle walk.',plan:candidate},message:'Plan a walk',evidence:[alternative],now}).issues).toContain('stop_name_identity_mismatch');
 });
+
+describe('state-qualified towns (planning-time leg endpoints)', () => {
+  const town = (name, state, lat, lng) => ({ name, place_id: `${name}:${state}`, types: ['locality', 'political'],
+    address_components: [{ short_name: 'US', types: ['country'] }, { short_name: state, types: ['administrative_area_level_1'] }], geometry: { location: { lat, lng } } });
+  async function resolveIn(region, name, results) {
+    const p = createNamedPlaceEvidenceProvider({ catalog: {}, officialLookup: async () => [], lookup: async () => results, onDiagnostic: () => {} });
+    const q = p.buildRequest({ entity: { displayName: name }, queryProvenance: { destinationAnchors: [], contextualRegions: [{ name: region }] } });
+    return p.fetch(q);
+  }
+  test('a town named with its own state resolves, even outside the trip region', async () => {
+    expect((await resolveIn('Washington', 'Port Angeles, Washington', [town('Port Angeles', 'WA', 48.1, -123.4)])).raw?.name).toBe('Port Angeles');
+    expect((await resolveIn('Washington', 'Portland, Oregon', [town('Portland', 'OR', 45.5, -122.7)])).raw?.name).toBe('Portland');
+  });
+  test('the stated state decides: a same-name town elsewhere is not it', async () => {
+    const r = await resolveIn('Oregon', 'Portland, Oregon', [town('Portland', 'ME', 43.7, -70.3)]);
+    expect(r.raw).toBeNull();
+    const both = await resolveIn('Washington', 'Portland, Oregon', [town('Portland', 'OR', 45.5, -122.7), town('Portland', 'ME', 43.7, -70.3)]);
+    expect(both.raw?.place_id || both.raw?.providerId).toBe('Portland:OR');
+  });
+  test('an unqualified name keeps the trip-region bias', async () => {
+    expect((await resolveIn('Washington', 'Portland', [town('Portland', 'OR', 45.5, -122.7)])).raw).toBeNull();
+  });
+});

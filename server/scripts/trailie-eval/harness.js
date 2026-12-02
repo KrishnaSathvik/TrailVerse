@@ -61,6 +61,9 @@ function resolveBudget(raw) {
  * names, requested topics and provider outcomes; drops the free-text goal,
  * named entities, constraints and evidence bodies.
  */
+const issueCodes = (issues) => (Array.isArray(issues) ? issues : [])
+  .map((issue) => String(issue?.code || issue).slice(0, 80)).filter(Boolean).slice(0, 40);
+
 function summarizeTelemetry(event) {
   if (!event || typeof event !== 'object') return null;
   const tools = (Array.isArray(event.tools) ? event.tools : []).map((tool) => ({
@@ -69,6 +72,7 @@ function summarizeTelemetry(event) {
     status: tool.status || null,
     providers: (Array.isArray(tool.providerOutcomes) ? tool.providerOutcomes : []).map((p) => ({
       provider: p.provider, topic: p.topic, status: p.status, reasonCode: p.reasonCode || null, durationMs: p.durationMs ?? null,
+      ...(Array.isArray(p.pageReads) && p.pageReads.length ? { pageReads: p.pageReads } : {}),
     })),
     evidenceCount: Array.isArray(tool.fulfilledFacts) ? tool.fulfilledFacts.length : 0,
     // Planning-time travel legs (absent before Phase 3): counts only.
@@ -83,6 +87,12 @@ function summarizeTelemetry(event) {
     latencyMs: event.latencyMs ?? null,
     mutationProposed: Boolean(event.mutationProposed),
     mutationAccepted: Boolean(event.mutationAccepted),
+    // Validator issue codes only (slugs, no content), so a rejected plan can be diagnosed without a rerun.
+    mutationOutcome: event.mutationOutcome ? {
+      status: event.mutationOutcome.mutationStatus || null,
+      issues: issueCodes(event.mutationOutcome.mutationIssues),
+      correctionIssues: issueCodes(event.mutationOutcome.correctionIssues),
+    } : null,
     tools,
   };
 }

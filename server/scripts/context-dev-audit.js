@@ -95,6 +95,21 @@ const SEARCH_CASES = Object.freeze([
 ]);
 
 const OFFICIAL_ONLY_TOPICS = new Set(['transit', 'parking', 'permits_reservations', 'vehicle_restrictions']);
+// Mirrors production: Context.dev passages only on Tavily-role topics; which
+// provider serves each topic today when Context.dev search is off.
+const PASSAGE_TOPICS = new Set(['overview', 'activities', 'accessibility', 'pet_policy', 'visitor_services']);
+const incumbentFor = (topic) => (PASSAGE_TOPICS.has(topic) ? 'tavily' : 'brave');
+
+function pct(values, p) {
+  const sorted = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (!sorted.length) return '—';
+  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+}
+
+function configLine() {
+  const has = (k) => (String(process.env[k] || '').trim() ? 'set' : 'not set');
+  return `Provider configuration: CONTEXT_DEV_API_KEY ${has('CONTEXT_DEV_API_KEY')}, BRAVE_SEARCH_API_KEY ${has('BRAVE_SEARCH_API_KEY')}, TAVILY_API_KEY ${has('TAVILY_API_KEY')}, SERPER_API_KEY ${has('SERPER_API_KEY')}; TRAILIE_WEB_SEARCH_PROVIDER=${process.env.TRAILIE_WEB_SEARCH_PROVIDER || '(unset)'}, TRAILIE_OFFICIAL_PAGE_READER=${process.env.TRAILIE_OFFICIAL_PAGE_READER || '(unset)'} (the audit calls providers directly; these flags do not change it). Node ${process.version}.`;
+}
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -173,15 +188,22 @@ async function runReader() {
   const fmt = (side) => side?.error ? `error: ${side.error}` : `${side.vehicle.length ? side.vehicle.join('; ') : '—'} / rules ${side.rules.length}`;
   const wins = rows.filter((r) => !r.after?.error && ((r.after.vehicle.length > (r.before?.vehicle?.length || 0)) || (r.after.rules.length > (r.before?.rules?.length || 0))));
   const losses = rows.filter((r) => !r.after?.error && !r.before?.error && ((r.after.vehicle.length < r.before.vehicle.length) || (r.after.rules.length < r.before.rules.length)));
-  const afterMs = rows.filter((r) => r.after?.ms && !r.after.error).map((r) => r.after.ms).sort((a, b) => a - b);
+  const afterMs = rows.filter((r) => r.after?.ms && !r.after.error).map((r) => r.after.ms);
+  const beforeMs = rows.filter((r) => r.before?.ms && !r.before.error).map((r) => r.before.ms);
+  const beforeOk = rows.filter((r) => !r.before?.error).length;
+  const beforeApplicable = rows.filter((r) => r.kind !== 'pdf').length;
   const lines = [
     `# Context.dev official-page reader audit — ${new Date().toISOString().slice(0, 10)}`, '',
     `Pages: ${rows.length}. Current reader ${direct ? 'fetched directly with axios' : 'emulated: same regex strip + 8000-char cut, applied to Context.dev-rendered HTML (nps.gov not reachable from the audit host)'}.`,
     `Context.dev reader: main-content Markdown (PDFs parsed), 40,000-char cap. Credits used by this audit: ${credits}.`, '',
+    configLine(), '',
+    '"Facts" = what Trailie\'s own deterministic extractors (vehicle length limits, park-wide rules) pull from the text each reader returns. A count is a proxy for usable coverage, not a verification that the fact is correct.', '',
     `- Pages where Context.dev lets the extractors find MORE facts: **${wins.length}**`,
     `- Pages where it finds FEWER: **${losses.length}**`,
     `- Context.dev failures: **${rows.filter((r) => r.after?.error && !r.after.notFound).length}** (plus ${rows.filter((r) => r.after?.notFound).length} page(s) that no longer exist on nps.gov — not a reader failure)`,
-    `- Context.dev latency: median ${afterMs[Math.floor(afterMs.length / 2)] ?? '—'} ms, p90 ${afterMs[Math.floor(afterMs.length * 0.9)] ?? '—'} ms`, '',
+    `- Current reader succeeded on ${beforeOk}/${beforeApplicable} HTML pages (it cannot read the ${rows.length - beforeApplicable} PDFs); Context.dev succeeded on ${rows.filter((r) => !r.after?.error).length}/${rows.length}`,
+    `- Context.dev latency: p50 ${pct(afterMs, 0.5)} ms, p90 ${pct(afterMs, 0.9)} ms`,
+    `- Current reader latency${direct ? '' : ' (emulated, not comparable)'}: p50 ${pct(beforeMs, 0.5)} ms, p90 ${pct(beforeMs, 0.9)} ms`, '',
     '| Park | Kind | Page | Current reader (vehicle / park rules) | Context.dev (vehicle / park rules) | Chars kept → read | ms (CD) |' + (extract ? ' JSON cross-check |' : ''),
     '|---|---|---|---|---|---|---|' + (extract ? '---|' : ''),
     ...rows.map((r) => `| ${r.code} | ${r.kind} | ${r.url.replace('https://www.nps.gov', '')} | ${fmt(r.before)} | ${fmt(r.after)} | ${r.before?.totalChars ? `${Math.min(r.before.totalChars, AXIOS_TEXT_LIMIT)}/${r.before.totalChars}` : '—'} → ${r.after?.chars ?? '—'} | ${r.after?.ms ?? '—'} |`
@@ -208,7 +230,7 @@ async function tavilySearch(query) {
 }
 
 async function contextDevSearch(query, topic) {
-  const response = await client.searchWeb({ query, numResults: 5, includeDomains: OFFICIAL_ONLY_TOPICS.has(topic) ? ['nps.gov', 'recreation.gov'] : undefined, highlights: true }, { timeoutMs: 30000 });
+  const response = await client.searchWeb({ query, numResults: 5, includeDomains: OFFICIAL_ONLY_TOPICS.has(topic) ? ['nps.gov', 'recreation.gov'] : undefined, highlights: PASSAGE_TOPICS.has(topic) }, { timeoutMs: 30000 });
   return { results: response.results.map((r) => ({ url: r.url, text: `${r.title || ''} ${r.description || ''} ${(r.highlights || []).join(' ')}` })), credits: response.creditsUsed };
 }
 
@@ -240,17 +262,40 @@ async function runSearch() {
   }
   const ids = providers.map(([id]) => id).filter((id) => rows.some((r) => r.by[id]));
   const summary = ids.map((id) => {
-    const ok = rows.map((r) => r.by[id]).filter((x) => x && !x.error);
-    const ms = ok.map((x) => x.ms).sort((a, b) => a - b);
-    return `| ${id} | ${ok.length}/${rows.length} | ${ok.filter((x) => x.ownPark > 0).length} | ${ok.filter((x) => x.topOwn).length} | ${ok.filter((x) => x.termHit).length} | ${ms[Math.floor(ms.length / 2)] ?? '—'} |`;
+    const all = rows.map((r) => r.by[id]).filter(Boolean);
+    const ok = all.filter((x) => !x.error);
+    const ms = ok.map((x) => x.ms);
+    const empty = ok.filter((x) => x.n === 0).length;
+    const errs = all.filter((x) => x.error).map((x) => x.error);
+    return `| ${id} | ${ok.length}/${rows.length} | ${empty} | ${ok.filter((x) => x.ownPark > 0).length} | ${ok.filter((x) => x.topOwn).length} | ${ok.reduce((a, x) => a + x.official, 0)}/${ok.reduce((a, x) => a + x.n, 0)} | ${ok.filter((x) => x.termHit).length} | ${pct(ms, 0.5)} | ${pct(ms, 0.9)} | ${errs.length ? errs.join(', ') : '—'} |`;
   });
+  // Head-to-head against the provider production uses for each topic today.
+  const h2h = rows.filter((r) => r.by.context_dev && r.by[incumbentFor(r.topic)]).map((r) => {
+    const cd = r.by.context_dev; const inc = r.by[incumbentFor(r.topic)];
+    const key = (x) => (x.error ? [-1, -1, -1] : [x.topOwn ? 1 : 0, x.ownPark, x.termHit ? 1 : 0]);
+    const a = key(cd); const b = key(inc);
+    const cmp = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    return { r, inc: incumbentFor(r.topic), verdict: cmp > 0 ? 'context_dev' : cmp < 0 ? 'incumbent' : 'tie' };
+  });
+  const count = (v) => h2h.filter((x) => x.verdict === v).length;
   const cell = (x) => !x ? '—' : x.error ? `error ${x.error}` : `${x.ownPark}/${x.n} own-park${x.topOwn ? ' (top)' : ''}, terms ${x.termHit ? '✓' : '✗'}, ${x.ms} ms`;
   return [
     `# Context.dev search comparison — ${new Date().toISOString().slice(0, 10)}`, '',
-    `Queries are Trailie's own discovery queries (buildPublicWebQuery). Providers without a key in this environment are omitted. Context.dev credits used: ${credits}.`, '',
-    '| Provider | Answered | Own-park official hit | Own-park page ranked #1 | Key terms in snippet/passage | Median ms |',
-    '|---|---|---|---|---|---|',
+    `Queries are Trailie's own discovery queries (buildPublicWebQuery), ${rows.length} cases, 5 results requested per provider. Providers without a key in this environment are omitted. Context.dev credits used: ${credits}.`, '',
+    configLine(), '',
+    'Request shapes mirror production: Brave adds `site:nps.gov OR site:recreation.gov` on official-only topics; Context.dev uses `includeDomains` there and passages (highlights) only on Tavily-role topics; Tavily is a basic search with no domain filter (production follows it with an extract call, not run here).',
+    'Serper is not compared: Trailie uses it only as a Places lookup for local_business / lodging_strategy, never for web discovery.', '',
+    '**All metrics below are automated proxies** (host/URL pattern and keyword presence). They do not verify that a returned page states a correct fact.', '',
+    '| Provider | Answered | Empty | Own-park official hit | Own-park page ranked #1 | Official results / total | Key terms in snippet | p50 ms | p90 ms | Errors |',
+    '|---|---|---|---|---|---|---|---|---|---|',
     ...summary, '',
+    `## Context.dev vs the provider production uses for that topic today`, '',
+    `Brave serves ${rows.filter((r) => incumbentFor(r.topic) === 'brave').length} of these topics, Tavily ${rows.filter((r) => incumbentFor(r.topic) === 'tavily').length}. Ranking: own-park page #1, then own-park hits, then key terms.`, '',
+    `- Context.dev better: **${count('context_dev')}**, incumbent better: **${count('incumbent')}**, tie: **${count('tie')}**`, '',
+    '| Park | Topic | Incumbent | Better |',
+    '|---|---|---|---|',
+    ...h2h.map((x) => `| ${x.r.code} | ${x.r.topic} | ${x.inc} | ${x.verdict === 'incumbent' ? x.inc : x.verdict} |`), '',
+    '## Per query', '',
     `| Park | Topic | ${ids.join(' | ')} |`,
     `|---|---|${ids.map(() => '---').join('|')}|`,
     ...rows.map((r) => `| ${r.code} | ${r.topic} | ${ids.map((id) => cell(r.by[id])).join(' | ')} |`),

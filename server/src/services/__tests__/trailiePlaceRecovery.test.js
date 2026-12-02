@@ -43,3 +43,63 @@ test('a confirmed hotel survives folding into the overnight base; an outing does
   row.claim.normalizedValue.placeKind = 'attraction';
   expect(requiredPlaceRecoveryIssues(recovery, plan, [row], NOW)).toEqual(['traveler_required_place_unresolved']);
 });
+
+describe('a traveler-required place kept as an explicit experience block', () => {
+  // Shape seen in the 2026-12-01 Glacier MCP 422: "Highline Trail" was unresolved and
+  // the corrected plan kept it as a non-spatial experience labelled without the word "Trail".
+  const travelerText = 'We want Going-to-the-Sun Road, the Highline Trail and the Grinnell Glacier hike.';
+  const recovery = buildPlaceRecovery({ unresolved: [{ place: 'Highline Trail' }], travelerText, now: NOW });
+  const planWith = (block) => ({ days: [{ stops: [], dayStructure: { blocks: [{ kind: 'transfer', label: 'Drive to Logan Pass', note: 'Early start', stopIds: [] }, block] } }] });
+  const experience = (label, note = 'Weather-dependent; no verified route.') => ({ kind: 'experience', label, note, stopIds: [] });
+
+  test('the requirement still applies', () => {
+    expect(recovery.failedPlaces).toEqual([expect.objectContaining({ name: 'Highline Trail', provenance: 'traveler_required_place' })]);
+  });
+
+  test.each([
+    ['Highline Trail out-and-back'],
+    ['Highline hike from Logan Pass'],
+    ['Highline out-and-back (weather permitting)'],
+  ])('label "%s" represents it', (label) => {
+    expect(requiredPlaceRecoveryIssues(recovery, planWith(experience(label)), [], NOW)).toEqual([]);
+  });
+
+  test('the full name in the note also represents it', () => {
+    expect(requiredPlaceRecoveryIssues(recovery, planWith(experience('Big alpine day', 'Hike the Highline Trail as far as conditions allow.')), [], NOW)).toEqual([]);
+  });
+
+  test.each([
+    ['Avalanche Lake hike'],
+    ['Alpine trail hike'],
+    ['Scenic loop walk'],
+  ])('an experience about something else ("%s") does not', (label) => {
+    expect(requiredPlaceRecoveryIssues(recovery, planWith(experience(label)), [], NOW)).toEqual(['traveler_required_place_unresolved']);
+  });
+
+  test('a partial name in the note does not; the label is the block identity', () => {
+    expect(requiredPlaceRecoveryIssues(recovery, planWith(experience('Alpine day', 'Highline views if open.')), [], NOW)).toEqual(['traveler_required_place_unresolved']);
+  });
+
+  test('a non-experience block naming it does not count', () => {
+    const plan = { days: [{ stops: [], dayStructure: { blocks: [{ kind: 'transfer', label: 'Drive toward the Highline', note: 'n', stopIds: [] }] } }] };
+    expect(requiredPlaceRecoveryIssues(recovery, plan, [], NOW)).toEqual(['traveler_required_place_unresolved']);
+  });
+
+  test('a name made only of generic words needs its full form', () => {
+    const generic = buildPlaceRecovery({ unresolved: [{ place: 'The Loop' }], travelerText: 'Do The Loop', now: NOW });
+    expect(requiredPlaceRecoveryIssues(generic, planWith(experience('Loop')), [], NOW)).toEqual(['traveler_required_place_unresolved']);
+    expect(requiredPlaceRecoveryIssues(generic, planWith(experience('The Loop walk')), [], NOW)).toEqual([]);
+  });
+
+  test('a name whose only distinctive word is a landform needs its full form', () => {
+    const lake = buildPlaceRecovery({ unresolved: [{ place: 'Lake Trail' }], travelerText: 'We want the Lake Trail', now: NOW });
+    expect(requiredPlaceRecoveryIssues(lake, planWith(experience('Avalanche Lake swim')), [], NOW)).toEqual(['traveler_required_place_unresolved']);
+    expect(requiredPlaceRecoveryIssues(lake, planWith(experience('Lake Trail morning walk')), [], NOW)).toEqual([]);
+  });
+
+  test('a distinctive name with a landform word still shortens ("Grinnell Glacier Trail")', () => {
+    const grinnell = buildPlaceRecovery({ unresolved: [{ place: 'Grinnell Glacier Trail' }], travelerText: 'Hike the Grinnell Glacier Trail', now: NOW });
+    expect(requiredPlaceRecoveryIssues(grinnell, planWith(experience('Grinnell Glacier hike')), [], NOW)).toEqual([]);
+    expect(requiredPlaceRecoveryIssues(grinnell, planWith(experience('Glacier viewpoint stop')), [], NOW)).toEqual(['traveler_required_place_unresolved']);
+  });
+});

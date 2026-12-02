@@ -130,3 +130,35 @@ describe('slow official NPS records do not starve the Google lookup',()=>{
   expect(lookup).not.toHaveBeenCalled();
  });
 });
+
+describe('general name equivalences seen in planning-time legs (2026-12-01 eval)', () => {
+  const at = (name, state = 'WA', country = 'US') => ({ name, place_id: 'p', types: ['locality', 'political'],
+    address_components: [{ short_name: country, types: ['country'] }, { short_name: state, long_name: 'x', types: ['administrative_area_level_1'] }] });
+  test('a US state qualifier matches only the candidate in that state', () => {
+    expect(matchName('Port Angeles, Washington', at('Port Angeles'), []).type).toBe('state_qualified');
+    expect(matchName('Portland, OR', at('Portland', 'OR'), []).type).toBe('state_qualified');
+    expect(matchName('Portland, Oregon, USA', at('Portland', 'OR'), []).type).toBe('state_qualified');
+    expect(matchName('Portland, Oregon', at('Portland', 'ME'), []).type).toBe('none');
+    expect(matchName('Forks, Washington', at('Forks', 'WA', 'CA'), []).type).toBe('none');
+    expect(matchName('Port Angeles, Washington', at('Port Townsend'), []).type).toBe('none');
+    // Not a state: no qualifier semantics.
+    expect(matchName('Hoh Rain Forest, Olympic', at('Hoh Rain Forest'), []).type).toBe('none');
+  });
+  test('before details exist, the base name nominates the candidate; with details the state must agree', () => {
+    const noDetails = { name: 'Port Angeles', place_id: 'p', types: ['locality'] };
+    expect(matchName('Port Angeles, Washington', noDetails, [], { requireGeography: false }).type).toBe('state_qualified');
+    expect(matchName('Port Angeles, Washington', noDetails, []).type).toBe('none');
+  });
+  test('a trail is never its trailhead by name (relationship evidence required, docs/trailie-architecture.md)', () => {
+    expect(matchName('Highline Trail', point('Highline Trail Trailhead'), []).type).toBe('none');
+    expect(matchName('Grinnell Glacier Trail', point('Grinnell Glacier Trailhead'), []).type).toBe('none');
+    expect(matchName('Highline Trail, Montana', point('Highline Trail Trailhead', 'id', 'MT'), []).type).toBe('none');
+  });
+  test('standard abbreviations are equivalent, but never a trailing street "St"', () => {
+    expect(matchName('St. Mary Falls', point('Saint Mary Falls'), []).type).toBe('abbreviation_equivalent');
+    expect(matchName('St. Mary Falls Trail', point('Saint Mary Falls Trailhead'), []).type).toBe('none');
+    expect(matchName('Mt. Rainier', point('Mount Rainier'), []).type).toBe('abbreviation_equivalent');
+    expect(matchName('Main St', point('Main Saint'), []).type).toBe('none');
+    expect(matchName('St. Mary Falls', point('Saint Mary Lake'), []).type).toBe('none');
+  });
+});

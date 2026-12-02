@@ -7,7 +7,40 @@ places, each behind its own flag that is **off by default**. With no key and
 no flag, Trailie behaves exactly as before.
 
 Measured results are in `docs/audits/context-dev-reader-2026-11-19.md` and
-`docs/audits/context-dev-search-2026-11-19.md`.
+`docs/audits/context-dev-search-2026-11-19.md`. The 2026-12-01 head-to-head
+audits (`docs/audits/context-dev-{search,reader}-2026-12-01.md`) supersede the
+November conclusions; see "Current decision" below.
+
+## Current decision (2026-12-01)
+
+- **Search:** Brave stays primary for official and conditions topics, Tavily
+  for overview and discovery topics. `TRAILIE_WEB_SEARCH_PROVIDER` is not set.
+  Context.dev search was slower and ranked the park's own page first less
+  often than Brave.
+- **Official-page reader:** the direct reader stays the default.
+  `TRAILIE_OFFICIAL_PAGE_READER` is not set. Context.dev remains available as
+  a later, targeted option for PDFs and for failed direct fetches.
+- **No search-provider fallback today.** A web requirement goes to exactly one
+  provider (`allowedFallbackProviders = []` in `webEvidencePolicyService.js`).
+  A failed or empty search leaves that topic unresolved (unknown), and no
+  second provider is tried. The only reader fallback is Context.dev → direct,
+  and it applies only when the Context.dev reader is turned on.
+- The integration code stays in place.
+
+## Known limitation: direct reader 8,000-character cut
+
+The direct official-page reader (`directOfficialPageEvidenceProvider.js`)
+keeps only the first 8,000 characters of stripped page text. Rules stated
+further down a long page are lost. In the 2026-12-01 audit this hid 2 rules
+on the Zion shuttle page and 5 on the Rocky Mountain timed-entry page; with a
+40,000-character cut the direct reader found them without Context.dev. The
+direct reader also cannot read PDFs.
+
+Planned as a separate change, after the travel-legs evaluation and outside it:
+raise the cut to about 40,000 characters with output and memory safeguards;
+read PDFs through Context.dev; find out why Context.dev found one fewer rule
+on Acadia's vehicle-reservations page; widen the discovery-search benchmark
+before reconsidering Tavily.
 
 ## 1. Official-page reader (`TRAILIE_OFFICIAL_PAGE_READER=contextdev`)
 

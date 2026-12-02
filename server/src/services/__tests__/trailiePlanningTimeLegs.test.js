@@ -123,6 +123,21 @@ describe('read_travel legs', () => {
     expect(malformed.unresolved[0].reasonCode).toBe('invalid_legs');
   });
 
+  test('TRAILIE_PLANNING_LEGS=off restores the pre-legs tool and measures no legs', async () => {
+    const { planningLegsLimit, PRE_LEGS_READ_TOOL_DESCRIPTION } = require('../trailieTravelData');
+    expect(planningLegsLimit({})).toBe(6);
+    expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: 'off' })).toBe(0);
+    expect(planningLegsLimit({ TRAILIE_PLANNING_LEGS: 'on' })).toBe(6);
+    const off = backend({ overrides: { maxRouteLegs: 0 } });
+    const definition = off.tools.definitions[0];
+    expect(definition.input_schema.properties.legs).toBeUndefined();
+    expect(definition.description).toBe(PRE_LEGS_READ_TOOL_DESCRIPTION);
+    expect(READ_TOOL.input_schema.properties.legs).toBeDefined();
+    const result = await research(off, ask({ legs: [{ from: 'First Overlook', to: 'Second Overlook' }] }));
+    expect(routeCalls(off)).toHaveLength(0);
+    expect(result.routeLegs).toMatchObject({ measured: 0 });
+  });
+
   test('the tool description no longer claims routes are resolved during research', () => {
     expect(READ_TOOL.description).not.toMatch(/dependent routes/);
     expect(READ_TOOL.description).toMatch(/measured only for the legs you list/);

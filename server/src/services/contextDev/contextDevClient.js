@@ -48,22 +48,81 @@ function creditsFrom(data) {
  * `classifyWebError` mapping — 401/403 not configured, 429 rate limited,
  * timeouts — keeps working) or with a bounded `context_dev_*` code.
  */
-async function contextDevRequest(method, path, { body, query, signal, timeoutMs = 10000, env = process.env, http } = {}) {
+async function contextDevRequest(method, path, { body, query, signal, timeoutMs = 10000, queueTimeoutMs = 10000, env = process.env, http } = {}) {
   const key = apiKey(env);
   if (!key) throw boundedError(NOT_CONFIGURED, 'Context.dev is not configured');
-  recordExternalProviderHttpRequest('context_dev', env);
-  const client = http || require('axios');
-  const response = await client.request({
-    method,
-    url: `${baseUrl(env)}${path}`,
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-    data: body,
-    params: query,
-    timeout: timeoutMs,
-    signal,
-  });
-  return response.data;
+  // One shared slot pool for every Context.dev call in this process: the plan's
+  // concurrency limit is account-wide, and exceeding it returns 429s.
+  const release = await limiter.acquire({ limit: maxConcurrency(env), signal, queueTimeoutMs });
+  try {
+    recordExternalProviderHttpRequest('context_dev', env);
+    const client = http || require('axios');
+    const response = await client.request({
+      method,
+      url: `${baseUrl(env)}${path}`,
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      data: body,
+      params: query,
+      timeout: timeoutMs,
+      signal,
+    });
+    return response.data;
+  } finally {
+    release();
+  }
 }
+
+function maxConcurrency(env = process.env) {
+  const n = Number.parseInt(env.CONTEXT_DEV_MAX_CONCURRENCY, 10);
+  return Number.isInteger(n) && n > 0 && n <= 32 ? n : 1;
+}
+
+/**
+ * FIFO slot pool. A waiter gives up after `queueTimeoutMs` (code
+ * context_dev_queue_timeout) or when its signal aborts, so waiting for a slot
+ * can never consume a caller's whole deadline.
+ */
+function createLimiter() {
+  let active = 0;
+  const waiters = [];
+  function release() {
+    active -= 1;
+    while (waiters.length) {
+      const next = waiters.shift();
+      if (next.grant()) return;
+    }
+  }
+  function once(fn) { let done = false; return () => { if (!done) { done = true; fn(); } }; }
+  return {
+    state: () => ({ active, queued: waiters.length }),
+    acquire({ limit, signal, queueTimeoutMs }) {
+      if (signal?.aborted) return Promise.reject(boundedError('context_dev_cancelled', 'Context.dev request cancelled'));
+      if (active < limit) { active += 1; return Promise.resolve(once(release)); }
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (fn) => { settled = true; clearTimeout(timer); signal?.removeEventListener?.('abort', onAbort); fn(); };
+        const waiter = { grant: () => {
+          if (settled) return false;
+          active += 1;
+          finish(() => resolve(once(release)));
+          return true;
+        } };
+        const drop = (error) => {
+          if (settled) return;
+          const index = waiters.indexOf(waiter);
+          if (index >= 0) waiters.splice(index, 1);
+          finish(() => reject(error));
+        };
+        const onAbort = () => drop(boundedError('context_dev_cancelled', 'Context.dev request cancelled'));
+        const timer = setTimeout(() => drop(boundedError('context_dev_queue_timeout', 'Context.dev concurrency slot not available in time')),
+          Math.max(0, Number(queueTimeoutMs) || 0));
+        signal?.addEventListener?.('abort', onAbort, { once: true });
+        waiters.push(waiter);
+      });
+    },
+  };
+}
+const limiter = createLimiter();
 
 /** Markdown headings / links / emphasis are kept: the deterministic parsers read plain sentences either way. */
 function scrapeTitle(data) {
@@ -81,11 +140,12 @@ async function scrapePage(url, {
   timeoutMs = 7000,
   maxAgeMs = 24 * 60 * 60 * 1000,
   pdfMaxPages = 12,
+  queueTimeoutMs,
   env,
   http,
 } = {}) {
   const data = await contextDevRequest('POST', '/web/scrape', {
-    signal, timeoutMs, env, http,
+    signal, timeoutMs, env, http, ...(queueTimeoutMs != null ? { queueTimeoutMs } : {}),
     body: {
       url,
       formats: { markdown: true },
@@ -191,6 +251,8 @@ function getMonitorLimits(opts = {}) {
 }
 
 module.exports = {
+  contextDevLimiterState: () => limiter.state(),
+  createLimiter,
   DEFAULT_BASE_URL,
   NOT_CONFIGURED,
   isContextDevConfigured,

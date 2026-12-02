@@ -33,7 +33,10 @@ Failure handling:
 - A non-200 turn is recorded and the rest of that scenario is skipped; other scenarios continue.
 - Budget exhaustion or provider-credit exhaustion stops the run. Partial results are kept, and `summary.json` reports `complete: false` with `stoppedReason`.
 - Nothing is retried.
-- `--mongo-uri` accepts loopback addresses only. It uses a fresh random database and drops it at the end.
+- `complete` is true only when every planned turn returned 200. Otherwise `summary.json` has `complete: false`, `failedTurns`, `failedBySurface` and `incompleteReason`. That reason is `turn_failures`, or `all_turns_failed:<surface>` when a whole surface failed.
+- The process exits non-zero unless the run finishes. This includes a hung database connect: connects time out after 15 s.
+- Rejected itineraries keep the validator's issue codes (`telemetry.mutationOutcome`), so a 422 can be diagnosed without a rerun.
+- `--mongo-uri` accepts loopback addresses only. Arguments split at the first `=`, so a query string such as `?replicaSet=…` is kept intact. It uses a fresh random database and drops it at the end.
 
 Outputs: `results.jsonl`, `summary.json` (per surface: latency p50/p95, cost, turns with research or an itinerary, median length) and `scoring.md` (grading sheet).
 
@@ -46,7 +49,11 @@ Current estimate for one full run: 30 runs / 32 turns, about $3.84 typical and $
 - `OPENAI_API_KEY` for a live run.
 - `mongodb-memory-server` able to download its binary (blocked in some sandboxes), **or** a disposable local `mongod` passed with `--mongo-uri`.
 - The research provider keys production uses (NPS, Google Maps, Brave/Tavily/Serper, RIDB, weather). Without them the baseline does not represent production.
-- `python3` with `pydantic` for the MCP surface.
+- **For the MCP surface:** a Python with the full `mcp-server/requirements.txt` installed. `pydantic` alone is not enough: the request builder imports `server.plan_trip_service`, which imports the `mcp` SDK. Without it every MCP turn fails with `ModuleNotFoundError: No module named 'mcp'`. The runner now refuses to start (`mcp_preflight_failed`) before any spend.
+  ```bash
+  python3 -m venv /tmp/trailie-mcp-venv && /tmp/trailie-mcp-venv/bin/pip install -r ../mcp-server/requirements.txt
+  export TRAILIE_EVAL_PYTHON=/tmp/trailie-mcp-venv/bin/python   # or put the venv's bin first on PATH
+  ```
 
 ## Documented MCP coverage gaps
 

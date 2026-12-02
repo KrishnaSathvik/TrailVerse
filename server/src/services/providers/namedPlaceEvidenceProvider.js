@@ -6,7 +6,7 @@ const { createHash } = require('crypto');
 const { KNOWN_PLACES, normalizeRegionList, rankGeocodeCandidates } = require('../geocodePlaceService');
 const { recordExternalProviderHttpRequest } = require('../../config/providerTestPolicy');
 const { PLACE_ENDPOINT, namedPlaceDiagnostics } = require('./namedPlaceDiagnostics');
-const { lexical:key, vague, trustedAnchors, matchName } = require('./namedPlaceEquivalence');
+const { lexical:key, vague, trustedAnchors, matchName, stateQualified } = require('./namedPlaceEquivalence');
 const { supportedExperienceAnchor } = require('./namedPlaceExperience');
 const { createOfficialRecordsLookup } = require('./namedPlaceOfficialRecords');
 const { isUsJurisdiction } = require('../../utils/usPlanGeography');
@@ -184,11 +184,15 @@ function createNamedPlaceEvidenceProvider({ lookup = defaultLookup(), officialLo
       const valid = candidates.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat)<=90 && Math.abs(p.lon)<=180 && !(p.lat===0 && p.lon===0));
       const provenance=request.parameters.queryProvenance;
       const bias={states:normalizeRegionList((provenance.contextualRegions || []).map(v=>v.name || v.code))};
+      // A name that states its own US state ("Portland, Oregon") is judged against that
+      // state, not the trip's contextual region: the traveler may be driving in from it.
+      const nameRegion = stateQualified(name)?.region || null;
+      const explicitRegion = normalizeRegionList(nameRegion || provenance.explicitTravelerRegion?.code || provenance.explicitTravelerRegion?.name)[0] || null;
       const ranked=rankGeocodeCandidates(valid, null, {query:name, bias,
-        explicitRegion:normalizeRegionList(provenance.explicitTravelerRegion?.code || provenance.explicitTravelerRegion?.name)[0] || null, explicitCountry:provenance.explicitTravelerCountry || null});
+        explicitRegion, explicitCountry:provenance.explicitTravelerCountry || null});
       // Prefer a unique domestic identity. If none, a unique foreign identity still
       // becomes evidence (guard rejects foreign stops) rather than vanishing.
-      const regionOk = (p) => (provenance.explicitTravelerRegion ? p.explicitMatch : !bias.states.length || p.regionMatch);
+      const regionOk = (p) => (explicitRegion ? p.explicitMatch : !bias.states.length || p.regionMatch);
       const domesticEligible = ranked.scored.filter(p => p.countryOk && regionOk(p));
       const foreignEligible = ranked.scored.filter(p => !p.countryOk && p.candidate.countryCode && regionOk(p));
       const eligible = domesticEligible.length ? domesticEligible : foreignEligible;
