@@ -1,10 +1,9 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import ShareButtons from '@/components/common/ShareButtons';
 import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
-import TableOfContents from '@/components/blog/TableOfContents';
 import GuideCard from '@/components/guides/GuideCard';
 import { getGuideBySlug } from '@/data/guides';
 import { getGuidePlanCta } from '@/lib/guidePlanCta';
@@ -178,25 +177,10 @@ function GuideFaqAccordion({ items }) {
 }
 
 export default function GuideDetailClient({ guide, canonicalUrl }) {
-  const contentRef = useRef(null);
   const relatedGuides = (guide.relatedSlugs || [])
     .map((slug) => getGuideBySlug(slug))
     .filter(Boolean);
   const planCta = getGuidePlanCta(guide);
-
-  const tocHeadings = useMemo(() => {
-    const headings = [{ id: 'quick-answer', text: 'Quick answer', level: 2 }];
-
-    guide.sections.forEach((section) => {
-      headings.push({ id: toSectionId(section), text: section.heading, level: 2 });
-    });
-
-    if (guide.faq?.length) {
-      headings.push({ id: 'faq', text: 'FAQ', level: 2 });
-    }
-
-    return headings;
-  }, [guide]);
 
   return (
     <article className={ARTICLE_STANDARD}>
@@ -249,15 +233,7 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
       </header>
 
       <div className={ARTICLE_CONTENT}>
-        <div ref={contentRef} className={ARTICLE_BODY}>
-          {tocHeadings.length > 0 && (
-            <TableOfContents
-              headings={tocHeadings}
-              variant="inline"
-              containerRef={contentRef}
-            />
-          )}
-
+        <div className={ARTICLE_BODY}>
           <div
             id="quick-answer"
             className={ARTICLE_CALLOUT}

@@ -99,10 +99,6 @@
   margin-top: 0.5rem;
 }
 
-.blog-editor .toc-preview {
-  padding: 0;
-}
-
 .blog-editor .image-preview {
   position: relative;
   border-radius: var(--editor-radius);

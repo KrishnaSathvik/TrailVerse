@@ -6,7 +6,6 @@ import { useToast } from '@/context/ToastContext';
 import blogService from '@/services/blogService';
 import imageUploadService from '@/services/imageUploadService';
 import ModernRichTextEditor from '@components/ModernRichTextEditor';
-import TableOfContents from '@components/blog/TableOfContents';
 import AdminShell from '@components/admin/AdminShell';
 import { AdminLoading, AdminSection, AdminBadge } from '@components/admin/AdminUI';
 import { BLOG_CATEGORIES, normalizeBlogCategory } from '@/lib/blogCategories';
@@ -903,13 +902,6 @@ const BlogPostForm = ({ mode, postId }) => {
             )}
           </AdminSection>
 
-          {formData.content && (
-            <AdminSection title="Table of contents" description="Auto-generated from headings">
-              <div className="toc-preview">
-                <TableOfContents content={formData.content} />
-              </div>
-            </AdminSection>
-          )}
         </div>
 
         <aside className="space-y-6 xl:sticky xl:top-24">

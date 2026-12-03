@@ -94,7 +94,7 @@ Hub: `/guides` — sections **Planning & tools** (editorial) and **Parks by vibe
 ## Editorial guides (`guides.js`)
 
 - Slug under `/guides/[slug]`
-- `GuideDetailClient`: hero (no image), TOC, quick answer, sections, FAQ, related guides
+- `GuideDetailClient`: hero (no image), quick answer, sections, FAQ, related guides
 - No date badges on guide pages
 - Tool links use friendly labels, not raw URLs in body copy
 

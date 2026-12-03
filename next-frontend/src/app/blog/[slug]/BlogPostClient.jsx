@@ -8,7 +8,6 @@ import OptimizedImage from '@/components/common/OptimizedImage';
 import BlogPostEngagement from '@/components/blog/BlogPostEngagement';
 import ShareButtons from '@/components/common/ShareButtons';
 import RelatedPosts from '@/components/blog/RelatedPosts';
-import TableOfContents from '@/components/blog/TableOfContents';
 import blogService from '@/services/blogService';
 import BlogViewCount from '@/components/blog/BlogViewCount';
 import { logBlogView } from '@/utils/analytics';
@@ -83,7 +82,6 @@ const BlogPostNotFound = () => (
 
 const BlogPostClient = ({ slug, initialPost = null }) => {
   const articleRef = useRef(null);
-  const contentRef = useRef(null);
   const viewTrackedRef = useRef(false);
   const [post, setPost] = useState(initialPost);
   const [loading, setLoading] = useState(!initialPost);
@@ -282,16 +280,7 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
 
         <div className={ARTICLE_CONTENT}>
           <div className={ARTICLE_BODY}>
-            {headings.length > 0 && (
-              <TableOfContents
-                headings={headings}
-                variant="inline"
-                containerRef={contentRef}
-              />
-            )}
-
             <div
-              ref={contentRef}
               className="blog-prose w-full"
               style={{ color: 'var(--text-primary)' }}
               dangerouslySetInnerHTML={{ __html: renderedContent || contentWithHeadingIds }}

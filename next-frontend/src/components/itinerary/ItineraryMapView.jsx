@@ -6,6 +6,7 @@ import { isDrawableTransferEdge } from '@/lib/itineraryMapStops';
 import {
   getGmapsMapId,
   getMapsRuntimeStatus,
+  MAPS_RUNTIME_TRAVELER_MESSAGE,
   reportMapsRuntimeFailure,
   reportMapsRuntimeReady,
   subscribeMapsRuntimeStatus,
@@ -34,6 +35,16 @@ export { DAY_COLORS };
 
 export const DEFAULT_MAP_INIT_PADDING = { top: 60, right: 40, bottom: 60, left: 40 };
 export const DEFAULT_MAP_FIT_PADDING = { top: 80, right: 40, bottom: 80, left: 40 };
+
+function releaseMarker(marker) {
+  if (!marker) return;
+  try {
+    marker.map = null;
+  } catch (_err) {
+    // An auth failure destroys the marker node before React cleans up.
+    // AdvancedMarkerElement then throws while reading getRootNode.
+  }
+}
 
 function mergeMapPadding(override, fallback) {
   return {
@@ -200,11 +211,11 @@ function ItineraryMapViewInner({
     if (!ready || !mapRef.current) return;
 
     // Clear previous
-    markersRef.current.forEach((m) => { m.map = null; });
+    markersRef.current.forEach(releaseMarker);
     markersRef.current = [];
     polylinesRef.current.forEach((p) => p.setMap(null));
     polylinesRef.current = [];
-    edgeLabelsRef.current.forEach((m) => { m.map = null; });
+    edgeLabelsRef.current.forEach(releaseMarker);
     edgeLabelsRef.current = [];
 
     const visibleDays =
@@ -267,7 +278,7 @@ function ItineraryMapViewInner({
     // Cluster marker UI in screen space; every stop retains its original coordinates.
     const clusters = [];
     const regroup = () => {
-      clusters.splice(0).forEach(marker => { marker.map = null; });
+      clusters.splice(0).forEach(releaseMarker);
       markersRef.current.forEach(marker => { marker.map = mapRef.current; });
       if (activeDayId !== 'all') return;
       const projection = mapRef.current.getProjection?.();
@@ -284,7 +295,7 @@ function ItineraryMapViewInner({
           if (Math.hypot(p.x - origin.x, p.y - origin.y) * 2 ** zoom < 40) group.push(...remaining.splice(i, 1));
         }
         if (group.length < 2) continue;
-        group.forEach(marker => { if (marker.zIndex !== 1000) marker.map = null; });
+        group.forEach(marker => { if (marker.zIndex !== 1000) releaseMarker(marker); });
         const badge = document.createElement('div');
         badge.textContent = `${group.length} stops`;
         badge.style.cssText = 'border:2px solid white;border-radius:24px;background:#243b32;color:white;padding:10px 12px;font:600 12px system-ui;box-shadow:0 2px 6px #0003;cursor:pointer;white-space:nowrap';
@@ -311,7 +322,7 @@ function ItineraryMapViewInner({
     };
     const listener = mapRef.current.addListener?.('idle', regroup);
     regroup();
-    return () => { listener?.remove(); clusters.forEach(marker => { marker.map = null; }); infoWindowRef.current?.close(); };
+    return () => { listener?.remove(); clusters.forEach(releaseMarker); infoWindowRef.current?.close(); };
   }, [ready, days, activeDayId, pathMode]);
 
   useEffect(() => {
@@ -358,9 +369,13 @@ function ItineraryMapViewInner({
   if (runtimeBlocked) {
     return (
       <div
-        className="h-full w-full"
+        className="flex h-full w-full items-center justify-center p-6 text-center"
         data-testid="itinerary-map-runtime-blocked"
-      />
+      >
+        <p className="max-w-xs text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          {MAPS_RUNTIME_TRAVELER_MESSAGE}
+        </p>
+      </div>
     );
   }
 
