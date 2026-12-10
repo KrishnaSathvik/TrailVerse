@@ -1,4 +1,31 @@
+import parkSlugsData from '@/data/park-slugs.json';
 import { parkToSlug } from '@/utils/parkSlug';
+
+const NATIONAL_PARK_DESIGNATIONS = new Set([
+  'National Park',
+  'National Park & Preserve',
+  'National Parks',
+]);
+
+/** National parks whose NPS designation field doesn't say so (American Samoa is blank, Redwood is "National and State Parks"). */
+const NATIONAL_PARK_CODES_WITHOUT_DESIGNATION = new Set(['npsa', 'redw']);
+
+export function isNationalParkRecord(park) {
+  return (
+    NATIONAL_PARK_DESIGNATIONS.has(park?.designation) ||
+    NATIONAL_PARK_CODES_WITHOUT_DESIGNATION.has(park?.parkCode)
+  );
+}
+
+/**
+ * Every national park page, A to Z, from the prebuild slug list.
+ * Sequoia and Kings Canyon share one NPS record (`seki`) and one page,
+ * so 63 pages cover all 64 national parks.
+ */
+export const SEO_NATIONAL_PARKS = parkSlugsData
+  .filter(isNationalParkRecord)
+  .map((park) => ({ code: park.parkCode, name: park.fullName }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 /** Featured parks for crawlable SEO link blocks (map, explore, park related). */
 export const SEO_FEATURED_PARKS = [

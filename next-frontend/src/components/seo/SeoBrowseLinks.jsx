@@ -46,11 +46,12 @@ function LinkGroup({ title, links, fromPath, mobileFeaturedLimit }) {
 
 /**
  * Crawlable browse links — used in server-rendered SEO shells.
- * @param {{ parks?: Array<{ fullName: string }>, compact?: boolean, className?: string, fromPath?: string, mobileFeaturedLimit?: number, showPopularDestinations?: boolean }} props
+ * @param {{ parks?: Array<{ fullName: string }>, compact?: boolean, limit?: number | null, className?: string, fromPath?: string, mobileFeaturedLimit?: number, showPopularDestinations?: boolean }} props
  */
 export default function SeoBrowseLinks({
   parks,
   compact = false,
+  limit = 8,
   className = '',
   fromPath,
   mobileFeaturedLimit,
@@ -65,7 +66,7 @@ export default function SeoBrowseLinks({
     return (
       <nav aria-label="Browse parks and sites" className={className}>
         <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-          {parkLinks.slice(0, 8).map((link) => (
+          {(limit == null ? parkLinks : parkLinks.slice(0, limit)).map((link) => (
             <li key={link.href}>
               <Link
                 href={fromPath ? hrefWithFrom(link.href, fromPath) : link.href}

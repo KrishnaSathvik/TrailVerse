@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import SeoBrowseLinks from './SeoBrowseLinks';
+import { SEO_NATIONAL_PARKS } from '@/lib/seoBrowseHub';
 
 /**
  * Crawlable map page copy — always in first HTML (map UI loads client-side).
+ * Visually hidden: links every national park page so crawlers can reach them
+ * without adding anything on screen.
  */
 export default function MapSeoShell() {
   return (
@@ -25,7 +28,8 @@ export default function MapSeoShell() {
         {' · '}
         <Link href="/plan-ai">Plan with Trailie</Link>
       </p>
-      <SeoBrowseLinks compact />
+      <h2>All U.S. national parks</h2>
+      <SeoBrowseLinks compact parks={SEO_NATIONAL_PARKS} limit={null} />
     </section>
   );
 }
