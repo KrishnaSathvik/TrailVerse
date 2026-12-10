@@ -38,7 +38,7 @@ Only a year attached to a date counts. Other numbers (`5000 ft`, `Route 2028`) a
 
 The runtime puts `travelDates` (`today`, `timeZone`, `timeZoneSource`, `readings`) in the saved application context. The policy has one rule for years: use an `inferred` year naturally and provisionally ("your August 2027 trip") without asking, accept a correction, keep `explicit` years, and ask about an `unstated` year only when the answer depends on it.
 
-The memory verifier admits a `dates.startDate`/`dates.endDate` fact with an inferred year only when it equals the resolver's reading of words inside the fact's source quote; that admission is deterministic and never comes from the verifier model. Saved dates record `temporalProvenance.yearSource` (`inferred` → `source: "inferred_provisional"`, otherwise `explicit`).
+The memory verifier still judges every date fact in context (negation, hypotheticals, retractions). When a `dates.startDate`/`dates.endDate` value equals the resolver's provisional reading of calendar days inside the fact's own source quote, the verifier sees it without the year (`--MM-DD`), so the year comes only from the backend. Month-window bounds are never treated as exact dates. Saved dates record `temporalProvenance.yearSource` (`inferred` → `source: "inferred_provisional"`, otherwise `explicit`).
 
 ## Limits
 
