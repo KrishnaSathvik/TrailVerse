@@ -11,6 +11,7 @@ const ChatInput = ({
   placeholder = 'Type your message...',
   initialValue = '',
   draft = null,
+  onVisible = null,
 }) => {
   const [message, setMessage] = useState(initialValue);
   const [isComposing, setIsComposing] = useState(false);
@@ -18,6 +19,27 @@ const ChatInput = ({
   const [isMultiline, setIsMultiline] = useState(false);
   const inputRef = useRef(null);
   const singleLineHeightRef = useRef(INPUT_MIN_HEIGHT);
+  const onVisibleRef = useRef(onVisible);
+  onVisibleRef.current = onVisible;
+
+  // Analytics only: tell the parent once when the composer is at least half on
+  // screen. Changes nothing about how the composer looks or behaves.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || !onVisibleRef.current || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+      observer.disconnect();
+      try {
+        onVisibleRef.current?.();
+      } catch {
+        // ignore
+      }
+    }, { threshold: [0.5] });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!draft) return;
     setMessage(previous => draft.preserveExisting && previous.trim() ? previous : draft.text);

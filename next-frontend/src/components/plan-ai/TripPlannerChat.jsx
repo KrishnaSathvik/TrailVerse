@@ -26,12 +26,14 @@ import {
   logTrailieSuggestionSelected,
   logTripShareCreated,
   logTrailieFirstMessage,
+  logTrailieChatVisible,
   logTrailieMessageSubmitted,
   logTrailieResponseOutcome,
   logTrailieViewed,
   logTripSaved,
 } from '../../utils/analytics';
 import {
+  claimChatVisible,
   claimFirstMessage,
   claimTrailieView,
   createTurnTelemetry,
@@ -610,6 +612,15 @@ const TripPlannerChat = ({
     sessionStartTrackedRef.current = true;
     if (!claimTrailieView(trailieScopeKey({ tripId: existingTripId, guestConversationId }))) return;
     logTrailieViewed({
+      entry: trailieEntrySource(entryContext),
+      parkCode: trailieEntryParkCode(entryContext),
+    });
+  }, [existingTripId, guestConversationId, entryContext]);
+
+  // trailie_chat_visible: the composer came on screen (same scope rules as trailie_viewed).
+  const handleComposerVisible = useCallback(() => {
+    if (!claimChatVisible(trailieScopeKey({ tripId: existingTripId, guestConversationId }))) return;
+    logTrailieChatVisible({
       entry: trailieEntrySource(entryContext),
       parkCode: trailieEntryParkCode(entryContext),
     });
@@ -2160,6 +2171,7 @@ const TripPlannerChat = ({
           }
         },
         onChunk: (chunk) => {
+          turnTelemetry.markFirstResponse();
           rawStreamedContentRef.current += chunk;
 
           const applyStreamContent = () => {
@@ -4243,6 +4255,7 @@ ${[
               placeholder={isAnonymous && (!canSendMore || messages.some(msg => msg.isConversionMessage)) ? "Sign in to keep chatting with Trailie" : "Ask Trailie about a park or trip…"}
               initialValue=""
               draft={composerDraft}
+              onVisible={handleComposerVisible}
             />
           </div>
           </div>

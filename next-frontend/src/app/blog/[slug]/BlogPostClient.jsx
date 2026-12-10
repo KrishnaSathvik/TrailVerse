@@ -10,7 +10,8 @@ import ShareButtons from '@/components/common/ShareButtons';
 import RelatedPosts from '@/components/blog/RelatedPosts';
 import blogService from '@/services/blogService';
 import BlogViewCount from '@/components/blog/BlogViewCount';
-import { logBlogView } from '@/utils/analytics';
+import { logBlogLinkClick, logBlogRead, logBlogView } from '@/utils/analytics';
+import { articleReadProgress, BLOG_READ_THRESHOLD, classifyBlogLink } from '@/lib/blogTelemetry';
 import { blogCategoryLabel } from '@/lib/blogCategories';
 import {
   ARTICLE_BODY,
@@ -177,6 +178,39 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, [post]);
+
+  // Analytics only: blog_viewed once the reader is halfway through this post,
+  // and blog_park_clicked / blog_cta_clicked for TrailVerse links inside it.
+  const readTrackedSlugRef = useRef(null);
+  useEffect(() => {
+    const postSlug = post?.slug;
+    const article = articleRef.current;
+    if (!postSlug || !article) return undefined;
+
+    const handleReadScroll = () => {
+      if (readTrackedSlugRef.current === postSlug || !articleRef.current) return;
+      const progress = articleReadProgress(articleRef.current.getBoundingClientRect(), window.innerHeight);
+      if (progress < BLOG_READ_THRESHOLD) return;
+      readTrackedSlugRef.current = postSlug;
+      logBlogRead({ slug: postSlug, category: post?.category || null });
+    };
+
+    const handleLinkClick = (event) => {
+      const link = event.target?.closest?.('a[href]');
+      if (!link || !article.contains(link)) return;
+      const classified = classifyBlogLink(link.getAttribute('href'), window.location.origin);
+      if (!classified) return;
+      logBlogLinkClick({ slug: postSlug, ...classified });
+    };
+
+    window.addEventListener('scroll', handleReadScroll, { passive: true });
+    article.addEventListener('click', handleLinkClick);
+    handleReadScroll();
+    return () => {
+      window.removeEventListener('scroll', handleReadScroll);
+      article.removeEventListener('click', handleLinkClick);
+    };
+  }, [post?.slug, post?.category, loading]);
 
   const formatDate = (date) => {
     const parsed = new Date(date);

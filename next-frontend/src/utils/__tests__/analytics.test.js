@@ -13,10 +13,19 @@ vi.mock('@/lib/posthogClient', () => ({
   resetPostHog: (...args) => reset(...args),
   optOutPostHog: (...args) => optOut(...args),
   optInPostHog: (...args) => optIn(...args),
+  syncSessionReplay: vi.fn(),
 }));
 
 import {
+  captureParkSelected,
   captureSearch,
+  logBlogLinkClick,
+  logBlogRead,
+  logBlogView,
+  logParkEngagement,
+  logParkView,
+  logTrailieChatVisible,
+  syncReplayForPage,
   isAnalyticsAllowed,
   logAIChat,
   logAIFeedback,
@@ -99,16 +108,12 @@ describe('analytics', () => {
     expect(JSON.stringify(capture.mock.calls)).not.toContain('hidden canyon');
   });
 
-  it('records Trailie outcome without message text and identifies only the user id', () => {
+  it('the legacy chat helper sends nothing (outcomes come only from logTrailieResponseOutcome)', () => {
     logAIChat('Meet me at the secret trailhead', 1200, true, { hasItinerary: true });
-    expect(capture).toHaveBeenCalledWith('trailie_response_completed', expect.objectContaining({
-      outcome: 'success',
-      message_length: 'Meet me at the secret trailhead'.length,
-      has_itinerary: true,
-      duration_ms: 1200,
-    }));
-    expect(JSON.stringify(capture.mock.calls)).not.toContain('secret trailhead');
+    expect(capture).not.toHaveBeenCalled();
+  });
 
+  it('identifies only the user id and resets on logout', () => {
     logUserLogin('507f1f77bcf86cd799439011');
     expect(identify).toHaveBeenCalledWith('507f1f77bcf86cd799439011');
     logUserLogout();
@@ -189,6 +194,77 @@ describe('analytics', () => {
       expect(capture).toHaveBeenCalledTimes(1);
       resetAnalyticsIdentity();
       expect(reset).toHaveBeenCalled();
+    });
+  });
+
+  describe('tracking v2 events', () => {
+    it('a park page load is park_viewed, not park_selected', () => {
+      logParkView('YELL', 'Yellowstone National Park', 'direct', { searchTerm: 'secret words' });
+      expect(capture).toHaveBeenCalledTimes(1);
+      expect(capture).toHaveBeenCalledWith('park_viewed', { park_code: 'yell', source: 'direct' });
+      expect(JSON.stringify(capture.mock.calls)).not.toMatch(/park_selected|secret words|Yellowstone National Park/);
+    });
+
+    it('park_selected stays for intentional choices', () => {
+      captureParkSelected('ZION', 'map');
+      expect(capture).toHaveBeenCalledWith('park_selected', { park_code: 'zion', source: 'map' });
+    });
+
+    it('favourite add and remove send park_favorited without the park name', () => {
+      logParkEngagement({ action: 'favorite_add', parkCode: 'GRCA', parkName: 'Grand Canyon' });
+      logParkEngagement({ action: 'favorite_remove', parkCode: 'grca', parkName: 'Grand Canyon' });
+      logParkEngagement({ action: 'tab_view', parkCode: 'grca' });
+      expect(capture.mock.calls).toEqual([
+        ['park_favorited', { park_code: 'grca', action: 'added', signed_in: false }],
+        ['park_favorited', { park_code: 'grca', action: 'removed', signed_in: false }],
+      ]);
+    });
+
+    it('opening a post sends no extra event; the halfway read sends blog_viewed', () => {
+      logBlogView('A title', 'id123', 'park-guides');
+      expect(capture).not.toHaveBeenCalled();
+      logBlogRead({ slug: 'joshua-tree-national-park-itinerary', category: 'park-guides' });
+      expect(capture).toHaveBeenCalledWith('blog_viewed', { slug: 'joshua-tree-national-park-itinerary', content_type: 'park-guides' });
+    });
+
+    it('blog link clicks are split into park and CTA events', () => {
+      logBlogLinkClick({ slug: 'geminids', kind: 'park', destination: '/parks/jotr' });
+      logBlogLinkClick({ slug: 'geminids', kind: 'cta', destination: '/plan-ai' });
+      logBlogLinkClick({ slug: 'geminids', kind: 'external', destination: '/x' });
+      expect(capture.mock.calls).toEqual([
+        ['blog_park_clicked', { slug: 'geminids', destination: '/parks/jotr' }],
+        ['blog_cta_clicked', { slug: 'geminids', destination: '/plan-ai' }],
+      ]);
+    });
+
+    it('trailie_chat_visible carries entry and park code only', () => {
+      logTrailieChatVisible({ entry: 'park_cta', parkCode: 'yose' });
+      expect(capture).toHaveBeenCalledWith('trailie_chat_visible', { entry: 'park_cta', park_code: 'yose', signed_in: false });
+    });
+
+    it('response outcome sends real millisecond durations and drops invalid ones', () => {
+      logTrailieResponseOutcome({ turnId: 't1', outcome: 'success', durationMs: 8123.4, firstResponseMs: 1500.2 });
+      expect(capture).toHaveBeenLastCalledWith('trailie_response_completed', expect.objectContaining({
+        duration_ms: 8123, first_response_ms: 1500,
+      }));
+      logTrailieResponseOutcome({ turnId: 't2', outcome: 'failed', durationMs: -1, firstResponseMs: null });
+      const last = capture.mock.calls.at(-1)[1];
+      expect(last).not.toHaveProperty('duration_ms');
+      expect(last).not.toHaveProperty('first_response_ms');
+    });
+
+    it('opt-out blocks every new event', () => {
+      optOutAnalytics();
+      logParkView('yell');
+      logParkEngagement({ action: 'favorite_add', parkCode: 'yell' });
+      logBlogRead({ slug: 'x' });
+      logBlogLinkClick({ slug: 'x', kind: 'park', destination: '/parks/yell' });
+      logTrailieChatVisible({});
+      expect(capture).not.toHaveBeenCalled();
+    });
+
+    it('syncReplayForPage is safe to call on every navigation', () => {
+      expect(() => syncReplayForPage('/parks/yell')).not.toThrow();
     });
   });
 });

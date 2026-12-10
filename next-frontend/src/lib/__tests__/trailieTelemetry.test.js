@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  claimChatVisible,
   claimFirstMessage,
   claimTrailieView,
   createTurnTelemetry,
@@ -112,6 +113,72 @@ describe('createTurnTelemetry', () => {
     expect(turn.finish('success', { hasItinerary: true })).toBe(true);
     expect(turn.finish('aborted')).toBe(false);
     expect(emit).toHaveBeenCalledTimes(1);
-    expect(emit).toHaveBeenCalledWith({ turnId: 'turn-1', outcome: 'success', durationMs: 2500, hasItinerary: true });
+    expect(emit).toHaveBeenCalledWith({ turnId: 'turn-1', outcome: 'success', durationMs: 2500, firstResponseMs: 2500, hasItinerary: true });
+  });
+});
+
+describe('first response time', () => {
+  it('records when the first streamed text arrived, once', () => {
+    let t = 0;
+    const emit = vi.fn();
+    const turn = createTurnTelemetry({ turnId: 'turn-2', emit, now: () => t });
+    t = 1800;
+    turn.markFirstResponse();
+    t = 2400;
+    turn.markFirstResponse();
+    t = 9000;
+    turn.finish('success');
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ durationMs: 9000, firstResponseMs: 1800 }));
+  });
+
+  it('uses the full duration for an answer that was not streamed', () => {
+    let t = 0;
+    const emit = vi.fn();
+    const turn = createTurnTelemetry({ turnId: 'turn-3', emit, now: () => t });
+    t = 4200;
+    turn.finish('guest_limit');
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ firstResponseMs: 4200 }));
+  });
+
+  it('has no first response for turns that got no reply', () => {
+    for (const outcome of ['failed', 'connection_lost', 'aborted', 'unavailable']) {
+      let t = 0;
+      const emit = vi.fn();
+      const turn = createTurnTelemetry({ turnId: `turn-${outcome}`, emit, now: () => t });
+      t = 500;
+      turn.finish(outcome);
+      expect(emit).toHaveBeenCalledWith(expect.objectContaining({ outcome, firstResponseMs: null }));
+    }
+  });
+
+  it('ignores a first chunk that arrives after the turn finished', () => {
+    let t = 0;
+    const emit = vi.fn();
+    const turn = createTurnTelemetry({ turnId: 'turn-4', emit, now: () => t });
+    t = 100;
+    turn.finish('aborted');
+    t = 200;
+    turn.markFirstResponse();
+    expect(emit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('claimChatVisible', () => {
+  beforeEach(() => resetTrailieTelemetryForTests());
+
+  it('counts a keyed conversation once per page session', () => {
+    expect(claimChatVisible('trip-1')).toBe(true);
+    expect(claimChatVisible('trip-1')).toBe(false);
+    expect(claimChatVisible('trip-2')).toBe(true);
+  });
+
+  it('always counts a brand-new conversation with no id', () => {
+    expect(claimChatVisible(null)).toBe(true);
+    expect(claimChatVisible(null)).toBe(true);
+  });
+
+  it('is independent of trailie_viewed claims', () => {
+    expect(claimTrailieView('trip-9')).toBe(true);
+    expect(claimChatVisible('trip-9')).toBe(true);
   });
 });

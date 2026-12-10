@@ -13,9 +13,10 @@ Client-side only (`next-frontend/src/utils/analytics.js` → `lib/posthogClient.
 | Event | Fires when | Properties |
 |---|---|---|
 | `trailie_viewed` | The chat screen is shown for a conversation. **Once per conversation per page load**: remounting the same saved trip or guest conversation (e.g. returning from the itinerary view) does not re-fire. A brand-new conversation with no id yet always counts. | `entry`, `park_code`, `signed_in` |
+| `trailie_chat_visible` | The composer was at least half on screen (tracking v2). Same scope rule as `trailie_viewed`: once per conversation per page load. `trailie_viewed` means the screen rendered; this means the traveler could see where to type. | `entry`, `park_code`, `signed_in` |
 | `trailie_first_message` | The first traveler message of a conversation is sent. Not for retries, not for resumed conversations that already have traveler turns, and not again after a remount. | `entry`, `park_code`, `turn_id`, `input`, `signed_in` |
 | `trailie_message_submitted` | Every traveler send that passed the "can send now" check (includes retries, `input: 'retry'`). | `turn_id`, `turn_index`, `message_length`, `input`, `signed_in` |
-| `trailie_response_completed` | **Exactly one per `turn_id`.** The first terminal outcome wins. | `turn_id`, `outcome`, `duration_ms`, `has_itinerary`, `signed_in` |
+| `trailie_response_completed` | **Exactly one per `turn_id`.** The first terminal outcome wins. | `turn_id`, `outcome`, `duration_ms`, `first_response_ms`, `has_itinerary`, `signed_in` |
 | `trip_saved` | Server confirmed persistence (`persisted === true` with a `tripId`), **and** either this created the trip or the turn changed the itinerary. Plain conversation updates are not counted. | `first_save`, `signed_in` |
 
 `outcome` values:
@@ -28,6 +29,10 @@ Client-side only (`next-frontend/src/utils/analytics.js` → `lib/posthogClient.
 - `unavailable`: no AI provider configured
 
 `has_itinerary` is true when this turn produced or changed an itinerary (`hasItinerary` / `itineraryData` on both the streaming and non-streaming response). A stored plan carried along unchanged does not count.
+
+Failures and cancellations are not separate events: filter `trailie_response_completed` by `outcome` (`failed`, `retryable_failure`, `connection_lost` for failures; `aborted` for cancellations). This keeps one outcome per turn, so `submitted − completed` stays a true "no outcome" count.
+
+`first_response_ms` (tracking v2) is the time from send to the first streamed text. For a reply that arrives all at once (non-streamed, guest limit, retryable failure) it equals `duration_ms`. It is absent when no reply arrived (`failed`, `connection_lost`, `aborted`, `unavailable`).
 
 `duration_ms` is wall time from send to outcome. It was broken before: the old code read React state from a stale closure and sent ≈ epoch milliseconds.
 

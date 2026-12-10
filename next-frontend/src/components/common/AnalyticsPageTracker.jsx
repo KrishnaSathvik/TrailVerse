@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { logPageView } from '@/utils/analytics';
+import { logPageView, syncReplayForPage } from '@/utils/analytics';
 
-/** Sends MongoDB page_view events on App Router navigations. */
+/** Sends the PostHog/GA pageview on App Router navigations and starts or stops replay for the page. */
 export default function AnalyticsPageTracker() {
   const pathname = usePathname();
   const lastTracked = useRef(null);
@@ -13,6 +13,7 @@ export default function AnalyticsPageTracker() {
     if (!pathname || lastTracked.current === pathname) return;
     lastTracked.current = pathname;
     logPageView();
+    syncReplayForPage(pathname);
   }, [pathname]);
 
   return null;

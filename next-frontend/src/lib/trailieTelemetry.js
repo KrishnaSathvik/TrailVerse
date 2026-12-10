@@ -14,6 +14,7 @@ const ENTRY_SOURCES = new Set([
 // Scopes already counted in this page session. A remount of the same
 // conversation (e.g. returning from the itinerary view) is not a new view.
 const viewedScopes = new Set();
+const visibleScopes = new Set();
 const firstMessageScopes = new Set();
 
 /** Where this Trailie session came from, from the app's own entry context. */
@@ -49,6 +50,17 @@ export function claimTrailieView(scopeKey) {
   if (!scopeKey) return true;
   if (viewedScopes.has(scopeKey)) return false;
   viewedScopes.add(scopeKey);
+  return true;
+}
+
+/**
+ * Whether the composer coming on screen should emit trailie_chat_visible.
+ * Same scope rules as trailie_viewed: keyed scopes once per page session.
+ */
+export function claimChatVisible(scopeKey) {
+  if (!scopeKey) return true;
+  if (visibleScopes.has(scopeKey)) return false;
+  visibleScopes.add(scopeKey);
   return true;
 }
 
@@ -96,18 +108,35 @@ export function turnHasItinerary(data) {
  * One terminal outcome per turn. `finish` is idempotent: the first call
  * reports, later calls (e.g. an abort racing a completion) are ignored.
  */
+// Outcomes where the traveler received a reply; a reply that was not streamed
+// arrives all at once, so its first response time is its full duration.
+const ANSWERED_OUTCOMES = new Set(['success', 'retryable_failure', 'guest_limit']);
+
 export function createTurnTelemetry({ turnId, emit, now = () => Date.now() }) {
   const startedAt = now();
   let finished = false;
+  let firstResponseMs = null;
   return {
     turnId,
     get finished() { return finished; },
     /** Milliseconds since the send began (replaces a stale-closure state read). */
     elapsedMs() { return now() - startedAt; },
+    /** First streamed text arrived. Only the first call counts. */
+    markFirstResponse() {
+      if (finished || firstResponseMs != null) return;
+      firstResponseMs = now() - startedAt;
+    },
     finish(outcome, { hasItinerary = false } = {}) {
       if (finished) return false;
       finished = true;
-      emit({ turnId, outcome, durationMs: now() - startedAt, hasItinerary });
+      const durationMs = now() - startedAt;
+      emit({
+        turnId,
+        outcome,
+        durationMs,
+        firstResponseMs: firstResponseMs ?? (ANSWERED_OUTCOMES.has(outcome) ? durationMs : null),
+        hasItinerary,
+      });
       return true;
     },
   };
@@ -115,5 +144,6 @@ export function createTurnTelemetry({ turnId, emit, now = () => Date.now() }) {
 
 export function resetTrailieTelemetryForTests() {
   viewedScopes.clear();
+  visibleScopes.clear();
   firstMessageScopes.clear();
 }

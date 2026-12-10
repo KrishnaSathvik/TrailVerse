@@ -5,6 +5,8 @@ const posthog = vi.hoisted(() => ({
   capture: vi.fn(),
   identify: vi.fn(),
   stopSessionRecording: vi.fn(),
+  startSessionRecording: vi.fn(),
+  register: vi.fn(),
 }));
 vi.mock('posthog-js', () => ({ default: posthog }));
 
@@ -113,5 +115,219 @@ describe('scrubEvent', () => {
 
     expect(event.properties.$referrer).toBe('$direct');
     expect(event.properties.$current_url).toBe('https://www.nationalparksexplorerusa.com/parks/chiricahua-national-park');
+  });
+});
+
+describe('init options (tracking v2)', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_DEBUG', 'true');
+    window.localStorage.clear();
+    window.history.pushState({}, '', '/');
+    Object.values(posthog).forEach((fn) => fn.mockClear());
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    window.history.pushState({}, '', '/');
+  });
+
+  it('turns on page leaves and selective autocapture, keeps replay off at init', async () => {
+    const { initPostHog } = await loadClient();
+    initPostHog();
+    const options = posthog.init.mock.calls[0][1];
+
+    expect(options.capture_pageleave).toBe(true);
+    expect(options.capture_pageview).toBe(false);
+    expect(options.autocapture.dom_event_allowlist).toEqual(['click', 'submit']);
+    expect(options.autocapture.element_allowlist).toEqual(['a', 'button', 'form']);
+    expect(options.autocapture.capture_value_css_selector_allowlist).toEqual([]);
+    expect(options.autocapture.element_attribute_ignorelist).toEqual(expect.arrayContaining(['href', 'value']));
+    expect(options.autocapture.css_selector_ignorelist).toEqual(expect.arrayContaining(['.ph-no-autocapture', '[data-ph-mask]']));
+    expect(options.autocapture.url_ignorelist.some((re) => re.test('/login'))).toBe(true);
+    expect(options.autocapture.url_ignorelist.some((re) => re.test('/plan-ai/shared/abc'))).toBe(true);
+    expect(options.autocapture.url_ignorelist.some((re) => re.test('/parks/yell'))).toBe(false);
+    expect(options.capture_exceptions).toEqual(expect.objectContaining({ capture_unhandled_errors: true, capture_console_errors: false }));
+    expect(options.disable_session_recording).toBe(true);
+    expect(options.session_recording.maskAllInputs).toBe(true);
+    expect(options.session_recording.recordHeaders).toBe(false);
+    expect(options.session_recording.recordBody).toBe(false);
+  });
+
+  it('does not start replay when the build flag is off', async () => {
+    const { initPostHog, syncSessionReplay } = await loadClient();
+    initPostHog();
+    syncSessionReplay('/parks/yell');
+    expect(posthog.startSessionRecording).not.toHaveBeenCalled();
+  });
+
+  it('with the flag on, records public pages and stops on account and shared pages', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_REPLAY', 'on');
+    const { initPostHog, syncSessionReplay } = await loadClient();
+    initPostHog();
+    posthog.startSessionRecording.mockClear();
+    posthog.stopSessionRecording.mockClear();
+
+    syncSessionReplay('/parks/yell');
+    expect(posthog.startSessionRecording).toHaveBeenCalledTimes(1);
+
+    for (const path of ['/login', '/signup', '/profile', '/reset-password/x', '/plan-ai/shared/x', '/chat-history', '/admin/blog']) {
+      posthog.stopSessionRecording.mockClear();
+      syncSessionReplay(path);
+      expect(posthog.stopSessionRecording).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('with the flag on, an opted-out or Do Not Track browser is never recorded', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_REPLAY', 'on');
+    const { initPostHog, syncSessionReplay } = await loadClient();
+    initPostHog();
+    posthog.startSessionRecording.mockClear();
+
+    window.localStorage.setItem('analytics_opt_out', 'true');
+    syncSessionReplay('/parks/yell');
+    window.localStorage.clear();
+
+    const dnt = Object.getOwnPropertyDescriptor(window.navigator, 'doNotTrack');
+    Object.defineProperty(window.navigator, 'doNotTrack', { value: '1', configurable: true });
+    syncSessionReplay('/parks/yell');
+    if (dnt) Object.defineProperty(window.navigator, 'doNotTrack', dnt);
+    else delete window.navigator.doNotTrack;
+
+    expect(posthog.startSessionRecording).not.toHaveBeenCalled();
+  });
+
+  it('registers internal and automation flags as super properties', async () => {
+    window.history.pushState({}, '', '/?tv_internal=1');
+    const { initPostHog } = await loadClient();
+    initPostHog();
+    expect(posthog.register).toHaveBeenCalledWith({ internal_traffic: true, is_automation: false });
+    expect(window.localStorage.getItem('analytics_internal')).toBe('true');
+  });
+
+  it('?tv_internal=0 clears the internal flag', async () => {
+    window.localStorage.setItem('analytics_internal', 'true');
+    window.history.pushState({}, '', '/?tv_internal=0');
+    const { readInternalFlag } = await loadClient();
+    expect(readInternalFlag()).toBe(false);
+    expect(window.localStorage.getItem('analytics_internal')).toBeNull();
+  });
+});
+
+describe('environment filtering', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('only the live site hosts count as production', async () => {
+    const { isProductionHost } = await loadClient();
+    expect(isProductionHost('www.nationalparksexplorerusa.com')).toBe(true);
+    expect(isProductionHost('nationalparksexplorerusa.com')).toBe(true);
+    expect(isProductionHost('localhost')).toBe(false);
+    expect(isProductionHost('127.0.0.1')).toBe(false);
+    expect(isProductionHost('trail-verse.vercel.app')).toBe(false);
+    expect(isProductionHost('trail-verse-abc123-team.vercel.app')).toBe(false);
+  });
+
+  it('a production build served on localhost sends nothing', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_DEBUG', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    const { trackingEnabled, capturePostHog } = await loadClient();
+    posthog.init.mockClear();
+    posthog.capture.mockClear();
+    expect(trackingEnabled()).toBe(false);
+    capturePostHog('$pageview', {});
+    expect(posthog.init).not.toHaveBeenCalled();
+    expect(posthog.capture).not.toHaveBeenCalled();
+  });
+
+  it('the host list can be overridden at build time', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_DEBUG', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_ALLOWED_HOSTS', `${window.location.hostname}, example.org`);
+    const { trackingEnabled } = await loadClient();
+    expect(trackingEnabled()).toBe(true);
+  });
+
+  it('development builds stay off without the debug flag', async () => {
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_DEBUG', '');
+    vi.stubEnv('NODE_ENV', 'development');
+    const { trackingEnabled } = await loadClient();
+    expect(trackingEnabled()).toBe(false);
+  });
+});
+
+describe('privacy scrubbing (tracking v2)', () => {
+  it('redacts emails, tokens and URL queries from exception messages and frames', async () => {
+    const { scrubEvent } = await loadClient();
+    const event = scrubEvent({
+      event: '$exception',
+      properties: {
+        $exception_list: [{
+          type: 'Error',
+          value: 'Failed for jane.doe@example.com at https://www.nationalparksexplorerusa.com/reset-password/tok?x=1 with abcdefghijklmnopqrstuvwxyz0123456789ABCD',
+          stacktrace: { frames: [{ filename: 'https://www.nationalparksexplorerusa.com/_next/app.js?v=secret', lineno: 3 }] },
+        }],
+        $exception_message: 'jane.doe@example.com broke it',
+      },
+    });
+
+    const text = JSON.stringify(event);
+    expect(text).not.toMatch(/jane\.doe|example\.com|abcdefghijklmnopqrstuvwxyz|tok\?|secret/);
+    expect(event.properties.$exception_list[0].value).toMatch(/\[email\]/);
+    expect(event.properties.$exception_list[0].stacktrace.frames[0]).toEqual(expect.objectContaining({
+      filename: 'https://www.nationalparksexplorerusa.com/_next/app.js', lineno: 3,
+    }));
+  });
+
+  it('removes clicked-element text from autocapture on Trailie pages', async () => {
+    const { scrubEvent } = await loadClient();
+    const event = scrubEvent({
+      event: '$autocapture',
+      properties: {
+        $pathname: '/plan-ai/abc123',
+        $el_text: 'Open my Zion trip with Mom',
+        $elements_chain: 'button.chip:nth-child="1"text="Open my Zion trip with Mom"attr__class="chip";div',
+        $elements: [{ tag_name: 'button', $el_text: 'Open my Zion trip with Mom', text: 'Open my Zion trip with Mom' }],
+      },
+    });
+    expect(JSON.stringify(event)).not.toContain('Zion trip with Mom');
+    expect(event.properties.$elements_chain).toContain('button.chip');
+  });
+
+  it('keeps button text on public pages but redacts emails', async () => {
+    const { scrubEvent } = await loadClient();
+    const event = scrubEvent({
+      event: '$autocapture',
+      properties: { $pathname: '/parks/yell', $el_text: 'Email jane.doe@example.com' },
+    });
+    expect(event.properties.$el_text).toBe('Email [email]');
+  });
+
+  it('replay text masking hides every character on Trailie pages only', async () => {
+    const { maskReplayText } = await loadClient();
+    window.history.pushState({}, '', '/plan-ai');
+    expect(maskReplayText('Zion with Mom')).toBe('**** **** ***');
+    window.history.pushState({}, '', '/parks/zion');
+    expect(maskReplayText('Zion National Park')).toBe('Zion National Park');
+    window.history.pushState({}, '', '/');
+  });
+
+  it('replay network entries keep timing but lose queries, headers and bodies', async () => {
+    const { maskReplayNetworkRequest } = await loadClient();
+    const masked = maskReplayNetworkRequest({
+      name: 'https://api.example.com/ai/chat?token=abc',
+      requestHeaders: { authorization: 'Bearer x' },
+      responseHeaders: { 'set-cookie': 'y' },
+      requestBody: '{"message":"hi"}',
+      responseBody: '{"reply":"hello"}',
+      duration: 120,
+    });
+    expect(masked).toEqual(expect.objectContaining({ name: 'https://api.example.com/ai/chat', duration: 120 }));
+    expect(masked.requestHeaders).toBeUndefined();
+    expect(masked.responseHeaders).toBeUndefined();
+    expect(masked.requestBody).toBeUndefined();
+    expect(masked.responseBody).toBeUndefined();
   });
 });
