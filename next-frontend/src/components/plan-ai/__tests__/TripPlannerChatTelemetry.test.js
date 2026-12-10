@@ -74,4 +74,39 @@ describe('TripPlannerChat analytics wiring (Phase 1)', () => {
     expect(SOURCE).toMatch(/logTripShareCreated\('copy_link'\)/);
     expect(SOURCE).toMatch(/logAIFeedback\(type\)/);
   });
+
+  it('marks the first streamed text as the first response, inside the send handler', () => {
+    const send = sendHandlerSource();
+    const chunk = send.indexOf('onChunk: (chunk) => {');
+    expect(chunk).toBeGreaterThan(0);
+    expect(send.slice(chunk, chunk + 120)).toMatch(/turnTelemetry\.markFirstResponse\(\)/);
+  });
+
+  it('reports composer visibility through ChatInput, claimed per conversation', () => {
+    expect(SOURCE).toMatch(/onVisible=\{handleComposerVisible\}/);
+    expect(SOURCE).toMatch(/claimChatVisible\(trailieScopeKey\(/);
+    expect(SOURCE).toMatch(/logTrailieChatVisible\(\{/);
+  });
+});
+
+describe('Other tracking v2 wiring (source level)', () => {
+  const read = (rel) => fs.readFileSync(path.resolve(__dirname, rel), 'utf8');
+
+  it('the page tracker syncs replay on every navigation', () => {
+    const tracker = read('../../common/AnalyticsPageTracker.jsx');
+    expect(tracker).toMatch(/syncReplayForPage\(pathname\)/);
+  });
+
+  it('blog posts report halfway reads and in-article TrailVerse links', () => {
+    const blog = read('../../../app/blog/[slug]/BlogPostClient.jsx');
+    expect(blog).toMatch(/logBlogRead\(\{ slug: postSlug/);
+    expect(blog).toMatch(/classifyBlogLink\(link\.getAttribute\('href'\)/);
+    expect(blog).toMatch(/article\.contains\(link\)/);
+  });
+
+  it('the privacy policy wording follows the replay build flag', () => {
+    const privacy = read('../../../app/privacy/PrivacyPageClient.jsx');
+    expect(privacy).toMatch(/isReplayConfigured\(\) \? ANALYTICS_PARAGRAPH_WITH_REPLAY : ANALYTICS_PARAGRAPH_NO_REPLAY/);
+    expect(privacy).toMatch(/It does not record session replays or form contents/);
+  });
 });

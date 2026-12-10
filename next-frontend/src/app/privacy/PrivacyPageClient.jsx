@@ -1,6 +1,18 @@
 import InfoPageHeader from '@/components/info/InfoPageHeader';
 import LegalSections from '@/components/common/LegalSections';
 import { SUPPORT_EMAIL } from '@/lib/publicEmails';
+import { isReplayConfigured } from '@/lib/analyticsFlags';
+
+// The analytics paragraph follows the same build flag that turns PostHog
+// session replay on (NEXT_PUBLIC_POSTHOG_REPLAY=on), so the policy can never
+// say "no replays" while replays are recorded, or the reverse.
+export const ANALYTICS_PARAGRAPH_NO_REPLAY =
+  "We use Google Analytics 4 for traffic and acquisition, and PostHog for product analytics across the site. PostHog records which pages you visit and leave, clicks on links and buttons, and technical errors. It does not record session replays or form contents. Chat messages, itinerary contents, names, email addresses, and search text are not sent to these analytics tools. If analytics opt-out is set in this browser, both tools stop. Browser privacy controls and blocking tools may also prevent collection.";
+
+export const ANALYTICS_PARAGRAPH_WITH_REPLAY =
+  "We use Google Analytics 4 for traffic and acquisition, and PostHog for product analytics across the site. PostHog records which pages you visit and leave, clicks on links and buttons, and technical errors. PostHog also records session replays of some visits: page layout, scrolling, mouse movement and clicks, so we can see where the site is hard to use. Replays mask everything typed into forms and every character of text on Trailie pages, so chat messages and trip plans are not visible in them. Login, sign-up, password, profile, chat history and shared-trip pages are never recorded, and replays do not include network request contents. Replays stop if analytics opt-out is set in this browser or if your browser sends a Do Not Track or Global Privacy Control signal. Names, email addresses and search text are not sent to these analytics tools. Browser privacy controls and blocking tools may also prevent collection.";
+
+const ANALYTICS_PARAGRAPH = isReplayConfigured() ? ANALYTICS_PARAGRAPH_WITH_REPLAY : ANALYTICS_PARAGRAPH_NO_REPLAY;
 
 const policySections = [
   {
@@ -36,7 +48,7 @@ const policySections = [
     "title": "Technical information and analytics",
     "paragraphs": [
       "Our application can record IP addresses, user agents, page URLs, referral information, browser and session identifiers, actions, request timing, and error or diagnostic details. Some events are associated with your account when signed in.",
-      "We use Google Analytics 4 for traffic and acquisition, and PostHog for product analytics across the site. PostHog does not record session replays or form contents. Chat messages, itinerary contents, names, email addresses, and search text are not sent to these analytics tools. If analytics opt-out is set in this browser, both tools stop. Browser privacy controls and blocking tools may also prevent collection.",
+      ANALYTICS_PARAGRAPH,
       "AI diagnostics can include request or response content and related metadata. Information you include in a message can therefore appear in operational records as well as your conversation."
     ]
   },

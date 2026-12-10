@@ -5,6 +5,7 @@ import {
   optInPostHog,
   optOutPostHog,
   resetPostHog,
+  syncSessionReplay,
 } from '@/lib/posthogClient';
 
 const INFO_PATHS = new Set([
@@ -51,6 +52,7 @@ const ALLOWED_PROPERTIES = new Set([
   'first_save',
   'content_type',
   'rating',
+  'first_response_ms',
 ]);
 
 export const isAnalyticsAllowed = () => {
@@ -158,6 +160,11 @@ export const logPageView = () => {
   });
 };
 
+/** Start or stop session replay for this page (no-op unless the replay build flag is on). */
+export const syncReplayForPage = (pathname) => {
+  syncSessionReplay(pathname);
+};
+
 export const trackPageView = (path) => {
   if (typeof window === 'undefined') return;
   const pathname = String(path || '/').split('?')[0];
@@ -226,8 +233,19 @@ export const logParkCardClick = ({ parkCode, surface } = {}) => {
   captureParkSelected(parkCode, surface || 'explore');
 };
 
+/**
+ * A park page was opened (page load). Not a selection: park_selected is kept
+ * for clicks that choose a park (cards, map, search results, CTAs).
+ * Before this change, page loads were sent as park_selected with source
+ * 'direct' or 'search'.
+ */
+export function captureParkViewed(parkCode, source) {
+  if (!parkCode) return;
+  capture('park_viewed', { park_code: String(parkCode).toLowerCase(), source });
+}
+
 export const logParkView = (parkCode, _parkName, source = 'direct') => {
-  captureParkSelected(parkCode, source || 'direct');
+  captureParkViewed(parkCode, source || 'direct');
 };
 
 export const logDiscoverClick = ({ dimension, slug } = {}) => {
@@ -279,6 +297,11 @@ export const logTrailieViewed = ({ entry = 'direct', parkCode = null } = {}) => 
   capture('trailie_viewed', { entry, park_code: parkCode, signed_in: isSignedIn() });
 };
 
+/** The Trailie composer was at least half on screen (once per conversation per page load). */
+export const logTrailieChatVisible = ({ entry = 'direct', parkCode = null } = {}) => {
+  capture('trailie_chat_visible', { entry, park_code: parkCode, signed_in: isSignedIn() });
+};
+
 export const logTrailieFirstMessage = ({ entry = 'direct', parkCode = null, turnId = null, input = 'composer' } = {}) => {
   capture('trailie_first_message', {
     entry, park_code: parkCode, turn_id: turnId, input, signed_in: isSignedIn(),
@@ -299,27 +322,29 @@ export const TRAILIE_RESPONSE_OUTCOMES = Object.freeze([
   'success', 'retryable_failure', 'failed', 'connection_lost', 'aborted', 'guest_limit', 'unavailable',
 ]);
 
-export const logTrailieResponseOutcome = ({ turnId = null, outcome, durationMs = null, hasItinerary = false } = {}) => {
+const validMs = (value) => (Number.isFinite(value) && value >= 0 ? Math.round(value) : undefined);
+
+export const logTrailieResponseOutcome = ({
+  turnId = null, outcome, durationMs = null, firstResponseMs = null, hasItinerary = false,
+} = {}) => {
   if (!TRAILIE_RESPONSE_OUTCOMES.includes(outcome)) return;
   capture('trailie_response_completed', {
     outcome,
     turn_id: turnId,
-    duration_ms: Number.isFinite(durationMs) && durationMs >= 0 ? Math.round(durationMs) : undefined,
+    duration_ms: validMs(durationMs),
+    first_response_ms: validMs(firstResponseMs),
     has_itinerary: Boolean(hasItinerary),
     signed_in: isSignedIn(),
   });
 };
 
-/** Legacy helper kept for useAnalytics consumers; Trailie chat uses logTrailieResponseOutcome. */
-export const logAIChat = (message, responseTime = 0, success = true, extra = {}) => {
-  capture('trailie_response_completed', {
-    outcome: success ? 'success' : 'failed',
-    duration_ms: Math.max(0, Number(responseTime) || 0),
-    message_length: typeof message === 'string' ? message.length : 0,
-    has_itinerary: Boolean(extra?.hasItinerary),
-    signed_in: isSignedIn(),
-  });
-};
+/**
+ * Legacy helper kept so useAnalytics consumers still compile. It sends
+ * nothing: trailie_response_completed comes only from logTrailieResponseOutcome
+ * (one per turn_id, real elapsed duration), so a second source can't add
+ * duplicate or turn-less outcomes.
+ */
+export const logAIChat = () => {};
 
 /** A welcome chip filled the composer (it never sends by itself). `source`: general | park | personalized. */
 export const logTrailieSuggestionSelected = (source = 'general') => {
@@ -423,9 +448,39 @@ export const logNewsletterSignup = (action) => {
   }
 };
 
+/**
+ * Opening a post is already the $pageview (page_category 'blog', content_key
+ * slug), so logBlogView sends nothing. blog_viewed is the engaged read: the
+ * reader got halfway through the article (see lib/blogTelemetry.js).
+ */
 export const logBlogView = () => {};
+
+export const logBlogRead = ({ slug, category = null } = {}) => {
+  if (!slug) return;
+  capture('blog_viewed', { slug, content_type: category ? String(category).slice(0, 32) : null });
+};
+
+/** A link inside a blog post was clicked: to a park page, or to another TrailVerse page. */
+export const logBlogLinkClick = ({ slug, kind, destination } = {}) => {
+  if (!slug || !destination) return;
+  if (kind === 'park') capture('blog_park_clicked', { slug, destination });
+  if (kind === 'cta') capture('blog_cta_clicked', { slug, destination });
+};
+
 export const logParkTabView = () => {};
-export const logParkEngagement = () => {};
+
+const FAVORITE_ACTIONS = { favorite_add: 'added', favorite_remove: 'removed' };
+
+/** Park engagement. Only favourites are sent today (park_favorited). */
+export const logParkEngagement = ({ action, parkCode } = {}) => {
+  const favoriteAction = FAVORITE_ACTIONS[action];
+  if (!favoriteAction || !parkCode) return;
+  capture('park_favorited', {
+    park_code: String(parkCode).toLowerCase(),
+    action: favoriteAction,
+    signed_in: isSignedIn(),
+  });
+};
 export const logUserAction = () => {};
 const SHARE_ACTIONS = new Set(['copy_link', 'native_share', 'save_pdf', 'twitter', 'x', 'facebook', 'linkedin', 'reddit', 'pinterest', 'email', 'whatsapp']);
 
