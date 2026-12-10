@@ -20,7 +20,9 @@ const ChatInput = ({
   const inputRef = useRef(null);
   const singleLineHeightRef = useRef(INPUT_MIN_HEIGHT);
   const onVisibleRef = useRef(onVisible);
-  onVisibleRef.current = onVisible;
+  useEffect(() => {
+    onVisibleRef.current = onVisible;
+  }, [onVisible]);
 
   // Analytics only: tell the parent once when the composer is at least half on
   // screen. Changes nothing about how the composer looks or behaves.
