@@ -145,24 +145,29 @@ function scrubExceptionList(list) {
   });
 }
 
-const ELEMENT_TEXT_RE = /(^|\W)text="(?:[^"\\]|\\.)*"/g;
+// In $elements_chain, every content-bearing value: element text, href and any
+// attribute except class and id (aria-label, title, alt, data-*, ...).
+const ELEMENT_CONTENT_RE = /(?<=^|\W)(?:text|href|attr__(?!class=|id=)[\w-]+)="(?:[^"\\]|\\.)*"/g;
+// Keys kept on each $elements entry on Trailie pages: structure only.
+const STRUCTURAL_ELEMENT_KEYS = new Set(['tag_name', 'classes', 'attr__class', 'attr_id', 'attr__id', 'nth_child', 'nth_of_type', 'order']);
 
 /**
- * Autocapture text on Trailie pages can quote trip content, so it is removed
- * there; elsewhere it is kept but redacted for emails and tokens.
+ * Autocapture on Trailie pages can quote trip content (button text, or an
+ * aria-label such as "Open the map for <trip title>"), so only the element
+ * structure (tag, classes, id, position) is kept there. Elsewhere text is kept
+ * but redacted for emails and tokens.
  */
 function scrubAutocapture(properties) {
   const masked = isReplayMaskedPath(scrubUrl(properties.$pathname));
   if (masked) {
     delete properties.$el_text;
     if (typeof properties.$elements_chain === 'string') {
-      properties.$elements_chain = properties.$elements_chain.replace(ELEMENT_TEXT_RE, '$1');
+      properties.$elements_chain = properties.$elements_chain.replace(ELEMENT_CONTENT_RE, '');
     }
     if (Array.isArray(properties.$elements)) {
       properties.$elements = properties.$elements.map((el) => {
         if (!el || typeof el !== 'object') return el;
-        const { $el_text: _t, text: _x, ...rest } = el;
-        return rest;
+        return Object.fromEntries(Object.entries(el).filter(([key]) => STRUCTURAL_ELEMENT_KEYS.has(key)));
       });
     }
     return;

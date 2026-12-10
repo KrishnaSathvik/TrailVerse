@@ -296,6 +296,30 @@ describe('privacy scrubbing (tracking v2)', () => {
     expect(event.properties.$elements_chain).toContain('button.chip');
   });
 
+  it('removes aria-labels and other content attributes on Trailie pages, keeping structure', async () => {
+    const { scrubEvent } = await loadClient();
+    const event = scrubEvent({
+      event: '$autocapture',
+      properties: {
+        $pathname: '/plan-ai/abc123/plan',
+        $elements_chain: 'button.min-h-10:attr__aria-label="Open the map for Zion with Mom"attr__class="min-h-10"attr__title="Zion with Mom"attr__data-trip="Zion with Mom"href="/plan-ai/abc/map"nth-child="3"nth-of-type="1"text="Open map";div.workspace:attr__id="workspace"nth-child="1"',
+        $elements: [{
+          tag_name: 'button',
+          attr__class: 'min-h-10',
+          'attr__aria-label': 'Open the map for Zion with Mom',
+          attr__title: 'Zion with Mom',
+          $el_text: 'Open map',
+          nth_child: 3,
+        }],
+      },
+    });
+    expect(JSON.stringify(event)).not.toMatch(/Zion with Mom|Open map|\/plan-ai\/abc\/map/);
+    expect(event.properties.$elements_chain).toContain('attr__class="min-h-10"');
+    expect(event.properties.$elements_chain).toContain('attr__id="workspace"');
+    expect(event.properties.$elements_chain).toContain('nth-child="3"');
+    expect(event.properties.$elements[0]).toEqual({ tag_name: 'button', attr__class: 'min-h-10', nth_child: 3 });
+  });
+
   it('keeps button text on public pages but redacts emails', async () => {
     const { scrubEvent } = await loadClient();
     const event = scrubEvent({
