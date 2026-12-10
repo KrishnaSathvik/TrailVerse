@@ -12,13 +12,13 @@ function assertTemporalConsistency(state, projection = null) {
 }
 
 // Only traveler input enters this transition. Model output is never a source.
-function resolveTemporalState({ text = '', previous = null, confirmedDates = {}, now = new Date(), sourceTurnId = null } = {}) {
+function resolveTemporalState({ text = '', previous = null, confirmedDates = {}, now = new Date(), sourceTurnId = null, timeZone = null } = {}) {
   const prior = previous?.pendingTemporalResolution || null;
   const priorDates = previous?.dates || confirmedDates;
   let pending = prior;
   let dates = { startDate: priorDates?.startDate || null, endDate: priorDates?.endDate || null };
   let provenance = previous?.temporalProvenance || null;
-  let parsed = parseTripDatesFromMessage(text, now);
+  let parsed = parseTripDatesFromMessage(text, now, { timeZone });
   let action = 'unchanged';
   const answer = String(text).trim();
   // Tight answer grammar: an unrelated use of a year or "yes" does not confirm.
@@ -39,7 +39,9 @@ function resolveTemporalState({ text = '', previous = null, confirmedDates = {},
     action = 'clarify_year';
   } else if (parsed?.startDate && parsed?.endDate) {
     dates = { startDate: parsed.startDate, endDate: parsed.endDate };
-    provenance = { source: parsed.confirmedInFollowup ? 'confirmed_in_followup' : /\b\d{4}\b/.test(text) ? 'explicit' : 'unambiguous_inferred',
+    // A provisional (inferred) year stays distinguishable from one the traveler wrote.
+    const yearSource = parsed.confirmedInFollowup ? 'confirmed' : parsed.yearSource || 'explicit';
+    provenance = { source: parsed.confirmedInFollowup ? 'confirmed_in_followup' : yearSource === 'inferred' ? 'inferred_provisional' : yearSource === 'relative' ? 'relative' : 'explicit', yearSource,
       sourceText: text.slice(0,800), sourceTurnId, originalSourceText: parsed.confirmedInFollowup ? prior?.sourceText : undefined };
     pending = null;
     action = 'confirm_dates';

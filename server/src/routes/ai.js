@@ -13,6 +13,7 @@ const { protect, optionalAuth } = require('../middleware/auth');
 const { trackTokenUsage, getTokenUsage } = require('../middleware/tokenLimits');
 const { extractUserCity, shouldAppendAnonymousWebSearchUpsell, isTravelRelated } = require('../services/factsService');
 const { CANONICAL_FACT_STATUS } = require('../utils/canonicalFacts');
+const { voiceDateContext } = require('../utils/travelDateResolution');
 const {
   isItineraryPlanningQuery: hasItineraryIntentFromPlanner,
 } = require('../services/trailieFetchPlanner');
@@ -3873,6 +3874,8 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
       ? rawParkCode.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10)
       : null;
     let instructions = TRAILIE_VOICE_INSTRUCTIONS;
+    // Traveler-calendar date for voice (shared resolver; a missing zone is stated as a fallback).
+    const voiceDate = voiceDateContext(new Date(), req.body?.timeZone);
 
     // Pre-fetch park data so the model can answer instantly (no MCP round-trip)
     if (parkCode) {
@@ -3907,8 +3910,9 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
           const hours = park.operatingHours || [];
           if (hours.length > 0) {
             const h = hours[0].standardHours || {};
-            const today = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date().getDay()];
-            dataBlock += `\nToday's hours: ${h[today] || 'Check park website'}`;
+            // Weekday on the traveler's calendar (or the stated fallback), not the server's UTC day.
+            const today = voiceDate.weekday;
+            dataBlock += `\nToday's hours (${today[0].toUpperCase()}${today.slice(1)}): ${h[today] || 'Check park website'}`;
           }
 
           // Weather
@@ -3951,12 +3955,8 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
       }
     }
 
-    // Inject current date (do not assume the visitor is outdoors or experiencing that weather)
-    const today = new Date();
-    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const month = today.getMonth(); // 0-11
-    const season = month >= 2 && month <= 4 ? 'spring' : month >= 5 && month <= 7 ? 'summer' : month >= 8 && month <= 10 ? 'fall' : 'winter';
-    instructions += `\n\nToday is ${months[month]} ${today.getDate()}, ${today.getFullYear()} (${season}). Use this only for date-aware answers. Do not assume the user is outdoors or currently experiencing that season's weather. Do not open with weather or seasonal greetings.`;
+    // Inject current date on the traveler's calendar (do not assume the visitor is outdoors).
+    instructions += `\n\n${voiceDate.text}`;
 
     // Inject nearby parks if user shared geolocation
     const userLat = parseFloat(req.body?.lat);

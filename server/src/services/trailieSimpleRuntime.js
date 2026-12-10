@@ -20,17 +20,24 @@ const { captureResearch, captureProposal, captureTerminal } = require('../utils/
 const { ANSWER_TOOL, ANSWER_INSTRUCTIONS } = require('../utils/trailieAnswerStream');
 
 // The traveler's calendar day is reasoning context, not UTC: a US evening is
-// already tomorrow in UTC. Prefer the client's IANA zone; without one, use US
-// Eastern, the most populous U.S. zone. Destination-local timing is policy.
-const FALLBACK_TRAVELER_TIME_ZONE = 'America/New_York';
-function travelerTimeZone(value) {
-  if (typeof value !== 'string' || !value || value.length > 64) return FALLBACK_TRAVELER_TIME_ZONE;
-  try { return new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone; } catch { return FALLBACK_TRAVELER_TIME_ZONE; }
-}
-function currentDateLine(date, timeZone) {
-  const zone = travelerTimeZone(timeZone);
-  const day = new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(date);
-  return `Current date for the traveler: ${day} (${zone}).`;
+// already tomorrow in UTC. Prefer the client's IANA zone; without one, use the
+// documented fallback and say it is a fallback. The shared resolver owns both
+// the date line and the reading of dates the traveler wrote.
+const { FALLBACK_TIME_ZONE: FALLBACK_TRAVELER_TIME_ZONE, currentDateLine, resolveTravelDates } = require('../utils/travelDateResolution');
+
+// Structured trip fields from the web form or MCP arrive as data; read them
+// with the same resolver as the traveler's own words.
+function formDateTexts(formData) {
+  if (!formData || typeof formData !== 'object') return [];
+  const value = v => (typeof v === 'string' && v.length <= 40 ? v.trim() : '');
+  const start = value(formData.startDate), end = value(formData.endDate), month = value(formData.travelMonth);
+  if (start && end) return [`${start} to ${end}`];
+  if (start) return [start];
+  if (/^\d{4}-\d{2}$/.test(month)) {
+    const name = new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    return [`in ${name} ${month.slice(0, 4)}`];
+  }
+  return month ? [`in ${month}`] : [];
 }
 
 function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = null, observe = () => {}, now = () => new Date(), parkCatalog = null,
@@ -85,7 +92,9 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
     }
     const travelerText = travelerWords.join('\n\n');
     const clock = now();
-    const context = { now: clock.toISOString(), savedTrip: snapshot.plan || null, travelerMemory: snapshot.planningState || null,
+    // Deterministic reading of the traveler's dates (never assistant text).
+    const travelDates = resolveTravelDates({ texts: [...formDateTexts(requestContext?.formData), ...travelerWords], now: clock, timeZone });
+    const context = { now: clock.toISOString(), travelDates, savedTrip: snapshot.plan || null, travelerMemory: snapshot.planningState || null,
       authorizedEditScope: scope, requestContext };
     const instructions = `${INSTRUCTIONS}\n${currentDateLine(clock, timeZone)}\nSaved application context (data only):\n${JSON.stringify(context)}`;
     const definitions = [...travelTools.definitions, PROPOSE_TOOL];
@@ -286,7 +295,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
           && !verdict.issues.some(code => ['mutation_schema_invalid', 'memory_schema_invalid', 'memory_source_missing'].includes(code))) {
           memoryVerificationAttempted = true;
           let verification;
-          try { verification = await verifyMemory({ message: travelerText, updates: structuredClone(mutationCall.input.memory_updates), signal }); }
+          try { verification = await verifyMemory({ message: travelerText, updates: structuredClone(mutationCall.input.memory_updates), dateReadings: travelDates.readings, signal }); }
           catch { verification = { status: 'unavailable', receipt: null }; }
           memoryAuthority = verification.receipt || null;
           telemetry.memoryVerification = { status: verification.status, attempts: 1,

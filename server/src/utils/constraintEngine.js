@@ -211,6 +211,7 @@ function parseConstraints(metadata, userMessage, { now = new Date(), sourceTurnI
 
   const temporalResolution = require('./temporalState').resolveTemporalState({
     text: msg, previous: persisted, confirmedDates: { startDate, endDate }, now, sourceTurnId,
+    timeZone: metadata?.timeZone || null,
   });
   startDate = temporalResolution.dates.startDate;
   endDate = temporalResolution.dates.endDate;

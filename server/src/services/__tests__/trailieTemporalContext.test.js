@@ -28,10 +28,11 @@ test.each([
   expect(currentDateLine(new Date(iso), zone)).toBe(`Current date for the traveler: ${expected} (${zone}).`);
 });
 
-test.each([undefined, null, '', 'Mars/Olympus', 42, 'x'.repeat(65)])('invalid or missing client zone %p falls back to US Eastern', zone => {
+test.each([undefined, null, '', 'Mars/Olympus', 42, 'x'.repeat(65)])('invalid or missing client zone %p uses the stated US Eastern fallback', zone => {
   expect(FALLBACK_TRAVELER_TIME_ZONE).toBe('America/New_York');
+  // Never presented as the traveler's own zone.
   expect(currentDateLine(new Date('2026-10-25T03:25:00Z'), zone))
-    .toBe('Current date for the traveler: Saturday, October 24, 2026 (America/New_York).');
+    .toBe('Current date: Saturday, October 24, 2026 in America/New_York. The traveler\'s time zone was not provided; this is a fallback, so their local date may differ by a day near midnight.');
 });
 
 test('runtime places one readable date line before the saved context, using the injected clock and client zone', async () => {
@@ -45,7 +46,24 @@ test('runtime places one readable date line before the saved context, using the 
 
 test('runtime without a client zone uses the documented fallback', async () => {
   const instructions = await instructionsFor(new Date('2027-01-01T04:30:00Z'));
-  expect(instructions).toContain('Current date for the traveler: Thursday, December 31, 2026 (America/New_York).');
+  expect(instructions).toContain('Current date: Thursday, December 31, 2026 in America/New_York. The traveler\'s time zone was not provided');
+  expect(instructions).toContain('"timeZoneSource":"fallback"');
+});
+
+test('runtime gives the model a deterministic reading of yearless dates (Dec 10, 2026)', async () => {
+  const instructions = await instructionsFor(new Date('2026-12-10T20:30:00Z'), { timeZone: 'America/Chicago',
+    message: 'Heading to Glacier August 24-31. Where should we stay?' });
+  const context = JSON.parse(instructions.split('Saved application context (data only):\n')[1].split('\n')[0]);
+  expect(context.travelDates).toMatchObject({ today: '2026-12-10', timeZone: 'America/Chicago', timeZoneSource: 'traveler' });
+  expect(context.travelDates.readings).toEqual([expect.objectContaining({ text: 'August 24-31', startDate: '2027-08-24',
+    endDate: '2027-08-31', yearSource: 'inferred', provisional: true, intent: 'upcoming' })]);
+});
+
+test('MCP and web form dates are read by the same resolver', async () => {
+  const instructions = await instructionsFor(new Date('2026-12-10T20:30:00Z'), { timeZone: 'America/Chicago',
+    message: 'Plan a 3-day itinerary for Glacier in August.', requestContext: { formData: { travelMonth: 'August', days: 3 } } });
+  const context = JSON.parse(instructions.split('Saved application context (data only):\n')[1].split('\n')[0]);
+  expect(context.travelDates.readings.map(r => [r.startDate, r.yearSource])).toEqual([['2027-08-01', 'inferred']]);
 });
 
 test('temporal policy: internal date reasoning, no forced current-trip assumption, no date announcements', () => {
@@ -56,7 +74,12 @@ test('temporal policy: internal date reasoning, no forced current-trip assumptio
   expect(TRAILIE_TRAVEL_POLICY).toMatch(/Do not explicitly mention today's date unless it is relevant/);
   expect(TRAILIE_TRAVEL_POLICY).toMatch(/Never unnecessarily repeat the current date/);
   // Existing contracts the rule must not override.
-  expect(TRAILIE_TRAVEL_POLICY).toMatch(/Knowing today never dates an undated trip/);
+  expect(TRAILIE_TRAVEL_POLICY).toMatch(/Knowing today never adds dates to a trip the traveler left undated/);
   expect(TRAILIE_TRAVEL_POLICY).toMatch(/Never assign calendar dates to days the traveler did not date/);
+  // One year policy: use the resolver, provisional inferred years, explicit years kept, ask only when it matters.
+  expect(TRAILIE_TRAVEL_POLICY).toMatch(/A reading with yearSource "inferred" is a provisional year for upcoming travel: use that year naturally/);
+  expect(TRAILIE_TRAVEL_POLICY).toMatch(/Keep a yearSource "explicit" date exactly as written/);
+  expect(TRAILIE_TRAVEL_POLICY).toMatch(/ask which year only when the answer depends on it/);
+  expect(TRAILIE_TRAVEL_POLICY).not.toMatch(/never dates an undated trip/);
   expect(TRAILIE_TRAVEL_POLICY).toMatch(/General seasonal advice \(typical weather, crowds, foliage or wildlife timing\) can come from your own travel knowledge without research/);
 });
