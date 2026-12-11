@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { hasContentQueryParams } from './lib/trackingParams';
 
 const sharedDirectoryPaths = new Set([
   '/explore',
@@ -83,7 +84,7 @@ export async function proxy(request) {
   if (sharedDirectoryPaths.has(pathname)) {
     // These pages did not run maintenance/auth proxy work previously.
     const response = NextResponse.next();
-    if ([...request.nextUrl.searchParams.values()].some(value => value.trim())) {
+    if (hasContentQueryParams(request.nextUrl.searchParams)) {
       response.headers.set('X-Robots-Tag', 'noindex, follow');
     }
     return response;
@@ -93,7 +94,7 @@ export async function proxy(request) {
     '/reports/when-to-go.html',
     '/reports/national-parks-2025.html',
   ]);
-  if (reportHtmlPaths.has(pathname) && request.nextUrl.searchParams.toString()) {
+  if (reportHtmlPaths.has(pathname) && hasContentQueryParams(request.nextUrl.searchParams)) {
     const response = NextResponse.next();
     response.headers.set('X-Robots-Tag', 'noindex, follow');
     return response;
@@ -149,8 +150,9 @@ export async function proxy(request) {
   }
 
   const response = NextResponse.next();
-  // Keep query variants out of search without making park HTML request-dependent.
-  if ((pathname.startsWith('/parks/') || pathname === '/blog') && [...request.nextUrl.searchParams.values()].some(value => value.trim())) {
+  // Keep filter/tab query variants out of search without making park HTML request-dependent.
+  // Tracking-only params (?from=, utm_*) stay indexable and consolidate via rel=canonical.
+  if ((pathname.startsWith('/parks/') || pathname === '/blog') && hasContentQueryParams(request.nextUrl.searchParams)) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
   return response;

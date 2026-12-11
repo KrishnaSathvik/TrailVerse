@@ -1,3 +1,5 @@
+import { hasContentQueryParams } from './trackingParams';
+
 export const SITE_URL = 'https://www.nationalparksexplorerusa.com';
 
 /** @param {string} path */
@@ -20,7 +22,9 @@ export function hasQueryParams(searchParams) {
 }
 
 /**
- * Canonical URL plus noindex for tracking/filter query variants (?state=, ?from=, ?tab=, etc.).
+ * Canonical URL plus noindex for filter query variants (?state=, ?tab=, etc.).
+ * Tracking-only parameters (?from=, utm_*) keep the page indexable and rely on
+ * the canonical URL to consolidate (see lib/trackingParams.js).
  * Google must be allowed to crawl these pages (not robots.txt-blocked) to read noindex.
  *
  * @param {string} canonicalPath
@@ -32,7 +36,7 @@ export function canonicalPageMetadata(canonicalPath, searchParams) {
     alternates: { canonical: siteCanonical(canonicalPath) },
   };
 
-  if (hasQueryParams(searchParams)) {
+  if (hasContentQueryParams(searchParams)) {
     metadata.robots = {
       index: false,
       follow: true,
