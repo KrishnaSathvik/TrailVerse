@@ -40,6 +40,10 @@ The runtime puts `travelDates` (`today`, `timeZone`, `timeZoneSource`, `readings
 
 The memory verifier still judges every date fact in context (negation, hypotheticals, retractions). When a `dates.startDate`/`dates.endDate` value equals the resolver's provisional reading of calendar days inside the fact's own source quote, the verifier sees it without the year (`--MM-DD`), so the year comes only from the backend. Month-window bounds are never treated as exact dates. Saved dates record `temporalProvenance.yearSource` (`inferred` → `source: "inferred_provisional"`, otherwise `explicit`).
 
+## Weather mode
+
+`weatherEstimateService.resolveWeatherMode` uses the traveler's calendar day: a trip that has already ended, or starts more than 5 days out, gets the typical-month estimate; only a trip under way or starting within 5 days gets the live forecast. (The model-first runtime's weather evidence already matches forecasts to the trip's dates.)
+
 ## Limits
 
 - Numeric dates such as `8/24` are not read (day/month order is ambiguous); the model still sees the text.
