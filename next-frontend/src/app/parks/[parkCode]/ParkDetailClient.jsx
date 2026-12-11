@@ -3362,7 +3362,7 @@ const ParkDetailInner = ({
               <div className="space-y-3">
                 {showCrowdCalendar && (
                 <a
-                  href={reportHref('/reports/when-to-go', {
+                  href={reportHref('/reports/when-to-go.html', {
                     park: park.parkCode?.toUpperCase(),
                     from: pathname,
                   })}

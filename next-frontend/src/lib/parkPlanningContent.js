@@ -183,7 +183,7 @@ function resolveFaqLinks(park, parkSlug) {
   const code = (park?.parkCode || '').toUpperCase();
   const slug = parkSlug || parkToSlug(park?.fullName || '');
   return {
-    crowdHref: `/reports/when-to-go?park=${encodeURIComponent(code)}`,
+    crowdHref: `/reports/when-to-go.html?park=${encodeURIComponent(code)}`,
     permitsHref: `/parks/${slug}?tab=permits`,
     activitiesHref: `/parks/${slug}?tab=activities`,
     alertsHref: `/parks/${slug}?tab=alerts`,

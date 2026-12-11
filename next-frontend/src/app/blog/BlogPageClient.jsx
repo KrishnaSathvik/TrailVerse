@@ -372,7 +372,7 @@ const BlogContent = ({ initialData }) => {
           </a>
 
           <a
-            href={reportHref('/reports/when-to-go', { from: BLOG_PATH })}
+            href={reportHref('/reports/when-to-go.html', { from: BLOG_PATH })}
             className="block mt-4 border-t py-6 transition group"
             style={{
               borderColor: 'var(--border)',
