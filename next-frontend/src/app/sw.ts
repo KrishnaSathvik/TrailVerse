@@ -1,6 +1,19 @@
 /// <reference lib="webworker" />
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist, StaleWhileRevalidate, NetworkOnly, CacheFirst } from "serwist";
+import {
+  Serwist,
+  StaleWhileRevalidate,
+  NetworkOnly,
+  CacheFirst,
+  ExpirationPlugin,
+  CacheableResponsePlugin,
+} from "serwist";
+import {
+  MAP_CACHE_LIMITS,
+  MAP_CACHE_NAMES,
+  isObsoleteMapCache,
+  mapAssetKind,
+} from "../lib/mapCachePolicy";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -13,6 +26,25 @@ declare const self: ServiceWorkerGlobalScope;
 /** Bump when runtime SW caches should be invalidated on deploy */
 // Retain existing static/image caches; only legacy data caches need purging.
 const SW_CACHE_VERSION = "v5";
+
+type MapAssetKind = keyof typeof MAP_CACHE_NAMES;
+
+/** Only complete 200 responses go in; storage stays bounded and is freed on quota errors. */
+function mapCachePlugins(kind: MapAssetKind) {
+  return [
+    new CacheableResponsePlugin({ statuses: [200] }),
+    new ExpirationPlugin({ ...MAP_CACHE_LIMITS[kind], purgeOnQuotaError: true }),
+  ];
+}
+
+function mapAssetRule(kind: MapAssetKind, handler: CacheFirst | StaleWhileRevalidate) {
+  return {
+    matcher({ url }: { url: URL }) {
+      return mapAssetKind(url, self.location.origin) === kind;
+    },
+    handler,
+  };
+}
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -47,15 +79,27 @@ const serwist = new Serwist({
       },
       handler: new CacheFirst({ cacheName: `brand-${SW_CACHE_VERSION}` }),
     },
-    // Google Maps tiles — CacheFirst
-    {
-      matcher({ url }) {
-        return url.hostname.endsWith(".googleapis.com") || url.hostname.endsWith(".gstatic.com");
-      },
-      handler: new CacheFirst({
-        cacheName: `google-maps-${SW_CACHE_VERSION}`,
-      }),
-    },
+    // /map basemap (MapTiler, or Carto/OpenTopoMap without a key). Only what the
+    // visitor's own map requests is kept, on their device, never prefetched.
+    // Style, sprites and TileJSON can change, so they refresh in the background.
+    mapAssetRule("style", new StaleWhileRevalidate({
+      cacheName: MAP_CACHE_NAMES.style,
+      plugins: mapCachePlugins("style"),
+    })),
+    // Tiles and glyphs: served from the device for up to their max age.
+    mapAssetRule("tiles", new CacheFirst({
+      cacheName: MAP_CACHE_NAMES.tiles,
+      plugins: mapCachePlugins("tiles"),
+    })),
+    mapAssetRule("glyphs", new CacheFirst({
+      cacheName: MAP_CACHE_NAMES.glyphs,
+      plugins: mapCachePlugins("glyphs"),
+    })),
+    // MapLibre worker modules live under a versioned path, so they never change.
+    mapAssetRule("engine", new CacheFirst({
+      cacheName: MAP_CACHE_NAMES.engine,
+      plugins: mapCachePlugins("engine"),
+    })),
     // NPS images — CacheFirst
     {
       matcher({ url }) {
@@ -96,12 +140,14 @@ const serwist = new Serwist({
   },
 });
 
-// Remove caches that could contain another user's data from older workers.
-// Match only TrailVerse-owned legacy runtime caches, never unrelated caches.
+// Remove caches that could contain another user's data from older workers,
+// plus superseded map caches (older map-* versions, the unused Google Maps bucket).
+// Match only TrailVerse-owned runtime caches, never unrelated caches.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((names) => Promise.all(
-      names.filter((name) => /^(api-(parks|user-data|reviews|blog|events)|next-data)-v\d+$/.test(name))
+      names.filter((name) => /^(api-(parks|user-data|reviews|blog|events)|next-data)-v\d+$/.test(name)
+        || isObsoleteMapCache(name))
         .map((name) => caches.delete(name)),
     )),
   );
