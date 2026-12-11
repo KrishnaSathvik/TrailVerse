@@ -158,6 +158,10 @@ const nextConfig = {
         source: '/brand/trailverse-logo-:size(40|80|120).:hash([a-f0-9]{12}).webp',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
+      // Shared and guest Trailie chats: noindex in the initial response
+      // headers, independent of streamed page metadata (see app/robots.ts).
+      { source: '/plan-ai/shared/:path*', headers: noindex },
+      { source: '/plan-ai/guest/:path*', headers: noindex },
       { source: '/_next/static/:path*', headers: noindex },
       { source: '/_next/image/:path*', headers: noindex },
       { source: '/favicon.ico', headers: noindex },
