@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const store = vi.hoisted(() => ({ map: new Map(), failGet: false, failSet: false }));
 vi.mock('idb-keyval', () => ({
@@ -40,6 +40,12 @@ beforeEach(() => {
   store.map.clear();
   store.failGet = false;
   store.failSet = false;
+  // jsdom has no IndexedDB; idb-keyval is mocked, so a stub is enough to enable persistence.
+  vi.stubGlobal('indexedDB', {});
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe('persistentQueryCache', () => {
@@ -118,6 +124,15 @@ describe('persistentQueryCache', () => {
 
     store.map.set(KEY, { version: 'v1', savedAt: NOW - DAY, data: { data: [] } });
     expect(await makeQueryFn()()).toEqual(rows('network'));
+  });
+
+  it('skips storage entirely where IndexedDB does not exist (SSR, old browsers)', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    store.map.set(KEY, { version: 'v1', savedAt: NOW - DAY, data: rows('saved') });
+    const fetcher = vi.fn(async () => rows('network'));
+    expect(await makeQueryFn({ fetcher })()).toEqual(rows('network'));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(store.map.get(KEY).data).toEqual(rows('saved'));
   });
 
   it('propagates network errors when nothing is saved', async () => {
