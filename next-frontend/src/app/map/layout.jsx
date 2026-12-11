@@ -1,3 +1,5 @@
+import { mapPreconnectOrigins } from '@/lib/mapCachePolicy';
+
 export const metadata = {
   title: 'Interactive National Parks Map – All 470+ Parks & Sites | TrailVerse',
   description: 'Explore an interactive map of all 470+ U.S. national parks and sites. Find parks near you, filter by state or activity, plan routes, and discover nearby restaurants and hotels.',
@@ -39,9 +41,15 @@ const jsonLd = JSON.stringify({
   },
 });
 
+// Open the basemap connections while the map code is still downloading.
+const preconnectOrigins = mapPreconnectOrigins(Boolean(process.env.NEXT_PUBLIC_MAPTILER_KEY));
+
 export default function MapLayout({ children }) {
   return (
     <>
+      {preconnectOrigins.map((origin) => (
+        <link key={origin} rel="preconnect" href={origin} crossOrigin="anonymous" />
+      ))}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
