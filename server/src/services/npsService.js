@@ -1023,11 +1023,9 @@ class NPSService {
         await new Promise(resolve => setTimeout(resolve, 200));
       }
       
-      const nationalParksCount = allParks.filter(park => 
-        park.designation && park.designation.toLowerCase().includes('national park')
-      ).length;
+      const nationalParksCount = require('../utils/nationalParks').countNationalParks(allParks);
       console.log(`📊 Fetched ${allParks.length} total parks from NPS API`);
-      console.log(`🏞️ Found ${nationalParksCount} National Parks (including variations) out of ${allParks.length} total parks`);
+      console.log(`🏞️ Found ${nationalParksCount} National Parks out of ${allParks.length} total parks`);
       
       // Debug: Count all different designations
       const designations = {};

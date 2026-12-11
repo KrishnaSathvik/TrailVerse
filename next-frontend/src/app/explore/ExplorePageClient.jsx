@@ -25,6 +25,7 @@ import { saveParkSearchSession } from '@/lib/parkSearchSession';
 import { parkToSlug } from '@/utils/parkSlug';
 import { useReturnPath } from '@/hooks/useReturnPath';
 import STATE_NAMES from '@/utils/stateNames';
+import { countNationalParks, filterNationalParks } from '@/lib/nationalParks';
 
 function NationalParksFilterHint({ allSitesCount }) {
   const hint = exploreNationalParksFilterHint(allSitesCount);
@@ -232,18 +233,14 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
       });
 
       if (filters.nationalParksOnly && !isSearching) {
-        const nationalOnly = stateFiltered.filter(park =>
-          park.designation && park.designation.toLowerCase().includes('national park')
-        );
+        const nationalOnly = filterNationalParks(stateFiltered);
         // Fall back to all sites in selected states if no national parks exist there
         result = nationalOnly.length > 0 ? nationalOnly : stateFiltered;
       } else {
         result = stateFiltered;
       }
     } else if (filters.nationalParksOnly && !isSearching) {
-      result = result.filter(park =>
-        park.designation && park.designation.toLowerCase().includes('national park')
-      );
+      result = filterNationalParks(result);
     }
 
     return result;
@@ -346,13 +343,11 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
   const nationalParksCount = useMemo(() => {
     const parksToCount = allParksData?.data || [];
     if (!Array.isArray(parksToCount)) return 0;
-    return parksToCount.filter(park =>
-      (park.designation && park.designation.toLowerCase().includes('national park')) ||
-      (park.fullName && park.fullName.toLowerCase().includes('national park'))
-    ).length;
+    // Counts parks, not NPS records: Sequoia & Kings Canyon is one record but two parks.
+    return countNationalParks(parksToCount);
   }, [allParksData]);
 
-  const displayedNationalParksCount = nationalParksCount || (filters.nationalParksOnly ? (paginatedData?.total || 0) : 0);
+  const displayedNationalParksCount = nationalParksCount || (filters.nationalParksOnly ? (paginatedData?.nationalParkCount ?? paginatedData?.total ?? 0) : 0);
   const displayedParksAndSitesCount = allParksData?.data?.length || totalParks || 0;
   const statesLabelCount = hasFullParksData ? uniqueStates.length : null;
 

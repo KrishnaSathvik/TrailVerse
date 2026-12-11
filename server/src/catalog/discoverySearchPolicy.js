@@ -4,6 +4,7 @@
  */
 
 const { haversineMi } = require('../utils/airportCoordinates');
+const { isNationalParkRecord } = require('../utils/nationalParks');
 
 /**
  * @param {import('./canonicalPark').CanonicalPark} park
@@ -92,13 +93,16 @@ function queryWantsNationalParksOnly(q) {
  * @returns {boolean}
  */
 function isNationalParkDesignation(park) {
-  const designation =
-    park.sourceRecord?.designation || park.sourceRecord?.fullName || park.name || '';
-  const lower = String(designation).toLowerCase();
-  if (lower.includes('national park')) return true;
-  if (park.category === 'national_park') return true;
-  const name = (park.name || '').toLowerCase();
-  return name.includes('national park');
+  if (!park) return false;
+  const record = park.sourceRecord;
+  if (record && (record.parkCode || park.source === 'nps')) {
+    // NPS record: same rule as the Explore and Discover national parks filters.
+    return isNationalParkRecord({
+      parkCode: record.parkCode || park.id,
+      designation: record.designation,
+    });
+  }
+  return park.category === 'national_park';
 }
 
 /**

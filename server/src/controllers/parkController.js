@@ -102,21 +102,20 @@ exports.getAllParks = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 12;
     const skipPagination = req.query.all === 'true'; // Allow fetching all parks with ?all=true
     const { filterParksByState } = require('../utils/parkListFilters');
+    const { filterNationalParks, countNationalParks } = require('../utils/nationalParks');
     
     // Fetch all parks from NPS service (cached internally)
     const allParks = await getNpsService().getAllParks();
     
-    // Apply national parks only filter if requested (strictly "National Park" designation)
+    // Apply national parks only filter if requested (see utils/nationalParks for the rule)
     const nationalParksOnly = req.query.nationalParksOnly === 'true';
     let filteredParks = filterParksByState(allParks, req.query.state);
     
+    // `total` counts NPS records; `nationalParkCount` counts parks (Sequoia & Kings Canyon is one record, two parks)
+    let nationalParkCount;
     if (nationalParksOnly) {
-      // Include parks with "National Park" in their designation or fullName
-      // (some parks like National Park of American Samoa have an empty designation)
-      filteredParks = filteredParks.filter(park =>
-        (park.designation && park.designation.toLowerCase().includes('national park')) ||
-        (park.fullName && park.fullName.toLowerCase().includes('national park'))
-      );
+      filteredParks = filterNationalParks(filteredParks);
+      nationalParkCount = countNationalParks(filteredParks);
     }
 
     const includeActivities = req.query.includeActivities === 'true';
@@ -150,6 +149,7 @@ exports.getAllParks = async (req, res, next) => {
         success: true,
         count: filteredParks.length,
         total: filteredParks.length,
+        ...(nationalParksOnly ? { nationalParkCount } : {}),
         page: 1,
         pages: 1,
         data: filteredParks
@@ -166,6 +166,7 @@ exports.getAllParks = async (req, res, next) => {
       success: true,
       count: paginatedParks.length,
       total: filteredParks.length,
+      ...(nationalParksOnly ? { nationalParkCount } : {}),
       page,
       pages: totalPages,
       hasMore: page < totalPages,

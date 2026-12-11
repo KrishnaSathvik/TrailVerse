@@ -10,12 +10,12 @@ import {
   getPlaceMarkerColors,
   getParkMapStyle,
   getParkMarkerColors,
-  isNationalParkDesignation,
   parkMarkerColorExpression,
   PARK_MAP_DARK_LOADING_BG,
   PARK_MAP_LOADING_BG,
   PARK_MARKER,
 } from '@/lib/parkMapBasemap';
+import { isNationalParkRecord } from '@/lib/nationalParks';
 import MapCanvasControls from './MapCanvasControls';
 
 // Next emits raw URL assets without their ESM siblings; predev/prebuild copy both.
@@ -54,7 +54,7 @@ function parksToGeoJson(parks, selectedPark) {
           parkCode: park.parkCode,
           fullName: park.fullName,
           designation: park.designation || '',
-          isNationalPark: isNationalParkDesignation(park.designation) ? 1 : 0,
+          isNationalPark: isNationalParkRecord(park) ? 1 : 0,
           isSelected: selectedPark?.parkCode === park.parkCode ? 1 : 0,
         },
       };

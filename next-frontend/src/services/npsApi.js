@@ -17,7 +17,7 @@ class NPSApi {
   async getAllParks(page = 1, limit = 12, fetchAll = false, nationalParksOnly = true, includeActivities = false) {
     const cacheKey = fetchAll
       ? `all-parks-${ALL_PARKS_CACHE_VERSION}-nationalOnly-${nationalParksOnly}-activities-${includeActivities}`
-      : `parks-page-${page}-limit-${limit}-nationalOnly-${nationalParksOnly}`;
+      : `parks-page-v2-${page}-limit-${limit}-nationalOnly-${nationalParksOnly}`;
     
     const result = await globalCacheManager.get(
       cacheKey,
@@ -53,6 +53,9 @@ class NPSApi {
         return {
           data: result.data.data,
           total: result.data.total,
+          ...(Number.isFinite(result.data.nationalParkCount)
+            ? { nationalParkCount: result.data.nationalParkCount }
+            : {}),
           page: result.data.page,
           pages: result.data.pages,
           hasMore: result.data.hasMore
@@ -90,6 +93,9 @@ class NPSApi {
         return {
           data: result.data.data,
           total: result.data.total,
+          ...(Number.isFinite(result.data.nationalParkCount)
+            ? { nationalParkCount: result.data.nationalParkCount }
+            : {}),
           page: result.data.page,
           pages: result.data.pages,
           hasMore: result.data.hasMore,
