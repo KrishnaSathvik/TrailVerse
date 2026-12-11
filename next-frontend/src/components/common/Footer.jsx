@@ -167,7 +167,7 @@ const Footer = () => {
             </li>
             <li>
               <a
-                href={reportHref('/reports/when-to-go', { from: reportFrom })}
+                href={reportHref('/reports/when-to-go.html', { from: reportFrom })}
                 className={linkClass}
                 style={linkStyle}
               >

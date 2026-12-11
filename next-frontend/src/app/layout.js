@@ -17,15 +17,12 @@ const JSON_LD = {
   url: 'https://www.nationalparksexplorerusa.com',
   description:
     "Explore 470+ U.S. parks, monuments, and historic sites with live weather, alerts, maps, park comparison, events, and Trailie outdoor trip planning. Free to explore — no account needed.",
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://www.nationalparksexplorerusa.com/explore?q={search_term_string}',
-    },
-    'query-input': 'required name=search_term_string',
-  },
+  // No SearchAction: Google retired the sitelinks search box, and its target
+  // (/explore?q=) is a noindexed query variant.
 };
+
+/** JSON-LD safe for inline HTML (no closing-tag injection). */
+const JSON_LD_HTML = JSON.stringify(JSON_LD).replace(/</g, '\\u003c');
 
 /** System-aware chrome colors — root layout stays cacheable (no request cookies). */
 export const viewport = {
@@ -92,11 +89,12 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
         {/* beforeInteractive theme bootstrap — keeps root layout cacheable */}
         <Script id="theme-init" src="/theme-init.js" strategy="beforeInteractive" />
-        <Script
+        {/* Inline so crawlers get it in the server HTML (next/script with
+            afterInteractive injected it only after hydration). */}
+        <script
           id="json-ld"
           type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: JSON_LD_HTML }}
         />
         {gaId && (
           <>

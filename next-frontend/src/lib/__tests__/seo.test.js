@@ -30,6 +30,23 @@ describe('seo helpers', () => {
     });
   });
 
+  it('keeps tracking-only variants indexable with a clean canonical', () => {
+    for (const params of [{ from: '/blog' }, { utm_source: 'x', utm_medium: 'y' }, { from: '/', gclid: 'abc' }]) {
+      const meta = canonicalPageMetadata('/compare', params);
+      expect(meta.alternates.canonical).toBe('https://www.nationalparksexplorerusa.com/compare');
+      expect(meta.robots).toBeUndefined();
+    }
+  });
+
+  it('still noindexes when a content param rides along with tracking params', () => {
+    const meta = canonicalPageMetadata('/compare', { from: '/blog', park: 'yell' });
+    expect(meta.robots).toEqual({
+      index: false,
+      follow: true,
+      googleBot: { index: false, follow: true },
+    });
+  });
+
   it('indexes clean canonical paths without query params', () => {
     const meta = canonicalPageMetadata('/explore', {});
     expect(meta.alternates.canonical).toContain('/explore');

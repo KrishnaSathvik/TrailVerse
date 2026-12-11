@@ -8,6 +8,7 @@ import {
   isTierAPark,
 } from '@/lib/parkSeo';
 import { parkToSlug, findCorrectSlug } from '@/utils/parkSlug';
+import { isNationalParkRecord } from '@/lib/seoBrowseHub';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import {
   getParkPlanningFaq,
@@ -120,7 +121,10 @@ export default async function ParkPage({ params }) {
 
   // All structured data below is built from our own server API data (trusted NPS source).
   const placeNode = {
-    '@type': isTierAPark(parkSlug) ? 'NationalPark' : 'TouristAttraction',
+    // Every one of the 63 national park pages is a NationalPark (by NPS
+    // designation), not only the top-tier ones; other NPS units stay
+    // TouristAttraction.
+    '@type': isNationalParkRecord(park) || isTierAPark(parkSlug) ? 'NationalPark' : 'TouristAttraction',
     name: park.fullName,
     description: buildParkMetaDescription(park, parkSlug),
     image: park.images?.[0]?.url,

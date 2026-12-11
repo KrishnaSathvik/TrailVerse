@@ -23,7 +23,12 @@ export default function robots(): MetadataRoute.Robots {
         '/chat-history',
         '/offline',
         '/verify-email',
-        '/plan-ai/shared/',
+        // Guest chats are private (never opted in to sharing), so crawlers stay
+        // out entirely; the page also sends noindex for any URL Google already
+        // knows. /plan-ai/shared/ is deliberately NOT blocked: those pages are
+        // public by link at the owner's choice, and a robots.txt block would
+        // stop Google from reading their noindex (metadata + X-Robots-Tag in
+        // next.config.mjs), letting posted links be indexed as bare URLs.
         '/plan-ai/guest/',
       ],
     }, {

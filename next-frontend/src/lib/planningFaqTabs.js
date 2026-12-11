@@ -128,7 +128,7 @@ export function peakCrowdFaqLink({ parkCode, park, alertCount = 0, slug }) {
 
   if (hasCrowdCalendar(parkRef)) {
     return {
-      href: `/reports/when-to-go?park=${encodeURIComponent(code)}`,
+      href: `/reports/when-to-go.html?park=${encodeURIComponent(code)}`,
       linkLabel: 'View crowd calendar →',
       linkKey: 'crowd',
     };

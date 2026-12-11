@@ -85,7 +85,7 @@ describe('planningFaqTabs', () => {
     );
 
     expect(items[0].a).not.toMatch(/Typical crowd level/i);
-    expect(items[0].href).toMatch(/when-to-go\?park=CAVE/);
+    expect(items[0].href).toMatch(/when-to-go\.html\?park=CAVE/);
     expect(items[0].linkLabel).toBe('View crowd calendar →');
   });
 
