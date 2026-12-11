@@ -8,16 +8,16 @@ import ShareButtons from '@/components/common/ShareButtons';
 import SharedConversation from '@/components/ai-chat/SharedConversation';
 import SharedTripDayCard from '@/components/shared-trip/SharedTripDayCard';
 import TrailiePlanCtaCard from '@/components/plan-ai/TrailiePlanCtaCard';
+import ContinueSharedTripButton from '@/components/shared-trip/ContinueSharedTripButton';
 import { buildSharedTripMetaLines } from '@/utils/sharedTripFormat';
 import {
-  resolveSharedByLabel,
+  SHARED_TRAVELER_AVATAR,
   resolveSharedTripHeadline,
   resolveSharedTripParkLink,
 } from '@/utils/sharedTripConversation';
 import {
   getSampleItineraryByShareId,
 } from '@/data/sampleItineraries';
-import { getBestAvatar } from '@/utils/avatarGenerator';
 import { Compass } from '@components/icons';
 
 function SectionHeading({ children }) {
@@ -109,19 +109,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
   const packingList = plan.packingList || [];
   const permits = plan.permits || [];
   const meta = buildSharedTripMetaLines(formData, plan, trip.createdAt);
-  const sharedBy = trip.sharedBy || null;
-  const sharedByLabel = resolveSharedByLabel(sharedBy);
-  const sharedByAvatar =
-    sharedBy?.avatar?.trim() ||
-    getBestAvatar(
-      {
-        firstName: sharedBy?.firstName,
-        name: sharedBy?.name,
-        email: sharedBy?.firstName || sharedBy?.name || 'traveler',
-      },
-      {},
-      'travel'
-    );
+  // Shares are anonymous: the page never shows who shared the plan.
   const featuredPark = resolveSharedTripParkLink(trip);
   const tripTitle = resolveSharedTripHeadline(trip, featuredPark);
   const sampleItinerary = useMemo(
@@ -154,8 +142,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
     conversation?.length > 0;
 
   const metaLine = [
-    `Shared by ${sharedByLabel}`,
-    meta.sharedOn?.replace(/^Shared\s+/i, '') || null,
+    meta.sharedOn || null,
     meta.details?.length ? meta.details.join(' · ') : null,
   ]
     .filter(Boolean)
@@ -215,7 +202,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
                   style={{ backgroundColor: 'var(--surface)' }}
                 >
                   <img
-                    src={sharedByAvatar}
+                    src={SHARED_TRAVELER_AVATAR}
                     alt=""
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
@@ -271,8 +258,8 @@ export default function SharedTripPageClient({ trip, shareId }) {
                 No itinerary in this plan yet
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                {sharedByLabel} shared this plan before Trailie finished a day-by-day itinerary. Ask them to
-                share it again once the itinerary is ready — or start your own below.
+                This plan was shared before Trailie finished a day-by-day itinerary. Ask whoever sent it
+                to share it again once the itinerary is ready — or start your own below.
               </p>
             </section>
           ) : null}
@@ -315,7 +302,6 @@ export default function SharedTripPageClient({ trip, shareId }) {
             <section className="mb-10">
               <SharedConversation
                 conversation={conversation}
-                sharedBy={sharedBy}
                 canonicalPlan={plan}
               />
             </section>
@@ -329,6 +315,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
             secondaryHref="/explore"
             secondaryLabel="Browse all parks"
             secondaryIcon={Compass}
+            extraAction={hasSharedContent ? <ContinueSharedTripButton shareId={shareId} /> : null}
           />
         </div>
       </main>

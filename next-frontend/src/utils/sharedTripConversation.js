@@ -1,6 +1,7 @@
 import parkSlugsData from '@/data/park-slugs.json';
 import { parkToSlug, slugToParkCode } from '@/utils/parkSlug';
 import { filterParkChatImages } from '@/utils/parkChatImages';
+import { getBestAvatar } from '@/utils/avatarGenerator';
 
 const GENERIC_TRIP_PARK_NAMES = new Set([
   'general planning',
@@ -114,9 +115,10 @@ export function sharedTripConversationMayBeIncomplete(conversation = []) {
   return hasDayPlan && !hasWrapUp && text.length > 1200;
 }
 
-export function resolveSharedByLabel(sharedBy) {
-  if (!sharedBy) return 'A TrailVerse traveler';
-  return sharedBy.firstName || sharedBy.name?.split(/\s+/)[0] || sharedBy.name || 'A TrailVerse traveler';
-}
+/**
+ * Shared plans are anonymous: every shared page and every traveler message on
+ * it uses the same plain traveler avatar, never one derived from the owner.
+ */
+export const SHARED_TRAVELER_AVATAR = getBestAvatar({}, {}, 'travel');
 
 export { filterParkChatImages };

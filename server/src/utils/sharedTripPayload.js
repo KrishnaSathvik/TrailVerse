@@ -129,10 +129,14 @@ function deriveNotesStatus(conversation = [], plan = null) {
 }
 
 /**
+ * Shares are anonymous (Dec 2026): the payload never names the owner. There is
+ * no `sharedBy` field, and nothing from the owner's account (name, avatar,
+ * email) is read or sent, for new and existing links alike.
+ *
  * @param {Object} trip - stored TripPlan (or plain object)
- * @param {{scope?: string, sharedBy?: Object|null}} options
+ * @param {{scope?: string}} options
  */
-function buildSharedTripPayload(trip, { scope, sharedBy = null } = {}) {
+function buildSharedTripPayload(trip, { scope } = {}) {
   const resolvedScope = normalizeShareScope(scope);
   const plan = resolveSharedPlan(trip);
 
@@ -146,7 +150,6 @@ function buildSharedTripPayload(trip, { scope, sharedBy = null } = {}) {
     notesStatus: deriveNotesStatus(trip.conversation, plan),
     createdAt: trip.createdAt,
     scope: resolvedScope,
-    sharedBy,
   };
 
   // Private planning inputs (home city, budget, dates) are only shared when the

@@ -188,7 +188,7 @@ describe('Stage 14.5 §6 — later prose completion under the same link', () => 
   test('no parallel share record is introduced — the payload shape is unchanged', () => {
     const keys = Object.keys(buildSharedTripPayload(trip(), { scope: SHARE_SCOPE.PLAN_ONLY })).sort();
     expect(keys).toEqual(
-      ['conversation', 'createdAt', 'notesStatus', 'parkName', 'plan', 'scope', 'sharedBy', 'title'].sort()
+      ['conversation', 'createdAt', 'notesStatus', 'parkName', 'plan', 'scope', 'title'].sort()
     );
   });
 });

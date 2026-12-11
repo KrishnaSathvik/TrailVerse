@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import SharedConversation from '../SharedConversation';
+import { SHARED_TRAVELER_AVATAR } from '@/utils/sharedTripConversation';
 
 const plan = {
   parkName: 'Zion National Park',
@@ -17,7 +18,6 @@ describe('SharedConversation', () => {
   it('renders assistant answers through TrailieResponse and attaches the canonical plan', () => {
     render(
       <SharedConversation
-        sharedBy={{ name: 'Alex' }}
         canonicalPlan={plan}
         conversation={[
           { id: 'u1', role: 'user', content: 'Plan an easy Zion day.' },
@@ -46,7 +46,6 @@ describe('SharedConversation', () => {
     };
     render(
       <SharedConversation
-        sharedBy={{ name: 'Alex' }}
         canonicalPlan={identifiedPlan}
         conversation={[
           { role: 'user', content: 'Plan an easy Zion day.' },
@@ -60,5 +59,17 @@ describe('SharedConversation', () => {
     expect(screen.getByText('Make it shorter.')).toBeInTheDocument();
     expect(screen.getByText('Done, it is shorter now.')).toBeInTheDocument();
     expect(screen.getAllByText('Riverside Walk')).toHaveLength(1);
+  });
+
+  it('gives traveler messages the plain traveler avatar, never the owner', () => {
+    const { container } = render(
+      <SharedConversation
+        sharedBy={{ name: 'Owner Name', avatar: 'https://example.com/owner.png' }}
+        conversation={[{ role: 'user', content: 'Plan an easy Zion day.' }]}
+      />
+    );
+    const avatars = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    expect(avatars.some((src) => src?.includes('owner.png'))).toBe(false);
+    expect(avatars).toContain(SHARED_TRAVELER_AVATAR);
   });
 });
