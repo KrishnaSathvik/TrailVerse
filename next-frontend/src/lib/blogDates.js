@@ -59,6 +59,8 @@ export function blogSitemapEntries(posts, baseUrl) {
   if (!Array.isArray(posts)) return [];
   return posts
     .filter((post) => post && typeof post.slug === 'string' && post.slug)
+    // Sitemaps list only indexable URLs; seoNoindex posts render robots noindex.
+    .filter((post) => !post.seoNoindex)
     .map((post) => {
       const lastModified = blogDateModified(post);
       return {
@@ -68,4 +70,27 @@ export function blogSitemapEntries(posts, baseUrl) {
         priority: 0.7,
       };
     });
+}
+
+/**
+ * Latest editorial date per blog category slug (posts with seoNoindex excluded).
+ * @param {unknown} posts
+ * @param {(value: unknown) => string} normalizeCategory
+ * @returns {Map<string, Date | null>}
+ */
+export function blogCategoryLastModified(posts, normalizeCategory) {
+  const result = new Map();
+  if (!Array.isArray(posts)) return result;
+  for (const post of posts) {
+    if (!post || post.seoNoindex || typeof post.slug !== 'string' || !post.slug) continue;
+    const slug = normalizeCategory(post.category);
+    const date = blogDateModified(post);
+    if (!result.has(slug)) {
+      result.set(slug, date);
+      continue;
+    }
+    const current = result.get(slug);
+    if (date && (!current || date > current)) result.set(slug, date);
+  }
+  return result;
 }
