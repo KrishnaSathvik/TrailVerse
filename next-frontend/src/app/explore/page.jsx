@@ -81,6 +81,7 @@ export default async function ExplorePage() {
         <ExplorePageClient
           initialPaginatedData={initialPaginatedData}
           initialAllParksData={initialAllParksData}
+          initialTotalSitesCount={totalSitesCount}
         />
       </Suspense>
     </div>
