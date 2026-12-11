@@ -61,7 +61,7 @@ describe('SharedConversation', () => {
     expect(screen.getAllByText('Riverside Walk')).toHaveLength(1);
   });
 
-  it('gives traveler messages the plain traveler avatar, never the owner', () => {
+  it('never shows the owner avatar on traveler messages', () => {
     const { container } = render(
       <SharedConversation
         sharedBy={{ name: 'Owner Name', avatar: 'https://example.com/owner.png' }}
@@ -70,6 +70,6 @@ describe('SharedConversation', () => {
     );
     const avatars = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'));
     expect(avatars.some((src) => src?.includes('owner.png'))).toBe(false);
-    expect(avatars).toContain(SHARED_TRAVELER_AVATAR);
+    expect(avatars.every((src) => src === SHARED_TRAVELER_AVATAR)).toBe(true);
   });
 });
