@@ -23,6 +23,9 @@ function plan(over = {}) {
     previousRevision: null,
     lifecycleStatus: 'itinerary_ready',
     itineraryReadyAt: '2026-08-01T00:00:00.000Z',
+    // buildPlanDocument stamps the wall clock; two fixtures built across a
+    // millisecond boundary would differ only by this field.
+    generatedAt: '2026-08-01T00:00:00.000Z',
     ...over,
   };
 }

@@ -67,7 +67,7 @@ test.each(['Zion/Bryce', 'Acadia', 'Olympic'])('a guest copy of %s keeps its pla
   const saved = await TripPlan.findById(tripId).lean();
   expect(String(saved.userId)).toBe(String(userId));
   expect(saved.plan.days).toEqual(publicPlan.days);
-  expect(saved.formData).toEqual({});
+  expect(saved.formData ?? {}).toEqual({}); // mongoose drops an empty object
   expect(saved.conversation.map((m) => m.content)).toEqual(shared.conversation.map((m) => m.content));
 
   const model = jest.fn(async () => ({ completionStatus: 'completed', outputText: 'You can keep that pace.', toolCalls: [] }));

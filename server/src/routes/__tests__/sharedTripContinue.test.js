@@ -103,7 +103,7 @@ describe('POST copy — signed-in viewer', () => {
     const copy = await TripPlan.findById(res.body.data.tripId).lean();
     expect(String(copy.userId)).toBe(String(viewer.user._id));
     expect(copy.shareId).toBeUndefined();
-    expect(copy.formData).toEqual({});
+    expect(copy.formData ?? {}).toEqual({}); // mongoose drops an empty object
     expect(copy.planningState).toBeFalsy();
     expect(copy.conversation.map((m) => m.content)).toEqual(sharedBefore.data.conversation.map((m) => m.content));
     expect(copy.plan.days).toEqual(sharedBefore.data.plan.days);
