@@ -69,3 +69,26 @@ describe('weatherEstimateService', () => {
     expect(resolveWeatherMode(window)).toBe('estimate');
   });
 });
+
+describe('resolveWeatherMode on the traveler calendar (fixed clock)', () => {
+  const { resolveTripWeatherWindow: windowFor, resolveWeatherMode: modeFor } = require('../weatherEstimateService');
+  // Thursday, December 10, 2026, 10:30 PM Central (already Dec 11 in UTC).
+  const now = new Date('2026-12-11T04:30:00Z');
+  const opts = { now, timeZone: 'America/Chicago' };
+
+  test('a trip that ended last month gets the typical-month estimate, not a live forecast', () => {
+    expect(modeFor(windowFor({ startDate: '2026-11-12', endDate: '2026-11-15' }), opts)).toBe('estimate');
+    expect(modeFor(windowFor({ startDate: '2026-08-24', endDate: '2026-08-31' }), opts)).toBe('estimate');
+  });
+
+  test('a trip under way today keeps the live forecast', () => {
+    expect(modeFor(windowFor({ startDate: '2026-12-08', endDate: '2026-12-12' }), opts)).toBe('live');
+    // Ends today on the traveler's calendar, though UTC is already tomorrow.
+    expect(modeFor(windowFor({ startDate: '2026-12-09', endDate: '2026-12-10' }), opts)).toBe('live');
+  });
+
+  test('a trip starting in 3 days is live; one starting in 6 days is an estimate', () => {
+    expect(modeFor(windowFor({ startDate: '2026-12-13', endDate: '2026-12-15' }), opts)).toBe('live');
+    expect(modeFor(windowFor({ startDate: '2026-12-16', endDate: '2026-12-18' }), opts)).toBe('estimate');
+  });
+});

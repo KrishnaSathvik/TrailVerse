@@ -178,12 +178,6 @@ function parseIsoDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function startOfDay(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
 /**
  * @param {{ startDate?: string, endDate?: string } | null} tripDates
  * @param {string} [userMessage]
@@ -211,16 +205,29 @@ function resolveTripWeatherWindow(tripDates, userMessage = '') {
   return null;
 }
 
+const { travelerToday, daysBetween } = require('../utils/travelDateResolution');
+
+/** Calendar day of a trip-window Date (built from YYYY-MM-DD at local noon by parseIsoDate). */
+function windowDay(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /**
+ * Live forecast only for a trip under way or starting within the forecast range;
+ * a trip that has already ended, or is further out, gets the typical-month estimate.
+ * "Today" is the traveler's calendar day (shared resolver), not the server's UTC day.
  * @param {{ start?: Date|null, end?: Date|null }} window
+ * @param {{ now?: Date, timeZone?: string|null }} [options]
  * @returns {'live' | 'estimate'}
  */
-function resolveWeatherMode(window) {
+function resolveWeatherMode(window, { now = new Date(), timeZone = null } = {}) {
   if (!window?.start) return 'estimate';
-  const today = startOfDay(new Date());
-  const tripStart = startOfDay(window.start);
-  const daysUntil = Math.round((tripStart - today) / (24 * 60 * 60 * 1000));
-  return daysUntil <= LIVE_FORECAST_MAX_DAYS ? 'live' : 'estimate';
+  const today = travelerToday(now, timeZone);
+  const start = windowDay(window.start);
+  const end = windowDay(window.end || window.start);
+  if (end < today) return 'estimate';
+  return daysBetween(today, start) <= LIVE_FORECAST_MAX_DAYS ? 'live' : 'estimate';
 }
 
 function isDesertInterior(lat, lon) {

@@ -285,13 +285,14 @@ async function fetchWeatherForTrailie({
   userMessage = '',
   locationName = 'this area',
   parkCode = null,
+  timeZone = null,
 }) {
   if (!lat || !lon) {
     return { text: null, meta: null };
   }
 
   const window = resolveTripWeatherWindow(tripDates, userMessage);
-  const mode = window ? resolveWeatherMode(window) : 'live';
+  const mode = window ? resolveWeatherMode(window, { timeZone }) : 'live';
 
   /** Climate estimates can only ever back historical/typical wording. */
   const asEstimateResult = () => {
@@ -1257,6 +1258,7 @@ async function fetchRelevantFacts({
           userMessage: fetchMessage,
           locationName: parkName || 'this area',
           parkCode,
+          timeZone: resolvedMetadata?.timeZone || null,
         })
           .then(({ text, canonicalFacts, meta }) => {
             results.weatherFacts = text;

@@ -11,7 +11,7 @@ const { hashPayload } = require('../utils/canonicalResponse');
 const { usableEvidence } = require('./trailieSimpleTools');
 const { validLocation } = require('../utils/trailieCanonicalLocation');
 const { supportedDurationMaximum } = require('../utils/evidenceActivityDuration');
-const { memoryAdmission, memoryFactRelationship } = require('./trailieMemoryAuthority');
+const { memoryAdmission, memoryFactRelationship, memoryYearSource } = require('./trailieMemoryAuthority');
 const { resolveHardConstraints, serializeHardConstraints } = require('../utils/hardConstraintAuthority');
 const { operationalFactsFromBundle, indexFactsByPlace, factsForStop } = require('../utils/operationalFactExtraction');
 const { resolveOperationalAccess, transferDates } = require('../utils/transferOperationalAccess');
@@ -58,7 +58,7 @@ function withoutDescriptions(value) {
 
 const PROPOSE_TOOL = { name: 'propose_trip_update', description:
   'Required when creating or materially changing the traveler’s trip: prose alone does not create the product itinerary. Also use for source-grounded memory changes. Supply the answer and requested update together. '
-  + 'Quote the traveler’s own words from this conversation for memory updates, never your own. Every exact field/value must be explicitly supported; an independent verifier rejects unrelated, negated, hypothetical or uncertain claims. Do not infer an unstated year. Use plan_patch for an accepted plan; otherwise plan for creation. '
+  + 'Quote the traveler’s own words from this conversation for memory updates, never your own. Every exact field/value must be explicitly supported; an independent verifier rejects unrelated, negated, hypothetical or uncertain claims. For a year the traveler did not write, use only the year travelDates marks inferred; never another default. Use plan_patch for an accepted plan; otherwise plan for creation. '
   + 'Stops must reference retrieved evidence. The response field is published only after acceptance: describe the completed change, not a conditional proposal. '
   + 'Never overwrite dates or constraints using a default or an assumption.',
   input_schema: { type: 'object', additionalProperties: false, required: ['response'], properties: {
@@ -201,6 +201,12 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
       state.travelerFacts = [...(Array.isArray(state.travelerFacts) ? state.travelerFacts : []),
         { fact: update.value.fact, sourceQuote: update.sourceQuote }].slice(-100);
     } else state[update.field] = { ...state[update.field], ...update.value };
+    if (update.field === 'dates' && (update.value.startDate || update.value.endDate)) {
+      // Keep a provisional (backend-inferred) year distinguishable from one the traveler wrote.
+      const yearSource = memoryYearSource(memoryAuthority, message, update);
+      state.temporalProvenance = { source: yearSource === 'inferred' ? 'inferred_provisional' : 'explicit', yearSource,
+        sourceText: update.sourceQuote.slice(0, 800) };
+    }
   }
   if (state.dates?.startDate && state.dates?.endDate && state.dates.startDate > state.dates.endDate) reject('date_order_invalid');
   if (updates.some(u => u.field === 'dates') && state.dates?.durationDays != null) {

@@ -357,6 +357,9 @@ export default function useRealtimeVoice() {
 
         const body = {};
         if (parkCode) body.parkCode = parkCode;
+        // IANA zone so voice reads "today" on the traveler's calendar; the server validates it.
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (timeZone) body.timeZone = timeZone;
         if (userLocation?.lat && userLocation?.lng) {
           body.lat = userLocation.lat;
           body.lng = userLocation.lng;
