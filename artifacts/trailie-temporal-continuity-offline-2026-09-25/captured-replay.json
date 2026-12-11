@@ -1,0 +1,37 @@
+{
+  "providerCalls": 0,
+  "referenceDate": "2026-09-25",
+  "first": {
+    "decision": "confirm_dates",
+    "confirmedDates": {
+      "start": "2027-09-12",
+      "end": "2027-09-17",
+      "numDays": 4,
+      "tripWindowDays": 6
+    },
+    "pending": null,
+    "canonicalChanged": false,
+    "dayHashesChanged": false,
+    "planDayCount": 4
+  },
+  "confirmation": {
+    "confirmedDates": {
+      "start": "2027-09-12",
+      "end": "2027-09-17",
+      "numDays": 4,
+      "tripWindowDays": 6
+    },
+    "pending": null,
+    "planDayCount": 4,
+    "calendarBindings": [],
+    "canonicalChanged": false
+  },
+  "beforeHash": "56df2d8fd07345df5ec027ae62f640428afddc762f2e066e47f4ae35607dadaa",
+  "afterHash": "56df2d8fd07345df5ec027ae62f640428afddc762f2e066e47f4ae35607dadaa",
+  "dayHashes": [
+    "545faf9dd469676003407e6ab5b37c4d36c44ab854b8573f6ec5411b33824c2e",
+    "e1ed03cd2fc803fe027b7540fd16dcdc2f3efcccd6e4edc4e9ae817709ba92d2",
+    "3962f8fc317647adc3e980e954d887f5d0789db0cc2fbd87f68c86996bc1fe6e",
+    "54d7e24f2bdd0e5f68196a1e6fed81c931c7ea178d25376eb56cac556a9f6784"
+  ]
+}

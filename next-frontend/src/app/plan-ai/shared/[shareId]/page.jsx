@@ -11,12 +11,19 @@ import {
 /** Shared chats update as the owner keeps planning — always fetch live trip data. */
 export const dynamic = 'force-dynamic';
 
+/**
+ * Shares are anonymous. The API no longer sends `sharedBy`, but drop it here
+ * too so an older API response can never pass the owner's name or avatar into
+ * the page's client data.
+ */
 function prepareSharedTrip(trip, shareId) {
+  // eslint-disable-next-line no-unused-vars
+  const { sharedBy, ...anonymousTrip } = trip;
   const sample = getSampleItineraryByShareId(shareId);
-  if (!sample) return trip;
+  if (!sample) return anonymousTrip;
   return {
-    ...trip,
-    conversation: softenSampleConversation(trip.conversation, sample.prompt),
+    ...anonymousTrip,
+    conversation: softenSampleConversation(anonymousTrip.conversation, sample.prompt),
   };
 }
 

@@ -1,0 +1,423 @@
+{
+  "identityReplacement": {
+    "candidateRef": 3,
+    "projectedDurationMinutes": 60,
+    "identityValid": true,
+    "constraintEligible": true,
+    "executionScopeValid": true,
+    "projectedDayValue": 60,
+    "projectedCoverageStatus": "primary_too_thin_for_available_day",
+    "projectedRepetitionStatus": "distinct",
+    "conditionalStatus": "PRIMARY_CONFIRMED",
+    "repairViability": "REQUIRES_FOLLOWUP_FAMILY",
+    "expectedFollowupOperator": "PLAN_VIABILITY_EDIT",
+    "expectedFollowupFamily": "coverage"
+  },
+  "selfSufficientCandidateCount": 0,
+  "capturedCatalogVerified": 30,
+  "compactMultiScopeContextTokens": 7199,
+  "compactCandidateCardTokens": 3536,
+  "completePostIdentityFailures": [
+    {
+      "dayNumber": 1,
+      "codes": [
+        "conditional_primary_unsupported"
+      ],
+      "roles": [
+        {
+          "role": "supporting_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "visitor_center",
+          "duration": 40,
+          "plannedDuration": 40,
+          "creditedMinutes": 0,
+          "reason": "visitor_service_support",
+          "groundedExecutionScope": "FACILITY_BOUNDED",
+          "creditedExperienceIdentity": null,
+          "scopeEvidenceRefs": [
+            "ev:6027df1ffc403248006fd5524361227988184c6ff6489868b5bf12ed8133439d",
+            "ev:633f1de3b28d5175039facc0487e49a12e5e253d5f5091e0b2771442b1cac495",
+            "ev:7591f6e11ee5ecd6ec6c7947fda811db8e38f518562c4913c768e34408754fe6"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "support_only",
+          "reasonCode": null
+        },
+        {
+          "role": "primary_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "museum",
+          "duration": 85,
+          "plannedDuration": 85,
+          "creditedMinutes": 85,
+          "reason": null,
+          "groundedExecutionScope": "FACILITY_BOUNDED",
+          "creditedExperienceIdentity": {
+            "anchor": "Human History Museum",
+            "kind": "museum",
+            "facetRefs": []
+          },
+          "scopeEvidenceRefs": [
+            "ev:1eb4f9cf62840569d8dec95a604008def6c735d42b7378c939a6b81693ab8d9d",
+            "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "grounded",
+          "reasonCode": null
+        }
+      ],
+      "qualityWeakStopIndexes": [
+        1
+      ],
+      "repeatedStopIndexes": [],
+      "dayValue": {
+        "ok": true,
+        "reason": "valid_day_value",
+        "absoluteValueOk": true,
+        "relativeFits": true,
+        "burden": {
+          "status": "unknown",
+          "before": null,
+          "after": {
+            "walkingMiles": 0,
+            "scheduledMinutes": 125,
+            "stopCount": 2
+          }
+        },
+        "dayIntent": {
+          "kind": "sightseeing",
+          "relativeBurden": "unspecified",
+          "availableMinutes": null,
+          "travelerAsserted": false
+        },
+        "roles": [
+          {
+            "role": "supporting_experience",
+            "roleSource": "source_entity_semantics",
+            "canonicalType": "visitor_center",
+            "duration": 40,
+            "plannedDuration": 40,
+            "creditedMinutes": 0,
+            "reason": "visitor_service_support",
+            "groundedExecutionScope": "FACILITY_BOUNDED",
+            "creditedExperienceIdentity": null,
+            "scopeEvidenceRefs": [
+              "ev:6027df1ffc403248006fd5524361227988184c6ff6489868b5bf12ed8133439d",
+              "ev:633f1de3b28d5175039facc0487e49a12e5e253d5f5091e0b2771442b1cac495",
+              "ev:7591f6e11ee5ecd6ec6c7947fda811db8e38f518562c4913c768e34408754fe6"
+            ],
+            "experienceFacetRefs": [],
+            "actionabilityStatus": "support_only",
+            "reasonCode": null,
+            "name": "Zion Canyon Visitor Center",
+            "repeated": false
+          },
+          {
+            "role": "primary_experience",
+            "roleSource": "source_entity_semantics",
+            "canonicalType": "museum",
+            "duration": 85,
+            "plannedDuration": 85,
+            "creditedMinutes": 85,
+            "reason": null,
+            "groundedExecutionScope": "FACILITY_BOUNDED",
+            "creditedExperienceIdentity": {
+              "anchor": "Human History Museum",
+              "kind": "museum",
+              "facetRefs": []
+            },
+            "scopeEvidenceRefs": [
+              "ev:1eb4f9cf62840569d8dec95a604008def6c735d42b7378c939a6b81693ab8d9d",
+              "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+            ],
+            "experienceFacetRefs": [],
+            "actionabilityStatus": "grounded",
+            "reasonCode": null,
+            "name": "Human History Museum",
+            "repeated": false
+          }
+        ],
+        "primaryMinutes": 85,
+        "supportingMinutes": 40,
+        "meaningfulMinutes": 125,
+        "availableMinutes": null,
+        "transferMinutes": 0,
+        "capacity": null
+      },
+      "coverageReasonCode": "valid_day_value",
+      "conditionalStatus": "PRIMARY_CONDITIONAL_UNSUPPORTED",
+      "repeated": false
+    },
+    {
+      "dayNumber": 2,
+      "codes": [
+        "experience_scope_unbound",
+        "insufficient_day_coverage",
+        "missing_experience_anchor"
+      ],
+      "roles": [
+        {
+          "role": "supporting_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "visitor_center",
+          "duration": 90,
+          "plannedDuration": 90,
+          "creditedMinutes": 0,
+          "reason": "visitor_service_support",
+          "groundedExecutionScope": "FACILITY_BOUNDED",
+          "creditedExperienceIdentity": null,
+          "scopeEvidenceRefs": [
+            "ev:6e89d7725356c240d2a785e69ff4533bc782157f14150f6501fd3241bdca572e",
+            "ev:adadbfdba6db110010e543b4f2092c6c4520273ff264766976c6e21043734b6f",
+            "ev:cad3230363bdbf0f0e5d098a1f04682dcfbf5cd8bcd261072e9a0188cebf4992"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "support_only",
+          "reasonCode": null
+        }
+      ],
+      "qualityWeakStopIndexes": [],
+      "repeatedStopIndexes": [],
+      "coverageReasonCode": "only_logistics",
+      "conditionalStatus": "PRIMARY_CONFIRMED",
+      "repeated": false
+    },
+    {
+      "dayNumber": 3,
+      "codes": [
+        "insufficient_day_coverage"
+      ],
+      "roles": [
+        {
+          "role": "primary_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "museum",
+          "duration": 60,
+          "plannedDuration": 60,
+          "creditedMinutes": 60,
+          "reason": null,
+          "groundedExecutionScope": "ENTITY_BOUNDED",
+          "creditedExperienceIdentity": {
+            "anchor": "Zion Human History Museum Patio",
+            "kind": "museum",
+            "facetRefs": []
+          },
+          "scopeEvidenceRefs": [
+            "ev:10ee30c5e7a941c5ff87999f506bca0c64e23b332b07e23bd7aa36855a57dc2f"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "grounded",
+          "reasonCode": null
+        }
+      ],
+      "qualityWeakStopIndexes": [],
+      "repeatedStopIndexes": [],
+      "dayValue": {
+        "ok": false,
+        "reason": "primary_too_thin_for_available_day",
+        "absoluteValueOk": false,
+        "relativeFits": true,
+        "burden": {
+          "status": "unknown",
+          "before": null,
+          "after": {
+            "walkingMiles": 0,
+            "scheduledMinutes": 60,
+            "stopCount": 1
+          }
+        },
+        "dayIntent": {
+          "kind": "sightseeing",
+          "relativeBurden": "unspecified",
+          "availableMinutes": null,
+          "travelerAsserted": false
+        },
+        "roles": [
+          {
+            "role": "primary_experience",
+            "roleSource": "source_entity_semantics",
+            "canonicalType": "museum",
+            "duration": 60,
+            "plannedDuration": 60,
+            "creditedMinutes": 60,
+            "reason": null,
+            "groundedExecutionScope": "ENTITY_BOUNDED",
+            "creditedExperienceIdentity": {
+              "anchor": "Zion Human History Museum Patio",
+              "kind": "museum",
+              "facetRefs": []
+            },
+            "scopeEvidenceRefs": [
+              "ev:10ee30c5e7a941c5ff87999f506bca0c64e23b332b07e23bd7aa36855a57dc2f"
+            ],
+            "experienceFacetRefs": [],
+            "actionabilityStatus": "grounded",
+            "reasonCode": null,
+            "name": "Zion Human History Museum Patio",
+            "repeated": false
+          }
+        ],
+        "primaryMinutes": 60,
+        "supportingMinutes": 0,
+        "meaningfulMinutes": 60,
+        "availableMinutes": null,
+        "transferMinutes": 0,
+        "capacity": null
+      },
+      "coverageReasonCode": "primary_too_thin_for_available_day",
+      "conditionalStatus": "PRIMARY_CONFIRMED",
+      "repeated": false
+    },
+    {
+      "dayNumber": 4,
+      "codes": [
+        "insufficient_day_coverage",
+        "conditional_primary_unsupported"
+      ],
+      "roles": [
+        {
+          "role": "primary_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "museum",
+          "duration": 75,
+          "plannedDuration": 75,
+          "creditedMinutes": 75,
+          "reason": null,
+          "groundedExecutionScope": "FACILITY_BOUNDED",
+          "creditedExperienceIdentity": {
+            "anchor": "Zion Nature Center",
+            "kind": "museum",
+            "facetRefs": []
+          },
+          "scopeEvidenceRefs": [
+            "ev:1e3e11a7be0f8af94c0d5ecfd0ebba8d0a5a9648900e5000067ae9d51afd59de",
+            "ev:5ee8032866d0e7cb4a8c35e1e39e4a377cb399a5aef09953fe90a8d50e4d1689",
+            "ev:a4850217e376fb9dc3434869d77a7148198d75921a8f7ecb41b5261e5168d746"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "grounded",
+          "reasonCode": null
+        },
+        {
+          "role": "primary_experience",
+          "roleSource": "source_entity_semantics",
+          "canonicalType": "museum",
+          "duration": 50,
+          "plannedDuration": 50,
+          "creditedMinutes": 50,
+          "reason": null,
+          "groundedExecutionScope": "FACILITY_BOUNDED",
+          "creditedExperienceIdentity": {
+            "anchor": "Human History Museum",
+            "kind": "museum",
+            "facetRefs": []
+          },
+          "scopeEvidenceRefs": [
+            "ev:1eb4f9cf62840569d8dec95a604008def6c735d42b7378c939a6b81693ab8d9d",
+            "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+          ],
+          "experienceFacetRefs": [],
+          "actionabilityStatus": "grounded",
+          "reasonCode": null
+        }
+      ],
+      "qualityWeakStopIndexes": [
+        0,
+        1
+      ],
+      "repeatedStopIndexes": [
+        1
+      ],
+      "dayValue": {
+        "ok": false,
+        "reason": "repetitive_experience",
+        "absoluteValueOk": false,
+        "relativeFits": true,
+        "burden": {
+          "status": "unknown",
+          "before": null,
+          "after": {
+            "walkingMiles": 0,
+            "scheduledMinutes": 125,
+            "stopCount": 2
+          }
+        },
+        "dayIntent": {
+          "kind": "sightseeing",
+          "relativeBurden": "unspecified",
+          "availableMinutes": null,
+          "travelerAsserted": false
+        },
+        "roles": [
+          {
+            "role": "primary_experience",
+            "roleSource": "source_entity_semantics",
+            "canonicalType": "museum",
+            "duration": 75,
+            "plannedDuration": 75,
+            "creditedMinutes": 75,
+            "reason": null,
+            "groundedExecutionScope": "FACILITY_BOUNDED",
+            "creditedExperienceIdentity": {
+              "anchor": "Zion Nature Center",
+              "kind": "museum",
+              "facetRefs": []
+            },
+            "scopeEvidenceRefs": [
+              "ev:1e3e11a7be0f8af94c0d5ecfd0ebba8d0a5a9648900e5000067ae9d51afd59de",
+              "ev:5ee8032866d0e7cb4a8c35e1e39e4a377cb399a5aef09953fe90a8d50e4d1689",
+              "ev:a4850217e376fb9dc3434869d77a7148198d75921a8f7ecb41b5261e5168d746"
+            ],
+            "experienceFacetRefs": [],
+            "actionabilityStatus": "grounded",
+            "reasonCode": null,
+            "name": "Zion Nature Center",
+            "repeated": false
+          },
+          {
+            "role": "primary_experience",
+            "roleSource": "source_entity_semantics",
+            "canonicalType": "museum",
+            "duration": 50,
+            "plannedDuration": 50,
+            "creditedMinutes": 50,
+            "reason": null,
+            "groundedExecutionScope": "FACILITY_BOUNDED",
+            "creditedExperienceIdentity": {
+              "anchor": "Human History Museum",
+              "kind": "museum",
+              "facetRefs": []
+            },
+            "scopeEvidenceRefs": [
+              "ev:1eb4f9cf62840569d8dec95a604008def6c735d42b7378c939a6b81693ab8d9d",
+              "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+            ],
+            "experienceFacetRefs": [],
+            "actionabilityStatus": "grounded",
+            "reasonCode": null,
+            "name": "Human History Museum",
+            "repeated": true
+          }
+        ],
+        "primaryMinutes": 75,
+        "supportingMinutes": 0,
+        "meaningfulMinutes": 75,
+        "availableMinutes": null,
+        "transferMinutes": 0,
+        "capacity": null
+      },
+      "coverageReasonCode": "repetitive_experience",
+      "conditionalStatus": "PRIMARY_CONDITIONAL_UNSUPPORTED",
+      "repeated": true
+    }
+  ],
+  "coverageAffectedDays": [
+    2,
+    3,
+    4
+  ],
+  "finalTerminalReason": "insufficient_day_coverage",
+  "originalSameFamilyDispatchCount": 1,
+  "repairBudget": 2,
+  "providerCalls": 0
+}
