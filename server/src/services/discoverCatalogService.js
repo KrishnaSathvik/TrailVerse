@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const { getNpsService } = require('./npsService');
 const BlogPost = require('../models/BlogPost');
+const { filterNationalParks } = require('../utils/nationalParks');
 const {
   slugify,
   activityIconKey,
@@ -698,11 +699,7 @@ async function resolveDiscoverEntry(dimension, slug) {
 }
 
 function filterNationalParksOnly(parks) {
-  return parks.filter(
-    (p) =>
-      p.designation?.toLowerCase().includes('national park') ||
-      p.fullName?.toLowerCase().includes('national park')
-  );
+  return filterNationalParks(parks);
 }
 
 async function getDetail(dimension, slug) {

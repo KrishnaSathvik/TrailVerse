@@ -3,6 +3,7 @@ const router = express.Router();
 const { getNpsService } = require('../services/npsService');
 const BlogPost = require('../models/BlogPost');
 const { blogDateModified } = require('../utils/blogDates');
+const { filterNationalParks } = require('../utils/nationalParks');
 
 // @desc    Generate dynamic sitemap
 // @route   GET /sitemap.xml
@@ -67,7 +68,7 @@ router.get('/sitemap.xml', async (req, res) => {
     // Add all parks
     try {
       const parks = await getNpsService().getAllParks();
-      const nationalParks = parks.filter(p => p.designation === 'National Park');
+      const nationalParks = filterNationalParks(parks);
       
       nationalParks.forEach(park => {
         sitemap += `

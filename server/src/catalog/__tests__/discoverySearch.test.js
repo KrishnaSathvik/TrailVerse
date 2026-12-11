@@ -44,6 +44,32 @@ describe('discoverySearchPolicy', () => {
     ).toBe(false);
   });
 
+  test('isNationalParkDesignation goes by designation, not by name', () => {
+    expect(
+      isNationalParkDesignation(
+        mockPark('roca', 'Roosevelt Campobello International Park', 'International Park')
+      )
+    ).toBe(false);
+    expect(
+      isNationalParkDesignation(
+        mockPark('wotr', 'Wolf Trap National Park for the Performing Arts', '')
+      )
+    ).toBe(false);
+    expect(
+      isNationalParkDesignation(
+        mockPark('redw', 'Redwood National and State Parks', 'National and State Parks')
+      )
+    ).toBe(true);
+    expect(
+      isNationalParkDesignation(mockPark('npsa', 'National Park of American Samoa', ''))
+    ).toBe(true);
+    expect(
+      isNationalParkDesignation(
+        mockPark('dena', 'Denali National Park & Preserve', 'National Park & Preserve')
+      )
+    ).toBe(true);
+  });
+
   test('detects cool summer weather intent', () => {
     expect(
       queryWantsCoolSummerWeather(
