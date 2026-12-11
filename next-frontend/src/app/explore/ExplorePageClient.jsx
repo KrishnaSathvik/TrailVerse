@@ -42,7 +42,7 @@ function NationalParksFilterHint({ allSitesCount }) {
   );
 }
 
-const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
+const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTotalSitesCount }) => {
   const pathname = usePathname();
   const router = useRouter();
   const returnPath = useReturnPath();
@@ -348,13 +348,22 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
   }, [allParksData]);
 
   const displayedNationalParksCount = nationalParksCount || (filters.nationalParksOnly ? (paginatedData?.nationalParkCount ?? paginatedData?.total ?? 0) : 0);
-  const displayedParksAndSitesCount = allParksData?.data?.length || totalParks || 0;
+  // Full catalog size (all NPS parks and sites). With National Parks on, totalParks is only the
+  // national parks total, so it must not stand in for the catalog.
+  const displayedParksAndSitesCount =
+    allParksData?.data?.length ||
+    initialTotalSitesCount ||
+    (filters.nationalParksOnly ? 0 : totalParks) ||
+    0;
   const statesLabelCount = hasFullParksData ? uniqueStates.length : null;
 
   const resultsTotal = needsAllParks ? filteredParks.length : (totalParks || filteredParks.length);
   const resultsRangeStart = resultsTotal > 0
     ? (needsAllParks ? startIndex + 1 : (currentPage - 1) * parksPerPage + 1)
     : 0;
+  // The list counts cards, not parks: Sequoia & Kings Canyon is one card but two national parks,
+  // so "of 63 listings" sits under a National Parks button that reads 64.
+  const resultsNoun = resultsTotal === 1 ? 'listing' : 'listings';
   const resultsRangeEnd = needsAllParks
     ? Math.min(endIndex, filteredParks.length)
     : Math.min(currentPage * parksPerPage, resultsTotal);
@@ -422,7 +431,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} />
               <span>
-                Showing {resultsRangeStart}-{resultsRangeEnd} of {resultsTotal} parks
+                Showing {resultsRangeStart}-{resultsRangeEnd} of {resultsTotal} {resultsNoun}
               </span>
             </div>
             {calculatedTotalPages > 1 && (
@@ -638,7 +647,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
                 className="hidden shrink-0 text-center text-sm tabular-nums lg:block lg:flex-1"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                {resultsRangeStart}–{resultsRangeEnd} of {resultsTotal} parks
+                {resultsRangeStart}–{resultsRangeEnd} of {resultsTotal} {resultsNoun}
                 {calculatedTotalPages > 1 ? ` · Page ${currentPage} of ${calculatedTotalPages}` : ''}
               </p>
 
@@ -787,7 +796,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData }) => {
                   {calculatedTotalPages > 1 && (
                     <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                        Showing {resultsRangeStart}-{resultsRangeEnd} of {resultsTotal} parks
+                        Showing {resultsRangeStart}-{resultsRangeEnd} of {resultsTotal} {resultsNoun}
                       </div>
                       <div className="flex items-center gap-2">
                         <button onClick={goToPreviousPage} disabled={currentPage === 1}
@@ -941,12 +950,13 @@ function ExplorePageFallback() {
   );
 }
 
-export default function ExplorePage({ initialPaginatedData, initialAllParksData }) {
+export default function ExplorePage({ initialPaginatedData, initialAllParksData, initialTotalSitesCount }) {
   return (
     <Suspense fallback={<ExplorePageFallback />}>
       <ExploreContent
         initialPaginatedData={initialPaginatedData}
         initialAllParksData={initialAllParksData}
+        initialTotalSitesCount={initialTotalSitesCount}
       />
     </Suspense>
   );
