@@ -1,21 +1,8 @@
 import parkSlugsData from '@/data/park-slugs.json';
 import { parkToSlug } from '@/utils/parkSlug';
+import { isNationalParkRecord } from '@/lib/nationalParks';
 
-const NATIONAL_PARK_DESIGNATIONS = new Set([
-  'National Park',
-  'National Park & Preserve',
-  'National Parks',
-]);
-
-/** National parks whose NPS designation field doesn't say so (American Samoa is blank, Redwood is "National and State Parks"). */
-const NATIONAL_PARK_CODES_WITHOUT_DESIGNATION = new Set(['npsa', 'redw']);
-
-export function isNationalParkRecord(park) {
-  return (
-    NATIONAL_PARK_DESIGNATIONS.has(park?.designation) ||
-    NATIONAL_PARK_CODES_WITHOUT_DESIGNATION.has(park?.parkCode)
-  );
-}
+export { isNationalParkRecord };
 
 /**
  * Every national park page, A to Z, from the prebuild slug list.

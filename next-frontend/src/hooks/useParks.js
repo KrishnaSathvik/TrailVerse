@@ -1,6 +1,7 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import npsApi from '../services/npsApi';
 import { get, set } from 'idb-keyval';
+import { countNationalParks, filterNationalParks } from '@/lib/nationalParks';
 
 const ALL_PARKS_CACHE_VERSION = 'v5';
 const ALL_PARKS_LITE_CACHE_VERSION = 'v2';
@@ -12,7 +13,7 @@ const getAllParksLiteCacheKey = (includeImages = true) =>
   `trailverse_all_parks_lite_${ALL_PARKS_LITE_CACHE_VERSION}_${includeImages ? 'with_images' : 'basic'}`;
 const getAllParksLiteCacheTimeKey = (includeImages = true) =>
   `trailverse_all_parks_lite_time_${ALL_PARKS_LITE_CACHE_VERSION}_${includeImages ? 'with_images' : 'basic'}`;
-const PARKS_QUERY_VERSION = 'v4';
+const PARKS_QUERY_VERSION = 'v5';
 
 // Hook for paginated parks (default behavior - fetches one page at a time)
 export const useParks = (page = 1, limit = 12, nationalParksOnly = true, initialData = undefined) => {
@@ -29,7 +30,7 @@ export const useParks = (page = 1, limit = 12, nationalParksOnly = true, initial
             // Filter and paginate from the full dataset
             let parks = allParks.data;
             if (nationalParksOnly) {
-              parks = parks.filter(p => p.designation?.toLowerCase().includes('national park'));
+              parks = filterNationalParks(parks);
             }
             parks.sort((a, b) => a.fullName.localeCompare(b.fullName));
             const start = (page - 1) * limit;
@@ -37,6 +38,7 @@ export const useParks = (page = 1, limit = 12, nationalParksOnly = true, initial
             return {
               data: paginatedParks,
               total: parks.length,
+              ...(nationalParksOnly ? { nationalParkCount: countNationalParks(parks) } : {}),
               page,
               pages: Math.ceil(parks.length / limit),
               hasMore: start + limit < parks.length

@@ -66,11 +66,6 @@ export function getParkMapStyle(isDark) {
   return openTopoRasterStyle(isDark);
 }
 
-/** True only for the official "National Park" designation (not monuments, historic sites, etc.) */
-export function isNationalParkDesignation(designation) {
-  return designation === 'National Park';
-}
-
 /** MapLibre paint expression for park dot color by designation */
 export function parkMarkerColorExpression(colors) {
   return [

@@ -54,7 +54,7 @@ export default async function ExplorePage() {
   ]);
   const initialAllParksData = undefined;
 
-  const nationalParksCount = initialPaginatedData?.total ?? 64;
+  const nationalParksCount = initialPaginatedData?.nationalParkCount ?? initialPaginatedData?.total ?? 64;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>

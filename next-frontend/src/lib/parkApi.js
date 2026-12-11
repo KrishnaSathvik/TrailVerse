@@ -1,18 +1,14 @@
 import { parkToSlug } from '@/utils/parkSlug';
 import parkSlugsData from '@/data/park-slugs.json';
 import { getApiBaseUrl } from '@/lib/apiBase';
+import { filterNationalParks } from '@/lib/nationalParks';
 
 /** Park HTML shell ISR — explore tabs, alerts, weather, and permits refresh on the client. */
 export const PARK_PAGE_REVALIDATE_SECONDS = 7 * 24 * 60 * 60;
 
 export async function getAllParkCodes() {
   // National parks only (subset of the prebuild slug list)
-  return parkSlugsData
-    .filter((p) =>
-      (p.designation && p.designation.toLowerCase().includes('national park')) ||
-      (p.fullName && p.fullName.toLowerCase().includes('national park'))
-    )
-    .map((p) => p.parkCode);
+  return filterNationalParks(parkSlugsData).map((p) => p.parkCode);
 }
 
 export async function getAllParkSlugs() {
