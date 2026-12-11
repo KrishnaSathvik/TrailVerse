@@ -13,6 +13,20 @@ const tripService = {
     return response.data;
   },
 
+  // "Continue this trip" from a shared link — a new private copy for the
+  // signed-in viewer. Resolves to { tripId, ownTrip }.
+  copySharedTrip: async (shareId) => {
+    const response = await api.post(`/trips/shared/${encodeURIComponent(shareId)}/copy`, {});
+    return response.data?.data || response.data;
+  },
+
+  // "Continue this trip" for a guest — seeds a new conversation in the
+  // guest's own session. Resolves to { conversationId }.
+  continueSharedTripAsGuest: async (shareId, anonymousId) => {
+    const response = await api.post(`/trips/shared/${encodeURIComponent(shareId)}/continue-as-guest`, { anonymousId });
+    return response.data?.data || response.data;
+  },
+
   // Create trip
   createTrip: async (tripData) => {
     const response = await api.post('/trips', tripData);

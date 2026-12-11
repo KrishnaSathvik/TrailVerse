@@ -356,6 +356,16 @@ export const logTripSaved = ({ firstSave = false } = {}) => {
   capture('trip_saved', { first_save: Boolean(firstSave), signed_in: isSignedIn() });
 };
 
+/**
+ * "Continue this trip" on a shared plan opened a copy in Trailie.
+ * `viewer`: 'signed_in' (private copy in their account) | 'guest' (copy in
+ * their guest chat). `own_trip`: a signed-in owner reopened their own chat.
+ * No share id, trip id or trip content is sent.
+ */
+export const logSharedTripContinued = ({ viewer, ownTrip = false } = {}) => {
+  capture('shared_trip_continued', { viewer, own_trip: Boolean(ownTrip), signed_in: viewer === 'signed_in' });
+};
+
 export const logItineraryOpened = () => {
   capture('itinerary_opened', { signed_in: isSignedIn() });
 };

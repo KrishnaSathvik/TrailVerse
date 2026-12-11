@@ -3,29 +3,16 @@
 import { useMemo } from 'react';
 import MessageBubble from './MessageBubble';
 import TrailieResponse from '@/components/trailie-response/TrailieResponse';
-import { getBestAvatar } from '@/utils/avatarGenerator';
+import { SHARED_TRAVELER_AVATAR } from '@/utils/sharedTripConversation';
 import { filterParkChatImages } from '@/utils/parkChatImages';
 import {
   attachCanonicalPlanToConversation,
   toRestoredTrailieResponseModel,
 } from '@/lib/trailieResponseModel';
 
-function resolveSharedUserAvatar(sharedBy) {
-  if (!sharedBy) return null;
-  if (sharedBy.avatar?.trim()) return sharedBy.avatar.trim();
-  return getBestAvatar(
-    {
-      firstName: sharedBy.firstName,
-      name: sharedBy.name,
-      email: sharedBy.firstName || sharedBy.name || 'traveler',
-    },
-    {},
-    'travel'
-  );
-}
-
-export default function SharedConversation({ conversation, sharedBy, canonicalPlan = null }) {
-  const userAvatar = useMemo(() => resolveSharedUserAvatar(sharedBy), [sharedBy]);
+// Shared plans are anonymous: traveler messages get a plain traveler avatar,
+// never the owner's.
+export default function SharedConversation({ conversation, canonicalPlan = null }) {
   const restoredConversation = useMemo(
     () => attachCanonicalPlanToConversation(conversation || [], canonicalPlan),
     [conversation, canonicalPlan],
@@ -64,7 +51,7 @@ export default function SharedConversation({ conversation, sharedBy, canonicalPl
             hideAvatar={false}
             inlineAvatarLayout
             compact
-            userAvatar={userAvatar}
+            userAvatar={SHARED_TRAVELER_AVATAR}
           />
         )
       ))}

@@ -23,6 +23,9 @@ function plan(over = {}) {
     previousRevision: null,
     lifecycleStatus: 'itinerary_ready',
     itineraryReadyAt: '2026-08-01T00:00:00.000Z',
+    // buildPlanDocument stamps the wall clock; two fixtures built across a
+    // millisecond boundary would differ only by this field.
+    generatedAt: '2026-08-01T00:00:00.000Z',
     ...over,
   };
 }
@@ -188,7 +191,7 @@ describe('Stage 14.5 §6 — later prose completion under the same link', () => 
   test('no parallel share record is introduced — the payload shape is unchanged', () => {
     const keys = Object.keys(buildSharedTripPayload(trip(), { scope: SHARE_SCOPE.PLAN_ONLY })).sort();
     expect(keys).toEqual(
-      ['conversation', 'createdAt', 'notesStatus', 'parkName', 'plan', 'scope', 'sharedBy', 'title'].sort()
+      ['conversation', 'createdAt', 'notesStatus', 'parkName', 'plan', 'scope', 'title'].sort()
     );
   });
 });

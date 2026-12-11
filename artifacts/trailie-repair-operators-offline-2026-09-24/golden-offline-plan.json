@@ -1,0 +1,195 @@
+{
+  "intro": "Four days give you room to take Zion slowly, but the places I can pin down here make a lighter plan than a typical four-day hiking trip. I’d spend two days around Zion Canyon, make a separate outing to Kolob Canyons, and leave the last day flexible rather than inventing trails or access details.",
+  "days": [
+    {
+      "id": "zion-1",
+      "dayNumber": 1,
+      "label": "",
+      "stops": [
+        {
+          "id": "d1-center",
+          "order": 1,
+          "type": "visitor_center",
+          "name": "Zion Canyon Visitor Center",
+          "duration": 40,
+          "latitude": 37.20007883740497,
+          "longitude": -112.98688895601737,
+          "note": "",
+          "why": "",
+          "startTime": "",
+          "drivingTimeFromPreviousMin": null,
+          "physicalDifficulty": null,
+          "exposureLevel": "low",
+          "evidenceRef": "ev:6027df1ffc403248006fd5524361227988184c6ff6489868b5bf12ed8133439d",
+          "canonicalPlaceName": "Zion Canyon Visitor Center",
+          "evidenceDocumentTitle": null,
+          "entityNameSource": "source_entity",
+          "displayName": "Zion Canyon Visitor Center",
+          "resolutionStatus": "resolved",
+          "experienceKind": "facility",
+          "parkCode": "zion",
+          "parkName": "Zion National Park",
+          "parkIdentityEvidenceId": "ev:6027df1ffc403248006fd5524361227988184c6ff6489868b5bf12ed8133439d",
+          "semanticCategory": "visitor_service",
+          "experienceFacet": {
+            "kind": "cultural_interior",
+            "subject": "",
+            "evidenceRef": "ev:6027df1ffc403248006fd5524361227988184c6ff6489868b5bf12ed8133439d"
+          },
+          "coordinateSource": "resolved_metadata"
+        },
+        {
+          "name": "Pa'rus Trail",
+          "type": "hike",
+          "duration": 120,
+          "timeWindow": "",
+          "evidenceRef": "ev:5e0cb3071cd4a55b63ce458ee14ddb27237b342eb5321892ec081bcca36feaba",
+          "evidenceEntityId": "nps:park:zion:thingstodo:6FD175EF-A82F-47AA-B055-8833EA1C1162",
+          "alternatives": [],
+          "note": "Lower Emerald Pool Trail",
+          "why": "Lower Emerald Pool Trail",
+          "id": "d1-museum",
+          "order": 2
+        }
+      ],
+      "travelEdges": [
+        {
+          "sourceStopId": "d1-center",
+          "targetStopId": "d1-museum",
+          "relationship": "transfer"
+        }
+      ],
+      "parkCodes": [
+        "zion"
+      ],
+      "title": "",
+      "summary": "",
+      "notes": ""
+    },
+    {
+      "id": "zion-2",
+      "dayNumber": 2,
+      "label": "",
+      "stops": [
+        {
+          "name": "Court of the Patriarchs",
+          "type": "hike",
+          "duration": 90,
+          "timeWindow": "",
+          "evidenceRef": "ev:4e3cb9c8da97544e68cad9750f0b7d5c687da51f453e6b603545dc86d0b3a129",
+          "evidenceEntityId": "nps:park:zion:place:76FE3917-EB2C-4F31-A585-DF2B3DA905B9",
+          "alternatives": [],
+          "note": "Pa'rus Trail",
+          "why": "Pa'rus Trail",
+          "id": "d2-kolob",
+          "order": 1
+        }
+      ],
+      "overnightLocation": null,
+      "parkCodes": [
+        "zion"
+      ],
+      "title": "",
+      "summary": "",
+      "notes": ""
+    },
+    {
+      "id": "zion-3",
+      "dayNumber": 3,
+      "label": "",
+      "stops": [
+        {
+          "name": "Big Bend",
+          "type": "hike",
+          "duration": 90,
+          "timeWindow": "",
+          "evidenceRef": "ev:b9b2ec35f9991c8a1ccd296a5a0100ef7e582b18ab70d6d753900e6be82def71",
+          "evidenceEntityId": "nps:park:zion:place:B3C06994-D80C-44CF-8F6C-9C197D9CA1CF",
+          "alternatives": [],
+          "note": "Taylor Creek Trail",
+          "why": "Taylor Creek Trail",
+          "order": 1
+        }
+      ],
+      "parkCodes": [
+        "zion"
+      ],
+      "title": "",
+      "summary": "",
+      "notes": ""
+    },
+    {
+      "id": "zion-4",
+      "dayNumber": 4,
+      "label": "",
+      "stops": [
+        {
+          "name": "Pa'rus - The Master Sculptor",
+          "type": "hike",
+          "duration": 90,
+          "timeWindow": "",
+          "evidenceRef": "ev:a2075bddb5c90d12b009a9661f1b85eb9b4fb8dc8a4ff960871d57bb3826a0e3",
+          "evidenceEntityId": "nps:park:zion:place:CD1FA2AD-2D1D-4A8F-BA76-421C4383D160",
+          "alternatives": [],
+          "note": "Upper Emerald Pools Trail",
+          "why": "Upper Emerald Pools Trail",
+          "id": "d4-nature",
+          "order": 1
+        },
+        {
+          "id": "d4-museum",
+          "order": 2,
+          "type": "museum",
+          "name": "Human History Museum",
+          "duration": 50,
+          "latitude": 37.209446,
+          "longitude": -112.980442,
+          "note": "",
+          "why": "",
+          "startTime": "",
+          "drivingTimeFromPreviousMin": null,
+          "physicalDifficulty": null,
+          "exposureLevel": "low",
+          "evidenceRef": "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30",
+          "canonicalPlaceName": "Human History Museum",
+          "evidenceDocumentTitle": null,
+          "entityNameSource": "source_entity",
+          "displayName": "Human History Museum",
+          "resolutionStatus": "resolved",
+          "experienceKind": "facility",
+          "parkCode": "zion",
+          "parkName": "Zion National Park",
+          "parkIdentityEvidenceId": "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30",
+          "semanticCategory": "museum_cultural",
+          "experienceFacet": {
+            "kind": "cultural_interior",
+            "subject": "",
+            "evidenceRef": "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+          },
+          "coordinateSource": "resolved_metadata"
+        }
+      ],
+      "travelEdges": [
+        {
+          "sourceStopId": "d4-nature",
+          "targetStopId": "d4-museum",
+          "relationship": "transfer"
+        }
+      ],
+      "parkCodes": [
+        "zion"
+      ],
+      "title": "",
+      "summary": "",
+      "notes": ""
+    }
+  ],
+  "narrativeSections": [
+    {
+      "placement": "after_plan",
+      "heading": null,
+      "markdown": "The Nature Center is described by NPS as a summer attraction, and your travel dates aren't set. This outline deliberately leaves room for more substantial canyon outings once you know your dates and can check current park access; the named stops alone won't fill four full sightseeing days."
+    }
+  ],
+  "alternatives": []
+}

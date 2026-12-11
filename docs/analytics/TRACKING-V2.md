@@ -34,6 +34,7 @@ Code: `next-frontend/src/lib/posthogClient.js` (SDK setup, scrubbing, replay),
 | Trailie | `trailie_chat_started` | retired Dec 2 | not sent since Dec 3 |
 | Itinerary | "itinerary generated" | reuse | `trailie_response_completed` with `has_itinerary = true` |
 | Itinerary | `itinerary_opened`, `itinerary_revised`, `trip_saved` | unchanged | |
+| Shared trips | `shared_trip_continued` | **new (Dec 11, anonymous shares PR)** | "Continue this trip" on a shared plan opened a copy in Trailie. `viewer`: `signed_in` / `guest`; `own_trip`: the owner reopened their own chat. No share id or trip content. |
 | Blog | `$pageview` with `page_category = blog`, `content_key = slug` | unchanged | a post is opened (this is the blog view count; no second open event) |
 | Blog | `blog_viewed` | **new** | the reader scrolled halfway through the article (an engaged read), once per post per page load. `slug`, `content_type` (category) |
 | Blog | `blog_park_clicked` | **new** | a link inside the article to `/parks/...` (`slug`, `destination` path) |

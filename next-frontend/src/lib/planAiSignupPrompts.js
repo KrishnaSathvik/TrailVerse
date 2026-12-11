@@ -7,6 +7,7 @@ export const SIGNUP_PROMPT_REASONS = {
   OPEN_TRIP: 'open-trip',
   LIMIT_WITH_TRIP: 'limit-with-trip',
   LIMIT_WITHOUT_TRIP: 'limit-without-trip',
+  KEEP_SHARED_TRIP: 'keep-shared-trip',
 };
 
 const DEFAULT_BENEFITS = [
@@ -35,6 +36,15 @@ const PROMPTS = {
     primaryCta: 'Create free account',
     secondaryCta: 'Sign in',
     loginCta: 'Sign in and keep planning',
+  },
+  // A guest continuing someone's shared trip: the copy is theirs once they sign in.
+  [SIGNUP_PROMPT_REASONS.KEEP_SHARED_TRIP]: {
+    badge: 'Shared trip',
+    title: 'Sign in to keep this trip',
+    subtitle: 'Create a free account or sign in to save this trip to your account and keep planning it.',
+    primaryCta: 'Create free account',
+    secondaryCta: 'Sign in',
+    loginCta: 'Sign in and keep this trip',
   },
   [SIGNUP_PROMPT_REASONS.LIMIT_WITHOUT_TRIP]: {
     badge: 'Keep planning',

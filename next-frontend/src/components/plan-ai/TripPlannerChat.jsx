@@ -53,6 +53,7 @@ import SuggestedPrompts from '../ai-chat/SuggestedPrompts';
 import Button from '../common/Button';
 import SaveTripModal from './SaveTripModal';
 import GuestAccountCard from './GuestAccountCard';
+import SharedTripKeepCard from './SharedTripKeepCard';
 import { tripSurfacePath } from '@/lib/tripSurfacePath';
 import { formatIntentGuideContextForPrompt } from '@/lib/intentPlanAi';
 import { buildGuestLimitIntro } from '@/lib/guestLimitMessage';
@@ -331,6 +332,8 @@ const TripPlannerChat = ({
   const [canSendMore, setCanSendMore] = useState(true);
   const [isSessionRestored, setIsSessionRestored] = useState(false);
   /** pending | restored | empty | n/a — gates welcome message until anon history is loaded */
+  // This guest chat is a copy of someone's shared trip ("Continue this trip").
+  const [isSharedTripCopy, setIsSharedTripCopy] = useState(false);
   const [anonymousRestoreStatus, setAnonymousRestoreStatus] = useState(
     () => getInitialAnonymousRestoreStatus(isAuthenticated)
   );
@@ -1085,6 +1088,7 @@ const TripPlannerChat = ({
         })).catch(() => {});
       }
       setMessages(mapServerMessagesToUi(authoritative));
+      setIsSharedTripCopy(Boolean(guestConversationId) && authoritative.some(m => m?.historyOrigin === 'shared_trip'));
       planningStateRef.current = status.planningState || null;
       const lastPlan = [...authoritative].reverse().find(m=>m.canonicalPlan)?.canonicalPlan || null;
       setCurrentPlan(lastPlan);
@@ -4244,6 +4248,13 @@ ${[
               }}
               onRetry={isAnonymous && (anonymousRestoreStatus === 'error' || (historyRecovery && continuityNotice)) ? () => restoreAnonymousSession() : null}
             />
+            {isAnonymous && !isAuthenticated && isSharedTripCopy && canSendMore && !isGenerating &&
+              !messages.some(message => message.isConversionMessage) && (
+              <SharedTripKeepCard
+                onCreateAccount={() => openGuestAuthGate({ reason: SIGNUP_PROMPT_REASONS.KEEP_SHARED_TRIP })}
+                onSignIn={() => openGuestAuthGate({ reason: SIGNUP_PROMPT_REASONS.KEEP_SHARED_TRIP, mode: 'login' })}
+              />
+            )}
             {isAnonymous && canSendMore && !isWelcomeState && messageCount > 0 && (
               <p className="mb-1.5 text-right text-[11px] leading-none sm:text-xs" style={{ color: 'var(--text-tertiary)' }} aria-live="polite">
                 {anonymousMessagesRemaining} free {anonymousMessagesRemaining === 1 ? 'message' : 'messages'} remaining

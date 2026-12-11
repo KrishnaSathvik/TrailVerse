@@ -1,0 +1,1056 @@
+{
+  "providerCalls": 0,
+  "repairBudget": 2,
+  "slot1": {
+    "operator": "IDENTITY_SUBSTITUTION",
+    "selected": {
+      "candidateRef": 3,
+      "projectedDurationMinutes": 60,
+      "identityValid": true,
+      "constraintEligible": true,
+      "executionScopeValid": true,
+      "projectedDayValue": 60,
+      "projectedCoverageStatus": "primary_too_thin_for_available_day",
+      "projectedRepetitionStatus": "distinct",
+      "conditionalStatus": "PRIMARY_CONFIRMED",
+      "repairViability": "REQUIRES_FOLLOWUP_FAMILY",
+      "expectedFollowupOperator": "PLAN_VIABILITY_EDIT",
+      "expectedFollowupFamily": "coverage",
+      "followupUniverseAvailable": true
+    }
+  },
+  "postIdentityBlockers": [
+    {
+      "day": 1,
+      "reasons": [
+        "conditional_primary_unsupported"
+      ],
+      "coverageReasonCode": "valid_day_value"
+    },
+    {
+      "day": 2,
+      "reasons": [
+        "experience_scope_unbound",
+        "insufficient_day_coverage",
+        "missing_experience_anchor"
+      ],
+      "coverageReasonCode": "only_logistics"
+    },
+    {
+      "day": 3,
+      "reasons": [
+        "insufficient_day_coverage"
+      ],
+      "coverageReasonCode": "primary_too_thin_for_available_day"
+    },
+    {
+      "day": 4,
+      "reasons": [
+        "insufficient_day_coverage",
+        "conditional_primary_unsupported"
+      ],
+      "coverageReasonCode": "repetitive_experience"
+    }
+  ],
+  "slot2": {
+    "operator": "PLAN_VIABILITY_EDIT",
+    "affectedScopes": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "reasonCodes": [
+      "conditional_primary_unsupported",
+      "experience_scope_unbound",
+      "insufficient_day_coverage",
+      "missing_experience_anchor"
+    ]
+  },
+  "thirdRepairRequiredByArchitecture": false,
+  "deterministicCandidateUniverseSufficient": "YES",
+  "finalProjectedStatus": "pass",
+  "goldenSimulation": {
+    "assignmentAttempts": 1,
+    "operations": [
+      {
+        "op": "replace_stop",
+        "dayNumber": 1,
+        "stopIndex": 1,
+        "placeRef": 8,
+        "durationMinutes": 120,
+        "note": "Lower Emerald Pool Trail",
+        "why": "Lower Emerald Pool Trail",
+        "name": "Pa'rus Trail"
+      },
+      {
+        "op": "replace_stop",
+        "dayNumber": 2,
+        "stopIndex": 0,
+        "placeRef": 13,
+        "durationMinutes": 90,
+        "note": "Pa'rus Trail",
+        "why": "Pa'rus Trail",
+        "name": "Court of the Patriarchs"
+      },
+      {
+        "op": "replace_stop",
+        "dayNumber": 3,
+        "stopIndex": 0,
+        "placeRef": 11,
+        "durationMinutes": 90,
+        "note": "Taylor Creek Trail",
+        "why": "Taylor Creek Trail",
+        "name": "Big Bend"
+      },
+      {
+        "op": "replace_stop",
+        "dayNumber": 4,
+        "stopIndex": 0,
+        "placeRef": 16,
+        "durationMinutes": 90,
+        "note": "Upper Emerald Pools Trail",
+        "why": "Upper Emerald Pools Trail",
+        "name": "Pa'rus - The Master Sculptor"
+      }
+    ],
+    "progress": {
+      "scopesRequested": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "scopesResolved": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "scopesIndirectlyResolved": [],
+      "scopesStillFailing": [],
+      "newFailures": [],
+      "regressions": []
+    },
+    "limitation": "A source-backed validator-valid starter, not a live access, routing, seasonal or traveler-preference guarantee."
+  },
+  "compactContext": {
+    "repairPromptTokens": 12203,
+    "candidateCardTokens": 4367,
+    "nonCandidateContextTokens": 7836,
+    "repairCandidateCount": 23,
+    "repairPromptTokenizer": "trailie_prompt_token_v1",
+    "repairPromptTokensEstimated": true
+  },
+  "forensic": {
+    "recordCount": 75,
+    "topicCounts": {
+      "activities": 48,
+      "fee_free_dates": 1,
+      "fees": 10,
+      "destination_identity": 1,
+      "alerts_closures": 7,
+      "visitor_services": 4,
+      "hours": 1,
+      "roads": 2,
+      "weather_forecast": 1
+    },
+    "activityRecords": 48,
+    "activitySourceCategoryCounts": {
+      "thingstodo": 20,
+      "viewpoint": 1,
+      "museum": 3,
+      "visitor_center": 6,
+      "place": 15,
+      "picnic_area": 1,
+      "lodging": 2
+    },
+    "normalizedPlaceTypeCounts": {
+      "hike": 26,
+      "unknown": 6,
+      "museum": 3,
+      "visitor_center": 2,
+      "viewpoint": 3,
+      "walk": 1,
+      "lodging": 2
+    },
+    "activityUniqueSourceNames": 43,
+    "duplicateActivityRepresentations": 5,
+    "operationalDocumentRecords": [
+      {
+        "topic": "alerts_closures",
+        "canonicalEntityName": "Watchman Trail",
+        "evidenceDocumentTitle": "Watchman Trail Closed",
+        "entityNameSource": "document_subject"
+      },
+      {
+        "topic": "alerts_closures",
+        "canonicalEntityName": "",
+        "evidenceDocumentTitle": "Fire restrictions are in effect",
+        "entityNameSource": "source_entity"
+      },
+      {
+        "topic": "alerts_closures",
+        "canonicalEntityName": "Angels Landing",
+        "evidenceDocumentTitle": "Angels Landing Pilot Permit Program",
+        "entityNameSource": "document_subject"
+      },
+      {
+        "topic": "alerts_closures",
+        "canonicalEntityName": "Zion-Mt. Carmel Highway",
+        "evidenceDocumentTitle": "Large vehicle restrictions on Zion-Mt. Carmel Highway",
+        "entityNameSource": "document_subject"
+      },
+      {
+        "topic": "roads",
+        "canonicalEntityName": "Zion-Mt. Carmel Highway",
+        "evidenceDocumentTitle": "Road Construction on Zion-Mt. Carmel Highway",
+        "entityNameSource": "document_subject"
+      },
+      {
+        "topic": "alerts_closures",
+        "canonicalEntityName": "Zion-Mt. Carmel Highway",
+        "evidenceDocumentTitle": "Road Construction on Zion-Mt. Carmel Highway",
+        "entityNameSource": "document_subject"
+      },
+      {
+        "topic": "roads",
+        "canonicalEntityName": "Zion-Mt. Carmel Highway",
+        "evidenceDocumentTitle": "Large vehicle restrictions on Zion-Mt. Carmel Highway",
+        "entityNameSource": "document_subject"
+      }
+    ],
+    "eligibleCatalogCount": 32,
+    "catalogAudit": {
+      "placeIdentities": 43,
+      "byExperienceClass": {
+        "experiential": 33,
+        "unknown": 6,
+        "logistics": 2,
+        "rest": 2
+      },
+      "excludedAlreadyInPlan": 0,
+      "excludedNotExperiential": 4,
+      "excludedUnknownClass": 6,
+      "excludedHardUnavailable": 1,
+      "excludedIdentity": 0,
+      "excludedHardConstraint": 0,
+      "excludedNotExecutable": 0,
+      "hardConstraintExclusions": [],
+      "hardUnavailable": [
+        {
+          "placeKey": "watchman trail",
+          "ruleCode": "official_closure_alert_title",
+          "alertTitle": "Watchman Trail Closed"
+        }
+      ],
+      "eligibleBeforeCap": 32,
+      "cap": 60
+    },
+    "candidateTypeCounts": {
+      "hike": 25,
+      "walk": 1,
+      "viewpoint": 3,
+      "museum": 3
+    },
+    "sourceSupportedSubstantialCount": 13,
+    "conditionalCount": 5,
+    "genericPlaceWithoutDurationCount": 11,
+    "candidates": [
+      {
+        "ref": 1,
+        "name": "Kayenta Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 120,
+            "maxMinutes": 180,
+            "sourceText": "2-3 Hours"
+          }
+        ],
+        "maxDurationMinutes": 180,
+        "difficulties": [
+          "moderate"
+        ],
+        "exposureLevels": [
+          "high"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:db41ca8ff8abfdbf7b1d3f9439abfa6ad4f030b467221c22f3338e216c208cf6"
+        ]
+      },
+      {
+        "ref": 2,
+        "name": "Mormon Pioneer National Heritage Area",
+        "type": "walk",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:da46a1a118180573b22222918f0545ef50f3b6cf9d6cf4288e32d6a34fecde8e"
+        ]
+      },
+      {
+        "ref": 3,
+        "name": "Zion Human History Museum Patio",
+        "type": "viewpoint",
+        "recordCount": 1,
+        "sourceCategories": [
+          "viewpoint"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:10ee30c5e7a941c5ff87999f506bca0c64e23b332b07e23bd7aa36855a57dc2f"
+        ]
+      },
+      {
+        "ref": 4,
+        "name": "Zion Nature Center",
+        "type": "museum",
+        "recordCount": 3,
+        "sourceCategories": [
+          "visitor_center"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy",
+          "easy",
+          "easy"
+        ],
+        "exposureLevels": [
+          "low",
+          "low",
+          "low"
+        ],
+        "conditional": true,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:1e3e11a7be0f8af94c0d5ecfd0ebba8d0a5a9648900e5000067ae9d51afd59de",
+          "ev:5ee8032866d0e7cb4a8c35e1e39e4a377cb399a5aef09953fe90a8d50e4d1689",
+          "ev:a4850217e376fb9dc3434869d77a7148198d75921a8f7ecb41b5261e5168d746"
+        ]
+      },
+      {
+        "ref": 5,
+        "name": "Grotto Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 15,
+            "maxMinutes": 45,
+            "sourceText": "15-45 Minutes"
+          }
+        ],
+        "maxDurationMinutes": 45,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:68c9a7b82489f2630730068954ffa03a98b3725d883b4b3d213d5baa8e2e913c"
+        ]
+      },
+      {
+        "ref": 6,
+        "name": "Stargazing in Zion",
+        "type": "viewpoint",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:dad6cf4ed817ad5423259556e86227117e709e6260ffd36662f424f8cb4dfa7b"
+        ]
+      },
+      {
+        "ref": 7,
+        "name": "Zion Human History Museum",
+        "type": "museum",
+        "recordCount": 2,
+        "sourceCategories": [
+          "museum"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy",
+          "easy"
+        ],
+        "exposureLevels": [
+          "low",
+          "low"
+        ],
+        "conditional": true,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:13db942ee061cfabc86dd84eb3a0532e76fc91a28ecc7cbf40d163a174a77507",
+          "ev:2235a83b595a0cbcb4bba22ff81beb59c0cab065f391e614bf41a8d93639cd11"
+        ]
+      },
+      {
+        "ref": 8,
+        "name": "Lower Emerald Pool Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:d702716938a21b999cf55acef1c46e936b4ef0ea91dceecb58f2b5f1656d838d"
+        ]
+      },
+      {
+        "ref": 9,
+        "name": "Lava Point Overlook",
+        "type": "viewpoint",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:c6804d73befa72184dc8e2e5c79ba73706bf453c1868f5f34121f36f02977d64"
+        ]
+      },
+      {
+        "ref": 10,
+        "name": "Human History Museum",
+        "type": "museum",
+        "recordCount": 2,
+        "sourceCategories": [
+          "museum",
+          "visitor_center"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy",
+          "easy"
+        ],
+        "exposureLevels": [
+          "low",
+          "low"
+        ],
+        "conditional": true,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:1eb4f9cf62840569d8dec95a604008def6c735d42b7378c939a6b81693ab8d9d",
+          "ev:586a6252657d2c42be8d0922f898c4e5fca203e3137dd86b75d0fc9a2e5faf30"
+        ]
+      },
+      {
+        "ref": 11,
+        "name": "Taylor Creek Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 180,
+            "maxMinutes": 240,
+            "sourceText": "3-4 Hours"
+          }
+        ],
+        "maxDurationMinutes": 240,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:bd9533bcac9db38b4f90acf7357b3454e0eade22063d780740c430468dbbe30b"
+        ]
+      },
+      {
+        "ref": 12,
+        "name": "Weeping Rock",
+        "type": "hike",
+        "recordCount": 2,
+        "sourceCategories": [
+          "place",
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 15,
+            "maxMinutes": 45,
+            "sourceText": "15-45 Minutes"
+          }
+        ],
+        "maxDurationMinutes": 45,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:99b925cd1c32492e4950a3be785c6da57982bf0953d1e667ca6a439beca1a821",
+          "ev:d0a16bd94893cb42b62f5a837ff3beff6999abd9201ded6c3ff4c7b0e40c0330"
+        ]
+      },
+      {
+        "ref": 13,
+        "name": "Pa'rus Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 30,
+            "maxMinutes": 120,
+            "sourceText": "30-120 Minutes"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:5e0cb3071cd4a55b63ce458ee14ddb27237b342eb5321892ec081bcca36feaba"
+        ]
+      },
+      {
+        "ref": 14,
+        "name": "The Narrows",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 480,
+            "sourceText": "1-8 Hours"
+          }
+        ],
+        "maxDurationMinutes": 480,
+        "difficulties": [
+          "hard"
+        ],
+        "exposureLevels": [],
+        "conditional": true,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:bb1c89c3c09094b5c41ef13554a65ec47c74581b317eeff5e83b5aa63ef0b5cf"
+        ]
+      },
+      {
+        "ref": 15,
+        "name": "Pa'rus - Diversion Dam",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:31e9a860306b9fe80a2c52343812fcb49bc88b89b21bc114b34aeb6b3f7c5263"
+        ]
+      },
+      {
+        "ref": 16,
+        "name": "Upper Emerald Pools Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "moderate"
+        ],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:0b699a6a784f8ee371b6045170f9e4ed84c35ce4da66b2689ad50349ccce5bbf"
+        ]
+      },
+      {
+        "ref": 17,
+        "name": "Big Bend",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:b9b2ec35f9991c8a1ccd296a5a0100ef7e582b18ab70d6d753900e6be82def71"
+        ]
+      },
+      {
+        "ref": 18,
+        "name": "Middle Emerald Pools Trail",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "moderate"
+        ],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:0dc6eb225f6b12afe11809d2429eb790ecde8949d68c0200177d6297e169672c"
+        ]
+      },
+      {
+        "ref": 19,
+        "name": "Court of the Patriarchs",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:4e3cb9c8da97544e68cad9750f0b7d5c687da51f453e6b603545dc86d0b3a129"
+        ]
+      },
+      {
+        "ref": 20,
+        "name": "The Zion Grotto",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:c33abefcc6545709ca4333a8eeae1fc08dd74cd7d06d83838f5e6f9c13408dda"
+        ]
+      },
+      {
+        "ref": 21,
+        "name": "Pa'rus - Footprints in Time",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:746bd8cf13e2276f7121ba8aedb579de799bd3a69c1fcbdc79203578dd422cf2"
+        ]
+      },
+      {
+        "ref": 22,
+        "name": "Pa'rus - The Master Sculptor",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:a2075bddb5c90d12b009a9661f1b85eb9b4fb8dc8a4ff960871d57bb3826a0e3"
+        ]
+      },
+      {
+        "ref": 23,
+        "name": "La Verkin Creek Trail to Kolob Arch",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 420,
+            "maxMinutes": 540,
+            "sourceText": "7-9 Hours"
+          }
+        ],
+        "maxDurationMinutes": 540,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:0480514223d71d780c9975b35b9333b6440ff760616c81bd42b6132c79a4315e"
+        ]
+      },
+      {
+        "ref": 24,
+        "name": "Canyon Overlook",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "moderate"
+        ],
+        "exposureLevels": [
+          "high"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:8d61102dc54093f98e3c826670cf6d11a8a491f8de522d5ce61763a6b59c8658"
+        ]
+      },
+      {
+        "ref": 25,
+        "name": "Pa'rus - A Living Canyon",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:42d67cbd7760f3d7cf5ac946fe37e71e635e0dc7eb78957090a8e8b19cc0ad84"
+        ]
+      },
+      {
+        "ref": 26,
+        "name": "West Rim to Scout Lookout",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 180,
+            "maxMinutes": 240,
+            "sourceText": "3-4 Hours"
+          }
+        ],
+        "maxDurationMinutes": 240,
+        "difficulties": [
+          "hard"
+        ],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:9925544f011237607922161a0d1502f72e7006034f331e3f85ae160d423275eb"
+        ]
+      },
+      {
+        "ref": 27,
+        "name": "Temple of Sinawava",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "low"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:2f79d5a7ff193240611d42440a1f73600d1291ec3f23de3594890399ce2fcf38"
+        ]
+      },
+      {
+        "ref": 28,
+        "name": "Canyon Junction",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "place"
+        ],
+        "sourceDurationRanges": [],
+        "maxDurationMinutes": null,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": true,
+        "evidenceIds": [
+          "ev:29574d8c7d4a4af82ad163c91617da2579d367ea199b8c64b1924997bd67c185"
+        ]
+      },
+      {
+        "ref": 29,
+        "name": "Sand Bench",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 240,
+            "sourceText": "1-4 Hours"
+          }
+        ],
+        "maxDurationMinutes": 240,
+        "difficulties": [],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:67aeb0c2e20e4058b882b80d0d30d1b86540a11d360bac04530d05c8be3ecf52"
+        ]
+      },
+      {
+        "ref": 30,
+        "name": "Angels Landing",
+        "type": "hike",
+        "recordCount": 2,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "hard"
+        ],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": true,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:1641553085aa24f29c18675e64ff3f6a2340c44eb7138f4ecaa9e93458d5cfae",
+          "ev:a31ceee184f1ccc224739df00ce0afb2eb964b12fd702628374f1c41b628c21d"
+        ]
+      },
+      {
+        "ref": 31,
+        "name": "Riverside Walk",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 60,
+            "maxMinutes": 120,
+            "sourceText": "1-2 Hours"
+          }
+        ],
+        "maxDurationMinutes": 120,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [
+          "moderate"
+        ],
+        "conditional": false,
+        "sourceSupportedSubstantial": true,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:866804bbabf91d74e4144248a5c1a4b34e21cd9cb271b5923a525a7fbe4bc489"
+        ]
+      },
+      {
+        "ref": 32,
+        "name": "Timber Creek Overlook",
+        "type": "hike",
+        "recordCount": 1,
+        "sourceCategories": [
+          "thingstodo"
+        ],
+        "sourceDurationRanges": [
+          {
+            "minMinutes": 30,
+            "maxMinutes": 60,
+            "sourceText": "30-60 Minutes"
+          }
+        ],
+        "maxDurationMinutes": 60,
+        "difficulties": [
+          "easy"
+        ],
+        "exposureLevels": [],
+        "conditional": false,
+        "sourceSupportedSubstantial": false,
+        "genericPlaceWithoutDuration": false,
+        "evidenceIds": [
+          "ev:1575baacda97e4d1deb141128e2a6019e03440bdd0984b7f985dd2e7e88f5549"
+        ]
+      }
+    ]
+  }
+}

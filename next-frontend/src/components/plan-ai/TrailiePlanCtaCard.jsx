@@ -13,6 +13,9 @@ export default function TrailiePlanCtaCard({
   secondaryHref,
   secondaryLabel,
   secondaryIcon: SecondaryIcon,
+  // Optional action rendered right after the primary button (e.g. the shared
+  // trip page's "Continue this trip").
+  extraAction = null,
   className = '',
 }) {
   return (
@@ -64,6 +67,7 @@ export default function TrailiePlanCtaCard({
           >
             {buttonLabel}
           </Button>
+          {extraAction}
           {secondaryHref && secondaryLabel ? (
             <Link
               href={secondaryHref}
