@@ -12,6 +12,7 @@ const BlogPost = require('../models/BlogPost');
 const Comment = require('../models/Comment');
 const Testimonial = require('../models/Testimonial');
 const { assessTrailieEvidenceRefreshReadiness } = require('../config/trailieEvidenceRefreshSecret');
+const { deploymentInfo } = require('../utils/deploymentInfo');
 
 // Health check endpoint
 router.get('/', async (req, res) => {
@@ -22,6 +23,7 @@ router.get('/', async (req, res) => {
     uptime: process.uptime(),
     environment: process.env.NODE_ENV || 'development',
     version: process.env.npm_package_version || '1.0.0',
+    deployment: deploymentInfo({ service: 'trailverse-api' }),
     checks: {}
   };
 

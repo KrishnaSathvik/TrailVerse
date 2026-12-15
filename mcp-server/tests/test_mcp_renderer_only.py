@@ -294,7 +294,7 @@ def test_plan_trip_tool_preserves_unusual_plan_and_save_failed(widgets):
             patch("server.main._resolve_park_code", AsyncMock(return_value="grsm")),
             patch("server.main._park_display_name", AsyncMock(return_value="Great Smoky Mountains")),
             patch("server.main.ENABLE_WIDGETS", widgets),
-            patch("server.main._send_analytics"),
+            patch("server.observability.emit"),
         ):
             return await plan_trip(park_code="grsm", number_of_days=1, travel_month="October")
 

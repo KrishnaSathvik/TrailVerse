@@ -20,16 +20,28 @@ const { getTrailieFairUseConfig } = require('../config/trailieFairUse');
 const { createGenerationLeaseService, BUSY_CODES } = require('../services/trailieGenerationLeases');
 const { createTurnBurstService } = require('../services/trailieTurnBurst');
 const { createCostMonitor } = require('../services/trailieCostMonitor');
+const { createGenerationBudget } = require('../services/trailieGenerationBudget');
+const { resolveRequestDeadlineMs } = require('../config/trailieRequestBudget');
+const { summarizeTurn, createTurnReporter } = require('../services/trailieTurnObservability');
+const { getRequestContext } = require('../utils/requestContext');
 
 const PATHS = ['/chat', '/chat-stream', '/chat-anonymous', '/chat-anonymous-stream', '/plan-itinerary'];
 
+// Correlation id + verified source (utils/requestContext) ride on every
+// planner log line so one request can be followed from MCP to the model.
+function logContext() {
+  const { correlationId = null, source = null } = getRequestContext();
+  return { correlationId, source };
+}
+
 function defaultObserve(event) {
-  console.info('[Trailie model_first]', JSON.stringify(event));
+  console.info('[Trailie model_first]', JSON.stringify({ ...logContext(), ...event }));
 }
 
 function stageLog(responseId, stage, startedAt, extra = {}) {
   try {
     console.info('[Trailie model_first stage]', JSON.stringify({
+      ...logContext(),
       responseId,
       stage,
       elapsedMs: Date.now() - startedAt,
@@ -40,7 +52,9 @@ function stageLog(responseId, stage, startedAt, extra = {}) {
 
 // Construct providers only after ownership, quota and input admission. Tests
 // inject this boundary: no SDK or travel-provider client is needed offline.
-function createDependencies() {
+// `wrapClient` lets the shared generation budget guard every paid call made
+// through this client (planner rounds, correction and memory check).
+function createDependencies({ wrapClient = client => client } = {}) {
   require('../config/providerTestPolicy').assertLiveProviderAllowed({ provider: 'openai', phase: 'constructor' });
   const { createSimpleModel } = require('../services/trailieSimpleModel');
   const { createMemoryAuthorityVerifier } = require('../services/trailieMemoryAuthority');
@@ -52,7 +66,7 @@ function createDependencies() {
   const broker = createEvidenceBroker({ providers: createDefaultEvidenceProviders(),
     acquireLease: async () => { throw new Error('ephemeral_only'); },
     releaseLease: async () => {}, recordRefreshEvent: async () => {} });
-  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout: 180000 });
+  const client = wrapClient(new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout: 180000 }));
   const parkCatalog = async () => {
     const nps = require('./../services/npsService').getNpsService();
     return nps.getCachedParks() || await nps.getAllParks();
@@ -83,6 +97,11 @@ function createModelFirstRouter({ dependencies = createDependencies,
   // Signed-in fair use (burst + concurrency leases + spend alerts). Tests
   // inject services with a controllable clock; production uses Mongo.
   fairUse = {},
+  // Shared generation budget (off unless TRAILIE_GENERATION_BUDGET_ENABLED),
+  // request deadline resolver (off unless configured) and turn reporter.
+  budget = null,
+  resolveDeadlineMs = resolveRequestDeadlineMs,
+  reportTurn = null,
 } = {}) {
   const router = express.Router();
   const fairUseConfig = fairUse.config || (() => getTrailieFairUseConfig());
@@ -90,6 +109,9 @@ function createModelFirstRouter({ dependencies = createDependencies,
   const leases = () => fairUse.leases || (defaultLeases ||= createGenerationLeaseService());
   const burst = () => fairUse.burst || (defaultBurst ||= createTurnBurstService());
   const costMonitor = () => fairUse.costMonitor || (defaultCostMonitor ||= createCostMonitor());
+  let defaultBudget, defaultReporter;
+  const generationBudget = () => budget || (defaultBudget ||= createGenerationBudget());
+  const turnReporter = () => reportTurn || (defaultReporter ||= createTurnReporter());
 
   // Admission for signed-in turns only; guests keep openGuestTurn semantics.
   // Order: leases first (a busy refusal never consumes burst allowance), then
@@ -137,7 +159,20 @@ function createModelFirstRouter({ dependencies = createDependencies,
 
   async function handle(req, res) {
     const handleStartedAt = Date.now();
-    const { signal, cleanup } = attachClientDisconnectAbort(req, res);
+    // One controller for client disconnect AND the optional request deadline,
+    // so either one cancels the same downstream work.
+    const controller = new AbortController();
+    const { signal, cleanup } = attachClientDisconnectAbort(req, res, controller);
+    const deadlineMs = resolveDeadlineMs(req);
+    let deadlineHit = false;
+    let lastStage = 'admission';
+    const deadlineTimer = deadlineMs ? setTimeout(() => {
+      deadlineHit = true;
+      if (!signal.aborted) controller.abort();
+    }, deadlineMs) : null;
+    deadlineTimer?.unref?.();
+    const outcome = { httpStatus: null, code: null, budgetCode: null };
+    let budgetTurn = null, turnTelemetry = null;
     const streaming = req.route.path.endsWith('-stream');
     const planner = req.route.path === '/plan-itinerary';
     const routeName = req.route.path.replace(/^\//, '');
@@ -151,8 +186,10 @@ function createModelFirstRouter({ dependencies = createDependencies,
       if (held) await held.release().catch(error => console.warn('[Trailie fair_use] lease release failed', { code: error?.code || 'lease_release_failed' }));
     };
     const fail = (status, code, content = null) => {
+      outcome.httpStatus ??= status;
+      outcome.code ??= code;
       if (res.destroyed || res.writableEnded) return;
-      const message = content || (code === 'responses_timeout'
+      const message = content || (code === 'responses_timeout' || code === 'request_deadline_exceeded'
         ? 'Trailie took too long to respond. Your saved trip was not changed.'
         : 'Trailie could not finish this response. Your saved trip was not changed.');
       const error = { message, code, responseId, retryable: false };
@@ -221,12 +258,34 @@ function createModelFirstRouter({ dependencies = createDependencies,
         // Client disconnect / cancel frees the slot right away; the runtime is
         // aborted by the same signal.
         if (lease) signal.addEventListener('abort', () => { releaseLease(); }, { once: true });
-        if (signal.aborted) { await releaseLease(); return; }
+        if (signal.aborted) { await releaseLease(); return deadlineHit ? fail(504, 'request_deadline_exceeded') : undefined; }
       }
       // Hydrate once before constructing any paid-provider dependency. The
       // exact snapshot is retained for the existing store's compare-and-swap.
+      lastStage = 'load_trip';
       const snapshot = await store.load({ userId, tripId: requestedTrip });
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        await turn?.fail(deadlineHit ? GUEST_TURN_FAILURE_CODES.PROVIDER_TIMEOUT : GUEST_TURN_FAILURE_CODES.CLIENT_DISCONNECTED);
+        await releaseLease();
+        return deadlineHit ? fail(504, 'request_deadline_exceeded') : undefined;
+      }
+      // Shared generation budget: admitted once per turn, before any paid
+      // model call. Trusted MCP traffic is admitted as its own source; the
+      // MCP key never skips this check.
+      lastStage = 'budget_admission';
+      const budgetSource = req.requestSource === 'mcp' ? 'mcp' : (req.user?._id ? 'web_user' : 'web_guest');
+      const admitted = await generationBudget().admitTurn({ source: budgetSource });
+      if (!admitted.admitted) {
+        outcome.budgetCode = admitted.code;
+        await turn?.fail(GUEST_TURN_FAILURE_CODES.PREFLIGHT_BLOCKED);
+        await releaseLease();
+        if (admitted.retryAfterSeconds) res.setHeader('Retry-After', String(admitted.retryAfterSeconds));
+        outcome.httpStatus = admitted.status;
+        outcome.code = admitted.code;
+        return res.status(admitted.status).json({ success: false, error: admitted.message, code: admitted.code,
+          retryable: true, ...(admitted.retryAfterSeconds ? { retryAfterSeconds: admitted.retryAfterSeconds } : {}), responseId });
+      }
+      budgetTurn = admitted.turn;
       if (streaming) {
         setSseHeaders(res);
         transport = createTrailieTransportAdapter({ dialect: resolveTrailieTransportDialect(req),
@@ -235,7 +294,8 @@ function createModelFirstRouter({ dependencies = createDependencies,
         heartbeat = setInterval(() => { if (!res.destroyed && !res.writableEnded) res.write(': keepalive\n\n'); }, 15000);
         heartbeat.unref?.();
       }
-      const run = createSimpleRuntime({ ...dependencies(),
+      lastStage = 'model_loop';
+      const run = createSimpleRuntime({ ...dependencies({ wrapClient: client => budgetTurn.guardClient(client) }),
         store: { ...store, load: async () => snapshot }, observe });
       const runtimeStartedAt = Date.now();
       const preview = streaming && previewEnabled(req) && !snapshot.plan?.days?.length;
@@ -245,11 +305,14 @@ function createModelFirstRouter({ dependencies = createDependencies,
         onAnswerEvent: answerStream ? event => transport.answerEvent({ ...event, responseId }) : null,
         onPreview: preview ? event => event.withdrawn ? transport.draftWithdrawn()
           : transport.draftDay(event) : null,
-        scope: metadata.editScope || null, timeZone: metadata.timeZone || null, onProgress: event => transport?.progress(event) || false,
+        scope: metadata.editScope || null, timeZone: metadata.timeZone || null,
+        onProgress: (event) => { if (typeof event?.stage === 'string') lastStage = event.stage; return transport?.progress(event) || false; },
         requestContext: { formData: metadata.formData || null, entryContext: metadata.entryContext || null } });
       // Spend alerts are observability only: fire-and-forget, never awaited.
       Promise.resolve().then(() => costMonitor().recordTurnSpend({
         userId: req.user?._id ? String(req.user._id) : null, telemetry: result.telemetry })).catch(() => {});
+      turnTelemetry = result.telemetry || null;
+      if (budgetTurn?.stoppedCode) outcome.budgetCode = budgetTurn.stoppedCode;
       stageLog(responseId, 'runtime_done', handleStartedAt, {
         status: result.status,
         modelLatencyMs: result.telemetry?.latencyMs ?? null,
@@ -262,8 +325,14 @@ function createModelFirstRouter({ dependencies = createDependencies,
           outcome: result.telemetry.mutationOutcome })).catch(() => {});
       }
       if (result.status !== 'complete') {
-        await turn?.fail(signal.aborted ? GUEST_TURN_FAILURE_CODES.CLIENT_DISCONNECTED : GUEST_TURN_FAILURE_CODES.PROVIDER_FAILURE);
+        await turn?.fail(deadlineHit ? GUEST_TURN_FAILURE_CODES.PROVIDER_TIMEOUT
+          : signal.aborted ? GUEST_TURN_FAILURE_CODES.CLIENT_DISCONNECTED : GUEST_TURN_FAILURE_CODES.PROVIDER_FAILURE);
         await releaseLease();
+        if (deadlineHit) return fail(504, 'request_deadline_exceeded');
+        if (budgetTurn?.stoppedCode) {
+          const { REFUSAL_MESSAGES } = require('../services/trailieGenerationBudget');
+          return fail(429, budgetTurn.stoppedCode, REFUSAL_MESSAGES[budgetTurn.stoppedCode]);
+        }
         return fail(result.httpStatus || (result.status === 'conflict' ? 409 : 422),
           result.telemetry?.failure?.code || result.status, result.failureContent);
       }
@@ -329,6 +398,7 @@ function createModelFirstRouter({ dependencies = createDependencies,
         transport.responseFinalized(payload);
         stageLog(responseId, 'response_flushed', handleStartedAt, { mode: 'stream', emitted: Boolean(emitted) });
       } else if (planner) {
+        outcome.httpStatus = 200;
         res.json({ success: true, data: payload });
         stageLog(responseId, 'response_flushed', handleStartedAt, { mode: 'planner' });
       } else {
@@ -342,9 +412,22 @@ function createModelFirstRouter({ dependencies = createDependencies,
       fail([400, 403, 404, 409].includes(error.status) ? error.status : 503,
         error.status === 404 ? 'trip_unavailable' : 'model_first_unavailable');
     } finally {
+      clearTimeout(deadlineTimer);
       clearInterval(heartbeat);
       cleanup();
       await releaseLease();
+      // Settle the budget reservation (releases its concurrency slot) and
+      // report the turn. Neither may change the traveler's response.
+      let charge = null;
+      try { charge = budgetTurn ? await budgetTurn.settle({ telemetry: turnTelemetry }) : null; } catch { /* reservation expires */ }
+      try {
+        if (outcome.httpStatus == null && !signal.aborted && res.writableEnded) outcome.httpStatus = res.statusCode;
+        Promise.resolve(turnReporter()(summarizeTurn({ route: routeName, responseId,
+          httpStatus: outcome.httpStatus ?? (signal.aborted ? 499 : res.statusCode), code: outcome.code,
+          cancelled: signal.aborted && !deadlineHit, deadlineHit, deadlineMs, lastStage, budgetCode: outcome.budgetCode,
+          telemetry: turnTelemetry, charge, formData: req.body?.metadata?.formData || null,
+          startedAt: handleStartedAt, signedIn: Boolean(req.user?._id) }))).catch(() => {});
+      } catch { /* telemetry never fails a turn */ }
       try { await turn?.settle(GUEST_TURN_FAILURE_CODES.BACKEND_EXCEPTION); }
       catch { /* The ledger's stale-pending recovery handles database outages. */ }
       if (streaming && res.headersSent && !res.writableEnded) res.end();

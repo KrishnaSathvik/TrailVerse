@@ -146,7 +146,7 @@ def run_tool(coro_fn, *args, backend: FakeBackend | None = None, **kwargs):
     async def _run():
         with patch("server.main.TrailVerseClient", return_value=backend), \
              patch("server.main._check_rate_limit", AsyncMock(return_value=None)), \
-             patch("server.main._send_analytics"), \
+             patch("server.observability.emit"), \
              patch("server.main.ENABLE_WIDGETS", False):
             return await coro_fn(*args, **kwargs)
 

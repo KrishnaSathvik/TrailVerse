@@ -67,6 +67,7 @@ const MEANINGS = Object.freeze({
   plan_patch_stop_invalid: 'An added or replaced stop is incomplete.',
   plan_patch_operation_unsupported: 'A patch operation type is not supported.',
   plan_patch_operations_missing: 'The patch has no operations.',
+  mutation_schema_invalid: 'The proposal did not match the tool schema. schemaFindings names the first field that broke it (path:rule). Fix that field and keep the rest of the trip as it was; do not invent values to fill it.',
 });
 
 function explainMutationIssues(codes = []) {

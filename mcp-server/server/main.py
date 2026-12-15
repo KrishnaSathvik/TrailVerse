@@ -36,7 +36,9 @@ from pydantic import AnyUrl, Field, ValidationError
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, FileResponse
 
-from .client import TrailVerseAPIError, TrailVerseClient, PLAN_TRIP_TIMEOUT
+from .client import TrailVerseAPIError, TrailVerseClient, PLAN_TRIP_TIMEOUT, safe_backend_message
+from . import observability
+from .observability import NO_RESULTS, note_outcome, observed_tool
 from .conversations import conversation_store
 from .formatters import (
     format_compare,
@@ -105,6 +107,7 @@ from .types import (
 )
 from .validation import (
     timeout_error_result,
+    upstream_error_result,
     validation_error,
     validation_error_from_pydantic,
     validation_error_result,
@@ -467,9 +470,14 @@ async def _check_rate_limit(bucket: str) -> CallToolResult | None:
     allowed, retry_after = await limiter.allow()
     if allowed:
         return None
-    return _error_result(
-        f"Global rate limit reached. Please try again in ~{int(retry_after)}s."
+    error = validation_error(
+        code="MCP_RATE_LIMITED",
+        message=f"TrailVerse is handling a lot of requests. Please try again in about {int(retry_after)}s.",
     )
+    error["retryable"] = True
+    error["needsInput"] = False
+    error["retryAfterSeconds"] = int(retry_after)
+    return validation_error_result(error)
 
 
 # ---------- MCP analytics helpers ----------
@@ -510,41 +518,6 @@ def _client_time_zone(ctx: Context | None) -> str | None:
         return None
 
 
-def _send_analytics(event: dict[str, Any]) -> None:
-    """Fire-and-forget PostHog capture. Never blocks tool execution or sends trip text."""
-    token = os.environ.get("POSTHOG_PROJECT_TOKEN")
-    if not token:
-        return
-    meta = event.get("metadata") or {}
-    client_name = str(meta.get("mcpClient") or "unknown").lower()
-    if client_name not in {"chatgpt", "claude", "unknown"}:
-        client_name = "unknown"
-    host = (os.environ.get("POSTHOG_HOST") or "https://us.i.posthog.com").rstrip("/")
-    payload = {
-        "api_key": token,
-        "event": "mcp_tool_completed",
-        "distinct_id": f"mcp-{client_name}",
-        "properties": {
-            "tool": meta.get("toolName"),
-            "client": client_name,
-            "outcome": "success" if meta.get("success") else "failed",
-            "duration_ms": meta.get("executionTimeMs"),
-        },
-    }
-
-    async def _post() -> None:
-        try:
-            async with httpx.AsyncClient(timeout=2.0) as http:
-                await http.post(f"{host}/capture/", json=payload)
-        except Exception:
-            logger.debug("PostHog capture failed", exc_info=True)
-
-    try:
-        asyncio.create_task(_post())
-    except RuntimeError:
-        pass
-
-
 # ---------- Tools ----------
 
 # readOnlyHint is False: every call persists the itinerary and messages in an
@@ -566,6 +539,7 @@ def _send_analytics(event: dict[str, Any]) -> None:
     },
     meta=_tool_meta(invoking="Planning your trip with live park data…", invoked="Itinerary ready"),
 )
+@observed_tool("plan_trip", _detect_mcp_client)
 async def plan_trip(
     park_code: Annotated[str | None, Field(description=PARK_CODE)] = None,
     park_name: Annotated[str | None, Field(description=PARK_NAME)] = None,
@@ -591,229 +565,203 @@ async def plan_trip(
     accommodation: Annotated[str | None, Field(description=ACCOMMODATION)] = None,
     ctx: Context | None = None,
 ) -> CallToolResult:
-    _start = time.monotonic()
-    _success = True
-    _error_msg: str | None = None
-    _mcp_client = _detect_mcp_client(ctx)
     _park_codes: list[str] = []
 
+    if (limited := await _check_rate_limit("plan_trip")):
+        return limited
+
     try:
-        if (limited := await _check_rate_limit("plan_trip")):
-            return limited
+        payload = PlanTripInput(
+            park_code=park_code,
+            park_name=park_name,
+            start_date=start_date,
+            travel_month=travel_month,
+            number_of_days=number_of_days,
+            adults=adults,
+            children=children,
+            interests=interests,
+            max_hike_miles=max_hike_miles,
+            difficulty=difficulty,
+            lodging_area=lodging_area,
+            sunrise=sunrise,
+            sunset=sunset,
+            relaxed_afternoon=relaxed_afternoon,
+            session_id=session_id,
+            revision_request=revision_request,
+            message=message,
+            days=days,
+            group_size=group_size,
+            fitness_level=fitness_level,
+            has_kids=has_kids,
+            accommodation=accommodation,
+        )
+    except ValidationError as exc:
+        logger.warning("Validation failed: %s", exc)
+        return validation_error_result(validation_error_from_pydantic(exc))
 
-        try:
-            payload = PlanTripInput(
-                park_code=park_code,
-                park_name=park_name,
-                start_date=start_date,
-                travel_month=travel_month,
-                number_of_days=number_of_days,
-                adults=adults,
-                children=children,
-                interests=interests,
-                max_hike_miles=max_hike_miles,
-                difficulty=difficulty,
-                lodging_area=lodging_area,
-                sunrise=sunrise,
-                sunset=sunset,
-                relaxed_afternoon=relaxed_afternoon,
-                session_id=session_id,
-                revision_request=revision_request,
-                message=message,
-                days=days,
-                group_size=group_size,
-                fitness_level=fitness_level,
-                has_kids=has_kids,
-                accommodation=accommodation,
+    if business_err := validate_plan_trip_business_rules(payload):
+        return validation_error_result(business_err)
+
+    user_message = build_plan_trip_message(payload)
+
+    resolved_park_code = None
+    resolved_park_name = ""
+    park_lookup = payload.park_code or payload.park_name
+    if park_lookup:
+        resolution = await _resolve_park(park_lookup)
+        candidate = resolution.code or ""
+        if re.fullmatch(r"[a-z0-9]{2,10}", candidate):
+            resolved_park_code = candidate
+            _park_codes = [resolved_park_code]
+            resolved_park_name = resolution.name or await _park_display_name(candidate)
+            if not payload.revision_request and resolved_park_name:
+                # The planner gets the official name, never a bare code.
+                user_message = build_plan_trip_message(payload, park_label=resolved_park_name)
+        elif payload.park_code:
+            return validation_error_result(
+                validation_error(
+                    code="UNKNOWN_PARK",
+                    message=f"Could not resolve park_code '{payload.park_code}' to a known NPS code.",
+                    field="park_code",
+                    received=payload.park_code,
+                    expected="known NPS park code",
+                )
             )
-        except ValidationError as exc:
-            logger.warning("Validation failed: %s", exc)
-            return validation_error_result(validation_error_from_pydantic(exc))
 
-        if business_err := validate_plan_trip_business_rules(payload):
-            return validation_error_result(business_err)
-
-        user_message = build_plan_trip_message(payload)
-
-        resolved_park_code = None
-        resolved_park_name = ""
-        park_lookup = payload.park_code or payload.park_name
-        if park_lookup:
-            resolution = await _resolve_park(park_lookup)
-            candidate = resolution.code or ""
-            if re.fullmatch(r"[a-z0-9]{2,10}", candidate):
-                resolved_park_code = candidate
-                _park_codes = [resolved_park_code]
-                resolved_park_name = resolution.name or await _park_display_name(candidate)
-                if not payload.revision_request and resolved_park_name:
-                    # The planner gets the official name, never a bare code.
-                    user_message = build_plan_trip_message(payload, park_label=resolved_park_name)
-            elif payload.park_code:
-                return validation_error_result(
-                    validation_error(
-                        code="UNKNOWN_PARK",
-                        message=f"Could not resolve park_code '{payload.park_code}' to a known NPS code.",
-                        field="park_code",
-                        received=payload.park_code,
-                        expected="known NPS park code",
-                    )
-                )
-
-        conv = None
-        if payload.session_id:
-            conv = conversation_store.get(payload.session_id)
-            if not conv:
-                return validation_error_result(
-                    validation_error(
-                        code="SESSION_EXPIRED",
-                        message=(
-                            "session_id expired or unknown. Start a new itinerary without "
-                            "session_id, then pass the returned sessionId for revisions."
-                        ),
-                        field="session_id",
-                        received=payload.session_id,
-                    )
-                )
+    conv = None
+    if payload.session_id:
+        conv = conversation_store.get(payload.session_id)
         if not conv:
-            conv = conversation_store.create()
-
-        conv.append_message("user", user_message)
-        form_data = build_plan_trip_form_data(payload)
-
-        try:
-            async with TrailVerseClient() as client:
-                resp = await client.plan_trip_anonymous(
-                    message=user_message,
-                    park_code=resolved_park_code,
-                    form_data=form_data or None,
-                    messages=conv.messages,
-                    anonymous_id=conv.anonymous_id,
-                    time_zone=_client_time_zone(ctx),
-                )
-        except TrailVerseAPIError as e:
-            logger.exception("plan_trip backend call failed")
-            err_text = str(e)
-            if "timed out" in err_text.lower():
-                partial = {
-                    "parkCode": resolved_park_code,
-                    "numberOfDays": payload.number_of_days,
-                    "message": user_message,
-                }
-                return timeout_error_result(
-                    PLAN_TRIP_TIMEOUT,
-                    partial=partial,
-                )
-            return _error_result(err_text)
-
-        if resp.get("success") is False:
-            err = resp.get("error") or {}
-            if not isinstance(err, dict):
-                err = {"message": str(err), "code": resp.get("code", "PLANNER_ERROR")}
             return validation_error_result(
                 validation_error(
-                    code=err.get("code", "PLANNER_ERROR"),
-                    message=err.get("message", "Itinerary planning failed"),
-                    field=err.get("field"),
+                    code="SESSION_EXPIRED",
+                    message=(
+                        "session_id expired or unknown. Start a new itinerary without "
+                        "session_id, then pass the returned sessionId for revisions."
+                    ),
+                    field="session_id",
+                    received=payload.session_id,
                 )
             )
+    if not conv:
+        conv = conversation_store.create()
 
-        resp_data = resp.get("data", resp)
-        if isinstance(resp_data, dict) and resp_data.get("success") is False:
-            err = resp_data.get("error") or {}
-            if not isinstance(err, dict):
-                err = {"message": str(err), "code": resp_data.get("code", "PLANNER_ERROR")}
-            return validation_error_result(
-                validation_error(
-                    code=err.get("code", "PLANNER_ERROR"),
-                    message=err.get("message", "Itinerary planning failed"),
-                    field=err.get("field"),
-                )
+    conv.append_message("user", user_message)
+    form_data = build_plan_trip_form_data(payload)
+
+    try:
+        async with TrailVerseClient() as client:
+            resp = await client.plan_trip_anonymous(
+                message=user_message,
+                park_code=resolved_park_code,
+                form_data=form_data or None,
+                messages=conv.messages,
+                anonymous_id=conv.anonymous_id,
+                time_zone=_client_time_zone(ctx),
             )
-        if isinstance(resp_data, dict):
-            backend_session = resp_data.get("anonymousId")
-            if isinstance(backend_session, str) and backend_session:
-                # The backend may replace a legacy MCP ID with its bounded
-                # bearer ID. Keep that authority for the next planning turn.
-                conv.anonymous_id = backend_session
-            assistant_content = resp_data.get("content", "")
-        if assistant_content:
-            conv.append_message("assistant", assistant_content)
-
-        park_name_hint = resolved_park_name
-        if resolved_park_code and not park_name_hint:
-            park_name_hint = await _park_display_name(resolved_park_code)
-
-        structured, text = format_plan_trip(
-            resp,
-            user_message=user_message,
-            park_code_hint=resolved_park_code or "",
-            park_name_hint=park_name_hint,
-        )
-
-        if not structured.get("park", {}).get("name"):
-            code_for_name = (
-                structured.get("park", {}).get("code")
-                or resolved_park_code
-                or ""
+    except TrailVerseAPIError as e:
+        logger.error("plan_trip backend call failed code=%s status=%s", e.code, e.status)
+        if e.code == "UPSTREAM_TIMEOUT":
+            partial = {
+                "parkCode": resolved_park_code,
+                "numberOfDays": payload.number_of_days,
+                "message": user_message,
+            }
+            return timeout_error_result(
+                PLAN_TRIP_TIMEOUT,
+                partial=partial,
             )
-            if code_for_name:
-                display = await _park_display_name(code_for_name)
-                if display:
-                    structured.setdefault("park", {})["name"] = display
+        return upstream_error_result(e)
 
-        structured["sessionId"] = conv.session_id
-        structured["session_id"] = conv.session_id
-        planner_mode = None
-        if isinstance(resp_data, dict):
-            planner_mode = resp_data.get("plannerMode") or resp_data.get("planner_mode")
-        if planner_mode:
-            structured["plannerMode"] = planner_mode
-            structured["planner_mode"] = planner_mode
+    if resp.get("success") is False:
+        err = resp.get("error") or {}
+        if not isinstance(err, dict):
+            err = {"message": str(err), "code": resp.get("code", "PLANNER_ERROR")}
+        return validation_error_result(
+            validation_error(
+                code=err.get("code", "PLANNER_ERROR"),
+                message=safe_backend_message(err.get("message"), err.get("code")) or "Itinerary planning failed",
+                field=err.get("field"),
+            )
+        )
 
-        park_images = structured.get("parkImages") or []
-        image_md = _markdown_images(
-            [
-                {
-                    "url": (img.get("url") if isinstance(img, dict) else img),
-                    "altText": (img.get("altText") if isinstance(img, dict) else None),
-                }
-                for img in park_images
-            ],
-            limit=3,
+    resp_data = resp.get("data", resp)
+    if isinstance(resp_data, dict) and resp_data.get("success") is False:
+        err = resp_data.get("error") or {}
+        if not isinstance(err, dict):
+            err = {"message": str(err), "code": resp_data.get("code", "PLANNER_ERROR")}
+        return validation_error_result(
+            validation_error(
+                code=err.get("code", "PLANNER_ERROR"),
+                message=safe_backend_message(err.get("message"), err.get("code")) or "Itinerary planning failed",
+                field=err.get("field"),
+            )
         )
-        text_with_session = (
-            text
-            + f"\n\n[session_id: {conv.session_id}] — pass this as session_id on follow-up "
-            "plan_trip calls to continue the conversation."
-        )
-        full_text = (image_md + "\n\n" + text_with_session) if image_md else text_with_session
-        content_blocks = _text_content(full_text)
+    if isinstance(resp_data, dict):
+        backend_session = resp_data.get("anonymousId")
+        if isinstance(backend_session, str) and backend_session:
+            # The backend may replace a legacy MCP ID with its bounded
+            # bearer ID. Keep that authority for the next planning turn.
+            conv.anonymous_id = backend_session
+        assistant_content = resp_data.get("content", "")
+    if assistant_content:
+        conv.append_message("assistant", assistant_content)
 
-        meta = _tool_meta(
-            invoking="Planning your trip with live park data…",
-            invoked="Trip update not saved" if structured.get("status") == "save_failed" else "Itinerary ready",
+    park_name_hint = resolved_park_name
+    if resolved_park_code and not park_name_hint:
+        park_name_hint = await _park_display_name(resolved_park_code)
+
+    structured, text = format_plan_trip(
+        resp,
+        user_message=user_message,
+        park_code_hint=resolved_park_code or "",
+        park_name_hint=park_name_hint,
+    )
+
+    if not structured.get("park", {}).get("name"):
+        code_for_name = (
+            structured.get("park", {}).get("code")
+            or resolved_park_code
+            or ""
         )
-        return _tool_result(structured, content_blocks, meta, machine_readable=True)
-    except Exception as exc:
-        _success = False
-        _error_msg = str(exc)
-        raise
-    finally:
-        _send_analytics({
-            "eventType": "mcp_tool_call",
-            "eventCategory": "technical",
-            "metadata": {
-                "source": "mcp",
-                "toolName": "plan_trip",
-                "parkCodes": _park_codes,
-                "executionTimeMs": round((time.monotonic() - _start) * 1000),
-                "success": _success,
-                "mcpClient": _mcp_client,
-                "errorMessage": _error_msg,
-            },
-            "parkCode": _park_codes[0] if _park_codes else None,
-            "sessionId": f"mcp-{_mcp_client}",
-        })
+        if code_for_name:
+            display = await _park_display_name(code_for_name)
+            if display:
+                structured.setdefault("park", {})["name"] = display
+
+    structured["sessionId"] = conv.session_id
+    structured["session_id"] = conv.session_id
+    planner_mode = None
+    if isinstance(resp_data, dict):
+        planner_mode = resp_data.get("plannerMode") or resp_data.get("planner_mode")
+    if planner_mode:
+        structured["plannerMode"] = planner_mode
+        structured["planner_mode"] = planner_mode
+
+    park_images = structured.get("parkImages") or []
+    image_md = _markdown_images(
+        [
+            {
+                "url": (img.get("url") if isinstance(img, dict) else img),
+                "altText": (img.get("altText") if isinstance(img, dict) else None),
+            }
+            for img in park_images
+        ],
+        limit=3,
+    )
+    text_with_session = (
+        text
+        + f"\n\n[session_id: {conv.session_id}] — pass this as session_id on follow-up "
+        "plan_trip calls to continue the conversation."
+    )
+    full_text = (image_md + "\n\n" + text_with_session) if image_md else text_with_session
+    content_blocks = _text_content(full_text)
+
+    meta = _tool_meta(
+        invoking="Planning your trip with live park data…",
+        invoked="Trip update not saved" if structured.get("status") == "save_failed" else "Itinerary ready",
+    )
+    return _tool_result(structured, content_blocks, meta, machine_readable=True)
 
 
 @mcp.tool(
@@ -829,102 +777,78 @@ async def plan_trip(
     },
     meta=_tool_meta(invoking="Looking up park details…", invoked="Park details ready", widget="park-details"),
 )
+@observed_tool("get_park_details", _detect_mcp_client)
 async def get_park_details(
     park_code: Annotated[str, Field(description=GET_PARK_DETAILS_PARK_CODE, json_schema_extra={"minLength": 2, "maxLength": 100})],
     ctx: Context | None = None,
 ) -> CallToolResult:
-    _start = time.monotonic()
-    _success = True
-    _error_msg: str | None = None
-    _mcp_client = _detect_mcp_client(ctx)
     _park_codes: list[str] = []
 
+    if (limited := await _check_rate_limit("read")):
+        return limited
+
+    resolution = await _resolve_park(park_code)
+    if not resolution.ok:
+        return _resolution_error(resolution, "park_code")
+    code = resolution.code
+    _park_codes = [code]
     try:
-        if (limited := await _check_rate_limit("read")):
-            return limited
+        async with TrailVerseClient() as client:
+            # Fan out all calls in parallel; tolerate alerts/weather/feed failures
+            # so a flaky sub-API never breaks the core park detail render.
+            async def _safe_alerts() -> dict[str, Any] | None:
+                try:
+                    return await client.get_park_alerts(code)
+                except TrailVerseAPIError:
+                    return None
 
-        resolution = await _resolve_park(park_code)
-        if not resolution.ok:
-            return _resolution_error(resolution, "park_code")
-        code = resolution.code
-        _park_codes = [code]
-        try:
-            async with TrailVerseClient() as client:
-                # Fan out all calls in parallel; tolerate alerts/weather/feed failures
-                # so a flaky sub-API never breaks the core park detail render.
-                async def _safe_alerts() -> dict[str, Any] | None:
-                    try:
-                        return await client.get_park_alerts(code)
-                    except TrailVerseAPIError:
-                        return None
+            async def _safe_weather() -> dict[str, Any] | None:
+                try:
+                    return await client.get_park_weather(code)
+                except TrailVerseAPIError:
+                    return None
 
-                async def _safe_weather() -> dict[str, Any] | None:
-                    try:
-                        return await client.get_park_weather(code)
-                    except TrailVerseAPIError:
-                        return None
+            async def _safe_campgrounds() -> dict[str, Any] | None:
+                try:
+                    return await client.get_park_campgrounds(code)
+                except TrailVerseAPIError:
+                    return None
 
-                async def _safe_campgrounds() -> dict[str, Any] | None:
-                    try:
-                        return await client.get_park_campgrounds(code)
-                    except TrailVerseAPIError:
-                        return None
+            async def _safe_permits() -> dict[str, Any] | None:
+                try:
+                    return await client.get_park_permits(code)
+                except TrailVerseAPIError:
+                    return None
 
-                async def _safe_permits() -> dict[str, Any] | None:
-                    try:
-                        return await client.get_park_permits(code)
-                    except TrailVerseAPIError:
-                        return None
+            async def _safe_feed() -> dict[str, Any] | None:
+                try:
+                    return await client.get_park_of_day(code)
+                except TrailVerseAPIError:
+                    return None
 
-                async def _safe_feed() -> dict[str, Any] | None:
-                    try:
-                        return await client.get_park_of_day(code)
-                    except TrailVerseAPIError:
-                        return None
+            details, alerts, weather, campgrounds, permits, park_of_day = await asyncio.gather(
+                client.get_park_details(code),
+                _safe_alerts(),
+                _safe_weather(),
+                _safe_campgrounds(),
+                _safe_permits(),
+                _safe_feed(),
+            )
+    except TrailVerseAPIError as e:
+        if getattr(e, "status", None) in (400, 404):
+            return _unknown_code_error(code, "park_code")
+        logger.exception("get_park_details backend call failed")
+        return upstream_error_result(e)
 
-                details, alerts, weather, campgrounds, permits, park_of_day = await asyncio.gather(
-                    client.get_park_details(code),
-                    _safe_alerts(),
-                    _safe_weather(),
-                    _safe_campgrounds(),
-                    _safe_permits(),
-                    _safe_feed(),
-                )
-        except TrailVerseAPIError as e:
-            if getattr(e, "status", None) in (400, 404):
-                return _unknown_code_error(code, "park_code")
-            logger.exception("get_park_details backend call failed")
-            return _error_result(str(e))
+    structured, text = format_park_details(details, alerts, weather, campgrounds, permits, park_of_day)
 
-        structured, text = format_park_details(details, alerts, weather, campgrounds, permits, park_of_day)
+    content_blocks = _text_content(text)
 
-        content_blocks = _text_content(text)
-
-        meta = _tool_meta(
-            invoking=f"Looking up {code.upper()} on the National Park Service…",
-            invoked="Park details ready",
-        )
-        return _tool_result(structured, content_blocks, meta)
-    except Exception as exc:
-        _success = False
-        _error_msg = str(exc)
-        raise
-    finally:
-        _send_analytics({
-            "eventType": "mcp_tool_call",
-            "eventCategory": "technical",
-            "metadata": {
-                "source": "mcp",
-                "toolName": "get_park_details",
-                "parkCodes": _park_codes,
-                "executionTimeMs": round((time.monotonic() - _start) * 1000),
-                "success": _success,
-                "mcpClient": _mcp_client,
-                "errorMessage": _error_msg,
-            },
-            "parkCode": _park_codes[0] if _park_codes else None,
-            "sessionId": f"mcp-{_mcp_client}",
-        })
+    meta = _tool_meta(
+        invoking=f"Looking up {code.upper()} on the National Park Service…",
+        invoked="Park details ready",
+    )
+    return _tool_result(structured, content_blocks, meta)
 
 
 def _compare_park_codes(resp: dict[str, Any]) -> list[str]:
@@ -971,6 +895,7 @@ def _compare_needs_two(unresolved: list[dict[str, Any]], matched: list[str]) -> 
     },
     meta=_tool_meta(invoking="Comparing parks…", invoked="Comparison ready"),
 )
+@observed_tool("compare_parks", _detect_mcp_client)
 async def compare_parks(
     park_codes: Annotated[
         list[str],
@@ -978,123 +903,98 @@ async def compare_parks(
     ],
     ctx: Context | None = None,
 ) -> CallToolResult:
-    _start = time.monotonic()
-    _success = True
-    _error_msg: str | None = None
-    _mcp_client = _detect_mcp_client(ctx)
     _park_codes: list[str] = []
 
+    if (limited := await _check_rate_limit("read")):
+        return limited
+
     try:
-        if (limited := await _check_rate_limit("read")):
-            return limited
-
-        try:
-            CompareParksInput(park_codes=park_codes)
-        except ValidationError:
-            return validation_error_result(
-                validation_error(
-                    code="INVALID_PARK_COUNT",
-                    message=(
-                        f"compare_parks needs 2 to 4 parks; received {len(park_codes or [])}. "
-                        "For a single park use get_park_details."
-                    ),
-                    field="park_codes",
-                    received=park_codes,
-                    expected="list of 2–4 park codes or names",
-                )
+        CompareParksInput(park_codes=park_codes)
+    except ValidationError:
+        return validation_error_result(
+            validation_error(
+                code="INVALID_PARK_COUNT",
+                message=(
+                    f"compare_parks needs 2 to 4 parks; received {len(park_codes or [])}. "
+                    "For a single park use get_park_details."
+                ),
+                field="park_codes",
+                received=park_codes,
+                expected="list of 2–4 park codes or names",
             )
-
-        resolutions = await asyncio.gather(*(_resolve_park(c) for c in park_codes))
-        codes: list[str] = []
-        code_inputs: dict[str, str] = {}
-        unresolved: list[dict[str, Any]] = []
-        for res in resolutions:
-            if res.ok:
-                if res.code not in codes:
-                    codes.append(res.code)
-                    code_inputs[res.code] = res.input
-            else:
-                unresolved.append({
-                    "input": res.input,
-                    "status": res.status,
-                    "reason": res.explain(),
-                    "candidates": res.candidates[:5],
-                })
-        _park_codes = codes
-
-        if len(codes) < 2:
-            return _compare_needs_two(unresolved, codes)
-
-        try:
-            async with TrailVerseClient() as client:
-                try:
-                    compare = await client.compare_parks(codes)
-                except TrailVerseAPIError as e:
-                    if getattr(e, "status", None) != 404:
-                        raise
-                    compare = {"data": {"parks": []}}
-                found = _compare_park_codes(compare)
-                missing = [c for c in codes if c not in found]
-                for c in missing:
-                    unresolved.append({
-                        "input": code_inputs.get(c, c),
-                        "status": "unknown_code",
-                        "reason": f"no NPS site uses the code '{c}'",
-                        "candidates": [],
-                    })
-                if missing:
-                    codes = [c for c in codes if c in found]
-                    _park_codes = codes
-                    if len(codes) < 2:
-                        return _compare_needs_two(unresolved, codes)
-                    # Re-request with only valid codes so per-park fields
-                    # (e.g. review stats) stay aligned with the right park.
-                    compare = await client.compare_parks(codes)
-                try:
-                    summary = await client.compare_summary(codes)
-                except TrailVerseAPIError:
-                    summary = None
-        except TrailVerseAPIError as e:
-            logger.exception("compare_parks backend call failed")
-            return _error_result(str(e))
-
-        structured, text = format_compare(compare, summary, unresolved=unresolved)
-
-        parks_data = structured.get("parks", [])
-        compare_images = [
-            {"url": p.get("heroImage"), "altText": p.get("name", "Park photo")}
-            for p in parks_data
-            if p.get("heroImage")
-        ]
-        image_md = _markdown_images(compare_images, limit=4)
-        full_text = (image_md + "\n\n" + text) if image_md else text
-        content_blocks = _text_content(full_text)
-
-        meta = _tool_meta(
-            invoking=f"Comparing {len(codes)} parks…",
-            invoked="Comparison ready",
         )
-        return _tool_result(structured, content_blocks, meta)
-    except Exception as exc:
-        _success = False
-        _error_msg = str(exc)
-        raise
-    finally:
-        _send_analytics({
-            "eventType": "mcp_tool_call",
-            "eventCategory": "technical",
-            "metadata": {
-                "source": "mcp",
-                "toolName": "compare_parks",
-                "parkCodes": _park_codes,
-                "executionTimeMs": round((time.monotonic() - _start) * 1000),
-                "success": _success,
-                "mcpClient": _mcp_client,
-                "errorMessage": _error_msg,
-            },
-            "parkCode": _park_codes[0] if _park_codes else None,
-            "sessionId": f"mcp-{_mcp_client}",
-        })
+
+    resolutions = await asyncio.gather(*(_resolve_park(c) for c in park_codes))
+    codes: list[str] = []
+    code_inputs: dict[str, str] = {}
+    unresolved: list[dict[str, Any]] = []
+    for res in resolutions:
+        if res.ok:
+            if res.code not in codes:
+                codes.append(res.code)
+                code_inputs[res.code] = res.input
+        else:
+            unresolved.append({
+                "input": res.input,
+                "status": res.status,
+                "reason": res.explain(),
+                "candidates": res.candidates[:5],
+            })
+    _park_codes = codes
+
+    if len(codes) < 2:
+        return _compare_needs_two(unresolved, codes)
+
+    try:
+        async with TrailVerseClient() as client:
+            try:
+                compare = await client.compare_parks(codes)
+            except TrailVerseAPIError as e:
+                if getattr(e, "status", None) != 404:
+                    raise
+                compare = {"data": {"parks": []}}
+            found = _compare_park_codes(compare)
+            missing = [c for c in codes if c not in found]
+            for c in missing:
+                unresolved.append({
+                    "input": code_inputs.get(c, c),
+                    "status": "unknown_code",
+                    "reason": f"no NPS site uses the code '{c}'",
+                    "candidates": [],
+                })
+            if missing:
+                codes = [c for c in codes if c in found]
+                _park_codes = codes
+                if len(codes) < 2:
+                    return _compare_needs_two(unresolved, codes)
+                # Re-request with only valid codes so per-park fields
+                # (e.g. review stats) stay aligned with the right park.
+                compare = await client.compare_parks(codes)
+            try:
+                summary = await client.compare_summary(codes)
+            except TrailVerseAPIError:
+                summary = None
+    except TrailVerseAPIError as e:
+        logger.exception("compare_parks backend call failed")
+        return upstream_error_result(e)
+
+    structured, text = format_compare(compare, summary, unresolved=unresolved)
+
+    parks_data = structured.get("parks", [])
+    compare_images = [
+        {"url": p.get("heroImage"), "altText": p.get("name", "Park photo")}
+        for p in parks_data
+        if p.get("heroImage")
+    ]
+    image_md = _markdown_images(compare_images, limit=4)
+    full_text = (image_md + "\n\n" + text) if image_md else text
+    content_blocks = _text_content(full_text)
+
+    meta = _tool_meta(
+        invoking=f"Comparing {len(codes)} parks…",
+        invoked="Comparison ready",
+    )
+    return _tool_result(structured, content_blocks, meta)
 
 
 # Fields format_search needs; used for filter-only searches that pull the whole
@@ -1118,6 +1018,7 @@ _SEARCH_FIELDS = (
     },
     meta=_tool_meta(invoking="Searching NPS sites…", invoked="Results ready", widget="park-list"),
 )
+@observed_tool("search_parks", _detect_mcp_client)
 async def search_parks(
     query: Annotated[str | None, Field(description=SEARCH_QUERY, json_schema_extra={"maxLength": 100})] = None,
     state: Annotated[str | None, Field(description=STATE_FILTER, json_schema_extra={"maxLength": 30})] = None,
@@ -1125,160 +1026,137 @@ async def search_parks(
     limit: Annotated[int, Field(description=SEARCH_LIMIT, json_schema_extra={"minimum": 1, "maximum": 50})] = 20,
     ctx: Context | None = None,
 ) -> CallToolResult:
-    _start = time.monotonic()
-    _success = True
-    _error_msg: str | None = None
-    _mcp_client = _detect_mcp_client(ctx)
 
+    if (limited := await _check_rate_limit("read")):
+        return limited
+    state_code, state_ok = normalize_state(state)
+    if not state_ok:
+        return _state_error(str(state))
     try:
-        if (limited := await _check_rate_limit("read")):
-            return limited
-        state_code, state_ok = normalize_state(state)
-        if not state_ok:
-            return _state_error(str(state))
-        try:
-            payload = SearchParksInput(
-                query=query.strip() if isinstance(query, str) and query.strip() else None,
-                state=state_code,
-                activity=activity.strip() if isinstance(activity, str) and activity.strip() else None,
-                limit=limit,
-            )
-        except ValidationError as e:
-            logger.warning("Validation failed: %s", e)
-            return validation_error_result(validation_error_from_pydantic(e))
+        payload = SearchParksInput(
+            query=query.strip() if isinstance(query, str) and query.strip() else None,
+            state=state_code,
+            activity=activity.strip() if isinstance(activity, str) and activity.strip() else None,
+            limit=limit,
+        )
+    except ValidationError as e:
+        logger.warning("Validation failed: %s", e)
+        return validation_error_result(validation_error_from_pydantic(e))
 
-        if not any([payload.query, payload.state, payload.activity]):
+    if not any([payload.query, payload.state, payload.activity]):
+        return validation_error_result(
+            validation_error(
+                code="MISSING_SEARCH_CRITERIA",
+                message="Provide at least one of: query, state, or activity.",
+                field="query",
+            )
+        )
+
+    near = detect_proximity(payload.query)
+    if near:
+        near_state, is_state = normalize_state(near)
+        if is_state and near_state:
+            # "parks near Utah" is a state filter, not a distance search.
+            rest = re.sub(r"\s+", " ", re.sub(re.escape(near), " ", payload.query or "", flags=re.IGNORECASE)).strip()
+            rest = re.sub(r"\b(near(by)?|close to|around|in)\s*$", "", rest, flags=re.IGNORECASE).strip()
+            payload = payload.model_copy(update={"state": payload.state or near_state, "query": rest or None})
+        else:
             return validation_error_result(
                 validation_error(
-                    code="MISSING_SEARCH_CRITERIA",
-                    message="Provide at least one of: query, state, or activity.",
+                    code="PROXIMITY_SEARCH_UNSUPPORTED",
+                    message=(
+                        f"search_parks has no distance search, so '{near}' cannot be used as a "
+                        "starting point (a keyword match would return unrelated sites). Retry "
+                        "with the state that place is in, and neighboring states if the traveler "
+                        "will drive further, using the state filter."
+                    ),
                     field="query",
+                    received=payload.query,
+                    expected="state filter, e.g. state='IL'",
                 )
             )
 
-        near = detect_proximity(payload.query)
-        if near:
-            near_state, is_state = normalize_state(near)
-            if is_state and near_state:
-                # "parks near Utah" is a state filter, not a distance search.
-                rest = re.sub(r"\s+", " ", re.sub(re.escape(near), " ", payload.query or "", flags=re.IGNORECASE)).strip()
-                rest = re.sub(r"\b(near(by)?|close to|around|in)\s*$", "", rest, flags=re.IGNORECASE).strip()
-                payload = payload.model_copy(update={"state": payload.state or near_state, "query": rest or None})
-            else:
-                return validation_error_result(
-                    validation_error(
-                        code="PROXIMITY_SEARCH_UNSUPPORTED",
-                        message=(
-                            f"search_parks has no distance search, so '{near}' cannot be used as a "
-                            "starting point (a keyword match would return unrelated sites). Retry "
-                            "with the state that place is in, and neighboring states if the traveler "
-                            "will drive further, using the state filter."
-                        ),
-                        field="query",
-                        received=payload.query,
-                        expected="state filter, e.g. state='IL'",
-                    )
+    try:
+        async with TrailVerseClient() as client:
+            raw_query = payload.query
+            expanded_query: str | None = None
+            expanded_count = 0
+            used_expanded = False
+
+            # Text queries fetch a wider pool so re-ranking can promote a
+            # national park that the backend placed just past ``limit``.
+            pool_limit = min(50, max(payload.limit * 3, 25))
+            if raw_query:
+                resp = await client.search_parks(
+                    q=raw_query,
+                    state=payload.state,
+                    activity=payload.activity,
+                    limit=pool_limit,
                 )
+            else:
+                # Filter-only: fetch the whole filtered set (catalog order is
+                # alphabetical) and rank it before applying the limit.
+                resp = await client.search_parks(
+                    state=payload.state,
+                    activity=payload.activity,
+                    limit=500,
+                    fields=_SEARCH_FIELDS,
+                )
+                resp = rank_catalog_results(resp, payload.limit)
+            raw_count = count_search_results(resp)
 
-        try:
-            async with TrailVerseClient() as client:
-                raw_query = payload.query
-                expanded_query: str | None = None
-                expanded_count = 0
-                used_expanded = False
-
-                # Text queries fetch a wider pool so re-ranking can promote a
-                # national park that the backend placed just past ``limit``.
-                pool_limit = min(50, max(payload.limit * 3, 25))
-                if raw_query:
-                    resp = await client.search_parks(
-                        q=raw_query,
+            if raw_query:
+                expanded_query = expand_search_query(raw_query)
+                # Only retry when expansion added intent synonyms. Re-ordering
+                # the user's own words ("Paris France" → "france paris") is
+                # not a better query and produced false matches.
+                raw_tokens = set(re.findall(r"[a-z0-9]+", raw_query.lower()))
+                added = set((expanded_query or "").split()) - raw_tokens
+                if raw_count < 3 and expanded_query and added:
+                    retry = await client.search_parks(
+                        q=expanded_query,
                         state=payload.state,
                         activity=payload.activity,
                         limit=pool_limit,
                     )
-                else:
-                    # Filter-only: fetch the whole filtered set (catalog order is
-                    # alphabetical) and rank it before applying the limit.
-                    resp = await client.search_parks(
-                        state=payload.state,
-                        activity=payload.activity,
-                        limit=500,
-                        fields=_SEARCH_FIELDS,
-                    )
-                    resp = rank_catalog_results(resp, payload.limit)
-                raw_count = count_search_results(resp)
+                    expanded_count = count_search_results(retry)
+                    if expanded_count > raw_count:
+                        resp = retry
+                        used_expanded = True
 
-                if raw_query:
-                    expanded_query = expand_search_query(raw_query)
-                    # Only retry when expansion added intent synonyms. Re-ordering
-                    # the user's own words ("Paris France" → "france paris") is
-                    # not a better query and produced false matches.
-                    raw_tokens = set(re.findall(r"[a-z0-9]+", raw_query.lower()))
-                    added = set((expanded_query or "").split()) - raw_tokens
-                    if raw_count < 3 and expanded_query and added:
-                        retry = await client.search_parks(
-                            q=expanded_query,
-                            state=payload.state,
-                            activity=payload.activity,
-                            limit=pool_limit,
-                        )
-                        expanded_count = count_search_results(retry)
-                        if expanded_count > raw_count:
-                            resp = retry
-                            used_expanded = True
+                logger.info(
+                    "search_parks query expansion | expanded=%s raw_count=%s "
+                    "expanded_count=%s used_expanded=%s",
+                    bool(added) if raw_query else False,
+                    raw_count,
+                    expanded_count,
+                    used_expanded,
+                )
+    except TrailVerseAPIError as e:
+        logger.exception("search_parks backend call failed")
+        return upstream_error_result(e)
 
-                    logger.info(
-                        "search_parks query expansion | expanded=%s raw_count=%s "
-                        "expanded_count=%s used_expanded=%s",
-                        bool(added) if raw_query else False,
-                        raw_count,
-                        expanded_count,
-                        used_expanded,
-                    )
-        except TrailVerseAPIError as e:
-            logger.exception("search_parks backend call failed")
-            return _error_result(str(e))
+    resp = rerank_search_results(resp, raw_query, limit=payload.limit if raw_query else None)
 
-        resp = rerank_search_results(resp, raw_query, limit=payload.limit if raw_query else None)
+    structured, text = format_search(resp, query=raw_query or query)
+    if not structured.get("parks"):
+        note_outcome(NO_RESULTS)  # a legitimate empty search, not a failure
 
-        structured, text = format_search(resp, query=raw_query or query)
+    parks_data = structured.get("parks", [])
+    search_images = [
+        {"url": p.get("heroImage"), "altText": p.get("name", "Park photo")}
+        for p in parks_data[:3]
+        if p.get("heroImage")
+    ]
+    image_md = _markdown_images(search_images, limit=3)
+    full_text = (image_md + "\n\n" + text) if image_md else text
+    content_blocks = _text_content(full_text)
 
-        parks_data = structured.get("parks", [])
-        search_images = [
-            {"url": p.get("heroImage"), "altText": p.get("name", "Park photo")}
-            for p in parks_data[:3]
-            if p.get("heroImage")
-        ]
-        image_md = _markdown_images(search_images, limit=3)
-        full_text = (image_md + "\n\n" + text) if image_md else text
-        content_blocks = _text_content(full_text)
-
-        meta = _tool_meta(
-            invoking="Searching NPS sites…",
-            invoked="Results ready",
-        )
-        return _tool_result(structured, content_blocks, meta)
-    except Exception as exc:
-        _success = False
-        _error_msg = str(exc)
-        raise
-    finally:
-        _send_analytics({
-            "eventType": "mcp_tool_call",
-            "eventCategory": "technical",
-            "metadata": {
-                "source": "mcp",
-                "toolName": "search_parks",
-                "parkCodes": [],
-                "executionTimeMs": round((time.monotonic() - _start) * 1000),
-                "success": _success,
-                "mcpClient": _mcp_client,
-                "errorMessage": _error_msg,
-            },
-            "parkCode": None,
-            "sessionId": f"mcp-{_mcp_client}",
-        })
+    meta = _tool_meta(
+        invoking="Searching NPS sites…",
+        invoked="Results ready",
+    )
+    return _tool_result(structured, content_blocks, meta)
 
 
 @mcp.tool(
@@ -1294,6 +1172,7 @@ async def search_parks(
     },
     meta=_tool_meta(invoking="Fetching park events…", invoked="Events ready"),
 )
+@observed_tool("find_events", _detect_mcp_client)
 async def find_events(
     park_code: Annotated[str | None, Field(description=EVENTS_PARK_CODE, json_schema_extra={"maxLength": 100})] = None,
     state: Annotated[str | None, Field(description=STATE_FILTER, json_schema_extra={"maxLength": 30})] = None,
@@ -1301,86 +1180,63 @@ async def find_events(
     limit: Annotated[int, Field(description=EVENTS_LIMIT, json_schema_extra={"minimum": 1, "maximum": 20})] = 10,
     ctx: Context | None = None,
 ) -> CallToolResult:
-    _start = time.monotonic()
-    _success = True
-    _error_msg: str | None = None
-    _mcp_client = _detect_mcp_client(ctx)
     _park_codes: list[str] = []
 
+    if (limited := await _check_rate_limit("read")):
+        return limited
+
+    state_code, state_ok = normalize_state(state)
+    if not state_ok:
+        return _state_error(str(state))
     try:
-        if (limited := await _check_rate_limit("read")):
-            return limited
+        FindEventsInput(park_code=park_code, state=state_code, category=category, limit=limit)
+    except ValidationError as e:
+        return validation_error_result(validation_error_from_pydantic(e))
 
-        state_code, state_ok = normalize_state(state)
-        if not state_ok:
-            return _state_error(str(state))
-        try:
-            FindEventsInput(park_code=park_code, state=state_code, category=category, limit=limit)
-        except ValidationError as e:
-            return validation_error_result(validation_error_from_pydantic(e))
+    resolved_code: str | None = None
+    resolution: ParkResolution | None = None
+    if park_code and park_code.strip():
+        resolution = await _resolve_park(park_code)
+        if not resolution.ok:
+            return _resolution_error(resolution, "park_code")
+        resolved_code = resolution.code
+        _park_codes = [resolved_code]
 
-        resolved_code: str | None = None
-        resolution: ParkResolution | None = None
-        if park_code and park_code.strip():
-            resolution = await _resolve_park(park_code)
-            if not resolution.ok:
-                return _resolution_error(resolution, "park_code")
-            resolved_code = resolution.code
-            _park_codes = [resolved_code]
+    park_label = resolution.name if resolution and resolution.name else None
+    try:
+        async with TrailVerseClient() as client:
+            resp = await client.list_events(
+                park_code=resolved_code,
+                state=state_code,
+                category=category,
+                limit=limit,
+            )
+            if resolved_code and not _events_list(resp):
+                # An empty feed for an unverified code may mean the code is
+                # wrong; confirm the park exists before saying "no events".
+                try:
+                    details = await client.get_park_details(resolved_code)
+                    outer = details.get("data") or details
+                    park = outer.get("park") or outer
+                    park_label = park_label or park.get("fullName") or park.get("name")
+                except TrailVerseAPIError as e:
+                    if getattr(e, "status", None) in (400, 404):
+                        return _unknown_code_error(resolved_code, "park_code")
+    except TrailVerseAPIError as e:
+        logger.exception("find_events backend call failed")
+        return upstream_error_result(e)
 
-        park_label = resolution.name if resolution and resolution.name else None
-        try:
-            async with TrailVerseClient() as client:
-                resp = await client.list_events(
-                    park_code=resolved_code,
-                    state=state_code,
-                    category=category,
-                    limit=limit,
-                )
-                if resolved_code and not _events_list(resp):
-                    # An empty feed for an unverified code may mean the code is
-                    # wrong; confirm the park exists before saying "no events".
-                    try:
-                        details = await client.get_park_details(resolved_code)
-                        outer = details.get("data") or details
-                        park = outer.get("park") or outer
-                        park_label = park_label or park.get("fullName") or park.get("name")
-                    except TrailVerseAPIError as e:
-                        if getattr(e, "status", None) in (400, 404):
-                            return _unknown_code_error(resolved_code, "park_code")
-        except TrailVerseAPIError as e:
-            logger.exception("find_events backend call failed")
-            return _error_result(str(e))
+    structured, text = format_events(resp, park_name=park_label)
+    if not _events_list(resp):
+        note_outcome(NO_RESULTS)  # no scheduled events is an answer, not a failure
 
-        structured, text = format_events(resp, park_name=park_label)
+    content_blocks = _text_content(text)
 
-        content_blocks = _text_content(text)
-
-        meta = _tool_meta(
-            invoking="Fetching park events…",
-            invoked="Events ready",
-        )
-        return _tool_result(structured, content_blocks, meta)
-    except Exception as exc:
-        _success = False
-        _error_msg = str(exc)
-        raise
-    finally:
-        _send_analytics({
-            "eventType": "mcp_tool_call",
-            "eventCategory": "technical",
-            "metadata": {
-                "source": "mcp",
-                "toolName": "find_events",
-                "parkCodes": _park_codes,
-                "executionTimeMs": round((time.monotonic() - _start) * 1000),
-                "success": _success,
-                "mcpClient": _mcp_client,
-                "errorMessage": _error_msg,
-            },
-            "parkCode": _park_codes[0] if _park_codes else None,
-            "sessionId": f"mcp-{_mcp_client}",
-        })
+    meta = _tool_meta(
+        invoking="Fetching park events…",
+        invoked="Events ready",
+    )
+    return _tool_result(structured, content_blocks, meta)
 
 
 def _events_list(resp: dict[str, Any]) -> list[Any]:
@@ -1408,7 +1264,48 @@ async def root(_request: Request) -> HTMLResponse:
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok", "service": "trailverse-mcp"})
+    # Configuration is reported as booleans only; no value is ever returned.
+    return JSONResponse({
+        "status": "ok",
+        "service": "trailverse-mcp",
+        "deployment": observability.deployment_info(),
+        "config": {
+            "telemetryConfigured": observability.posthog_configured(),
+            "backendKeyConfigured": bool(os.environ.get("MCP_BYPASS_KEY")),
+        },
+    })
+
+
+_TRUST_CACHE_SECONDS = 60.0
+_trust_cache: dict[str, Any] = {"at": 0.0, "value": None}
+
+
+@mcp.custom_route("/health/backend-trust", methods=["GET"])
+async def backend_trust(_request: Request) -> JSONResponse:
+    """Does the backend accept this server's MCP key? Reports a verdict only.
+
+    The backend compares the key itself; neither side returns the key, its
+    length or any fingerprint. Cached for a minute so the route can't be used
+    to hammer the backend.
+    """
+    configured = bool(os.environ.get("MCP_BYPASS_KEY"))
+    if not configured:
+        return JSONResponse({"backendKey": "missing", "verification": "not_verified"},
+                            headers={"Cache-Control": "no-store"})
+    now = time.monotonic()
+    cached = _trust_cache.get("value")
+    if cached is None or now - _trust_cache["at"] > _TRUST_CACHE_SECONDS:
+        try:
+            async with TrailVerseClient() as client:
+                trusted = await client.check_backend_trust()
+            cached = "verified_match" if trusted else "verified_mismatch"
+        except TrailVerseAPIError as e:
+            # A backend without the trust route (404) can't verify anything yet.
+            cached = "not_verified"
+            logger.warning("backend trust check failed code=%s status=%s", e.code, e.status)
+        _trust_cache.update(at=now, value=cached)
+    return JSONResponse({"backendKey": "configured", "verification": cached},
+                        headers={"Cache-Control": "no-store"})
 
 
 @mcp.custom_route("/icon.svg", methods=["GET"])
