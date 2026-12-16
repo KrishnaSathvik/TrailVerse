@@ -70,16 +70,27 @@ test.describe('Phase 8D.1 anonymous browser isolation (no model dispatch)', () =
       }));
     });
     const page = await context.newPage();
+    const sessionStatus = page.waitForResponse((response) => response.url().includes('/api/ai/session-status/'));
     await openPlanAi(page);
     const rotatedId = (await storedGuest(page)).anonymousId;
+    expect(rotatedId).not.toBe('anon_0123456789abcdef_012345');
 
     expect(await storedGuest(page)).toEqual(expect.objectContaining({
       anonymousId: rotatedId,
       messageCount: 0,
       canSendMore: true,
     }));
-    expect(await page.evaluate(() => localStorage.getItem('planai-chat-state'))).toBeNull();
+    expect(await storedGuest(page)).not.toHaveProperty('activeTripContext.parkName');
+    expect(await storedGuest(page)).not.toHaveProperty('formData.parkName');
     expect(await page.evaluate(() => localStorage.getItem('trailverse_guest_pending_turn'))).toBeNull();
+
+    // Rotation deletes the legacy chat cache. Once the boot restore has asked
+    // the server about the new bearer, the page mirrors the server's (empty)
+    // history into that cache under the new owner, so poll for the settled
+    // state: it must never carry the legacy conversation or plan.
+    expect((await sessionStatus).status()).toBe(404);
+    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('planai-chat-state'))))
+      .toEqual(expect.objectContaining({ guestSessionId: rotatedId, messages: [], plan: null }));
 
     await page.reload();
     await expect.poll(async () => (await storedGuest(page))?.anonymousId).toBe(rotatedId);

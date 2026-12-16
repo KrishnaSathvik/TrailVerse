@@ -161,7 +161,8 @@ jobs:
         MONGODB_URI: mongodb://mongodb:27017/test-npe-usa
         # Disposable Actions service hostname inside the Playwright container only.
         MONGODB_DANGEROUSLY_ALLOW_REMOTE_HOSTS: mongodb
-        JWT_SECRET: test_jwt_secret
+        # Disposable CI-only value; validateEnv requires at least 32 characters.
+        JWT_SECRET: test_jwt_secret_for_disposable_e2e_ci
         CLIENT_URL: http://localhost:3000
         PORT: 5001
 
