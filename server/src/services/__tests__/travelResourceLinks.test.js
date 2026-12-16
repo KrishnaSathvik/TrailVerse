@@ -95,7 +95,8 @@ test.each(['Campground'])('missing RIDB %s URL uses one independently extracted 
  expect(result.modelContext.resourceLinks[0]).toMatchObject({ listingUrl: h.url, facilityId: 'ridb:facility:123', currentAvailability: null });
  expect(h.ridbClient.getRecAreaFacilities).toHaveBeenCalledTimes(1);
  expect(h.web.client.search).toHaveBeenCalledTimes(1); expect(h.web.client.extract).toHaveBeenCalledTimes(1);
- expect(result.providerOutcomes.map(p => p.provider)).toEqual(['ridb', 'tavily']);
+ // A campground RIDB can't link is looked up in the park's NPS campgrounds before a web search.
+ expect(result.providerOutcomes.map(p => p.provider)).toEqual(['ridb', 'nps', 'tavily']);
 });
 test('returned RIDB reservation URL wins without a fallback search', async () => {
  const h = travel({ returnedUrl: 'https://www.recreation.gov/exact-returned-resource' });
@@ -205,6 +206,41 @@ describe('permit requests in the traveler\'s words', () => {
   const result = await permitTools([halfDome, { FacilityID: '999', FacilityName: 'Half Dome Backpacking Permits', FacilityTypeDescription: 'Permit' }])
     .execute('read_travel', { destination: 'Yosemite National Park', question: 'Permit?',
       resources: [{ kind: 'permit', name: 'Half Dome permit', destination: 'Yosemite National Park' }] }, { requestId: 'hd2', userMessage: 'Permit?' });
+  expect(result.modelContext.resourceLinks).toEqual([]);
+ });
+});
+
+describe('campground links when RIDB has no linkable listing', () => {
+ const { createNpsEvidenceProvider } = require('../providers/npsEvidenceProvider');
+ function campTools(facilities, npsCampgrounds) {
+  const ridbClient = { getRecAreaFacilities: jest.fn(async () => ({ recArea: { RecAreaID: 'area', RecAreaName: 'Yosemite National Park' }, facilities })) };
+  const npsClient = { getParkCampgroundsEvidence: jest.fn(async () => ({ data: npsCampgrounds })), getParkCampgrounds: async () => [] };
+  const web = providerFor({ kind: 'campground', name: 'x', destination: 'y' }, 'https://example.com/none', { search: jest.fn(async () => ({ results: [] })) });
+  const broker = createEvidenceBroker({ providers: [createRidbEvidenceProvider({ ridbClient, now: () => NOW }),
+    createNpsEvidenceProvider({ npsClient, now: () => NOW }), web.provider], now: () => NOW,
+    refreshHashSecret: 'offline-camp-words', recordRefreshEvent: async () => {}, acquireLease: async () => { throw Error('ephemeral only'); }, releaseLease: async () => {} });
+  return { npsClient, tools: createSimpleTravelTools({ broker, now: () => NOW, destinationResolver: async name => ({ entityId: 'nps:park:yose', displayName: name }) }) };
+ }
+ const upperPines = { id: 'c1', name: 'Upper Pines Campground', description: 'Valley campground.',
+   reservationUrl: 'https://www.recreation.gov/camping/campgrounds/232447', numberOfSitesReservable: '235' };
+ const ask = { destination: 'Yosemite National Park', question: 'Where do we book camping?',
+   resources: [{ kind: 'campground', name: 'Upper Pines Campground', destination: 'Yosemite National Park' }] };
+ test('the park\'s own NPS reservation link is used when RIDB lists no such campground', async () => {
+  const { tools } = campTools([{ FacilityID: '1', FacilityName: 'Glacier Point Road', FacilityTypeDescription: 'Facility' }], [upperPines]);
+  const result = await tools.execute('read_travel', ask, { requestId: 'up1', userMessage: 'Where do we book camping?' });
+  expect(result.modelContext.resourceLinks).toEqual([expect.objectContaining({
+    reservationUrl: 'https://www.recreation.gov/camping/campgrounds/232447', verification: 'nps_reservation_url' })]);
+ });
+ test('a RIDB campground listing still comes first, and NPS is not read', async () => {
+  const { tools, npsClient } = campTools([{ FacilityID: '232447', FacilityName: 'UPPER PINES', FacilityTypeDescription: 'Campground', Reservable: true }], [upperPines]);
+  const result = await tools.execute('read_travel', ask, { requestId: 'up2', userMessage: 'Where do we book camping?' });
+  expect(result.modelContext.resourceLinks).toEqual([expect.objectContaining({
+    reservationUrl: 'https://www.recreation.gov/camping/campgrounds/232447', verification: 'recreation_gov_listing_id' })]);
+  expect(npsClient.getParkCampgroundsEvidence).not.toHaveBeenCalled();
+ });
+ test('no NPS campground of that name leaves the campground unlinked', async () => {
+  const { tools } = campTools([], [{ ...upperPines, name: 'Lower Pines Campground' }]);
+  const result = await tools.execute('read_travel', ask, { requestId: 'up3', userMessage: 'Where do we book camping?' });
   expect(result.modelContext.resourceLinks).toEqual([]);
  });
 });

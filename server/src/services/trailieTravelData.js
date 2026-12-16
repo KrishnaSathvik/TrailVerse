@@ -467,6 +467,18 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     return s.evidence.filter(e => e.source?.provider === 'direct_official_page' && usableEvidence(e, now(), { authoritative: true }))
       .flatMap(e => e.claim?.normalizedValue?.parkRules || []);
   }
+  // The listing whose name is the request, else the one listing whose name holds
+  // every word of the request minus booking words ("Half Dome permit" for
+  // "Half Dome Permits", "Upper Pines Campground" for "UPPER PINES"), when only
+  // one listing identity does.
+  function matchingListings(listings, name, identityOf) {
+    const exact = listings.filter(row => resourceNameKey(row.claim?.normalizedValue?.name) === resourceNameKey(name));
+    if (exact.length) return exact;
+    const core = ` ${resourceNameKey(name).replace(/\b(?:permits?|lottery|lotteries|reservations?|campground|campsites?|tickets?|day hike|day hikers?)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
+    if (core.trim().split(' ').join('').length < 4) return [];
+    const containing = listings.filter(row => ` ${resourceNameKey(row.claim?.normalizedValue?.name)} `.includes(core));
+    return new Set(containing.map(row => identityOf(row.claim?.normalizedValue))).size === 1 ? containing : [];
+  }
   async function resourceLinks(s, requested, context) {
     for (const resource of requested || []) {
       const key = resourceNameKey(`${resource.kind} ${resource.name} ${resource.destination}`);
@@ -485,16 +497,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       }
       const listings = rows.filter(row => row.entityId === entity.entityId && row.evidenceType === 'fact'
         && usableEvidence(row, now()) && row.source?.provider === 'ridb' && row.topic === ridbTopic);
-      let matches = listings.filter(row => resourceNameKey(row.claim?.normalizedValue?.name) === resourceNameKey(resource.name));
-      // "Half Dome permit" for the listing "Half Dome Permits": the listing whose name
-      // holds every word of the request, minus booking words, when only one does.
-      if (!matches.length) {
-        const core = ` ${resourceNameKey(resource.name).replace(/\b(?:permits?|lottery|lotteries|reservations?|campground|campsites?|tickets?|day hike|day hikers?)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
-        if (core.trim().split(' ').join('').length >= 4) {
-          const containing = listings.filter(row => ` ${resourceNameKey(row.claim?.normalizedValue?.name)} `.includes(core));
-          if (new Set(containing.map(row => row.claim?.normalizedValue?.facilityId)).size === 1) matches = containing;
-        }
-      }
+      let matches = matchingListings(listings, resource.name, value => value?.facilityId);
       const identities = new Set(matches.map(row => row.claim?.normalizedValue?.facilityId).filter(Boolean));
       if (identities.size > 1) {
         s.unresolved.push({ topic: 'local_business', resource: resource.name, reasonCode: 'resource_identity_ambiguous' }); continue;
@@ -510,6 +513,23 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
           linkKind: reservationUrl ? 'reservation' : 'listing',
           verification: value?.linkSource === 'listing_id' ? 'recreation_gov_listing_id' : 'provider_returned_url', currentAvailability: null, price: null });
         continue;
+      }
+      // A campground RIDB doesn't link (not in the park's RIDB pages, or not marked
+      // reservable there) can still carry the park's own NPS reservation link.
+      if (resource.kind === 'campground' && entity.entityId?.startsWith('nps:park:')) {
+        const npsRows = () => [...s.evidence, ...s.reserve.values()].filter(row => row.entityId === entity.entityId
+          && row.evidenceType === 'fact' && row.source?.provider === 'nps' && row.topic === 'campgrounds' && usableEvidence(row, now()));
+        if (!npsRows().length) await read(s, 'nps', 'campgrounds', entity, context);
+        const npsMatches = matchingListings(npsRows(), resource.name, value => value?.name && resourceNameKey(value.name));
+        const npsListing = npsMatches.length === 1 ? npsMatches[0] : null;
+        const npsUrl = resourceUrl(npsListing?.claim?.normalizedValue?.reservationUrl);
+        if (npsUrl) {
+          if (!s.evidence.some(row => row.evidenceId === npsListing.evidenceId)) s.evidence.push(npsListing);
+          s.resourceLinks.push({ resourceName: resource.name, destination: resource.destination, resourceKind: resource.kind,
+            evidenceRef: npsListing.evidenceId, reservationUrl: npsUrl, listingUrl: npsUrl, linkKind: 'reservation',
+            verification: 'nps_reservation_url', currentAvailability: null, price: null });
+          continue;
+        }
       }
       // One existing search/extract dependency, no retry or new model phase.
       const found = await read(s, 'tavily', 'local_business', entity, context, { webScope: { resource: {

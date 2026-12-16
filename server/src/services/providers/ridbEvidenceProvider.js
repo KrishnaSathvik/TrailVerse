@@ -4,6 +4,8 @@ const { recreationGovListingUrl } = require('../../utils/recreationGovUrls');
 const { RIDB_EVIDENCE_EXTRACTOR_VERSION } = require('../../utils/evidenceContractVersions');
 
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
+const FACILITY_PAGE_SIZE = 50;
+const MAX_FACILITY_PAGES = 6;
 const SUPPORTED_TOPICS = Object.freeze(new Set(['campgrounds', 'permits_reservations']));
 const CAMPGROUND_TYPES = Object.freeze(new Set(['campground', 'camping', 'group campground']));
 const PERMIT_TYPES = Object.freeze(new Set(['permit', 'timed entry', 'ticket facility', 'tour ticket']));
@@ -37,12 +39,22 @@ function defaultRidbClient() {
       });
       const recArea = chooseRecArea(search.data?.RECDATA || [], displayName);
       if (!recArea?.RecAreaID) return { recArea: null, facilities: [], observedAt: new Date().toISOString() };
-      const facilities = await axios.get(`${RIDB_API_BASE}/recareas/${recArea.RecAreaID}/facilities`, {
-        params: { limit: 50 }, headers, timeout: 10000, signal,
-      });
+      // RIDB returns at most 50 facilities a page. Large parks list more than
+      // that (Yosemite's campgrounds fell past the first page), so read on
+      // until RIDB's own total is reached, up to MAX_FACILITY_PAGES pages.
+      const facilities = [];
+      for (let page = 0; page < MAX_FACILITY_PAGES; page++) {
+        const response = await axios.get(`${RIDB_API_BASE}/recareas/${recArea.RecAreaID}/facilities`, {
+          params: { limit: FACILITY_PAGE_SIZE, offset: page * FACILITY_PAGE_SIZE }, headers, timeout: 10000, signal,
+        });
+        const records = response.data?.RECDATA || [];
+        facilities.push(...records);
+        const total = Number(response.data?.METADATA?.RESULTS?.TOTAL_COUNT);
+        if (records.length < FACILITY_PAGE_SIZE || (Number.isFinite(total) && facilities.length >= total)) break;
+      }
       return {
         recArea,
-        facilities: facilities.data?.RECDATA || [],
+        facilities,
         observedAt: new Date().toISOString(),
       };
     },
