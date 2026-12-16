@@ -41,12 +41,12 @@ const { resolveTravelDates, formDateTexts, isValidIso, addDays, daysBetween, MON
  * steepMinExcessMeters longer, is treated as a possible seasonal detour.
  * Ordinary mountain roads stay well below: in-season Going-to-the-Sun (~2x),
  * Trail Ridge Road (~2.3x), Yellowstone's grand loop legs (1.3–1.6x).
- * Switchback-heavy short legs can exceed 4x but never add 25 km.
+ * Switchback-heavy short legs can exceed 4x but never add 20 km.
  * West Thumb -> Old Faithful in winter: 122 km road for ~21 km apart (5.9x).
- * Many Parks Curve -> Forest Canyon Overlook with Trail Ridge closed: 36.6 km
- * road for ~8.8 km apart (4.2x, +28 km).
+ * Many Parks Curve -> Forest Canyon Overlook with Trail Ridge closed: 28.4 km
+ * and 72 min for ~6.9 km apart (4.1x, +21.5 km), measured live Dec 16 2026.
  */
-const SEASONAL_DETOUR = Object.freeze({ minRatio: 3, minExcessMeters: 40000, steepRatio: 4, steepMinExcessMeters: 25000 });
+const SEASONAL_DETOUR = Object.freeze({ minRatio: 3, minExcessMeters: 40000, steepRatio: 4, steepMinExcessMeters: 20000 });
 
 /**
  * When today's seasonal closures can be expected to hold for the trip: the
