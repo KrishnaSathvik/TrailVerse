@@ -1,4 +1,4 @@
-import { ROAD_ACCESS_NOTE, formatTravelMinutes, groundedPlaceType, tripBases, tripTitle, verifiedTransferLabel } from '../tripPresentation';
+import { ROAD_ACCESS_NOTE, driveTimeNotes, formatTravelMinutes, groundedPlaceType, tripBases, tripTitle, verifiedTransferLabel } from '../tripPresentation';
 import { formatTime12, getSharedDayHeading, formatSharedTripDate } from '@/utils/sharedTripFormat';
 import { sanitizePdfText, slugifyPdfFilename } from './pdfUtils';
 
@@ -52,7 +52,7 @@ export function buildTripPdfModel(trip) {
     duration: `${days.length}-day itinerary`,
     bases: clean(tripBases(plan)),
     filename: slugifyPdfFilename(`trailie-${destination}-${days.length}-day-itinerary`),
-    beforeYouGo: ['Check current closures, weather and operating hours before departure.', ...(days.some(d => d.stops.some(s => s.transfer?.endsWith('by road'))) ? [ROAD_ACCESS_NOTE] : ['Check seasonal road and shuttle access before setting out.'])],
+    beforeYouGo: ['Check current closures, weather and operating hours before departure.', ...(days.some(d => d.stops.some(s => s.transfer?.endsWith('by road'))) ? [ROAD_ACCESS_NOTE] : ['Check seasonal road and shuttle access before setting out.']), ...driveTimeNotes(plan)],
     packing: list(plan.packingList),
     permits: list(plan.permits),
   };

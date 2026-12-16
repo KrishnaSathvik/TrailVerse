@@ -30,6 +30,8 @@ export function verifiedTransferLabel(edge) {
     return `${name.charAt(0).toUpperCase() + name.slice(1)} required · timing not verified`;
   }
   if (sourcedAccess && access.status === 'restricted') return 'Access restricted · confirm transportation';
+  // Undated trip: on today's roads this drive is a long detour around a seasonal closure.
+  if (!verified && edge?.routeTiming?.seasonalRoadAccess === true) return SEASONAL_ROAD_LABEL;
   if (!verified || !modes[edge.travelMode]) return null;
   const label = edge.travelMode === 'driving' && !(sourcedAccess && access.status === 'allowed') ? 'by road' : modes[edge.travelMode];
   return `${formatTravelMinutes(edge.durationSeconds / 60)} ${label}`;
@@ -38,6 +40,37 @@ export function hasUnknownRoadAccess(day) {
   return (day?.travelEdges || []).some(edge => verifiedTransferLabel(edge)?.endsWith('by road'));
 }
 export const ROAD_ACCESS_NOTE = 'Getting around: Road travel times are shown for planning. Shuttle/private-vehicle access depends on your travel dates; check access rules before setting out.';
+export const SEASONAL_ROAD_LABEL = 'Seasonal roads · drive time depends on your dates';
+/**
+ * What the trip's drive times describe, said once per trip. The server records
+ * it on each measured edge (routeTiming): current roads for an undated trip, or
+ * the travel month. Dated trips carry none and get no note.
+ */
+export function driveTimeNotes(plan) {
+  const notes = [];
+  const seasonal = [];
+  let currentRoads = false;
+  const months = new Set();
+  for (const day of plan?.days || []) {
+    for (const edge of day.travelEdges || []) {
+      const timing = edge?.routeTiming;
+      if (!timing) continue;
+      if (timing.seasonalRoadAccess === true && edge.status !== 'verified') {
+        const from = day.stops?.find(s => s.id === edge.sourceStopId)?.name;
+        const to = day.stops?.find(s => s.id === edge.targetStopId)?.name;
+        if (from && to && !seasonal.includes(`${from} to ${to}`)) seasonal.push(`${from} to ${to}`);
+      } else if (edge.status === 'verified' && timing.basis === 'current_roads') currentRoads = true;
+      else if (edge.status === 'verified' && timing.basis === 'travel_month' && typeof timing.month === 'string') months.add(timing.month);
+    }
+  }
+  if (seasonal.length) {
+    const shown = seasonal.slice(0, 2).join(' and ') + (seasonal.length > 2 ? ` (and ${seasonal.length - 2} more)` : '');
+    notes.push(`Drive time from ${shown} depends on seasonal road openings: on today's roads it is a long detour, so no time is shown. Check it once your dates are set.`);
+  }
+  if (currentRoads) notes.push('Drive times were measured on today\'s roads because this trip has no dates; seasonal road openings and closures can change them.');
+  if (months.size) notes.push(`Drive times are estimated for ${[...months].join(' and ')}, not exact dates.`);
+  return notes;
+}
 function dayPresentation(day) {
   return { label: day.label, overnightLocation: day.overnightLocation, dayStructure: day.dayStructure,
     stops: (day.stops || []).map(s => ({ id: s.id, name: s.name, canonicalPlaceId: s.canonicalPlaceId, startTime: s.startTime, timeWindow: s.timeWindow, timingReason: s.timingReason, duration: s.duration, note: s.note, why: s.why, location: s.location && [s.location.lat, s.location.lon] })),

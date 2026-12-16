@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useId, useMemo, useState } from 'react';
-import { formatTravelMinutes, groundedPlaceType, hasUnknownRoadAccess, ROAD_ACCESS_NOTE } from '@/lib/tripPresentation';
+import { driveTimeNotes, formatTravelMinutes, groundedPlaceType, hasUnknownRoadAccess, ROAD_ACCESS_NOTE } from '@/lib/tripPresentation';
 import { presentDay } from '@/lib/dayPresentation';
 import { canonicalDestinationDisplay } from '@/lib/tripDestination';
 import { buildTripMapModel } from '@/lib/itineraryMapStops';
@@ -220,6 +220,7 @@ export default function TrailieItinerary({ plan, variant = 'itinerary', pendingL
       <ItineraryRequirements requirements={plan.requirements} />
       {/* Said once per trip, never repeated under each day. */}
       {showTripNotes && days.some(hasUnknownRoadAccess) && <p className="mb-4 text-sm leading-6 text-[var(--text-secondary)]">{ROAD_ACCESS_NOTE}</p>}
+      {showTripNotes && driveTimeNotes(plan).map(note => <p key={note} className="mb-4 text-sm leading-6 text-[var(--text-secondary)]">{note}</p>)}
 
       {/* One primary trip map surface, revealed on demand — not an always-on
           split pane. Hidden entirely when nothing on the plan has a
