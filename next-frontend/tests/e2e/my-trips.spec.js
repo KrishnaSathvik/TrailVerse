@@ -32,8 +32,23 @@ for (const width of [1440, 390]) {
     });
     let records = [structuredClone(trip), structuredClone(conversation)];
     let socketReady = false;
+    // Socket.IO polling is a credentialed cross-origin XHR to the API host, so
+    // the stand-in answers with the CORS headers the real server sends for the
+    // site origin. WebKit enforces them on fulfilled responses as well.
+    const socketCorsHeaders = {
+      'Access-Control-Allow-Origin': new URL(testInfo.project.use.baseURL).origin,
+      'Access-Control-Allow-Credentials': 'true',
+    };
     await page.route('**/socket.io/**', async route => {
       const url = new URL(route.request().url());
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: {
+          ...socketCorsHeaders,
+          'Access-Control-Allow-Methods': 'GET, POST',
+          'Access-Control-Allow-Headers': (await route.request().headerValue('access-control-request-headers')) || 'content-type',
+        } });
+        return;
+      }
       let body = 'ok';
       if (route.request().method() === 'GET') {
         if (!url.searchParams.has('sid')) {
@@ -47,7 +62,7 @@ for (const width of [1440, 390]) {
           body = '6';
         }
       }
-      await route.fulfill({ contentType: 'text/plain', body });
+      await route.fulfill({ contentType: 'text/plain', headers: socketCorsHeaders, body });
     });
     await page.route('**/api/**', async route => {
       if (route.request().resourceType() === 'script') {
