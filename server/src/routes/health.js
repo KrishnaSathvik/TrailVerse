@@ -13,9 +13,16 @@ const Comment = require('../models/Comment');
 const Testimonial = require('../models/Testimonial');
 const { assessTrailieEvidenceRefreshReadiness } = require('../config/trailieEvidenceRefreshSecret');
 const { deploymentInfo } = require('../utils/deploymentInfo');
+const { optionalAuth } = require('../middleware/auth');
+
+// Database host names, server status and collection statistics are internal
+// details. Unauthenticated callers get only up/down state; signed-in admins
+// get the detailed view.
+const isAdmin = req => req.user?.role === 'admin';
+const UNAVAILABLE = 'Health check failed';
 
 // Health check endpoint
-router.get('/', async (req, res) => {
+router.get('/', optionalAuth, async (req, res) => {
   const startTime = Date.now();
   const healthCheck = {
     status: 'healthy',
@@ -41,14 +48,11 @@ router.get('/', async (req, res) => {
     healthCheck.checks.database = {
       status: dbState === 1 ? 'healthy' : 'unhealthy',
       state: dbStates[dbState] || 'unknown',
-      responseTime: Date.now() - dbStartTime,
-      host: mongoose.connection.host,
-      port: mongoose.connection.port,
-      name: mongoose.connection.name
+      responseTime: Date.now() - dbStartTime
     };
 
-    // Collection statistics (expensive — opt in with ?detailed=true for admin/debug)
-    if (dbState === 1 && req.query.detailed === 'true') {
+    // Collection statistics (expensive; admins only, opt in with ?detailed=true)
+    if (dbState === 1 && req.query.detailed === 'true' && isAdmin(req)) {
       const collections = await mongoose.connection.db.listCollections().toArray();
       const collectionStats = {};
       
@@ -111,7 +115,7 @@ router.get('/', async (req, res) => {
 
   } catch (error) {
     healthCheck.status = 'unhealthy';
-    healthCheck.error = error.message;
+    healthCheck.error = isAdmin(req) ? error.message : UNAVAILABLE;
     healthCheck.responseTime = Date.now() - startTime;
     
     res.status(503).json(healthCheck);
@@ -119,7 +123,7 @@ router.get('/', async (req, res) => {
 });
 
 // Detailed database health check
-router.get('/database', async (req, res) => {
+router.get('/database', optionalAuth, async (req, res) => {
   try {
     const dbState = mongoose.connection.readyState;
     const dbStates = {
@@ -137,7 +141,16 @@ router.get('/database', async (req, res) => {
       });
     }
 
-    // Get detailed database information
+    if (!isAdmin(req)) {
+      await mongoose.connection.db.admin().ping();
+      return res.json({
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        connection: { state: dbStates[dbState] }
+      });
+    }
+
+    // Detailed database information (admins only)
     const admin = mongoose.connection.db.admin();
     const serverStatus = await admin.serverStatus();
     const dbStats = await mongoose.connection.db.stats();
@@ -205,7 +218,7 @@ router.get('/database', async (req, res) => {
     res.status(503).json({
       status: 'unhealthy',
       message: 'Database health check failed',
-      error: error.message
+      ...(isAdmin(req) ? { error: error.message } : {})
     });
   }
 });
@@ -269,8 +282,7 @@ router.get('/ready', async (req, res) => {
   } catch (error) {
     res.status(503).json({
       status: 'not ready',
-      message: 'Database not responsive',
-      error: error.message
+      message: 'Database not responsive'
     });
   }
 });
@@ -312,7 +324,7 @@ router.get('/product', async (req, res) => {
     return res.status(503).json({
       status: 'unhealthy',
       timestamp: new Date().toISOString(),
-      error: error.message,
+      error: UNAVAILABLE,
     });
   }
 });
