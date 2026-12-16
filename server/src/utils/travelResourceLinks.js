@@ -1,6 +1,6 @@
 'use strict';
 
-const RESOURCE_KINDS = ['hotel', 'campground', 'permit', 'shuttle', 'rental_car', 'restaurant', 'attraction', 'tour'];
+const RESOURCE_KINDS = ['hotel', 'campground', 'permit', 'shuttle', 'ferry', 'rental_car', 'restaurant', 'attraction', 'tour'];
 const normalized = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const contains = (text, value) => Boolean(normalized(value)) && ` ${normalized(text)} `.includes(` ${normalized(value)} `);
 function resourceUrl(value) {

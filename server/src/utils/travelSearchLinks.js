@@ -35,6 +35,14 @@ function addDays(iso, days) {
   return date.toISOString().slice(0, 10);
 }
 
+const MAX_TRIP_SPAN_DAYS = 21;
+function spanDays(start, end) {
+  return Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5) + 1;
+}
+function wholeMonth(start, end) {
+  return start.slice(8) === '01' && start.slice(0, 7) === end.slice(0, 7) && addDays(end, 1).slice(8) === '01';
+}
+
 function count(value, { min = 0, max = 20 } = {}) {
   const n = Number(value);
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
@@ -84,28 +92,41 @@ function carSearchUrl({ airport, pickup = null, dropoff = null }) {
 }
 
 /** Trip dates, travelers and travel mode from admitted planning state only. */
-function tripContext(planningState = {}, requestedDates = null) {
+function tripContext(planningState = {}, requestedDates = null, { formData = null, userMessage = '', statedStart = null } = {}) {
   const dates = planningState.dates || {};
   let start = validIsoDate(dates.startDate) || validIsoDate(requestedDates?.startDate);
   let end = validIsoDate(dates.endDate) || validIsoDate(requestedDates?.endDate);
   const days = count(dates.durationDays, { min: 1, max: 60 });
   if (start && !end && days) end = addDays(start, Math.max(days - 1, 1));
   if (!start || (end && end < start)) end = null;
+  // A month-only trip can reach here as the whole month (Sep 1 to Sep 30) or a
+  // long span: those are placeholders, not travel dates, so no dates are used.
+  let placeholderMonth = null;
+  if (start && end && (spanDays(start, end) > MAX_TRIP_SPAN_DAYS || wholeMonth(start, end))) {
+    if (wholeMonth(start, end)) placeholderMonth = Number(start.slice(5, 7));
+    start = null; end = null;
+  }
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)
-    ?? (travelers.hasChildren === false ? 0 : null);
+    ?? (travelers.hasChildren === false ? 0 : null) ?? count(formData?.children) ?? (formData?.hasKids === false ? 0 : null);
   const counted = total != null && total - (children || 0) >= 1 ? total - (children || 0) : null;
-  const adults = count(travelers.adults, { min: 1 }) ?? counted;
+  // Structured request fields (the website form, ChatGPT's adults/children) fill
+  // what this turn's memory has not admitted yet.
+  const form = formData && typeof formData === 'object' ? formData : {};
+  const formChildren = count(form.children) ?? (form.hasKids === false ? 0 : null);
+  const formAdults = count(form.adults, { min: 1 })
+    ?? (form.hasKids === false ? count(form.groupSize, { min: 1 }) : null);
+  const adults = count(travelers.adults, { min: 1 }) ?? counted ?? formAdults;
   const transport = planningState.transportation || {};
   const mode = String(transport.mode || '').toLowerCase();
   const lodging = planningState.lodging || {};
   const monthName = String(dates.travelMonth || '').trim().toLowerCase().slice(0, 3);
   const monthIndex = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(monthName);
   return {
-    startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : null, adults, children: children || null,
+    startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : placeholderMonth, adults, children: children || null,
     // Departure city only as the traveler said it; never a guessed home airport.
-    from: cleanPlace(transport.departureCity),
+    from: cleanPlace(transport.departureCity) || statedDeparture(statedStart, userMessage),
     drivingOwnVehicle: /^(drive|driving|road_trip|car|own_vehicle)$/.test(mode),
     flying: mode === 'fly' || mode === 'flying',
     rentalCar: transport.rentalCar === true ? true : transport.rentalCar === false ? false : null,
@@ -113,6 +134,14 @@ function tripContext(planningState = {}, requestedDates = null) {
     lodgingType: String(lodging.type || '').toLowerCase() || null,
     baseTown: cleanPlace(lodging.baseTown),
   };
+}
+
+/** A departure place the planner passed, kept only when the traveler's own message names it. */
+function statedDeparture(place, userMessage) {
+  const clean = cleanPlace(place);
+  if (!clean || typeof userMessage !== 'string') return null;
+  const words = value => ` ${value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  return words(userMessage).includes(words(clean.split(',')[0])) ? clean : null;
 }
 
 function inSeason(airport, month) {
@@ -142,10 +171,10 @@ function gatewayFor({ parkCode, displayName, latitude, longitude }) {
  * rental car for travelers driving their own vehicle, no hotel search when lodging
  * is already booked or the traveler is camping).
  */
-function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES }) {
+function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES, request = {} }) {
   const gateway = park ? gatewayFor(park) : null;
   if (!gateway) return null;
-  const trip = tripContext(planningState, requestedDates);
+  const trip = tripContext(planningState, requestedDates, request);
   const wanted = new Set(categories.filter(c => CATEGORIES.includes(c)));
   const month = trip.travelMonth;
   const skipped = [];

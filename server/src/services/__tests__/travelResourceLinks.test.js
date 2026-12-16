@@ -146,9 +146,12 @@ describe('travel booking search links through read_travel', () => {
   expect(validateGuidanceLinks([{ ...sections[0], markdown: '[flights](https://www.google.com/travel/flights?q=Flights%20to%20WYS%20cheap)' }], result.evidence))
     .toEqual(['guidance_link_unsupported']);
  });
- test('rejects an unknown booking category and explains a destination outside the park catalog', async () => {
-  const invalid = await bookingTools().execute('read_travel', { destination: 'Yellowstone', question: 'Cruises?', booking: ['cruise'] }, { requestId: 'bad' });
-  expect(invalid.unresolved[0].reasonCode).toBe('invalid_booking');
+ test('skips an unknown booking category or malformed resource without dropping the read, and explains a destination outside the park catalog', async () => {
+  const invalid = await bookingTools().execute('read_travel', { destination: 'Yellowstone', question: 'Cruises?', booking: ['cruise', 'flights'],
+    resources: [{ kind: 'ferry', name: 'Yankee Freedom', destination: 'Key West' }, { kind: 'boat', name: 'X', destination: 'Y' }] }, { requestId: 'bad', userMessage: 'Cruises?' });
+  expect(invalid.unresolved).toEqual(expect.arrayContaining([expect.objectContaining({ reasonCode: 'booking_category_dropped' }),
+    expect.objectContaining({ reasonCode: 'resource_request_dropped' })]));
+  expect(invalid.modelContext.travelSearchLinks.flights.length).toBeGreaterThan(0);
   const city = await bookingTools({ entityId: 'place:query:boston', displayName: 'Boston' })
     .execute('read_travel', { destination: 'Boston', question: 'Flights?', booking: ['flights'], topics: ['overview'] }, { requestId: 'city', userMessage: 'Flights?' });
   expect(city.modelContext.travelSearchLinks).toBeUndefined();
@@ -180,5 +183,28 @@ describe('official reservation details kept for campgrounds and permits', () => 
   expect(text).not.toMatch(/1 p\.?m|midnight/i);
   expect(text).toMatch(/see the current listing page/);
   expect(listingDescription({ FacilityName: 'Plain', FacilityDescription: 'No times here.' })).toBe('No times here.');
+ });
+});
+
+describe('permit requests in the traveler\'s words', () => {
+ function permitTools(facilities) {
+  const ridbClient = { getRecAreaFacilities: jest.fn(async () => ({ recArea: { RecAreaID: 'area', RecAreaName: 'Yosemite National Park' }, facilities })) };
+  const web = providerFor({ kind: 'permit', name: 'x', destination: 'y' }, 'https://example.com/none', { search: jest.fn(async () => ({ results: [] })) });
+  const broker = createEvidenceBroker({ providers: [createRidbEvidenceProvider({ ridbClient, now: () => NOW }), web.provider], now: () => NOW,
+    refreshHashSecret: 'offline-permit-words', recordRefreshEvent: async () => {}, acquireLease: async () => { throw Error('ephemeral only'); }, releaseLease: async () => {} });
+  return createSimpleTravelTools({ broker, now: () => NOW, destinationResolver: async name => ({ entityId: 'nps:park:yose', displayName: name }) });
+ }
+ const halfDome = { FacilityID: '234652', FacilityName: 'Half Dome Permits', FacilityTypeDescription: 'Permit' };
+ const wilderness = { FacilityID: '445859', FacilityName: 'Yosemite National Park Wilderness Permits', FacilityTypeDescription: 'Permit' };
+ test('"Half Dome permit" finds the one listing named Half Dome Permits', async () => {
+  const result = await permitTools([halfDome, wilderness]).execute('read_travel', { destination: 'Yosemite National Park', question: 'How do we get the permit?',
+    resources: [{ kind: 'permit', name: 'Half Dome permit', destination: 'Yosemite National Park' }] }, { requestId: 'hd', userMessage: 'How do we get the permit?' });
+  expect(result.modelContext.resourceLinks).toEqual([expect.objectContaining({ reservationUrl: 'https://www.recreation.gov/permits/234652' })]);
+ });
+ test('a request that fits more than one listing stays unlinked', async () => {
+  const result = await permitTools([halfDome, { FacilityID: '999', FacilityName: 'Half Dome Backpacking Permits', FacilityTypeDescription: 'Permit' }])
+    .execute('read_travel', { destination: 'Yosemite National Park', question: 'Permit?',
+      resources: [{ kind: 'permit', name: 'Half Dome permit', destination: 'Yosemite National Park' }] }, { requestId: 'hd2', userMessage: 'Permit?' });
+  expect(result.modelContext.resourceLinks).toEqual([]);
  });
 });

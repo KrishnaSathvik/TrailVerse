@@ -136,3 +136,27 @@ describe('contextual categories', () => {
     expect(JSON.stringify(links)).not.toMatch(/\$\d|available rooms|in stock|confirmed/i);
   });
 });
+
+describe('details from this request', () => {
+  test('structured adults and children fill the searches before memory admits them', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yell' }, planningState: { dates: { startDate: '2027-07-12', endDate: '2027-07-15' } },
+      request: { formData: { adults: 2, children: 1, groupSize: 3, hasKids: true } } });
+    expect(links.tripDetailsUsed).toMatchObject({ adults: 2, children: 1 });
+    expect(links.lodging[0].searchUrl).toContain('group_adults=2&group_children=1');
+  });
+  test('a departure city is used only when the traveler\'s own message names it', () => {
+    const named = buildTravelSearchLinks({ park: { parkCode: 'yell' }, request: { userMessage: "We're flying from Chicago.", statedStart: 'Chicago, Illinois' } });
+    expect(decodeURIComponent(named.flights[0].searchUrl)).toContain('from Chicago, Illinois');
+    const guessed = buildTravelSearchLinks({ park: { parkCode: 'yell' }, request: { userMessage: 'Plan Yellowstone for us.', statedStart: 'Chicago' } });
+    expect(decodeURIComponent(guessed.flights[0].searchUrl)).not.toContain('from');
+  });
+});
+
+test('a month-only trip passed as the whole month gets no dates, but keeps its month for seasonal airports', () => {
+  const links = buildTravelSearchLinks({ park: { parkCode: 'acad' }, requestedDates: { startDate: '2027-09-01', endDate: '2027-09-30' },
+    planningState: { dates: { travelMonth: 'September' } } });
+  expect(links.tripDetailsUsed.dates).toBeNull();
+  expect(JSON.stringify(links)).not.toMatch(/2027-09/);
+  const january = buildTravelSearchLinks({ park: { parkCode: 'yell' }, requestedDates: { startDate: '2027-01-01', endDate: '2027-01-31' } });
+  expect(january.flights.map(f => f.airportCode)).not.toContain('WYS');
+});
