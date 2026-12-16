@@ -88,6 +88,9 @@
     "validator": "^13.15.15",
     "express-validator": {
       "validator": "^13.15.15"
+    },
+    "swagger-jsdoc": {
+      "glob": "^15.0.5"
     }
   },
   "engines": {
