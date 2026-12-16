@@ -51,6 +51,23 @@ function officialAspectCluster(name, rows) {
   const representative = cluster.reduce((best, p) => distanceKm(p.geometry.location, centre) < distanceKm(best.geometry.location, centre) ? p : best);
   return [{ ...representative, name: name.trim(), officialAspectOf: representative.name }];
 }
+// NPS titles a place inside a larger feature "<feature> - <place>"
+// ("Grand Canyon of the Yellowstone - Artist Point"). The segment after the
+// separator is that record's own name, so a request for exactly that name (same
+// equivalences as any official title) is the record's identity, provided exactly
+// one official record in the park carries it. A one-word caption ("Overlook") is
+// never treated as a place name.
+function officialSubplace(name, rows, anchors) {
+  if (!key(name) || vague(name)) return [];
+  const matches = rows.filter(p => {
+    if (!p.officialParkCode || !Number.isFinite(p.geometry?.location?.lat) || !Number.isFinite(p.geometry?.location?.lng)) return false;
+    const parts = plain(p.name).match(/^(.+\S)\s+[-–—]\s+(\S.*)$/);
+    if (!parts || key(parts[2]).split(' ').length < 2 || key(parts[1]) === key(parts[2])) return false;
+    return matchName(name, { ...p, name: parts[2] }, anchors).type !== 'none';
+  });
+  if (new Set(matches.map(p => p.place_id)).size !== 1) return [];
+  return [{ ...matches[0], name: name.trim(), officialTitle: matches[0].name }];
+}
 // "Lake McDonald" is both a lake and the census place on its shore. When an exact-name
 // tie is exactly one physical feature plus same-name localities at the same spot, the
 // traveler's stop is the feature. Two features, or a distant town, stay ambiguous.
@@ -151,7 +168,8 @@ function createNamedPlaceEvidenceProvider({ lookup = defaultLookup(), officialLo
       const exactOfficial=officialRows.filter(p=>matchName(name,p,anchors).type !== 'none'
         && Number.isFinite(p.geometry?.location?.lat) && Number.isFinite(p.geometry?.location?.lng));
       const linkedOfficial=officialRows.filter(p=>supportedExperienceAnchor(name,p,anchors));
-      const officialMatches=exactOfficial.length ? exactOfficial : linkedOfficial.length ? linkedOfficial : officialAspectCluster(name, officialRows);
+      const subplace=exactOfficial.length || linkedOfficial.length ? [] : officialSubplace(name, officialRows, anchors);
+      const officialMatches=exactOfficial.length ? exactOfficial : linkedOfficial.length ? linkedOfficial : subplace.length ? subplace : officialAspectCluster(name, officialRows);
       const results = known ? [] : officialMatches.length ? officialMatches : await lookup(request.parameters.query, { signal, name, anchors });
       const diagnostics = [];
       const candidates = known ? [{ name: known.name, lat: known.lat, lon: known.lon,

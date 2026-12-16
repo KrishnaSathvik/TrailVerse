@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote, urlparse
 
@@ -154,21 +154,151 @@ def _is_link_placeholder_description(desc: str) -> bool:
     return any(p in lower for p in placeholders) or len(desc) < 45
 
 
-def _normalize_alert(raw: dict[str, Any]) -> dict[str, Any]:
+# NPS alerts carry no expiry. ``lastIndexedDate`` ("2026-12-11 14:02:05.0") is
+# when NPS last published or edited the alert; its timestamps carry no zone and
+# are read as US Eastern. Alerts are never dropped for their wording or age:
+# each one shows its date, and wording that may have gone stale gets a caveat.
+_ALERT_DATE_KEYS = ("lastIndexedDate", "lastUpdated", "updatedAt", "datePosted", "createdAt")
+_ALERT_TZ_NAME = "America/New_York"
+
+_RELATIVE_TIME_RE = re.compile(
+    r"\b(?:today|tonight|tomorrow|yesterday|this (?:morning|afternoon|evening|weekend)|later today)\b",
+    re.IGNORECASE,
+)
+_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7,
+    "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+_MONTH_DAY_RE = re.compile(
+    r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4}))?",
+    re.IGNORECASE,
+)
+# Numeric dates need a year: a bare "1/2" is as often half a mile as January 2.
+_NUMERIC_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b")
+
+
+def _alert_today(now: datetime | None = None) -> date:
+    """Today's calendar date in the zone NPS alert timestamps are read in."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz: Any = ZoneInfo(_ALERT_TZ_NAME)
+    except Exception:  # tz database missing: fixed Eastern offset is close enough
+        tz = timezone(timedelta(hours=-5))
+    if now is None:
+        return datetime.now(tz).date()
+    if now.tzinfo is None:
+        return now.date()
+    return now.astimezone(tz).date()
+
+
+def _parse_alert_date(raw: dict[str, Any]) -> date | None:
+    for key in _ALERT_DATE_KEYS:
+        value = raw.get(key)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        m = re.match(r"\s*(\d{4})-(\d{2})-(\d{2})", value)
+        if not m:
+            continue
+        try:
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            continue
+    return None
+
+
+def _format_alert_date(d: date, today: date) -> str:
+    label = f"{d.strftime('%b')} {d.day}"
+    return label if d.year == today.year else f"{label}, {d.year}"
+
+
+def _mentioned_dates(text: str, ref: date) -> list[date]:
+    """Calendar dates written in an alert, a missing year read near ``ref``."""
+    found: list[tuple[int, int, int | None]] = []
+    for m in _MONTH_DAY_RE.finditer(text):
+        year = int(m.group(3)) if m.group(3) else None
+        found.append((_MONTHS[m.group(1).lower()], int(m.group(2)), year))
+    for m in _NUMERIC_DATE_RE.finditer(text):
+        year = int(m.group(3))
+        if year < 100:
+            year += 2000
+        found.append((int(m.group(1)), int(m.group(2)), year))
+    out: list[date] = []
+    for month, day, year in found:
+        try:
+            if year is not None:
+                out.append(date(year, month, day))
+                continue
+            d = date(ref.year, month, day)
+            # "Jan 5" in an alert posted Dec 11 means next January.
+            if (ref - d).days > 180:
+                d = date(ref.year + 1, month, day)
+            out.append(d)
+        except ValueError:
+            continue
+    return out
+
+
+def _alert_staleness(
+    text: str, posted: date | None, today: date
+) -> str | None:
+    """Why an alert's wording may be out of date, or None when it reads current."""
+    if _RELATIVE_TIME_RE.search(text):
+        if posted is None:
+            return "relative_undated"
+        if posted < today:
+            return "relative"
+    dates = _mentioned_dates(text, posted or today)
+    if dates and max(dates) < today:
+        return "dates_passed"
+    return None
+
+
+def nps_alerts_url(park_code: str) -> str:
+    return f"https://www.nps.gov/{park_code.lower()}/planyourvisit/conditions.htm"
+
+
+def _normalize_alert(
+    raw: dict[str, Any], *, park_code: str = "", today: date | None = None
+) -> dict[str, Any]:
+    today = today or _alert_today()
     title = _strip_html(raw.get("title") or "") or "Alert"
     category = _strip_html(raw.get("category") or "")
     url = (raw.get("url") or "").strip() or None
-    desc = _strip_html(raw.get("description") or "")
+    full_desc = _strip_html(raw.get("description") or "")
+    desc = full_desc
     if url and _is_link_placeholder_description(desc):
         desc = ""
     elif desc:
         desc = _smart_truncate(desc, 650)
+
+    posted = _parse_alert_date(raw)
+    posted_label = _format_alert_date(posted, today) if posted else None
+    reason = _alert_staleness(f"{title} {full_desc}", posted, today)
+    caveat = None
+    if reason:
+        when = f"Posted {posted_label}" if posted_label else "NPS gave no posting date"
+        why = (
+            "the dates it mentions have passed, so it may be outdated"
+            if reason == "dates_passed" else "it may be outdated"
+        )
+        caveat = f"{when}; {why}. Check the NPS page for current status."
     return {
         "title": title,
         "category": category,
         "description": desc,
         "url": url,
+        "postedDate": posted.isoformat() if posted else None,
+        "postedLabel": posted_label,
+        "staleCaveat": caveat,
+        "conditionsUrl": nps_alerts_url(park_code) if park_code else None,
     }
+
+
+def _sort_alerts_newest_first(alerts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Newest first; alerts without a date keep NPS order after the dated ones."""
+    dated = [a for a in alerts if a.get("postedDate")]
+    undated = [a for a in alerts if not a.get("postedDate")]
+    return sorted(dated, key=lambda a: a["postedDate"], reverse=True) + undated
 
 
 def _format_alert_markdown(alert: dict[str, Any], *, high_priority: bool = False) -> str:
@@ -179,17 +309,26 @@ def _format_alert_markdown(alert: dict[str, Any], *, high_priority: bool = False
     url = alert.get("url")
     prefix = "⚠️" if high_priority else "📋"
     cat = f" ({category})" if category else ""
+    posted = alert.get("postedLabel")
+    caveat = alert.get("staleCaveat")
+    # The caveat line already opens with the posted date.
+    head = f"{prefix} **{title}**{cat}" + (f" — posted {posted}" if posted and not caveat else "")
 
     if url and not desc:
-        return f"{prefix} **{title}**{cat}: [Read full details on NPS.gov]({url})"
-    if url and desc:
-        return (
-            f"{prefix} **{title}**{cat}: {desc} "
-            f"[Full alert on NPS.gov]({url})"
-        )
-    if desc:
-        return f"{prefix} **{title}**{cat}: {desc}"
-    return f"{prefix} **{title}**{cat}"
+        line = f"{head}: [Read full details on NPS.gov]({url})"
+    elif url and desc:
+        line = f"{head}: {desc} [Full alert on NPS.gov]({url})"
+    elif desc:
+        line = f"{head}: {desc}"
+    else:
+        line = head
+
+    if caveat:
+        link = alert.get("conditionsUrl") or url
+        if link:
+            caveat = caveat.replace("Check the NPS page", f"Check the [NPS alerts page]({link})")
+        line += f"\n   _{caveat}_"
+    return line
 
 
 def _format_images_markdown(park: dict[str, Any], limit: int = 5) -> str:
@@ -448,8 +587,13 @@ def format_park_details(
     campgrounds: dict[str, Any] | None = None,
     permits: dict[str, Any] | None = None,
     park_of_day: dict[str, Any] | None = None,
+    *,
+    now: datetime | None = None,
 ) -> tuple[dict[str, Any], str]:
-    """Combine park details, alerts, weather, and daily-feed editorial into one payload."""
+    """Combine park details, alerts, weather, and daily-feed editorial into one payload.
+
+    ``now`` exists for tests; alert freshness is judged against today in US Eastern.
+    """
     outer = details.get("data") or details
     # The /details endpoint wraps the park object inside a "park" key
     park = outer.get("park") or outer
@@ -457,13 +601,23 @@ def format_park_details(
     name = park.get("fullName") or park.get("name") or park_code
 
     # Normalize alert data
+    # Normalize every alert first so the six shown are the newest, then put
+    # safety-critical ones ahead (newest first within each group).
     alert_list = []
     if alerts:
         raw_alerts = alerts.get("data") or alerts.get("alerts") or alerts
         if isinstance(raw_alerts, list):
-            for a in raw_alerts[:6]:
-                if isinstance(a, dict):
-                    alert_list.append(_normalize_alert(a))
+            today = _alert_today(now)
+            normalized = [
+                _normalize_alert(a, park_code=park_code, today=today)
+                for a in raw_alerts
+                if isinstance(a, dict)
+            ]
+            alert_list = _sort_alerts_newest_first(normalized)[:6]
+            alert_list = (
+                [a for a in alert_list if _is_high_priority_alert(a)]
+                + [a for a in alert_list if not _is_high_priority_alert(a)]
+            )
 
     # Normalize campground data
     campground_list: list[dict[str, Any]] = []
@@ -899,6 +1053,133 @@ def _shared_names(shared: Any) -> list[str]:
     return out
 
 
+# ---- compare strengths: only what sets one park apart from the others ----
+
+# Amenities and umbrella categories every park lists; never a reason to pick one.
+_GENERIC_STRENGTH_ACTIVITIES = _ACTIVITY_LAST | frozenset({
+    "junior ranger program", "picnicking", "park film", "guided tours",
+    "ranger programs", "museum exhibits", "hands-on", "self-guided tours",
+})
+_FEATURE_TOPIC_WORDS = (
+    "night sky", "dark sk", "geolog", "canyon", "arch", "hoodoo", "cave",
+    "waterfall", "glacier", "volcan", "lake", "river", "forest", "desert",
+    "mountain", "fossil", "coast", "ocean", "dune", "wilderness", "wildlife",
+    "rock", "hot spring", "geyser", "reef", "island", "swamp", "wetland",
+)
+
+
+def _fee_value(raw_park: dict[str, Any], shown_fee: Any) -> float | None:
+    """Numeric entry fee, or None when unknown (never guessed as free)."""
+    fees = raw_park.get("entranceFees")
+    if isinstance(fees, list) and fees:
+        costs = []
+        for f in fees:
+            if isinstance(f, dict):
+                try:
+                    costs.append(float(str(f.get("cost")).replace("$", "")))
+                except (TypeError, ValueError):
+                    pass
+        if costs:
+            return max(costs)
+    if shown_fee is None or shown_fee == "":
+        return None
+    try:
+        return float(str(shown_fee).replace("$", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _topic_names(raw_park: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    for t in raw_park.get("topics") or []:
+        name = t.get("name") if isinstance(t, dict) else t
+        if name and str(name).strip() not in out:
+            out.append(str(name).strip())
+    return out
+
+
+def _rank_topics(names: list[str]) -> list[str]:
+    def key(item: tuple[int, str]) -> tuple[int, int]:
+        idx, name = item
+        lower = name.lower()
+        return (0 if any(w in lower for w in _FEATURE_TOPIC_WORDS) else 1, idx)
+    return [n for _, n in sorted(enumerate(names), key=key)]
+
+
+def _join_lower(names: list[str]) -> str:
+    return _join_names([n.lower() for n in names])
+
+
+def _compare_strengths(ctx: list[dict[str, Any]]) -> list[list[str]]:
+    """Per-park strength phrases built only from data the compare call returned.
+
+    Each phrase describes what one park has that the others do not, so two parks
+    with the same activity list no longer both read "Known for hiking, …". A
+    phrase that comes out the same for every park is dropped.
+    """
+    n = len(ctx)
+    if n < 2:
+        return [[] for _ in ctx]
+    slots: list[list[str | None]] = []
+
+    # Designation (National Park vs National Monument, …)
+    slots.append([(c.get("designation") or None) for c in ctx])
+
+    # Activities and NPS themes one park lists and at least one other does not.
+    def distinct(field: str, i: int) -> list[str]:
+        others = [ctx[j][field] for j in range(n) if j != i]
+        if not ctx[i][field] or any(not o for o in others):
+            return []  # no data for some park: "missing" would read as "absent"
+        common = set.intersection(*[{x.lower() for x in o} for o in others])
+        return [x for x in ctx[i][field] if x.lower() not in common]
+
+    def others_phrase(i: int) -> str:
+        if n == 2:
+            return f"not for {ctx[1 - i]['name']}"
+        return "not for every other park compared"
+
+    acts_slot: list[str | None] = []
+    topics_slot: list[str | None] = []
+    for i in range(n):
+        acts = [a for a in distinct("activities", i)
+                if a.lower() not in _GENERIC_STRENGTH_ACTIVITIES][:3]
+        acts_slot.append(f"NPS lists {_join_lower(acts)} here ({others_phrase(i)})" if acts else None)
+        topics = _rank_topics(distinct("topics", i))[:2]
+        topics_slot.append(f"NPS themes include {_join_names(topics)}" if topics else None)
+    slots.extend([acts_slot, topics_slot])
+
+    # Fees: free entry, or the single lowest fee.
+    fees = [c.get("feeValue") for c in ctx]
+    fee_slot: list[str | None] = [None] * n
+    if all(f is not None for f in fees) and len(set(fees)) > 1:
+        lowest = min(fees)
+        winners = [i for i, f in enumerate(fees) if f == lowest]
+        if len(winners) == 1:
+            i = winners[0]
+            fee_slot[i] = "free entry" if lowest == 0 else f"lowest entry fee here (${lowest:.2f})"
+    slots.append(fee_slot)
+
+    # TrailVerse rating, only when one park is strictly ahead with real reviews.
+    rating_slot: list[str | None] = [None] * n
+    rated = [(_numeric_temp(c.get("rating")), c.get("reviewCount") or 0) for c in ctx]
+    if all(r is not None and r > 0 and cnt >= 3 for r, cnt in rated):
+        best = max(r for r, _ in rated)
+        winners = [i for i, (r, _) in enumerate(rated) if r == best]
+        if len(winners) == 1:
+            i = winners[0]
+            rating_slot[i] = f"highest TrailVerse rating here ({best:g} from {rated[i][1]} reviews)"
+    slots.append(rating_slot)
+
+    out: list[list[str]] = [[] for _ in range(n)]
+    for slot in slots:
+        if all(v is not None for v in slot) and len(set(slot)) == 1:
+            continue  # the same for every park: not a strength
+        for i, v in enumerate(slot):
+            if v:
+                out[i].append(v)
+    return out
+
+
 def format_compare(
     compare: dict[str, Any],
     summary: dict[str, Any] | None = None,
@@ -914,6 +1195,7 @@ def format_compare(
         parks_raw = parks_raw["parks"]
 
     parks: list[dict[str, Any]] = []
+    strength_ctx: list[dict[str, Any]] = []
     for p in parks_raw if isinstance(parks_raw, list) else []:
         code = p.get("parkCode") or p.get("code")
 
@@ -955,6 +1237,15 @@ def format_compare(
                         top_acts.append(name)
         top_acts = rank_activity_names([str(a) for a in top_acts if a])
 
+        strength_ctx.append({
+            "name": p.get("fullName") or p.get("name") or code or "this park",
+            "designation": (p.get("designation") or "").strip(),
+            "activities": top_acts,
+            "topics": _topic_names(p),
+            "feeValue": _fee_value(p, fee),
+            "rating": rating,
+            "reviewCount": review_count,
+        })
         parks.append({
             "parkCode": code,
             "name": p.get("fullName") or p.get("name"),
@@ -971,6 +1262,9 @@ def format_compare(
             "heroImage": _pick_image(p),
             "link": f"{WEB_BASE}/parks/{code}" if code else None,
         })
+
+    for park, strengths in zip(parks, _compare_strengths(strength_ctx)):
+        park["strengths"] = strengths
 
     shared: list[str] = []
     if summary:
@@ -1062,11 +1356,18 @@ def format_compare(
             f"[Route on Google Maps]({directions_url}) — open for drive times; TrailVerse does not compute them here."
         )
 
-    text_lines.append("\n## Strengths")
-    for p in parks:
-        pname = p.get("name") or "Unknown"
-        acts = ", ".join(p.get("topActivities", [])[:3])
-        text_lines.append(f"- **{pname}**: {('Known for ' + acts.lower()) if acts else 'No activity data returned'}.")
+    # Strengths say what sets each park apart; a line every park would share
+    # (e.g. "Known for hiking" for Zion and Bryce alike) is not printed.
+    if any(p.get("strengths") for p in parks):
+        text_lines.append("\n## Strengths")
+        for p in parks:
+            pname = p.get("name") or "Unknown"
+            facts = p.get("strengths") or []
+            if facts:
+                body = "; ".join(facts)
+                text_lines.append(f"- **{pname}**: {body[0].upper()}{body[1:]}.")
+            else:
+                text_lines.append(f"- **{pname}**: Nothing in the NPS data returned sets it apart from the others here.")
 
     if shared:
         lead = "Both offer" if len(parks) == 2 else f"All {len(parks)} offer"
@@ -1136,7 +1437,16 @@ _PARK_LOGISTICS_NOTES: dict[str, str] = {
 }
 
 
-def _search_park_block(p: dict[str, Any], rank: int, generic_reasons: frozenset[str] = frozenset()) -> list[str]:
+def _miles(value: Any) -> str:
+    return f"about {value:,} mi" if isinstance(value, int) else f"about {value} mi"
+
+
+def _search_park_block(
+    p: dict[str, Any],
+    rank: int,
+    generic_reasons: frozenset[str] = frozenset(),
+    origin: dict[str, Any] | None = None,
+) -> list[str]:
     """One park entry for search tool text — complete enough to send as the user reply."""
     pname = p.get("name", "Unknown")
     states = p.get("states") or ""
@@ -1151,6 +1461,10 @@ def _search_park_block(p: dict[str, Any], rank: int, generic_reasons: frozenset[
     summary = p.get("summary") or ""
     # The park's own description first: a reason shared by every result
     # ("Low-stress and peaceful…" five times) says nothing about this park.
+    if origin is not None and p.get("distanceMiles") is not None:
+        lines.append(
+            f"**Distance:** {_miles(p['distanceMiles'])} from {origin.get('name')} (straight line)"
+        )
     if summary:
         lines.append(summary)
     if match_reason:
@@ -1184,8 +1498,18 @@ def _search_vibe_guide_links(query: str | None) -> list[str]:
 
 
 def format_search(
-    resp: dict[str, Any], query: str | None = None
+    resp: dict[str, Any],
+    query: str | None = None,
+    origin: dict[str, Any] | None = None,
+    note: str | None = None,
+    interpreted: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], str]:
+    """Search result → (structured, text).
+
+    ``origin`` marks a distance search ("parks near Denver"): parks carry
+    ``distanceMiles`` (great-circle) and are already sorted nearest first.
+    ``note`` is one plain sentence shown above the list (e.g. a corrected name).
+    """
     results = resp.get("data") or resp.get("results") or []
     if isinstance(results, dict) and "parks" in results:
         results = results["parks"]
@@ -1208,6 +1532,8 @@ def format_search(
             "link": f"{WEB_BASE}/parks/{code}" if code else None,
             "mapsUrl": maps_url,
         })
+        if origin is not None and p.get("distanceMiles") is not None:
+            parks[-1]["distanceMiles"] = p["distanceMiles"]
 
     # Preserve API relevance order (token score from backend); no NPS designation bias.
 
@@ -1217,12 +1543,28 @@ def format_search(
         "count": len(parks),
         "links": {"exploreAll": f"{WEB_BASE}/explore"},
     }
+    if origin is not None:
+        structured["origin"] = origin
+        structured["sortedBy"] = "distance"
+        structured["distanceUnit"] = "miles (straight-line)"
+    if interpreted is not None:
+        structured["interpretedAs"] = interpreted
+    if note:
+        structured["note"] = note
 
     # Finished Trailie reply — ChatGPT should pass this through, not invent a new list.
     text_lines: list[str] = []
 
     if not parks:
+        if note:
+            text_lines.extend([note, ""])
         label = f" for '{query.strip()}'" if query and query.strip() else ""
+        if origin is not None:
+            text_lines.append(
+                f"No National Park Service sites matched{label} near {origin.get('name')}. "
+                "Try a wider distance or fewer keywords."
+            )
+            return structured, "\n".join(text_lines)
         text_lines.append(
             f"No National Park Service sites matched{label}. TrailVerse search covers US NPS "
             "sites only (not cities abroad, state parks, or private venues). Try a different "
@@ -1233,13 +1575,21 @@ def format_search(
     headline = _search_headline(query)
     text_lines.append(f"# {headline}")
     text_lines.append("")
-    text_lines.append(_search_framing_sentence(query, len(parks)))
+    if origin is not None:
+        text_lines.append(
+            f"TrailVerse ranked **{len(parks)}** NPS sites by distance from **{origin.get('name')}**, "
+            "nearest first. Distances are straight-line miles; driving distances are longer."
+        )
+    else:
+        text_lines.append(_search_framing_sentence(query, len(parks)))
     text_lines.append("")
+    if note:
+        text_lines.extend([note, ""])
 
     top = parks[:5]
     rest = parks[5:]
 
-    text_lines.append("## Top picks")
+    text_lines.append("## Nearest" if origin is not None else "## Top picks")
     text_lines.append("")
     reason_counts: dict[str, int] = {}
     for p in parks:
@@ -1249,7 +1599,7 @@ def format_search(
         r for r, n in reason_counts.items() if n > 1 or r == "Matches what you searched for."
     )
     for i, p in enumerate(top, 1):
-        text_lines.extend(_search_park_block(p, i, generic_reasons))
+        text_lines.extend(_search_park_block(p, i, generic_reasons, origin))
 
     if rest:
         text_lines.append("## Also consider")
@@ -1258,6 +1608,8 @@ def format_search(
             pname = p.get("name", "Unknown")
             states = p.get("states") or ""
             line = f"- **{pname}** ({states})"
+            if origin is not None and p.get("distanceMiles") is not None:
+                line += f" · {_miles(p['distanceMiles'])}"
             match_reason = p.get("matchReason")
             if match_reason and match_reason not in generic_reasons:
                 line += f" — {match_reason}"

@@ -3,19 +3,53 @@ In-memory conversation store for multi-turn MCP sessions.
 
 Key: session_id (str) → Conversation { session_id, anonymous_id, messages[], timestamps }
 Eviction: lazy prune entries older than 2 hours on each access.
-Data lost on process restart — acceptable (backend has MongoDB copy; worst case = fresh session).
+
+This store is a cache, not the authority. The backend persists the anonymous
+guest session (MongoDB, 48 h TTL) under ``anonymous_id``, and ``anonymous_id``
+is derived from the unguessable ``session_id`` (see ``guest_session_id_for``),
+so after a restart or a prune the conversation can be read back from the
+backend with nothing but the session_id the host already holds.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import os
 import re
 import secrets
 import time
+import uuid
 from dataclasses import dataclass, field
 
 MAX_AGE_SECONDS = 7200  # 2 hours
 MAX_CONVERSATIONS = 1000  # memory cap
 MAX_MESSAGES_PER_SESSION = 20
 _KEEP_RECENT = 15  # keep last N messages verbatim when summarizing
+
+# Exactly the shape create() mints: "mcp-" + secrets.token_urlsafe(24).
+_SESSION_ID_RE = re.compile(r"^mcp-[A-Za-z0-9_-]{32}$")
+_GUEST_ID_DOMAIN = b"trailverse-mcp-guest-session:v1:"
+
+
+def is_restorable_session_id(session_id: str | None) -> bool:
+    """True only for session ids this server mints (no backend call for anything else)."""
+    return isinstance(session_id, str) and bool(_SESSION_ID_RE.match(session_id))
+
+
+def guest_session_id_for(session_id: str) -> str:
+    """Backend guest bearer id (guest_v2_<uuid4>) for one MCP session id.
+
+    One-way: the guest id cannot be turned back into a session id, and it is
+    keyed by the server's MCP key when one is configured, so a session id seen
+    by a host does not by itself reveal the website guest id. The result is a
+    valid V2 guest id, which the backend accepts as the session's identity.
+    """
+    digest = hmac.new(
+        os.getenv("MCP_BYPASS_KEY", "").encode("utf-8"),
+        _GUEST_ID_DOMAIN + session_id.encode("utf-8"),
+        hashlib.sha256,
+    ).digest()
+    return f"guest_v2_{uuid.UUID(bytes=digest[:16], version=4)}"
 
 
 def _summarize_older_messages(older: list[dict]) -> str:
@@ -134,16 +168,38 @@ class ConversationStore:
             conv.last_active = time.monotonic()
         return conv
 
-    def create(self) -> Conversation:
+    def _insert(self, conv: Conversation) -> Conversation:
         self._prune()
-        if len(self._store) >= MAX_CONVERSATIONS:
+        if len(self._store) >= MAX_CONVERSATIONS and conv.session_id not in self._store:
             oldest = min(self._store, key=lambda k: self._store[k].last_active)
             del self._store[oldest]
-        sid = f"mcp-{secrets.token_urlsafe(24)}"
-        aid = f"mcp-{secrets.token_urlsafe(24)}"
-        conv = Conversation(session_id=sid, anonymous_id=aid)
-        self._store[sid] = conv
+        self._store[conv.session_id] = conv
         return conv
+
+    def create(self) -> Conversation:
+        sid = f"mcp-{secrets.token_urlsafe(24)}"
+        return self._insert(Conversation(session_id=sid, anonymous_id=guest_session_id_for(sid)))
+
+    def restore(self, session_id: str, messages: list[dict]) -> Conversation | None:
+        """Re-cache a conversation the backend still holds (after a restart or prune).
+
+        Returns None, caching nothing, when there is no completed message to restore.
+        """
+        history = [
+            {"role": m["role"], "content": m["content"]}
+            for m in messages
+            if isinstance(m, dict)
+            and m.get("role") in ("user", "assistant")
+            and isinstance(m.get("content"), str)
+            and m["content"]
+        ][-_KEEP_RECENT:]
+        if not history:
+            return None
+        return self._insert(Conversation(
+            session_id=session_id,
+            anonymous_id=guest_session_id_for(session_id),
+            messages=history,
+        ))
 
 
 conversation_store = ConversationStore()  # module-level singleton

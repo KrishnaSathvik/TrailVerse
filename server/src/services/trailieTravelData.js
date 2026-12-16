@@ -16,6 +16,7 @@ const { tripGuidanceFromRules } = require('../utils/parkWideAccess');
 const { normalizeCountryCode } = require('../utils/usPlanGeography');
 
 const { lexical } = require('./providers/namedPlaceEquivalence');
+const { placeNameParts } = require('../utils/placeNameParts');
 const { resolveParkIdentity, parkIdentityKeys } = require('../utils/parkDestinationIdentity');
 const { modelEvidenceValue } = require('../utils/modelEvidenceView');
 const { RESOURCE_KINDS, normalized: resourceNameKey, resourceUrl, validResourceRequest } = require('../utils/travelResourceLinks');
@@ -87,8 +88,11 @@ function normalizeLegs(legs) {
   }
   return out;
 }
+// A requested name may carry stay dates or several places ("X June 20–23; Y June 23–24");
+// each place inside it is resolved on its own, never the combined string.
 function requestedPlaceNames(args, legs = []) {
-  return uniqueNames([...(args.places || []), ...legs.flatMap(l => [l.from, l.to]), args.context?.start, args.context?.end, args.context?.lodging]);
+  return uniqueNames([...(args.places || []), ...legs.flatMap(l => [l.from, l.to]), args.context?.start, args.context?.end, args.context?.lodging]
+    .flatMap(name => placeNameParts(name)));
 }
 function uniqueNames(names) {
   const unique = new Map();

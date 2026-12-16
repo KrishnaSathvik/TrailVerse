@@ -44,12 +44,19 @@ def test_park_details_lists_hiking_for_glacier():
 
 
 def test_compare_strengths_are_not_umbrella_categories():
+    # Strengths now list only what sets a park apart (2026-12-15 audit), so the
+    # second park lacks hiking and the umbrella category the first one has.
+    lists = {
+        "yell": NPS_ALPHABETICAL,
+        "grte": [a for a in NPS_ALPHABETICAL if a not in ("Hiking", "Arts and Culture")],
+    }
     parks = [{"parkCode": c, "fullName": n, "states": "WY",
-              "activities": [{"name": a} for a in NPS_ALPHABETICAL]}
+              "activities": [{"name": a} for a in lists[c]]}
              for c, n in (("yell", "Yellowstone National Park"), ("grte", "Grand Teton National Park"))]
     _, text = format_compare({"data": {"parks": parks}}, {})
     assert "arts and culture" not in text.lower()
-    assert "Known for hiking" in text
+    strengths = text.split("## Strengths")[1].split("---")[0]
+    assert "NPS lists hiking here" in strengths
 
 
 # ---------- search output ----------
@@ -92,11 +99,13 @@ def test_detects_distance_phrases():
     assert detect_proximity("dark sky") is None
 
 
-def test_near_city_returns_actionable_error_not_a_word_match():
+def test_near_city_is_a_distance_search_not_a_word_match():
+    # Proximity is now ranked by distance (tests/test_search_names_and_proximity.py).
+    # The place name must never be sent as a keyword: "Chicago" matched Port Chicago, CA.
     result, backend = run_tool(main.search_parks, query="best parks near Chicago for a weekend")
-    assert result.isError
-    assert _err(result)["code"] == "PROXIMITY_SEARCH_UNSUPPORTED"
-    assert not any(name == "search_parks" for name, _ in backend.calls)
+    assert not result.isError
+    assert "Port Chicago" not in _text(result)
+    assert not any("chicago" in (kw.get("q") or "").lower() for name, kw in backend.calls if name == "search_parks")
 
 
 def test_near_state_becomes_a_state_filter():

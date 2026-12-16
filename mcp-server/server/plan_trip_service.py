@@ -24,6 +24,28 @@ DEFAULT_UNVERIFIED = [
     "real-time parking capacity",
 ]
 
+UNDATED_PLANNING_MODE = "undated"
+UNDATED_UNVERIFIED = "seasonal access, hours and conditions for the travel dates (no dates given)"
+UNDATED_NOTE = (
+    "No start_date or travel_month was given, so this plan is not tied to any dates or "
+    "season: seasonal access, hours and conditions have not been checked against travel "
+    "dates. Confirm them once dates are set, or give the dates in a revision so Trailie can "
+    "plan for them."
+)
+
+
+def is_undated_new_plan(payload: PlanTripInput) -> bool:
+    """A new itinerary request with neither start_date nor travel_month."""
+    return not payload.revision_request and not payload.start_date and not payload.travel_month
+
+
+def mark_undated_plan(structured: dict[str, Any]) -> None:
+    """Label an undated plan honestly. Adds caveats only; never dates or planning content."""
+    structured["planningMode"] = UNDATED_PLANNING_MODE
+    unverified = structured.setdefault("unverified", [])
+    if UNDATED_UNVERIFIED not in unverified:
+        unverified.append(UNDATED_UNVERIFIED)
+
 
 def validate_plan_trip_business_rules(payload: PlanTripInput) -> dict[str, Any] | None:
     """Return a validation_error dict when business rules fail, else None."""
@@ -81,13 +103,8 @@ def validate_plan_trip_business_rules(payload: PlanTripInput) -> dict[str, Any] 
             expected="only one date field",
         )
 
-    if not payload.start_date and not payload.travel_month:
-        return validation_error(
-            code="MISSING_TRAVEL_DATE",
-            message="Provide start_date (YYYY-MM-DD) or travel_month for seasonal planning.",
-            field="start_date",
-            expected="YYYY-MM-DD or month name such as October",
-        )
+    # No date is valid: the shared planner keeps an undated trip undated
+    # (season-agnostic, conditions to confirm). MCP never supplies a default.
 
     if payload.travel_month:
         month = payload.travel_month.strip().lower()
@@ -231,7 +248,8 @@ def slim_plan_trip_structured(structured: dict[str, Any]) -> dict[str, Any]:
     # Slim only presentation chrome. Never slim the planning or mutation contract.
     for key in ("canonicalPlan", "itinerary", "days", "hasItinerary", "park", "error",
                 "artifactStatus", "mutationStatus", "mutationIssues", "correctionAttempted",
-                "correctionIssues", "replyStatus", "critical_notices", "unverified"):
+                "correctionIssues", "replyStatus", "critical_notices", "unverified",
+                "planningMode"):
         if key in structured:
             slim[key] = deepcopy(structured[key])
     return slim

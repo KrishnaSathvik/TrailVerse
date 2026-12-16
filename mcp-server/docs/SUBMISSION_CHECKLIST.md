@@ -304,7 +304,9 @@ Data sent to third parties:
 
 Data retained:
 - MCP server memory: plan_trip conversation messages (up to 20 per session,
-  up to 1,000 sessions) for 2 hours; lost on restart.
+  up to 1,000 sessions) for 2 hours; a cache only. After a restart or prune, a
+  revision re-reads the conversation from the backend guest session below,
+  addressed by a guest id derived one-way from the session_id.
 - TrailVerse backend: an anonymous guest session (messages, latest itinerary,
   the connecting IP — which is the MCP server's, not the end user's — and user
   agent) that expires 48 hours after last activity.

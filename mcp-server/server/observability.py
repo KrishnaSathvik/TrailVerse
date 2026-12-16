@@ -61,6 +61,8 @@ _CODE_OUTCOMES = {
     "MISSING_SESSION_ID": CLARIFICATION_REQUIRED,
     "AMBIGUOUS_PARK": CLARIFICATION_REQUIRED,
     "COMPARE_NEEDS_TWO_PARKS": CLARIFICATION_REQUIRED,
+    "UNKNOWN_ORIGIN": CLARIFICATION_REQUIRED,
+    "AMBIGUOUS_ORIGIN": CLARIFICATION_REQUIRED,
     # Outside what TrailVerse can do.
     "PROXIMITY_SEARCH_UNSUPPORTED": UNSUPPORTED_REQUEST,
     "NOT_AN_NPS_SITE": UNSUPPORTED_REQUEST,
@@ -183,7 +185,7 @@ def posthog_configured() -> bool:
 # ---------- Emission ----------
 
 _pending_tasks: set[asyncio.Task[Any]] = set()
-_last_warning = 0.0
+_last_warning = float("-inf")  # first warning always logs, whatever the host uptime
 
 
 def _warn_rate_limited(message: str, **fields: Any) -> None:

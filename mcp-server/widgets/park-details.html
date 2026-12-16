@@ -765,6 +765,11 @@ function render() {
         if (desc) html += `<p class="pd-alert-desc">${esc(desc)}</p>`;
         if (a.url) html += `<p class="pd-alert-desc"><a class="pd-alert-link" href="${esc(a.url)}" target="_blank" rel="noopener">More on NPS.gov →</a></p>`;
       }
+      if (a.postedLabel && !a.staleCaveat) html += `<p class="pd-alert-desc">Posted ${esc(a.postedLabel)}</p>`;
+      if (a.staleCaveat) {
+        const caveatLink = a.conditionsUrl || a.url;
+        html += `<p class="pd-alert-desc"><em>${esc(a.staleCaveat)}</em>${caveatLink ? ` <a class="pd-alert-link" href="${esc(caveatLink)}" target="_blank" rel="noopener">NPS alerts page →</a>` : ""}</p>`;
+      }
       html += `</div>`;
     }
     html += `</div></div>`;
