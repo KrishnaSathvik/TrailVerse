@@ -496,7 +496,8 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         if (!s.evidence.some(row => row.evidenceId === listing.evidenceId)) s.evidence.push(listing);
         s.resourceLinks.push({ resourceName: resource.name, destination: resource.destination, resourceKind: resource.kind,
           evidenceRef: listing.evidenceId, reservationUrl, listingUrl: listingUrl || reservationUrl,
-          linkKind: reservationUrl ? 'reservation' : 'listing', verification: 'provider_returned_url', currentAvailability: null, price: null });
+          linkKind: reservationUrl ? 'reservation' : 'listing',
+          verification: value?.linkSource === 'listing_id' ? 'recreation_gov_listing_id' : 'provider_returned_url', currentAvailability: null, price: null });
         continue;
       }
       // One existing search/extract dependency, no retry or new model phase.

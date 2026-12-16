@@ -1,5 +1,7 @@
 'use strict';
 
+const { recreationGovListingUrl } = require('../../utils/recreationGovUrls');
+
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
 const SUPPORTED_TOPICS = Object.freeze(new Set(['campgrounds', 'permits_reservations']));
 const CAMPGROUND_TYPES = Object.freeze(new Set(['campground', 'camping', 'group campground']));
@@ -46,8 +48,28 @@ function defaultRidbClient() {
   };
 }
 
+// The Recreation.gov page for a listing RIDB itself returned, chosen from its
+// verified facility ID and type with the same rules park details uses. RIDB
+// often leaves FacilityReservationURL empty. A listing RIDB marks as not
+// reservable gets no booking page, and a campground needs RIDB to mark it
+// reservable before its ID becomes a booking link.
+function listingIdUrl(facility) {
+  if (facility.Reservable === false) return null;
+  const type = normalizedName(facility.FacilityTypeDescription);
+  if (CAMPGROUND_TYPES.has(type)) {
+    return facility.Reservable === true
+      ? recreationGovListingUrl({ ...facility, FacilityTypeDescription: 'Campground' }, { permitFallback: false })
+      : null;
+  }
+  return PERMIT_TYPES.has(type) ? recreationGovListingUrl(facility, { permitFallback: false }) : null;
+}
+
+function reservationUrlFor(facility) {
+  return safeResourceUrl(facility.FacilityReservationURL) || listingIdUrl(facility);
+}
+
 function sourceUrl(facility) {
-  return safeResourceUrl(facility.FacilityReservationURL) || safeResourceUrl(facility.FacilityURL);
+  return reservationUrlFor(facility) || safeResourceUrl(facility.FacilityURL);
 }
 
 function safeResourceUrl(value) {
@@ -108,8 +130,10 @@ function normalizeRidb(raw, request, observedAt) {
       recAreaId,
       name: facility.FacilityName || null,
       facilityType: facility.FacilityTypeDescription || null,
-      reservationUrl: safeResourceUrl(facility.FacilityReservationURL),
+      reservationUrl: reservationUrlFor(facility),
       listingUrl: sourceUrl(facility),
+      linkSource: safeResourceUrl(facility.FacilityReservationURL) ? 'provider_url'
+        : listingIdUrl(facility) ? 'listing_id' : null,
       currentAvailability: null,
     };
     candidates.push(baseCandidate({

@@ -26,14 +26,50 @@ function requirement(topic, overrides = {}) {
 }
 
 describe('WP5B RIDB evidence provider', () => {
-  test.each(['Campground', 'Permit', 'Timed Entry'])('does not invent a reservation URL from a %s facility ID', FacilityTypeDescription => {
+  const listing = (facility, topic = 'campgrounds') => {
     const provider = createRidbEvidenceProvider({ ridbClient: {}, now: () => NOW });
-    const request = provider.buildRequest(requirement('campgrounds'));
-    const raw = { ...FIXTURE, facilities: [{ FacilityID: '123', FacilityName: 'Recorded listing', FacilityTypeDescription }] };
+    const request = provider.buildRequest(requirement(topic));
+    const raw = { ...FIXTURE, facilities: [{ FacilityID: '123', FacilityName: 'Recorded listing', ...facility }] };
     const facts = provider.normalize(raw, request, { observedAt: NOW.toISOString() }).filter(row => row.evidenceType === 'fact');
     expect(facts.length).toBe(1);
-    expect(facts[0].source.url).toBeNull();
-    expect(facts[0].claim.normalizedValue).toMatchObject({ reservationUrl: null, currentAvailability: null });
+    return facts[0];
+  };
+
+  test.each([
+    ['Permit', 'https://www.recreation.gov/permits/123'],
+    ['Timed Entry', 'https://www.recreation.gov/timed-entry/123'],
+    ['Ticket Facility', 'https://www.recreation.gov/ticket/facility/123'],
+    ['Tour Ticket', 'https://www.recreation.gov/ticket/tour/123'],
+  ])('a %s listing without a returned URL gets its Recreation.gov page from the listing ID', (FacilityTypeDescription, url) => {
+    const fact = listing({ FacilityTypeDescription }, 'permits_reservations');
+    expect(fact.source.url).toBe(url);
+    expect(fact.claim.normalizedValue).toMatchObject({ reservationUrl: url, listingUrl: url, linkSource: 'listing_id',
+      currentAvailability: null, listingExists: true });
+    expect(fact.claim.qualifiers).toEqual(expect.arrayContaining(['listing_existence_only', 'availability_unknown']));
+  });
+
+  test('a campground gets a booking page from its ID only when RIDB marks it reservable', () => {
+    expect(listing({ FacilityTypeDescription: 'Campground' }).claim.normalizedValue).toMatchObject({ reservationUrl: null, linkSource: null });
+    expect(listing({ FacilityTypeDescription: 'Campground', Reservable: false }).source.url).toBeNull();
+    const reservable = listing({ FacilityTypeDescription: 'Campground', Reservable: true });
+    expect(reservable.claim.normalizedValue).toMatchObject({
+      reservationUrl: 'https://www.recreation.gov/camping/campgrounds/123', linkSource: 'listing_id', currentAvailability: null });
+  });
+
+  test('no booking page for a listing RIDB marks as not reservable, an unknown type or an unusable ID', () => {
+    expect(listing({ FacilityTypeDescription: 'Permit', Reservable: false }, 'permits_reservations').source.url).toBeNull();
+    const provider = createRidbEvidenceProvider({ ridbClient: {}, now: () => NOW });
+    const request = provider.buildRequest(requirement('permits_reservations'));
+    const rows = provider.normalize({ ...FIXTURE, facilities: [
+      { FacilityID: '124', FacilityName: 'Visitor center', FacilityTypeDescription: 'Facility' },
+      { FacilityID: '../permits/9', FacilityName: 'Odd listing', FacilityTypeDescription: 'Permit' },
+    ] }, request, { observedAt: NOW.toISOString() });
+    for (const row of rows) expect(row.claim.normalizedValue.reservationUrl ?? null).toBeNull();
+  });
+
+  test('a URL RIDB returned wins over the listing-ID page', () => {
+    const fact = listing({ FacilityTypeDescription: 'Permit', FacilityReservationURL: 'https://www.recreation.gov/permits/445856' }, 'permits_reservations');
+    expect(fact.claim.normalizedValue).toMatchObject({ reservationUrl: 'https://www.recreation.gov/permits/445856', linkSource: 'provider_url' });
   });
 
   test('does not bind a different recreation area to the requested park', () => {
