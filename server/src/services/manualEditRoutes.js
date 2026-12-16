@@ -20,6 +20,7 @@
 const { createHash } = require('crypto');
 const { transferRouteMode } = require('../utils/transferRouteMode');
 const { createMapsEvidenceProvider } = require('./providers/mapsEvidenceProvider');
+const { routeTimingBasis, annotateRouteRow, edgeRouteTiming } = require('../utils/routeTiming');
 
 const ROUTABLE_MODES = new Set(['driving', 'walking', 'bicycling', 'transit']);
 const DEFAULT_TIMEOUT_MS = 6000;
@@ -49,10 +50,9 @@ function knownMeasurements(plan) {
   return known;
 }
 
-function departureBucket(planningState, now) {
-  const start = planningState?.dates?.startDate;
-  const date = start ? new Date(start) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toISOString() : now().toISOString();
+/** Saved trip dates, else the saved travel month, else current roads (shared with the planner). */
+function routeTiming(planningState, now) {
+  return routeTimingBasis({ planningDates: planningState?.dates || null, now: now() });
 }
 
 function createManualEditRouteMeasurer({ provider = null, now = () => new Date(), timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
@@ -79,6 +79,7 @@ function createManualEditRouteMeasurer({ provider = null, now = () => new Date()
 
     const next = JSON.parse(JSON.stringify(plan));
     const { mode, authority } = transferRouteMode(planningState?.transportation || {});
+    const timing = routeTiming(planningState, now);
     const known = knownMeasurements(plan);
     const controller = new AbortController();
     const onAbort = () => controller.abort();
@@ -104,25 +105,33 @@ function createManualEditRouteMeasurer({ provider = null, now = () => new Date()
         if (reusable) {
           telemetry.reused += 1;
           measured = { durationSeconds: reusable.durationSeconds, distanceMeters: reusable.distanceMeters ?? null,
-            source: JSON.parse(JSON.stringify(reusable.source)) };
+            source: JSON.parse(JSON.stringify(reusable.source)),
+            routeTiming: reusable.routeTiming ? JSON.parse(JSON.stringify(reusable.routeTiming)) : null };
         } else {
           if (!inflight.has(key)) {
             if (inflight.size >= MAX_REQUESTS) return note('request_limit');
             telemetry.requested += 1;
             inflight.set(key, measure({ origin, destination, travelMode: mode,
-              departureTimeBucket: departureBucket(planningState, now) }, controller.signal)
+              departureTimeBucket: timing.departureTimeBucket }, controller.signal)
               .catch((error) => ({ status: controller.signal.aborted ? 'timeout' : 'provider_failed', error })));
           }
           const result = await inflight.get(key);
           if (result.status !== 'measured') return note(result.status);
-          const value = result.row.claim.normalizedValue;
+          // Same reading as the planner: what the route was measured for, and no
+          // time for a likely seasonal detour on current roads.
+          const { row } = annotateRouteRow(result.row, { timing,
+            origin: { lat: origin.latitude, lon: origin.longitude }, destination: { lat: destination.latitude, lon: destination.longitude } });
+          const value = row.claim.normalizedValue;
+          const routeTiming = edgeRouteTiming(value);
+          if (routeTiming?.seasonalRoadAccess) { edge.routeTiming = routeTiming; return note('seasonal_road_access'); }
           measured = { durationSeconds: value.durationSeconds, distanceMeters: value.distanceMeters ?? null,
             source: { evidenceId: `ev_${createHash('sha256').update(result.row.claim.identity).digest('hex').slice(0, 24)}`,
-              provider: result.row.source.provider, url: result.row.source.url || null } };
+              provider: result.row.source.provider, url: result.row.source.url || null }, routeTiming };
         }
         Object.assign(edge, {
           modeIntent: mode === 'driving' ? 'drive' : null, modeAuthority: authority, travelMode: mode,
           status: 'verified', durationSeconds: measured.durationSeconds, distanceMeters: measured.distanceMeters, source: measured.source,
+          ...(measured.routeTiming ? { routeTiming: measured.routeTiming } : {}),
         });
         if (mode === 'driving') target.drivingTimeFromPreviousMin = measured.durationSeconds / 60;
         telemetry.measured += 1;

@@ -182,6 +182,41 @@ def posthog_configured() -> bool:
     return bool(_posthog_token())
 
 
+# Last capture result, for /health: status code and time only, never the payload or key.
+_last_capture: dict[str, Any] = {}
+
+
+def _token_source(env: Any = None) -> str | None:
+    env = os.environ if env is None else env
+    for name in ("POSTHOG_PROJECT_TOKEN", "NEXT_PUBLIC_POSTHOG_KEY"):
+        if (env.get(name) or "").strip():
+            return name
+    return None
+
+
+def _token_kind(token: str | None) -> str | None:
+    """Format class of the key (project keys start phc_, personal keys phx_). Not a fingerprint."""
+    if not token:
+        return None
+    if token.startswith("phc_"):
+        return "project_key"
+    if token.startswith("phx_"):
+        return "personal_key"
+    return "unrecognized"
+
+
+def telemetry_diagnostics(env: Any = None) -> dict[str, Any]:
+    """Safe facts about where events go: env var name, key format class, host name, last capture status."""
+    token = _posthog_token(env)
+    from urllib.parse import urlparse
+    return {
+        "tokenSource": _token_source(env),
+        "tokenKind": _token_kind(token),
+        "host": urlparse(_posthog_host(env)).hostname,
+        "lastCapture": dict(_last_capture) or None,
+    }
+
+
 # ---------- Emission ----------
 
 _pending_tasks: set[asyncio.Task[Any]] = set()
@@ -204,6 +239,7 @@ async def _capture(payload: dict[str, Any], host: str, post: Callable[..., Await
         else:
             resp = await post(f"{host}/capture/", json=payload)
         status = getattr(resp, "status_code", None)
+        _last_capture.update({"status": status, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         if status is None or status >= 300:
             _warn_rate_limited("PostHog capture rejected", status=status)
             return False

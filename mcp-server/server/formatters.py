@@ -495,6 +495,10 @@ def format_plan_trip(
             text += "\n\n### Itinerary\n\n" + summary
     if outcome:
         text += "\n\n### Trip save state\n\n" + describe_save_state(outcome)
+    not_provided = plan_not_provided(itinerary)
+    structured["notProvided"] = not_provided
+    if not_provided:
+        text += "\n\n### Not in this plan\n\n" + describe_not_provided(not_provided)
     if itinerary and TEXT_INCLUDES_CANONICAL_JSON:
         text += (
             "\n\n### Canonical trip (machine-readable)\n\n```json\n"
@@ -512,6 +516,47 @@ def format_plan_trip(
     return structured, text
 
 
+_COST_KEY_RE = re.compile(r"(cost|price|fee|budget|usd|dollar)", re.IGNORECASE)
+
+
+def _has_cost_keys(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(_COST_KEY_RE.search(str(k)) or _has_cost_keys(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_has_cost_keys(v) for v in value)
+    return False
+
+
+def plan_not_provided(plan: dict[str, Any] | None) -> list[str]:
+    """What the canonical plan does not contain, so a host can't pass its own guesses off as Trailie's."""
+    if not plan or not plan.get("days"):
+        return []
+    missing: list[str] = []
+    days = [d for d in plan.get("days") or [] if isinstance(d, dict)]
+    timed = [st for d in days for st in d.get("stops") or [] if isinstance(st, dict)]
+    # Exact commitments (a ferry, a reservation) can sit on day-structure blocks instead of stops.
+    timed += [b for d in days for b in ((d.get("dayStructure") or {}).get("blocks") or []) if isinstance(b, dict)]
+    if not any(str(item.get("startTime") or "").strip() for item in timed):
+        missing.append("clock_times")
+    if not _has_cost_keys(plan):
+        missing.append("prices_and_costs")
+    return missing
+
+
+def describe_not_provided(missing: list[str]) -> str:
+    lines = []
+    if "clock_times" in missing:
+        lines.append("- Clock times: Trailie planned this trip by time of day (morning, midday, afternoon, evening), not by the clock.")
+    if "prices_and_costs" in missing:
+        lines.append("- Prices and costs: Trailie did not calculate any prices, fees or trip cost estimates.")
+    lines.append(
+        "If the traveler asks for these, say TrailVerse did not provide them. Any figure added in this "
+        "conversation is the assistant's own estimate and needs to be labeled that way, not as TrailVerse "
+        "or Trailie information. Entrance fees for an NPS site are available from get_park_details."
+    )
+    return "\n".join(lines)
+
+
 def _stop_line(stop: dict[str, Any]) -> str:
     name = stop.get("displayName") or stop.get("name") or "Stop"
     when = stop.get("startTime") or ""
@@ -520,6 +565,48 @@ def _stop_line(stop: dict[str, Any]) -> str:
     head = f"**{name}**" + (f" — {when}" if when else "")
     note = (stop.get("note") or "").strip()
     return f"{head}: {note}" if note else head
+
+
+SEASONAL_ROAD_EDGE_TEXT = (
+    "drive time depends on seasonal road openings (a long detour on today's roads); "
+    "no time is given, so confirm it once dates are set"
+)
+
+
+def _seasonal_road_edge(edge: dict[str, Any]) -> bool:
+    timing = edge.get("routeTiming")
+    return isinstance(timing, dict) and timing.get("seasonalRoadAccess") is True and edge.get("status") != "verified"
+
+
+def drive_time_notes(plan: dict[str, Any]) -> list[str]:
+    """What the trip's drive times describe, from the server's per-edge routeTiming.
+
+    Undated trips are routed on today's roads; month-only trips for that month.
+    Dated trips carry no routeTiming and get no note. Nothing is estimated here.
+    """
+    current_roads = False
+    months: list[str] = []
+    for day in plan.get("days") or []:
+        if not isinstance(day, dict):
+            continue
+        for edge in day.get("travelEdges") or []:
+            timing = edge.get("routeTiming") if isinstance(edge, dict) else None
+            if not isinstance(timing, dict) or edge.get("status") != "verified":
+                continue
+            if timing.get("basis") == "current_roads":
+                current_roads = True
+            elif timing.get("basis") == "travel_month" and isinstance(timing.get("month"), str):
+                if timing["month"] not in months:
+                    months.append(timing["month"])
+    notes: list[str] = []
+    if current_roads:
+        notes.append(
+            "Drive times were measured on today's roads because this trip has no dates; "
+            "seasonal road openings and closures can change them."
+        )
+    if months:
+        notes.append(f"Drive times are estimated for {' and '.join(months)}, not exact dates.")
+    return notes
 
 
 def render_trip_summary(plan: dict[str, Any]) -> str:
@@ -565,6 +652,14 @@ def render_trip_summary(plan: dict[str, Any]) -> str:
                 a = stops.get(edge.get("fromStopId") or edge.get("sourceStopId"), {}).get("name")
                 b = stops.get(edge.get("toStopId") or edge.get("targetStopId"), {}).get("name")
                 lines.append(f"- Between {a} and {b}: {edge['label']}" if a and b else f"- {edge['label']}")
+            elif isinstance(edge, dict) and _seasonal_road_edge(edge):
+                a = stops.get(edge.get("sourceStopId"), {}).get("name")
+                b = stops.get(edge.get("targetStopId"), {}).get("name")
+                if a and b:
+                    lines.append(f"- Between {a} and {b}: {SEASONAL_ROAD_EDGE_TEXT}")
+        lines.append("")
+    lines.extend(f"_{note}_" for note in drive_time_notes(plan))
+    if lines and lines[-1].startswith("_"):
         lines.append("")
     for section in plan.get("narrativeSections") or []:
         if isinstance(section, dict) and section.get("markdown"):

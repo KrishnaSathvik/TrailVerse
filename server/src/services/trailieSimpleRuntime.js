@@ -23,22 +23,10 @@ const { ANSWER_TOOL, ANSWER_INSTRUCTIONS } = require('../utils/trailieAnswerStre
 // already tomorrow in UTC. Prefer the client's IANA zone; without one, use the
 // documented fallback and say it is a fallback. The shared resolver owns both
 // the date line and the reading of dates the traveler wrote.
-const { FALLBACK_TIME_ZONE: FALLBACK_TRAVELER_TIME_ZONE, currentDateLine, resolveTravelDates } = require('../utils/travelDateResolution');
+const { FALLBACK_TIME_ZONE: FALLBACK_TRAVELER_TIME_ZONE, currentDateLine, resolveTravelDates, formDateTexts } = require('../utils/travelDateResolution');
 
-// Structured trip fields from the web form or MCP arrive as data; read them
-// with the same resolver as the traveler's own words.
-function formDateTexts(formData) {
-  if (!formData || typeof formData !== 'object') return [];
-  const value = v => (typeof v === 'string' && v.length <= 40 ? v.trim() : '');
-  const start = value(formData.startDate), end = value(formData.endDate), month = value(formData.travelMonth);
-  if (start && end) return [`${start} to ${end}`];
-  if (start) return [start];
-  if (/^\d{4}-\d{2}$/.test(month)) {
-    const name = new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
-    return [`in ${name} ${month.slice(0, 4)}`];
-  }
-  return month ? [`in ${month}`] : [];
-}
+// Structured trip fields from the web form or MCP arrive as data; the shared
+// resolver reads them like the traveler's own words (formDateTexts).
 
 function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = null, observe = () => {}, now = () => new Date(), parkCatalog = null,
   maxModelCalls = 3, maxToolCalls = 1, maxCorrections = 1 } = {}) {
@@ -293,7 +281,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         if (travelTools.finalizeProposal) {
           const dataStarted = Date.now();
           // Correction may repair specific new/changed place identities only.
-          try { const grounded = await travelTools.finalizeProposal(mutationCall.input, { requestId: responseId, signal, userMessage: message, snapshot, requestContext, onProgress: progress, evidence: [...evidence.values()], narrow: correcting });
+          try { const grounded = await travelTools.finalizeProposal(mutationCall.input, { requestId: responseId, signal, userMessage: message, snapshot, requestContext, travelDates, onProgress: progress, evidence: [...evidence.values()], narrow: correcting });
             for (const row of grounded.evidence || []) if (row.evidenceId) evidence.set(row.evidenceId, row);
             if (Array.isArray(grounded.parkRules)) groundedParkRules = grounded.parkRules;
             telemetry.finalization = { namedPlaceDiagnostics: grounded.namedPlaceDiagnostics || [], providerOutcomes: grounded.providerOutcomes || [], unresolved: grounded.unresolved || [] };
@@ -434,7 +422,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
       progress('checking_park_information');
       telemetry.toolCalls++;
       let result;
-      try { result = await travelTools.execute(call.name, call.input, { requestId: responseId, signal, userMessage: message, snapshot, onProgress: progress }); }
+      try { result = await travelTools.execute(call.name, call.input, { requestId: responseId, signal, userMessage: message, snapshot, requestContext, travelDates, onProgress: progress }); }
       catch { result = { status: 'unavailable', evidence: [], unresolved: [{ reason: 'Travel information could not be retrieved.' }] }; }
       if (cancelled()) return finish('cancelled');
       researched = true;

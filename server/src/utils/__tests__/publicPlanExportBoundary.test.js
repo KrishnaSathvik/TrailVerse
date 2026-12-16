@@ -124,6 +124,7 @@ const unusualPlan = {
       durationSeconds: 37 * 60,
       source: { provider: 'google_maps', evidenceId: 'route-secret', token: 'PRIVATE' },
       operationalAccess: { status: 'unknown', sources: [], diagnostic: 'PRIVATE' },
+      routeTiming: { basis: 'current_roads', detourRatio: 'PRIVATE' },
     }],
     dayStructure: {
       type: 'sightseeing',
@@ -222,6 +223,7 @@ describe('Step 7 — one public export boundary', () => {
     expect(exported.days[0].travelEdges[0].durationSeconds).toBe(37 * 60);
     expect(exported.days[0].travelEdges[0].travelMode).toBe('driving');
     expect(exported.days[0].travelEdges[0].operationalAccess.status).toBe('unknown');
+    expect(exported.days[0].travelEdges[0].routeTiming).toEqual({ basis: 'current_roads' });
     expect(JSON.stringify(exported)).not.toContain('LEAK-unknownFuture');
     expect(exported.futureContractField).toBeUndefined();
     expect(JSON.stringify(exported)).not.toContain('PRIVATE');

@@ -25,3 +25,17 @@ it.each([
   expect(screen.queryByText('Before booking')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'official information' })).toHaveAttribute('href', url);
 });
+
+it('says once, under Things to Know, which drives depend on seasonal roads in an undated trip', () => {
+  const stops = [{ id: 's0', name: 'West Thumb Geyser Basin' }, { id: 's1', name: 'Old Faithful' }, { id: 's2', name: 'Grand Prismatic Spring' }];
+  const plan = { days: [{ id: 'd1', dayNumber: 1, stops, travelEdges: [
+    { sourceStopId: 's0', targetStopId: 's1', relationship: 'transfer', status: 'unverified', durationSeconds: null, source: null,
+      routeTiming: { basis: 'current_roads', seasonalRoadAccess: true } },
+    { sourceStopId: 's1', targetStopId: 's2', relationship: 'transfer', status: 'verified', travelMode: 'driving', durationSeconds: 900,
+      source: { evidenceId: 'route', provider: 'google_maps' }, routeTiming: { basis: 'current_roads' } },
+  ] }] };
+  render(<TripGuidance plan={plan} />);
+  expect(screen.getAllByRole('heading', { name: 'Things to Know' })).toHaveLength(1);
+  expect(screen.getByText(/West Thumb Geyser Basin to Old Faithful depends on seasonal road openings/)).toBeInTheDocument();
+  expect(screen.getByText(/measured on today's roads because this trip has no dates/)).toBeInTheDocument();
+});

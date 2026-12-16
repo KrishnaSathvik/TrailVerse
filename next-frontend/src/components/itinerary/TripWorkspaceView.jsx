@@ -5,7 +5,7 @@ import TrailieMarkdown from '@/components/trailie-response/TrailieMarkdown';
 import { ItineraryRequirements } from './ItineraryPresentationPrimitives';
 import ItineraryMapView, { DAY_COLORS } from './ItineraryMapView';
 import { buildTripMapModel, isDrawableTransferEdge } from '@/lib/itineraryMapStops';
-import { groundedPlaceType, hasUnknownRoadAccess, ROAD_ACCESS_NOTE, tripBases, tripTitle } from '@/lib/tripPresentation';
+import { driveTimeNotes, groundedPlaceType, hasUnknownRoadAccess, ROAD_ACCESS_NOTE, tripBases, tripTitle } from '@/lib/tripPresentation';
 import { groundedTripGuidance } from '@/lib/trailieRichPresentation';
 import { flexibleActivityCount, planHasQuietedUncertainty } from '@/lib/dayPresentation';
 import { getSharedDayHeading } from '@/utils/sharedTripFormat';
@@ -108,10 +108,11 @@ export function TripGuidance({ plan, headingLevel = 'h2', collapsible = false, s
   const sections = (plan?.narrativeSections || []).filter(s => s?.markdown?.trim());
   const rules = groundedTripGuidance(plan);
   const roadNote = (plan?.days || []).some(hasUnknownRoadAccess);
+  const driveNotes = driveTimeNotes(plan);
   const requirements = (plan?.requirements || []).filter(Boolean);
   // Day notes no longer repeat "unconfirmed"; the trip says it once here.
   const confirmNote = showDateReminder || planHasQuietedUncertainty(plan);
-  if (!sections.length && !rules.length && !roadNote && !confirmNote && !requirements.length) return null;
+  if (!sections.length && !rules.length && !roadNote && !driveNotes.length && !confirmNote && !requirements.length) return null;
   return <Section aria-label="Things to know" className="min-w-0">
       <H className={collapsible ? "min-h-11 cursor-pointer py-3 text-sm font-semibold" : "text-lg font-semibold"}>Things to Know</H>
       <div className="mt-3 space-y-4 text-sm leading-6 text-[var(--text-secondary)]">
@@ -121,9 +122,10 @@ export function TripGuidance({ plan, headingLevel = 'h2', collapsible = false, s
         </div>)}
       </div>
       <ItineraryRequirements requirements={requirements} compact />
-      {(rules.length > 0 || roadNote || confirmNote) && <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-secondary)]">
+      {(rules.length > 0 || roadNote || driveNotes.length > 0 || confirmNote) && <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-secondary)]">
         {rules.map(item => <li key={item.text}>{item.text} <a href={item.source} target="_blank" rel="noreferrer" className="text-[var(--text-tertiary)] underline underline-offset-2">Source</a></li>)}
         {roadNote && <li>{ROAD_ACCESS_NOTE.replace(/^Getting around: /, '')}</li>}
+        {driveNotes.map(note => <li key={note}>{note}</li>)}
         {confirmNote && <li>{showDateReminder ? 'Seasonal access, reservations and conditions change; confirm them for your dates.' : 'Trail conditions, opening hours and drive times change. Confirm them for your dates before setting out.'}</li>}
       </ul>}
     </Section>;

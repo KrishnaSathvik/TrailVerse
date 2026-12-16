@@ -1422,7 +1422,8 @@ async def root(_request: Request) -> HTMLResponse:
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_request: Request) -> JSONResponse:
-    # Configuration is reported as booleans only; no value is ever returned.
+    # Configuration is reported as booleans, env var names, host names and status
+    # codes only; no key or secret value is ever returned.
     return JSONResponse({
         "status": "ok",
         "service": "trailverse-mcp",
@@ -1430,6 +1431,7 @@ async def health(_request: Request) -> JSONResponse:
         "config": {
             "telemetryConfigured": observability.posthog_configured(),
             "backendKeyConfigured": bool(os.environ.get("MCP_BYPASS_KEY")),
+            "telemetry": observability.telemetry_diagnostics(),
         },
     })
 
