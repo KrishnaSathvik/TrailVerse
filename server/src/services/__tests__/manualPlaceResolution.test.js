@@ -12,7 +12,7 @@ const { extractStoredItineraryData } = require('../../utils/storedRevisionValida
 const { prepareManualPlanCommit } = require('../trailieManualCommit');
 
 const NOW = new Date('2026-10-11T12:00:00Z');
-const point = (name, id, types = ['point_of_interest']) => ({
+const point = (name, id, types = ['point_of_interest'], location = { lat: 37.7, lng: -119.6 }) => ({
   name,
   place_id: id,
   types,
@@ -21,8 +21,11 @@ const point = (name, id, types = ['point_of_interest']) => ({
     { short_name: 'CA', types: ['administrative_area_level_1'] },
   ],
   formatted_address: `${name}, CA, USA`,
-  geometry: { location: { lat: 37.7, lng: -119.6 } },
+  geometry: { location },
 });
+// Two different places that share a name. They sit ~5 km apart, so they are not
+// one place listed twice (co-located same-name listings within 600 m are merged).
+const PINE_B_LOCATION = { lat: 37.745, lng: -119.6 };
 
 function providerFor(results) {
   return createNamedPlaceEvidenceProvider({
@@ -149,7 +152,7 @@ test('ambiguous place returns choices and does not invent a winner', async () =>
     trip,
     provider: providerFor([
       point('Pine Loop', 'pine-a'),
-      point('Pine Loop', 'pine-b'),
+      point('Pine Loop', 'pine-b', undefined, PINE_B_LOCATION),
     ]),
   });
   expect(result.status).toBe('ambiguous');
@@ -161,7 +164,7 @@ test('ambiguous place returns choices and does not invent a winner', async () =>
 test('candidateId confirms a prior ambiguous choice', async () => {
   const provider = providerFor([
     point('Pine Loop', 'pine-a'),
-    point('Pine Loop', 'pine-b'),
+    point('Pine Loop', 'pine-b', undefined, PINE_B_LOCATION),
   ]);
   const ambiguous = await resolveManualPlace({
     query: 'Pine Loop',
