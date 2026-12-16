@@ -1,0 +1,295 @@
+{
+  "exceptionId": "trailverse-dev-jest-glob-2026-12-16",
+  "supersedes": {
+    "id": "trailverse-dev-tools-2026-10-16",
+    "expiredAt": "2026-10-30T00:00:00Z",
+    "note": "Obsolete. None of its four advisories (GHSA-vfj7-8cjw-p6xm, GHSA-jmr9-qjv8-65gv, GHSA-7pqw-9j4j-h8q3, GHSA-hp3w-g68c-fv3c) is reported by any tree any longer; it is removed, not renewed. Its evidence file docs/releases/remaining-ci-dependency-paths-2026-10-16.json is kept only as a historical record."
+  },
+  "auditedRevision": "8c41aac47ad10f2eebf412a6490e4df1e4d9e879",
+  "auditedOn": "2026-12-16",
+  "gate": "node scripts/ci/collect-security-audits.mjs: npm audit --json --package-lock-only for the root, next-frontend and server workspaces; production trees (--omit=dev) must report zero findings; full trees (--include=dev) block on moderate or higher unless waived by an approved, unexpired development-only exception.",
+  "gateBinding": "The exception binds the SHA-256 of every root, next-frontend and server package.json and package-lock.json, this file, and a fingerprint of the server full audit findings. The fingerprint excludes npm's fixAvailable and effects fields: on this unchanged lockfile, effects (npm's reverse index of via for the cyclic Jest graph) differed between repeated npm 10 runs and between npm 10 and npm 11, while every other field was identical. The evaluator still requires each effects entry to be a recorded finding whose via names that package.",
+  "treeCounts": {
+    "root full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "root production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "next-frontend full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "next-frontend production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "server full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 18,
+      "high": 0,
+      "critical": 0,
+      "total": 18
+    },
+    "server production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "advisory": {
+    "id": "GHSA-c6wh-w8c3-cv3g",
+    "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+    "package": "glob",
+    "title": "Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+    "severity": "moderate",
+    "cwe": [
+      "CWE-20",
+      "CWE-693"
+    ],
+    "affectedRange": "<=14.0.5",
+    "unaffectedVersions": "glob 14.0.6 and later (including 15.x), per the advisory range reported by npm audit"
+  },
+  "waivedScope": "server full (development) tree only",
+  "advisoryPaths": [
+    {
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "version": "7.2.3",
+      "lockfile": "server/package-lock.json",
+      "location": "node_modules/glob",
+      "dev": true,
+      "requiredBy": [
+        "@jest/reporters 29.7.0 (glob ^7.1.3)",
+        "jest-config 29.7.0 (glob ^7.1.3)",
+        "jest-runtime 29.7.0 (glob ^7.1.3)",
+        "test-exclude 6.0.0 (glob ^7.1.4), via babel-plugin-istanbul 6.1.1, via @jest/transform and babel-jest 29.7.0"
+      ]
+    }
+  ],
+  "propagatedFindings": {
+    "note": "npm audit also reports these 17 packages because they depend, directly or transitively, on the glob finding above. They carry no advisory of their own. All are development-only lockfile entries reached from the server devDependency jest ^29.7.0.",
+    "packages": [
+      {
+        "package": "@jest/core",
+        "version": "29.7.0",
+        "location": "node_modules/@jest/core",
+        "dev": true,
+        "via": [
+          "@jest/reporters",
+          "@jest/transform",
+          "jest-config",
+          "jest-resolve-dependencies",
+          "jest-runner",
+          "jest-runtime",
+          "jest-snapshot"
+        ]
+      },
+      {
+        "package": "@jest/expect",
+        "version": "29.7.0",
+        "location": "node_modules/@jest/expect",
+        "dev": true,
+        "via": [
+          "jest-snapshot"
+        ]
+      },
+      {
+        "package": "@jest/globals",
+        "version": "29.7.0",
+        "location": "node_modules/@jest/globals",
+        "dev": true,
+        "via": [
+          "@jest/expect"
+        ]
+      },
+      {
+        "package": "@jest/reporters",
+        "version": "29.7.0",
+        "location": "node_modules/@jest/reporters",
+        "dev": true,
+        "via": [
+          "@jest/transform",
+          "glob"
+        ]
+      },
+      {
+        "package": "@jest/transform",
+        "version": "29.7.0",
+        "location": "node_modules/@jest/transform",
+        "dev": true,
+        "via": [
+          "babel-plugin-istanbul"
+        ]
+      },
+      {
+        "package": "babel-jest",
+        "version": "29.7.0",
+        "location": "node_modules/babel-jest",
+        "dev": true,
+        "via": [
+          "@jest/transform",
+          "babel-plugin-istanbul"
+        ]
+      },
+      {
+        "package": "babel-plugin-istanbul",
+        "version": "6.1.1",
+        "location": "node_modules/babel-plugin-istanbul",
+        "dev": true,
+        "via": [
+          "test-exclude"
+        ]
+      },
+      {
+        "package": "create-jest",
+        "version": "29.7.0",
+        "location": "node_modules/create-jest",
+        "dev": true,
+        "via": [
+          "jest-config"
+        ]
+      },
+      {
+        "package": "jest",
+        "version": "29.7.0",
+        "location": "node_modules/jest",
+        "dev": true,
+        "via": [
+          "@jest/core",
+          "jest-cli"
+        ]
+      },
+      {
+        "package": "jest-circus",
+        "version": "29.7.0",
+        "location": "node_modules/jest-circus",
+        "dev": true,
+        "via": [
+          "@jest/expect",
+          "jest-runtime",
+          "jest-snapshot"
+        ]
+      },
+      {
+        "package": "jest-cli",
+        "version": "29.7.0",
+        "location": "node_modules/jest-cli",
+        "dev": true,
+        "via": [
+          "@jest/core",
+          "create-jest",
+          "jest-config"
+        ]
+      },
+      {
+        "package": "jest-config",
+        "version": "29.7.0",
+        "location": "node_modules/jest-config",
+        "dev": true,
+        "via": [
+          "babel-jest",
+          "glob",
+          "jest-circus",
+          "jest-runner"
+        ]
+      },
+      {
+        "package": "jest-resolve-dependencies",
+        "version": "29.7.0",
+        "location": "node_modules/jest-resolve-dependencies",
+        "dev": true,
+        "via": [
+          "jest-snapshot"
+        ]
+      },
+      {
+        "package": "jest-runner",
+        "version": "29.7.0",
+        "location": "node_modules/jest-runner",
+        "dev": true,
+        "via": [
+          "@jest/transform",
+          "jest-runtime"
+        ]
+      },
+      {
+        "package": "jest-runtime",
+        "version": "29.7.0",
+        "location": "node_modules/jest-runtime",
+        "dev": true,
+        "via": [
+          "@jest/globals",
+          "@jest/transform",
+          "glob",
+          "jest-snapshot"
+        ]
+      },
+      {
+        "package": "jest-snapshot",
+        "version": "29.7.0",
+        "location": "node_modules/jest-snapshot",
+        "dev": true,
+        "via": [
+          "@jest/transform"
+        ]
+      },
+      {
+        "package": "test-exclude",
+        "version": "6.0.0",
+        "location": "node_modules/test-exclude",
+        "dev": true,
+        "via": [
+          "glob"
+        ]
+      }
+    ]
+  },
+  "productionIsolation": [
+    "npm audit --omit=dev reports zero findings in the server, next-frontend and root workspaces.",
+    "The only other glob in server/package-lock.json is node_modules/swagger-jsdoc/node_modules/glob 15.0.5 (production), already pinned outside the affected range by the existing swagger-jsdoc override.",
+    "node_modules/glob 7.2.3 is marked dev: true in server/package-lock.json and is not installed in production (npm ci --omit=dev)."
+  ],
+  "noCompatibleUpstreamFix": [
+    "Jest 29.7.0 (current) requires glob ^7 in @jest/reporters, jest-config, jest-runtime and test-exclude 6.",
+    "The latest Jest, 30.5.2, requires glob ^13.0.6 in @jest/reporters, jest-config and jest-runtime, and test-exclude 8.0.0 also requires glob ^13.0.6. Every glob 13.x release, including 13.0.7, is inside the affected range <=14.0.5.",
+    "npm audit suggests jest 25.0.0 as a fix; that is a major downgrade and @jest/reporters 25.0.0 still requires glob ^7.1.2, so it is not a fix.",
+    "Forcing glob 15 into Jest 29 breaks Jest: test-exclude calls promisify(require(\"glob\")), and jest-runtime and @jest/reporters call _interopRequireDefault(require(\"glob\")).default.sync; glob 15 is an ES-module build with no default export.",
+    "A scratch trial on 2026-12-16 (outside the repository) of jest 30.5.2 with glob overridden to ^14.0.9 ran a trivial test with coverage, but npm audit then reported two other moderate advisories (GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, minimatch 7.0.0-11.0.7 under test-exclude 7). A Jest 30 migration plus a glob override that Jest does not declare would therefore not produce a clean tree and would put the 8,000+ test server suite on an unsupported dependency combination."
+  ],
+  "limitedExploitability": [
+    "The affected glob is used only by Jest itself, to discover test files and to list files for coverage (collectCoverageFrom / test-exclude). Its inputs are the repository-controlled Jest configuration and the checkout path, not request data.",
+    "The flaw only applies when the glob root or cwd path contains a brace character. The CI checkout path and the local worktree paths contain no braces.",
+    "The worst outcome is that an absolute ignore pattern is not applied, so Jest would discover or instrument extra local files. It does not lead to code execution from untrusted input, data exposure or any effect on the deployed server.",
+    "The package is not part of the production install; the production trees are audited separately and must stay at zero findings."
+  ],
+  "reviewDate": "2027-02-16",
+  "expiresAt": "2027-03-16T00:00:00Z",
+  "reviewActions": [
+    "Check whether a Jest release depends only on glob >=14.0.6 (or another unaffected glob) and on unaffected test-exclude/minimatch versions; if so, upgrade Jest and remove this exception.",
+    "Re-run node scripts/ci/collect-security-audits.mjs; any new advisory, changed path, changed lockfile or any finding in another tree blocks the gate and needs a new review.",
+    "The exception stops waiving anything at 2027-03-16T00:00:00Z. Renewal requires a new owner decision and a source change to scripts/ci/development-exception.mjs."
+  ]
+}
