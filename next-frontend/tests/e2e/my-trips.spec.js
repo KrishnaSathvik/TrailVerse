@@ -13,10 +13,12 @@ for (const width of [1440, 390]) {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 1000 });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.stack || error.message));
+    page.on('pageerror', error => errors.push(`${page.url()}: ${error.stack || error.message}`));
     const consoleErrors = [];
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
-    await context.addCookies([{ name: 'trailverse_auth_token', value: 'local-fixture-only', url: 'http://127.0.0.1:3000' }]);
+    // The proxy only lets /chat-history through with this cookie, so it must be
+    // scoped to the origin the page is actually served from.
+    await context.addCookies([{ name: 'trailverse_auth_token', value: 'local-fixture-only', url: testInfo.project.use.baseURL }]);
     await page.addInitScript(user => {
       localStorage.setItem('token', 'local-fixture-only');
       localStorage.setItem('user', JSON.stringify(user));
@@ -30,8 +32,23 @@ for (const width of [1440, 390]) {
     });
     let records = [structuredClone(trip), structuredClone(conversation)];
     let socketReady = false;
+    // Socket.IO polling is a credentialed cross-origin XHR to the API host, so
+    // the stand-in answers with the CORS headers the real server sends for the
+    // site origin. WebKit enforces them on fulfilled responses as well.
+    const socketCorsHeaders = {
+      'Access-Control-Allow-Origin': new URL(testInfo.project.use.baseURL).origin,
+      'Access-Control-Allow-Credentials': 'true',
+    };
     await page.route('**/socket.io/**', async route => {
       const url = new URL(route.request().url());
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: {
+          ...socketCorsHeaders,
+          'Access-Control-Allow-Methods': 'GET, POST',
+          'Access-Control-Allow-Headers': (await route.request().headerValue('access-control-request-headers')) || 'content-type',
+        } });
+        return;
+      }
       let body = 'ok';
       if (route.request().method() === 'GET') {
         if (!url.searchParams.has('sid')) {
@@ -45,7 +62,7 @@ for (const width of [1440, 390]) {
           body = '6';
         }
       }
-      await route.fulfill({ contentType: 'text/plain', body });
+      await route.fulfill({ contentType: 'text/plain', headers: socketCorsHeaders, body });
     });
     await page.route('**/api/**', async route => {
       if (route.request().resourceType() === 'script') {
@@ -93,7 +110,11 @@ for (const width of [1440, 390]) {
     await page.getByRole('link', { name: 'Open trip', exact: true }).click();
     await expect(page).toHaveURL(/\/plan-ai\/my-trips-fixture-plan\/plan$/);
     await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-    await page.goto('/chat-history');
+    // Return the way a traveler would. A full reload here would unload the
+    // document while Socket.IO is long-polling; WebKit then reports the
+    // transport's close request from the dying page as a page error.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/chat-history$/);
     await page.getByRole('link', { name: 'Resume conversation', exact: true }).click();
     await expect(page).toHaveURL(/\/plan-ai\/my-trips-fixture-chat\?chat=true$/);
     await expect(page.getByText('Which park would suit a relaxed fall weekend?', { exact: true })).toBeVisible();

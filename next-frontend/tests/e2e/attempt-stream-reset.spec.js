@@ -8,6 +8,17 @@ function startControlledSse({ beforeDone, done }) {
   const doneReleased = new Promise((resolve) => { releaseDone = resolve; });
 
   const server = http.createServer(async (request, response) => {
+    // The page fetches this fixture cross-origin (see preparePlanAi), so it
+    // answers the CORS preflight for the app's JSON + negotiation headers.
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST',
+        'Access-Control-Allow-Headers': request.headers['access-control-request-headers'] || 'content-type',
+        'Access-Control-Max-Age': '600',
+      }).end();
+      return;
+    }
     if (request.method !== 'POST') {
       response.writeHead(404).end();
       return;
@@ -78,7 +89,21 @@ async function preparePlanAi(page, fixtureUrl) {
     contentType: 'application/json',
     body: JSON.stringify({ success: true }),
   }));
-  await page.route('**/api/ai/chat-anonymous-stream', (route) => route.continue({ url: fixtureUrl }));
+  // Point the app's own fetch of the anonymous stream at the controlled SSE
+  // fixture. This is deliberately not page.route(...).continue(): with request
+  // interception, WebKit did not hand the page the provisional chunks before
+  // the response finished (every WebKit run timed out in CI while Chromium and
+  // Firefox passed), and the fixture only finishes after the test has seen
+  // them. Without interception the app reads the real network stream.
+  await page.addInitScript((target) => {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      return new URL(url, window.location.href).pathname.endsWith('/api/ai/chat-anonymous-stream')
+        ? nativeFetch(target, init)
+        : nativeFetch(input, init);
+    };
+  }, fixtureUrl);
 
   await page.goto('/plan-ai');
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
