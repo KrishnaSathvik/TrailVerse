@@ -128,3 +128,18 @@ def test_whats_happening_prompt_routes_to_events_wording():
     assert "ranger programs" in text and "events" in text
     assert "right now" not in text
     assert "events" in (prompt.description or "").lower()
+
+
+def test_descriptions_match_current_capabilities():
+    """Descriptions must not tell the model about limits the server no longer has."""
+    from server import tool_metadata as tm
+    from server import plan_trip_schema as pts
+
+    assert "MISSING_TRAVEL_DATE" not in tm.PLAN_TRIP_DESCRIPTION
+    assert "Dates are optional" in tm.PLAN_TRIP_DESCRIPTION
+    assert "PROXIMITY_SEARCH_UNSUPPORTED" not in tm.SEARCH_PARKS_DESCRIPTION
+    assert "There is no distance search" not in tm.SEARCH_PARKS_DESCRIPTION
+    assert "straight-line distance" in tm.SEARCH_PARKS_DESCRIPTION
+    assert "near <US city>" in tm.SEARCH_QUERY
+    assert pts.START_DATE.startswith("Optional")
+    assert pts.TRAVEL_MONTH.startswith("Optional")

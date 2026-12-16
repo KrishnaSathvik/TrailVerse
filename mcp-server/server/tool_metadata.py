@@ -22,9 +22,11 @@ PLAN_TRIP_DESCRIPTION = (
     "or wants to change an itinerary that plan_trip already returned in this conversation. "
     "Works for National Park Service sites and for other US destinations (state parks, "
     "cities, road trips); for a non-NPS place pass park_name and omit park_code. "
-    "New trips need park_code or park_name, number_of_days (1–14; longer trips are "
-    "rejected), and either start_date or travel_month (a missing date returns "
-    "MISSING_TRAVEL_DATE). To revise, pass the session_id from the previous plan_trip "
+    "New trips need park_code or park_name and number_of_days (1–14; longer trips are "
+    "rejected). Dates are optional: pass start_date or travel_month when the user gives "
+    "one; without either, Trailie plans a trip that is not tied to a date and lists the "
+    "seasonal access and conditions to check, so a date does not need to be requested "
+    "just to call this tool. To revise, pass the session_id from the previous plan_trip "
     "result plus revision_request. "
     "Do not use for: facts or current conditions about a park (get_park_details), choosing "
     "between named parks (compare_parks), finding parks (search_parks), reservations, "
@@ -50,9 +52,10 @@ GET_PARK_DETAILS_DESCRIPTION = (
     "reservations (not supported — the response links to Recreation.gov). "
     "Data comes from the NPS API and OpenWeather through the TrailVerse backend and is "
     "cached: alerts and weather refresh about every 30 minutes; fees, hours, activities, "
-    "campground, and permit listings can be several days old. If the name is unknown or "
-    "matches several sites, the tool returns an error listing candidate parks instead of "
-    "guessing."
+    "campground, and permit listings can be several days old. Each alert shows when NPS "
+    "posted it, and an alert whose wording may be outdated is marked so. Park nicknames "
+    "and common misspellings are recognized; if the name is unknown or matches several "
+    "sites, the tool returns an error listing candidate parks instead of guessing."
 )
 
 GET_PARK_DETAILS_PARK_CODE = (
@@ -85,16 +88,22 @@ SEARCH_PARKS_DESCRIPTION = (
     "from TrailVerse's catalog of about 470 NPS sites: with a text query, results are "
     "ordered by match strength; with only state or activity filters, national parks are "
     "listed first, then monuments and other units. "
+    "For 'parks near <city>' put the phrase in query (e.g. 'national parks near Denver', "
+    "'parks within 200 miles of Las Vegas'): results are ranked by straight-line distance "
+    "from that US city and show the distance in miles (driving distances are longer). Do "
+    "not replace a 'near <city>' request with a state filter. An unknown city returns an "
+    "error, and an ambiguous one lists the candidate cities, instead of a guess. Park "
+    "nicknames and common "
+    "misspellings (e.g. 'the Smokies', 'Yelowstone') are recognized. "
     "Do not use for: details about one named park (get_park_details), non-NPS places, or "
-    "destinations outside the US. There is no distance search: for 'parks near <city>' "
-    "use the state filter for that city's state (and neighboring states); a distance "
-    "phrase in query returns PROXIMITY_SEARCH_UNSUPPORTED. Provide at least one of query, "
-    "state, or activity; combine them when the user gives several."
+    "destinations outside the US. Provide at least one of query, state, or activity; "
+    "combine them when the user gives several."
 )
 
 SEARCH_QUERY = (
     "Free-text keywords or trip intent matched against NPS site names, descriptions, and "
-    "traits. Examples: 'dark sky', 'waterfalls', 'fall color', 'ocean', 'Acadia'. Omit when "
+    "traits, or a 'near <US city>' phrase for a distance-ranked list. Examples: 'dark sky', "
+    "'waterfalls', 'fall color', 'Acadia', 'national parks near Denver'. Omit when "
     "filtering only by state or activity."
 )
 

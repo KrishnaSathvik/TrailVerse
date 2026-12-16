@@ -271,6 +271,19 @@ def plan_my_trip(
 
 
 @mcp.prompt(
+    name="parks_near",
+    title="Parks near a city",
+    description="Find NPS sites closest to a US city, with distances",
+)
+def parks_near(
+    city: Annotated[str, Field(description="e.g. Denver, Las Vegas, Seattle")],
+) -> list[UserMessage]:
+    return [
+        UserMessage(content=f"Which national park sites are near {city}?"),
+    ]
+
+
+@mcp.prompt(
     name="explore_park",
     title="Explore a park",
     description="Get live details for any of the 470+ NPS sites",
