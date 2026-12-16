@@ -1,6 +1,7 @@
 'use strict';
 
 const { recreationGovListingUrl } = require('../../utils/recreationGovUrls');
+const { RIDB_EVIDENCE_EXTRACTOR_VERSION } = require('../../utils/evidenceContractVersions');
 
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
 const SUPPORTED_TOPICS = Object.freeze(new Set(['campgrounds', 'permits_reservations']));
@@ -96,7 +97,7 @@ function baseCandidate({ parkCode, topic, evidenceType, claim, sourceId, url, ob
     },
     observedAt,
     quality: { authorityClass: 'official_structured', scopeMatch: 'exact', conflictStatus: 'none' },
-    provenance: { extractionMethod: 'structured_adapter', extractorVersion: 'ridb-evidence-v1' },
+    provenance: { extractionMethod: 'structured_adapter', extractorVersion: RIDB_EVIDENCE_EXTRACTOR_VERSION },
   };
 }
 

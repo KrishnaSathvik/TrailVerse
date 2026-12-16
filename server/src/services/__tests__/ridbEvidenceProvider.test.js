@@ -167,3 +167,18 @@ describe('WP5B RIDB evidence provider', () => {
     expect(source).not.toMatch(/mongoose|models\/|evidenceStore|evidenceCoverage|factsService|prompt/i);
   });
 });
+
+describe('cached RIDB evidence from before listing-ID links', () => {
+  const { evaluateEvidenceContractCompatibility, RIDB_EVIDENCE_EXTRACTOR_VERSION } = require('../../utils/evidenceContractVersions');
+  test.each(['campgrounds', 'permits_reservations'])('a v1 %s row is a cache miss and a current row is not', topic => {
+    const row = version => ({ topic, source: { provider: 'ridb' }, provenance: { extractorVersion: version } });
+    expect(evaluateEvidenceContractCompatibility(row('ridb-evidence-v1'))).toEqual({ ok: false, reasonCode: 'candidate_schema_version_mismatch' });
+    expect(evaluateEvidenceContractCompatibility(row(RIDB_EVIDENCE_EXTRACTOR_VERSION))).toEqual({ ok: true });
+  });
+  test('the provider stamps the current version', () => {
+    const provider = createRidbEvidenceProvider({ ridbClient: {}, now: () => NOW });
+    const request = provider.buildRequest(requirement('permits_reservations'));
+    const rows = provider.normalize({ ...FIXTURE, facilities: [{ FacilityID: '9', FacilityName: 'P', FacilityTypeDescription: 'Permit' }] }, request);
+    for (const row of rows) expect(row.provenance.extractorVersion).toBe(RIDB_EVIDENCE_EXTRACTOR_VERSION);
+  });
+});
