@@ -109,7 +109,8 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)
-    ?? (travelers.hasChildren === false ? 0 : null) ?? count(formData?.children) ?? (formData?.hasKids === false ? 0 : null);
+    ?? (travelers.hasChildren === false ? 0 : null) ?? count(formData?.children) ?? (formData?.hasKids === false ? 0 : null)
+    ?? statedTravelers(userMessage).children;
   const counted = total != null && total - (children || 0) >= 1 ? total - (children || 0) : null;
   // Structured request fields (the website form, ChatGPT's adults/children) fill
   // what this turn's memory has not admitted yet.
@@ -117,7 +118,10 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
   const formChildren = count(form.children) ?? (form.hasKids === false ? 0 : null);
   const formAdults = count(form.adults, { min: 1 })
     ?? (form.hasKids === false ? count(form.groupSize, { min: 1 }) : null);
-  const adults = count(travelers.adults, { min: 1 }) ?? counted ?? formAdults;
+  // Last: a count the traveler wrote in this message ("for 2 adults"), before
+  // this turn's memory has admitted it.
+  const stated = statedTravelers(userMessage);
+  const adults = count(travelers.adults, { min: 1 }) ?? counted ?? formAdults ?? stated.adults;
   const transport = planningState.transportation || {};
   const mode = String(transport.mode || '').toLowerCase();
   const lodging = planningState.lodging || {};
@@ -133,6 +137,21 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
     lodgingBooked: lodging.booked === true,
     lodgingType: String(lodging.type || '').toLowerCase() || null,
     baseTown: cleanPlace(lodging.baseTown),
+  };
+}
+
+const COUNT_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+/** Adult and child counts the traveler wrote as a number before "adults" or "kids"; nothing is inferred. */
+function statedTravelers(userMessage) {
+  const text = typeof userMessage === 'string' ? userMessage.toLowerCase() : '';
+  const find = pattern => {
+    const values = [...text.matchAll(pattern)].map(m => COUNT_WORDS[m[1]] ?? Number(m[1])).filter(n => Number.isInteger(n) && n >= 1 && n <= 20);
+    return new Set(values).size === 1 ? values[0] : null;
+  };
+  const num = '(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)';
+  return {
+    adults: find(new RegExp(`\\b${num}\\s+adults?\\b`, 'g')),
+    children: find(new RegExp(`\\b${num}\\s+(?:kids?|children|child)\\b`, 'g')),
   };
 }
 

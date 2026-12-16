@@ -160,3 +160,23 @@ test('a month-only trip passed as the whole month gets no dates, but keeps its m
   const january = buildTravelSearchLinks({ park: { parkCode: 'yell' }, requestedDates: { startDate: '2027-01-01', endDate: '2027-01-31' } });
   expect(january.flights.map(f => f.airportCode)).not.toContain('WYS');
 });
+
+describe('traveler counts written in the message', () => {
+  const zion = { parkCode: 'zion', displayName: 'Zion National Park' };
+  const build = userMessage => buildTravelSearchLinks({ park: zion, planningState: {}, categories: ['lodging'],
+    requestedDates: { startDate: '2027-04-20', endDate: '2027-04-22' }, request: { userMessage } });
+  test('"for 2 adults and two kids" fills the search when memory has not admitted it yet', () => {
+    const links = build('Plan 3 days in Zion for 2 adults and two kids.');
+    expect(links.tripDetailsUsed).toMatchObject({ adults: 2, children: 2 });
+    expect(links.lodging[0].searchUrl).toContain('group_adults=2&group_children=2');
+  });
+  test('no stated count, or two different counts, fills nothing', () => {
+    expect(build('Plan a 3-day trip to Zion.').tripDetailsUsed.adults ?? null).toBeNull();
+    expect(build('Either 2 adults or 3 adults are coming.').tripDetailsUsed.adults ?? null).toBeNull();
+  });
+  test('admitted memory still wins over the message', () => {
+    const links = buildTravelSearchLinks({ park: zion, planningState: { travelers: { adults: 3 } }, categories: ['lodging'],
+      request: { userMessage: 'for 2 adults' } });
+    expect(links.tripDetailsUsed.adults).toBe(3);
+  });
+});
