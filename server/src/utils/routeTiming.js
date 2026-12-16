@@ -33,7 +33,7 @@
  * Pure functions; no provider calls.
  */
 
-const { resolveTravelDates, formDateTexts, isValidIso, addDays, daysBetween, MONTH_NAMES } = require('./travelDateResolution');
+const { resolveTravelDates, formDateTexts, isValidIso, addDays, daysBetween, travelerToday, MONTH_NAMES } = require('./travelDateResolution');
 
 /**
  * A road route at least minRatio times its straight-line distance AND at
@@ -172,7 +172,10 @@ function seasonalClosureApplies(timing) {
   if (!today || !start || timing.basis === BASIS.current) return false;
   const end = isoDay(timing.endDate) || start;
   if (daysBetween(start, end) < 0) return false;
-  if (daysBetween(today, end) <= SEASONAL_CLOSURE.nearTermDays) return true;
+  // A trip that has already ended (an old saved trip being edited) is not near term.
+  const daysToEnd = daysBetween(today, end);
+  if (daysToEnd < 0) return false;
+  if (daysToEnd <= SEASONAL_CLOSURE.nearTermDays) return true;
   const months = windowMonths(start, end);
   const core = SEASONAL_CLOSURE.coreWinterMonths;
   return Boolean(months) && core.includes(Number(today.slice(5, 7))) && months.every(m => core.includes(m));
@@ -198,7 +201,9 @@ function routeTimingBasis({ modelStartDate = null, formData = null, travelDates 
   const traveler = travelerTiming({ formData, travelDates, planningDates, now, timeZone });
   const modelDate = typeof modelStartDate === 'string' && modelStartDate.trim() && !Number.isNaN(new Date(modelStartDate).getTime())
     ? modelStartDate : null;
-  const today = now.toISOString().slice(0, 10);
+  // The traveler's calendar day, in the same zone their dates were read in, so a
+  // trip ending today is not counted as past in a US evening (already tomorrow in UTC).
+  const today = travelerToday(now, timeZone || travelDates?.timeZone || null);
   if (traveler?.kind === 'month') {
     return { basis: BASIS.month, departureTimeBucket: monthDeparture(traveler, now), month: monthLabel(traveler.startDate),
       startDate: traveler.startDate, endDate: traveler.endDate, today };
