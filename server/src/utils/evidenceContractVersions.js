@@ -28,8 +28,15 @@ const { jointScopeFor } = require('./npsJointUnitActivityScope');
  *   optional walking and distance along the road belong to different subjects.
  */
 
+// ridb-evidence-v2: permit, ticket and reservable campground listings carry their
+// Recreation.gov page from the listing ID. v1 rows (no link when RIDB's own
+// reservation URL was empty) miss and refresh.
+const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v2';
+
 const REQUIRED_EXTRACTOR_VERSIONS = Object.freeze({
   'nps:activities': Object.freeze(['nps-activities-v11']),
+  'ridb:campgrounds': Object.freeze([RIDB_EVIDENCE_EXTRACTOR_VERSION]),
+  'ridb:permits_reservations': Object.freeze([RIDB_EVIDENCE_EXTRACTOR_VERSION]),
 });
 
 /**
@@ -198,6 +205,7 @@ function evaluateEvidenceContractCompatibility(candidate, { topic } = {}) {
 
 module.exports = {
   REQUIRED_EXTRACTOR_VERSIONS,
+  RIDB_EVIDENCE_EXTRACTOR_VERSION,
   OPERATIONAL_NORMALIZATION_CONTRACT_VERSION,
   OPERATIONAL_NORMALIZATION_QUALIFIER,
   OPERATIONAL_NORMALIZATION_QUALIFIER_PREFIX,

@@ -78,7 +78,17 @@ function travel({ returnedUrl = '', returnedType = 'Campground', badId = false, 
    destinationResolver: async name => ({ entityId: 'nps:park:test', displayName: name }) });
  return { resource, web, ridbClient, tools, url };
 }
-test.each(['Campground', 'Permit'])('missing RIDB %s URL uses one independently extracted matching resource', async returnedType => {
+test('a RIDB permit listing without a returned URL links its Recreation.gov listing page without a search', async () => {
+ const h = travel({ returnedType: 'Permit' });
+ const result = await h.tools.execute('read_travel', { destination: h.resource.destination, question: 'Where do I get the permit?', resources: [h.resource] }, { requestId: 'permit-id', userMessage: 'Where do I get the permit?' });
+ expect(result.modelContext.resourceLinks).toEqual([expect.objectContaining({ resourceName: h.resource.name, resourceKind: 'permit',
+   reservationUrl: 'https://www.recreation.gov/permits/123', linkKind: 'reservation', verification: 'recreation_gov_listing_id',
+   currentAvailability: null, price: null })]);
+ expect(h.web.client.search).not.toHaveBeenCalled();
+ const sections = [{ placement: 'after_plan', heading: 'Things to Know', markdown: '[Recorded Resource](https://www.recreation.gov/permits/123): apply on Recreation.gov.' }];
+ expect(validateGuidanceLinks(sections, result.evidence || [result.modelContext])).toEqual([]);
+});
+test.each(['Campground'])('missing RIDB %s URL uses one independently extracted matching resource', async returnedType => {
  const h = travel({ returnedType });
  const result = await h.tools.execute('read_travel', { destination: h.resource.destination, question: 'Where do I reserve?', resources: [h.resource, h.resource] }, { requestId: 'test', userMessage: 'Where do I reserve?' });
  expect(result.modelContext.resourceLinks).toHaveLength(1);

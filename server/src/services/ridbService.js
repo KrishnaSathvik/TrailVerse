@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
+const { recreationGovListingUrl } = require('../utils/recreationGovUrls');
 // Trim: a pasted key with a trailing newline/space or quotes is rejected with 401.
 const RIDB_API_KEY = (process.env.RIDB_API_KEY || '').trim().replace(/^['"]|['"]$/g, '') || undefined;
 
@@ -334,27 +335,7 @@ class RIDBService {
   }
 
   _buildReservationUrl(facility) {
-    const type = (facility.FacilityTypeDescription || '').toLowerCase();
-    const id = facility.FacilityID;
-    const entityType = (facility.RecGovEntityType || '').toLowerCase();
-    const parentId = facility.ParentFacilityID;
-
-    if (type === 'timed entry') {
-      if (entityType === 'tour' && parentId) {
-        return `https://www.recreation.gov/ticket/facility/${parentId}`;
-      }
-      return `https://www.recreation.gov/timed-entry/${id}`;
-    }
-    if (type === 'ticket facility' || entityType === 'ticketfacility') {
-      return `https://www.recreation.gov/ticket/facility/${id}`;
-    }
-    if (type === 'tour ticket' || entityType === 'tour') {
-      if (parentId && facility.ParentFacilityType === 'facility') {
-        return `https://www.recreation.gov/ticket/facility/${parentId}`;
-      }
-      return `https://www.recreation.gov/ticket/tour/${id}`;
-    }
-    return `https://www.recreation.gov/permits/${id}`;
+    return recreationGovListingUrl(facility);
   }
 
   _facilityToPermit(facility) {
