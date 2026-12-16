@@ -221,12 +221,28 @@ describe('measuring only the new segments', () => {
       expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', routeTiming: { basis: 'travel_month', month: 'July 2027' } });
     });
 
-    test('saved exact dates: unchanged, even for a long route', async () => {
+    test('saved summer dates: today\'s winter detour is not shown as the July drive', async () => {
       const r = removeB();
       const { m, fetch } = measurer(async () => detour);
       const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver({ dates: { startDate: '2027-07-10' } }));
       expect(fetch.mock.calls[0][0].parameters.departureTimeBucket).toBe('2027-07-10T00:00:00.000Z');
-      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', durationSeconds: 9272 });
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'unverified', durationSeconds: null,
+        routeTiming: { basis: 'travel_dates', seasonalRoadAccess: true } });
+    });
+
+    test('saved dates within the next two weeks: today\'s detour is the real drive and keeps its time', async () => {
+      const r = removeB();
+      const { m } = measurer(async () => detour);
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver({ dates: { startDate: '2027-06-05', endDate: '2027-06-07' } }));
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', durationSeconds: 9272,
+        routeTiming: { basis: 'travel_dates', seasonalClosureApplies: true } });
+    });
+
+    test('saved summer dates: an ordinary long route keeps its time and no annotation', async () => {
+      const r = removeB();
+      const { m } = measurer(async () => route(1500));
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver({ dates: { startDate: '2027-07-10' } }));
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', durationSeconds: 1500 });
       expect(out.plan.days[0].travelEdges[0]).not.toHaveProperty('routeTiming');
     });
   });

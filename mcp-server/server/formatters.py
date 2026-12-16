@@ -571,6 +571,10 @@ SEASONAL_ROAD_EDGE_TEXT = (
     "drive time depends on seasonal road openings (a long detour on today's roads); "
     "no time is given, so confirm it once dates are set"
 )
+SEASONAL_ROAD_DATED_EDGE_TEXT = (
+    "drive time depends on seasonal road openings for your dates (a long detour on today's roads); "
+    "no time is given because those roads can't be confirmed open for your trip yet"
+)
 
 
 def _seasonal_road_edge(edge: dict[str, Any]) -> bool:
@@ -582,23 +586,36 @@ def drive_time_notes(plan: dict[str, Any]) -> list[str]:
     """What the trip's drive times describe, from the server's per-edge routeTiming.
 
     Undated trips are routed on today's roads; month-only trips for that month.
-    Dated trips carry no routeTiming and get no note. Nothing is estimated here.
+    A dated trip carries routeTiming only for a seasonal detour. Nothing is
+    estimated here.
     """
     current_roads = False
     months: list[str] = []
+    closures: list[str] = []
     for day in plan.get("days") or []:
         if not isinstance(day, dict):
             continue
+        names = {s.get("id"): s.get("name") for s in (day.get("stops") or []) if isinstance(s, dict)}
         for edge in day.get("travelEdges") or []:
             timing = edge.get("routeTiming") if isinstance(edge, dict) else None
             if not isinstance(timing, dict) or edge.get("status") != "verified":
                 continue
+            if timing.get("seasonalClosureApplies") is True:
+                a, b = names.get(edge.get("sourceStopId")), names.get(edge.get("targetStopId"))
+                if a and b and f"{a} to {b}" not in closures:
+                    closures.append(f"{a} to {b}")
             if timing.get("basis") == "current_roads":
                 current_roads = True
             elif timing.get("basis") == "travel_month" and isinstance(timing.get("month"), str):
                 if timing["month"] not in months:
                     months.append(timing["month"])
     notes: list[str] = []
+    if closures:
+        shown = " and ".join(closures[:2]) + (f" (and {len(closures) - 2} more)" if len(closures) > 2 else "")
+        notes.append(
+            f"Drive time from {shown} takes the long way around seasonal road closures that are in effect now "
+            "and expected to last through your dates. Check road status before you go."
+        )
     if current_roads:
         notes.append(
             "Drive times were measured on today's roads because this trip has no dates; "
@@ -656,7 +673,9 @@ def render_trip_summary(plan: dict[str, Any]) -> str:
                 a = stops.get(edge.get("sourceStopId"), {}).get("name")
                 b = stops.get(edge.get("targetStopId"), {}).get("name")
                 if a and b:
-                    lines.append(f"- Between {a} and {b}: {SEASONAL_ROAD_EDGE_TEXT}")
+                    dated = edge["routeTiming"].get("basis") != "current_roads"
+                    text = SEASONAL_ROAD_DATED_EDGE_TEXT if dated else SEASONAL_ROAD_EDGE_TEXT
+                    lines.append(f"- Between {a} and {b}: {text}")
         lines.append("")
     lines.extend(f"_{note}_" for note in drive_time_notes(plan))
     if lines and lines[-1].startswith("_"):

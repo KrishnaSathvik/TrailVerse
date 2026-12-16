@@ -52,3 +52,22 @@ describe('drive times for undated and month-only trips', () => {
     expect(pdf.beforeYouGo.some(line => /seasonal road openings/.test(line))).toBe(true);
   });
 });
+
+describe('dated trips with a seasonal detour', () => {
+  const datedSeasonal = { ...seasonal, routeTiming: { basis: 'travel_dates', seasonalRoadAccess: true } };
+  const winterDetour = { ...measured({ basis: 'travel_dates', seasonalClosureApplies: true }), sourceStopId: 's0', targetStopId: 's1', durationSeconds: 9272 };
+
+  it('summer dates: no time, and the note says it depends on road openings for those dates', () => {
+    expect(verifiedTransferLabel(datedSeasonal)).toBe(SEASONAL_ROAD_LABEL);
+    const notes = driveTimeNotes(plan([datedSeasonal, measured(null)]));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatch(/West Thumb Geyser Basin to Old Faithful depends on seasonal road openings for your dates/);
+    expect(notes[0]).not.toMatch(/once your dates are set/);
+  });
+
+  it('winter dates: the real detour keeps its time and the note says why it is long', () => {
+    expect(verifiedTransferLabel(winterDetour)).toBe('2 hr 35 min by road');
+    const notes = driveTimeNotes(plan([winterDetour, measured(null)]));
+    expect(notes).toEqual([expect.stringMatching(/West Thumb Geyser Basin to Old Faithful takes the long way around seasonal road closures/)]);
+  });
+});
