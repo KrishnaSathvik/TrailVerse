@@ -1,12 +1,16 @@
 'use strict';
 
-const { SEASONAL_DETOUR, straightLineMeters, assessSeasonalDetour, routeTimingBasis, routeTimingForModel,
+const { SEASONAL_DETOUR, straightLineMeters, assessSeasonalDetour, seasonalClosureApplies, routeTimingBasis, routeTimingForModel,
   annotateRouteRow, edgeRouteTiming } = require('../routeTiming');
 const { resolveTravelDates } = require('../travelDateResolution');
 
 const NOW = new Date('2026-12-16T18:00:00Z');
 const WEST_THUMB = { lat: 44.4185508, lon: -110.5729846 };
 const OLD_FAITHFUL = { lat: 44.4604788, lon: -110.8281376 };
+const MANY_PARKS = { lat: 40.3953, lon: -105.6219 };
+const FOREST_CANYON = { lat: 40.4013, lon: -105.7244 };
+const ALPINE_VC = { lat: 40.4413, lon: -105.7537 };
+const SHEEP_LAKES = { lat: 40.4035, lon: -105.6211 };
 
 describe('seasonal detour detection', () => {
   test('West Thumb -> Old Faithful: the 122 km winter detour is flagged, the 28 km summer road is not', () => {
@@ -30,10 +34,19 @@ describe('seasonal detour detection', () => {
   });
 
   test('both the ratio and the absolute excess are required', () => {
-    expect(SEASONAL_DETOUR).toEqual({ minRatio: 3, minExcessMeters: 40000 });
+    expect(SEASONAL_DETOUR).toEqual({ minRatio: 3, minExcessMeters: 40000, steepRatio: 4, steepMinExcessMeters: 25000 });
     const origin = { lat: 40, lon: -105 }, destination = { lat: 40 + 20000 / 111195, lon: -105 };
     expect(assessSeasonalDetour({ origin, destination, distanceMeters: 61000 }).suspect).toBe(true);
     expect(assessSeasonalDetour({ origin, destination, distanceMeters: 59000 }).suspect).toBe(false);
+  });
+
+  test('Trail Ridge Road closed: both Rocky Mountain detours from the Dec 16 audit are flagged', () => {
+    // Many Parks Curve -> Forest Canyon Overlook came back 36.6 km; Alpine Visitor Center -> Sheep Lakes 275 km.
+    expect(assessSeasonalDetour({ origin: MANY_PARKS, destination: FOREST_CANYON, distanceMeters: 36600 }).suspect).toBe(true);
+    expect(assessSeasonalDetour({ origin: ALPINE_VC, destination: SHEEP_LAKES, distanceMeters: 275000 }).suspect).toBe(true);
+    // In season over Trail Ridge Road.
+    expect(assessSeasonalDetour({ origin: MANY_PARKS, destination: FOREST_CANYON, distanceMeters: 15500 }).suspect).toBe(false);
+    expect(assessSeasonalDetour({ origin: ALPINE_VC, destination: SHEEP_LAKES, distanceMeters: 30000 }).suspect).toBe(false);
   });
 
   test('missing coordinates or distance never flag', () => {
@@ -45,22 +58,27 @@ describe('seasonal detour detection', () => {
 
 describe('routing basis', () => {
   test('no dates anywhere: current roads, departing now (no hidden date)', () => {
-    expect(routeTimingBasis({ now: NOW })).toEqual({ basis: 'current_roads', departureTimeBucket: NOW.toISOString(), month: null });
+    expect(routeTimingBasis({ now: NOW })).toEqual({ basis: 'current_roads', departureTimeBucket: NOW.toISOString(), month: null,
+      startDate: null, endDate: null, today: '2026-12-16' });
   });
 
   test('a travel month routes mid-month, never in the past', () => {
     expect(routeTimingBasis({ now: NOW, formData: { travelMonth: '2027-07' } }))
-      .toEqual({ basis: 'travel_month', departureTimeBucket: '2027-07-16T17:00:00.000Z', month: 'July 2027' });
+      .toEqual({ basis: 'travel_month', departureTimeBucket: '2027-07-16T17:00:00.000Z', month: 'July 2027',
+        startDate: '2027-07-01', endDate: '2027-07-31', today: '2026-12-16' });
     // The current month: today's roads are that month's roads.
     expect(routeTimingBasis({ now: NOW, planningDates: { travelMonth: 'December' } }))
-      .toEqual({ basis: 'travel_month', departureTimeBucket: NOW.toISOString(), month: 'December 2026' });
+      .toMatchObject({ basis: 'travel_month', departureTimeBucket: NOW.toISOString(), month: 'December 2026', today: '2026-12-16' });
   });
 
   test('the research start date keeps its existing role for dated trips', () => {
     expect(routeTimingBasis({ now: NOW, modelStartDate: '2027-08-01' }))
-      .toEqual({ basis: 'travel_dates', departureTimeBucket: '2027-08-01', month: null });
-    expect(routeTimingBasis({ now: NOW, planningDates: { startDate: '2027-05-20' } }))
-      .toEqual({ basis: 'travel_dates', departureTimeBucket: '2027-05-20', month: null });
+      .toEqual({ basis: 'travel_dates', departureTimeBucket: '2027-08-01', month: null, startDate: '2027-08-01', endDate: '2027-08-01', today: '2026-12-16' });
+    expect(routeTimingBasis({ now: NOW, planningDates: { startDate: '2027-05-20', endDate: '2027-05-23' } }))
+      .toEqual({ basis: 'travel_dates', departureTimeBucket: '2027-05-20', month: null, startDate: '2027-05-20', endDate: '2027-05-23', today: '2026-12-16' });
+    // The research start date with the traveler's own end date.
+    expect(routeTimingBasis({ now: NOW, modelStartDate: '2027-05-20', planningDates: { startDate: '2027-05-20', endDate: '2027-05-23' } }))
+      .toMatchObject({ startDate: '2027-05-20', endDate: '2027-05-23' });
   });
 
   test('a past trip mentioned in conversation is not a travel date', () => {
@@ -68,8 +86,11 @@ describe('routing basis', () => {
     expect(routeTimingBasis({ now: NOW, travelDates }).basis).toBe('current_roads');
   });
 
-  test('model-facing note: none for dated trips, explicit for undated and month trips', () => {
+  test('model-facing note: none for dated trips without a seasonal detour, explicit otherwise', () => {
     expect(routeTimingForModel({ basis: 'travel_dates' })).toBeNull();
+    expect(routeTimingForModel({ basis: 'travel_dates' }, { unverified: true }).note).toMatch(/cannot be verified.*Never state or estimate/);
+    expect(routeTimingForModel({ basis: 'travel_dates' }, { applies: true }).note).toMatch(/expected to last through the travel dates/);
+    expect(routeTimingForModel({ basis: 'travel_month', month: 'July 2027' }, { unverified: true }).note).toMatch(/July 2027.*seasonal_road_access/);
     expect(routeTimingForModel({ basis: 'current_roads' }).note).toMatch(/measured on current roads/);
     expect(routeTimingForModel({ basis: 'travel_month', month: 'July 2027' })).toMatchObject({ month: 'July 2027', note: expect.stringMatching(/July 2027/) });
   });
@@ -78,6 +99,7 @@ describe('routing basis', () => {
 describe('route rows and edges', () => {
   const row = value => ({ evidenceId: 'ev-route', topic: 'driving_time', claim: { normalizedValue: { travelMode: 'driving', ...value } } });
   const current = { basis: 'current_roads' };
+  const dated = (startDate, endDate, today = '2026-12-16') => ({ basis: 'travel_dates', startDate, endDate, today });
 
   test('a suspected detour loses every time and distance; the input row is untouched', () => {
     const input = row({ durationSeconds: 9272, distanceMeters: 122226, baseDurationSeconds: 9000, durationInTrafficSeconds: 9272 });
@@ -96,9 +118,42 @@ describe('route rows and edges', () => {
     expect(out.claim.normalizedValue.routeTiming.basis).toBe('current_roads');
   });
 
-  test('dated routes are returned exactly as measured', () => {
+  test('dated routes without a detour are returned exactly as measured', () => {
+    const input = row({ durationSeconds: 1700, distanceMeters: 28000 });
+    expect(annotateRouteRow(input, { timing: dated('2027-07-10', '2027-07-11'), origin: WEST_THUMB, destination: OLD_FAITHFUL }))
+      .toEqual({ row: input, seasonalRoadAccess: false });
+  });
+
+  test('summer-dated trip measured in December: the winter detour keeps no time', () => {
+    const input = row({ durationSeconds: 14679, distanceMeters: 275000 });
+    const { row: out, seasonalRoadAccess } = annotateRouteRow(input, { timing: dated('2027-07-14', '2027-07-16'), origin: ALPINE_VC, destination: SHEEP_LAKES });
+    expect(seasonalRoadAccess).toBe(true);
+    expect(out.claim.normalizedValue).toMatchObject({ durationSeconds: null, distanceMeters: null,
+      routeTiming: { basis: 'travel_dates', seasonalRoadAccess: true } });
+    expect(edgeRouteTiming(out.claim.normalizedValue)).toEqual({ basis: 'travel_dates', seasonalRoadAccess: true });
+  });
+
+  test('winter-dated trip measured in December: the detour is the real drive and keeps its time', () => {
     const input = row({ durationSeconds: 9272, distanceMeters: 122226 });
-    expect(annotateRouteRow(input, { timing: { basis: 'travel_dates' }, origin: WEST_THUMB, destination: OLD_FAITHFUL }))
+    const { row: out, seasonalRoadAccess } = annotateRouteRow(input, { timing: dated('2027-01-10', '2027-01-12'), origin: WEST_THUMB, destination: OLD_FAITHFUL });
+    expect(seasonalRoadAccess).toBe(false);
+    expect(out.claim.normalizedValue).toMatchObject({ durationSeconds: 9272, distanceMeters: 122226,
+      routeTiming: { basis: 'travel_dates', seasonalClosureApplies: true } });
+    expect(edgeRouteTiming(out.claim.normalizedValue)).toEqual({ basis: 'travel_dates', seasonalClosureApplies: true });
+  });
+
+  test('a summer month trip gets no time for the detour; a January month trip keeps it', () => {
+    const july = { basis: 'travel_month', month: 'July 2027', startDate: '2027-07-01', endDate: '2027-07-31', today: '2026-12-16' };
+    const january = { basis: 'travel_month', month: 'January 2027', startDate: '2027-01-01', endDate: '2027-01-31', today: '2026-12-16' };
+    const input = row({ durationSeconds: 9272, distanceMeters: 122226 });
+    expect(annotateRouteRow(input, { timing: july, origin: WEST_THUMB, destination: OLD_FAITHFUL }).seasonalRoadAccess).toBe(true);
+    const kept = annotateRouteRow(input, { timing: january, origin: WEST_THUMB, destination: OLD_FAITHFUL }).row.claim.normalizedValue;
+    expect(kept).toMatchObject({ durationSeconds: 9272, routeTiming: { basis: 'travel_month', month: 'January 2027', seasonalClosureApplies: true } });
+  });
+
+  test('a long route measured in high summer for a dated trip is kept as measured', () => {
+    const input = row({ durationSeconds: 16000, distanceMeters: 340000 });
+    expect(annotateRouteRow(input, { timing: dated('2027-08-01', '2027-08-02', '2027-07-15'), origin: WEST_THUMB, destination: OLD_FAITHFUL }))
       .toEqual({ row: input, seasonalRoadAccess: false });
   });
 
@@ -106,5 +161,22 @@ describe('route rows and edges', () => {
     const { seasonalRoadAccess } = annotateRouteRow(row({ travelMode: 'walking', durationSeconds: 90000, distanceMeters: 122226 }),
       { timing: current, origin: WEST_THUMB, destination: OLD_FAITHFUL });
     expect(seasonalRoadAccess).toBe(false);
+  });
+});
+
+describe('does a closure seen today hold for the trip?', () => {
+  const t = (startDate, endDate, today, basis = 'travel_dates') => ({ basis, startDate, endDate, today });
+  test.each([
+    ['trip within two weeks of today', t('2026-12-20', '2026-12-23', '2026-12-16'), true],
+    ['late-May trip planned a week ahead (closures still in effect)', t('2027-05-20', '2027-05-22', '2027-05-12'), true],
+    ['January trip planned in December', t('2027-01-10', '2027-01-12', '2026-12-16'), true],
+    ['March trip planned in December', t('2027-03-25', '2027-03-30', '2026-12-16'), true],
+    ['July trip planned in December', t('2027-07-14', '2027-07-16', '2026-12-16'), false],
+    ['April trip planned in December (roads may open)', t('2027-04-20', '2027-04-22', '2026-12-16'), false],
+    ['trip from late March into April', t('2027-03-29', '2027-04-02', '2026-12-16'), false],
+    ['January trip planned in October', t('2027-01-10', '2027-01-12', '2026-10-20'), false],
+    ['undated', t(null, null, '2026-12-16', 'current_roads'), false],
+  ])('%s', (_label, timing, expected) => {
+    expect(seasonalClosureApplies(timing)).toBe(expected);
   });
 });

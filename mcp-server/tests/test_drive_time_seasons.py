@@ -53,3 +53,19 @@ def test_plan_trip_text_carries_the_notes():
     structured, text = format_plan_trip(resp, user_message="Plan Yellowstone")
     assert "depends on seasonal road openings" in text
     assert structured["canonicalPlan"]["days"][0]["travelEdges"][0]["durationSeconds"] is None
+
+
+def test_summer_dated_seasonal_leg_says_it_depends_on_openings_for_the_dates():
+    dated = {**SEASONAL, "routeTiming": {"basis": "travel_dates", "seasonalRoadAccess": True}}
+    text = render_trip_summary(plan([dated, measured(None)]))
+    assert "Between West Thumb Geyser Basin and Old Faithful: drive time depends on seasonal road openings for your dates" in text
+    assert "once dates are set" not in text
+    assert "9272" not in text
+
+
+def test_winter_dated_detour_keeps_its_time_and_says_why():
+    edge = {**measured({"basis": "travel_dates", "seasonalClosureApplies": True}),
+            "sourceStopId": "s0", "targetStopId": "s1", "durationSeconds": 9272}
+    notes = drive_time_notes(plan([edge]))
+    assert len(notes) == 1
+    assert notes[0].startswith("Drive time from West Thumb Geyser Basin to Old Faithful takes the long way around seasonal road closures")

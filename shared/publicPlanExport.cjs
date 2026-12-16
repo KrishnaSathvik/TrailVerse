@@ -96,7 +96,7 @@ function edge(value) {
     // What a drive time describes (current roads / travel month / seasonal detour):
     // traveler-facing, so a shared trip keeps the same qualification as the owner's.
     ...(value.routeTiming && typeof value.routeTiming === 'object'
-      ? { routeTiming: pick(value.routeTiming, ['basis', 'month', 'seasonalRoadAccess']) }
+      ? { routeTiming: pick(value.routeTiming, ['basis', 'month', 'seasonalRoadAccess', 'seasonalClosureApplies']) }
       : {}),
   };
 }

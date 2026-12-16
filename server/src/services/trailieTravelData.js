@@ -429,8 +429,9 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         origin: { entityId: a.evidenceId }, destination: { entityId: b.evidenceId }, travelMode: mode,
         departureTimeBucket: timing.departureTimeBucket } });
       if (!rows.length) { s.unresolved.push({ topic: 'driving_time', origin: a.evidenceId, destination: b.evidenceId, status: 'unresolved' }); return; }
-      // Record what each measurement describes; a likely seasonal-closure detour on
-      // current roads keeps no time (utils/routeTiming). Session rows only.
+      // Record what each measurement describes; a likely seasonal-closure detour
+      // keeps no time unless the closure is expected to hold for the trip's dates
+      // (utils/routeTiming). Session rows only.
       for (const row of rows) {
         if (row?.topic !== 'driving_time') continue;
         const index = s.evidence.findIndex(e => e.evidenceId === row.evidenceId);
@@ -440,7 +441,9 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         if (index >= 0) s.evidence[index] = annotated.row;
         if (annotated.seasonalRoadAccess) s.unresolved.push({ topic: 'driving_time', origin: a.evidenceId, destination: b.evidenceId,
           status: 'unresolved', reasonCode: 'seasonal_road_access',
-          reason: 'On current roads this drive is a long detour, likely around a seasonal road closure; its in-season time is unknown until travel dates are set.' });
+          reason: timing.basis === 'current_roads'
+            ? 'On current roads this drive is a long detour, likely around a seasonal road closure; its in-season time is unknown until travel dates are set.'
+            : 'On today\'s roads this drive is a long detour, likely around a seasonal road closure, and whether that road is open for the travel dates cannot be verified; its time depends on seasonal road openings.' });
       }
     }));
   }
@@ -689,12 +692,16 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       if (!Number.isFinite(seconds) || seconds < 0) return { ...base, status: 'unresolved', reason: 'route_unavailable' };
       const meters = route.claim.normalizedValue.distanceMeters;
       return { ...base, status: 'measured', minutes: Math.round(seconds / 60),
+        ...(route.claim.normalizedValue.routeTiming?.seasonalClosureApplies === true ? { seasonalClosureApplies: true } : {}),
         ...(Number.isFinite(meters) ? { miles: Math.round((meters / 1609.344) * 10) / 10 } : {}),
         evidenceId: route.evidenceId, provider: route.source?.provider || null, observedAt: route.observation?.observedAt || null };
     });
     const routeLegs = { requested: allLegs.length, measured: travelTimes.filter(t => t.status === 'measured').length,
       unresolved: travelTimes.filter(t => t.status === 'unresolved').length, notMeasured: travelTimes.filter(t => t.status === 'not_measured').length };
-    const timingForModel = routeTimingForModel(routeTiming(s, context));
+    const timingForModel = routeTimingForModel(routeTiming(s, context), {
+      unverified: travelTimes.some(t => t.reason === 'seasonal_road_access'),
+      applies: travelTimes.some(t => t.seasonalClosureApplies === true),
+    });
     let modelContext = { facts, namedPlaceResolutions, operationalAccess,
       ...(allLegs.length ? { travelTimes, travelTimesNote: 'Measured only for the listed legs. An unresolved or not_measured leg has unknown time, not zero.' } : {}),
       ...(timingForModel ? { routeTiming: timingForModel } : {}),

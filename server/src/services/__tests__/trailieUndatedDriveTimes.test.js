@@ -28,7 +28,8 @@ const candidate = (topic, name, value = {}) => ({ topic, entityId: name, observe
 // Interior roads (Craig Pass) are closed November through April.
 const winter = bucket => [10, 11, 0, 1, 2, 3].includes(new Date(bucket).getUTCMonth());
 
-function backend({ maxRouteLegs = 0 } = {}) {
+// Like Google: it routes around the closures in effect today (December) for any departure time.
+function backend({ maxRouteLegs = 0, todaysRoads = false } = {}) {
   const broker = { dispatchEphemeral: jest.fn(async ({ requirement: r }) => {
     if (r.topic === 'activities') {
       return { status: 'fulfilled', normalizedCandidates: [WEST_THUMB, OLD_FAITHFUL, GRAND_PRISMATIC]
@@ -37,7 +38,7 @@ function backend({ maxRouteLegs = 0 } = {}) {
     if (r.topic === 'driving_time') {
       const { origin, destination, departureTimeBucket } = r.routeScope;
       const westThumb = [origin, destination].some(p => p.latitude === WEST_THUMB.latitude);
-      const value = westThumb ? (winter(departureTimeBucket) ? WINTER_DETOUR : SUMMER_ROUTE) : NORMAL_LEG;
+      const value = westThumb ? (todaysRoads || winter(departureTimeBucket) ? WINTER_DETOUR : SUMMER_ROUTE) : NORMAL_LEG;
       return { status: 'fulfilled', normalizedCandidates: [{ ...candidate('driving_time', 'route', { ...value, travelMode: r.routeScope.travelMode }),
         source: { provider: 'google_maps', sourceClass: 'commercial_structured', url: null },
         scope: { route: { originEntityId: origin.entityId, destinationEntityId: destination.entityId, travelMode: r.routeScope.travelMode } } }] };
@@ -151,7 +152,7 @@ describe('trip with a travel month: routed for that month', () => {
   });
 });
 
-describe('dated trip: unchanged', () => {
+describe('dated trip', () => {
   test('routes for the research start date with no timing annotation', async () => {
     const b = backend();
     const h = harness(b, ask({ dates: { startDate: '2027-07-10', endDate: '2027-07-11' } }));
@@ -169,8 +170,8 @@ describe('dated trip: unchanged', () => {
     const b = backend();
     const h = harness(b, ask({ dates: { startDate: '2027-01-10', endDate: '2027-01-11' } }));
     const r = await h.run({ message: 'Plan Yellowstone January 10-11, 2027', snapshot: structuredClone(DRIVER) });
-    expect(edgesOf(r)[0]).toMatchObject({ status: 'verified', durationSeconds: 9272, distanceMeters: 122226 });
-    expect(edgesOf(r)[0]).not.toHaveProperty('routeTiming');
+    expect(edgesOf(r)[0]).toMatchObject({ status: 'verified', durationSeconds: 9272, distanceMeters: 122226,
+      routeTiming: { basis: 'travel_dates', seasonalClosureApplies: true } });
   });
 
   test('exact traveler dates route for those dates even when research omitted them', async () => {
@@ -181,5 +182,56 @@ describe('dated trip: unchanged', () => {
     expect(routeCalls(b)[0].routeScope.departureTimeBucket).toBe('2027-07-10');
     expect(edgesOf(r)[0]).toMatchObject({ status: 'verified', durationSeconds: 1700 });
     expect(edgesOf(r)[0]).not.toHaveProperty('routeTiming');
+  });
+});
+
+describe('Google routes on today\'s winter roads whatever the departure date', () => {
+  test('summer-dated trip: the winter detour is not shown as the July drive', async () => {
+    const b = backend({ todaysRoads: true, maxRouteLegs: 6 });
+    const h = harness(b, ask({ dates: { startDate: '2027-07-10', endDate: '2027-07-11' },
+      legs: [{ from: WEST_THUMB.name, to: OLD_FAITHFUL.name }, { from: OLD_FAITHFUL.name, to: GRAND_PRISMATIC.name }] }));
+    const r = await h.run({ message: 'Plan Yellowstone July 10-11, 2027', snapshot: structuredClone(DRIVER) });
+    expect(routeCalls(b).map(c => c.routeScope.departureTimeBucket)).toEqual(['2027-07-10', '2027-07-10']);
+    const [detour, normal] = edgesOf(r);
+    expect(detour).toMatchObject({ status: 'unverified', durationSeconds: null, distanceMeters: null,
+      routeTiming: { basis: 'travel_dates', seasonalRoadAccess: true } });
+    expect(normal).toMatchObject({ status: 'verified', durationSeconds: 900 });
+    expect(normal).not.toHaveProperty('routeTiming');
+    expect(JSON.stringify(r.response)).not.toMatch(/9272|122226|154\.5/);
+    const output = researchOutput(h.model);
+    expect(output.travelTimes[0]).toMatchObject({ status: 'unresolved', reason: 'seasonal_road_access' });
+    expect(output.travelTimes[0]).not.toHaveProperty('minutes');
+    expect(output.routeTiming).toMatchObject({ basis: 'travel_dates' });
+    expect(output.routeTiming.note).toMatch(/cannot be verified/);
+    expect(JSON.stringify(output)).not.toMatch(/9272|122226/);
+  });
+
+  test('winter-dated trip: the same detour is the real January drive and keeps its time', async () => {
+    const b = backend({ todaysRoads: true, maxRouteLegs: 6 });
+    const h = harness(b, ask({ dates: { startDate: '2027-01-10', endDate: '2027-01-11' },
+      legs: [{ from: WEST_THUMB.name, to: OLD_FAITHFUL.name }] }));
+    const r = await h.run({ message: 'Plan Yellowstone January 10-11, 2027', snapshot: structuredClone(DRIVER) });
+    expect(edgesOf(r)[0]).toMatchObject({ status: 'verified', durationSeconds: 9272,
+      routeTiming: { basis: 'travel_dates', seasonalClosureApplies: true } });
+    expect(researchOutput(h.model).travelTimes[0]).toMatchObject({ status: 'measured', minutes: 155, seasonalClosureApplies: true });
+    expect(researchOutput(h.model).routeTiming.note).toMatch(/expected to last through the travel dates/);
+  });
+
+  test('summer month trip: no time for the detour', async () => {
+    const b = backend({ todaysRoads: true });
+    const h = harness(b);
+    const r = await h.run({ message: 'Plan a 2-day Yellowstone trip', snapshot: structuredClone(DRIVER),
+      requestContext: { formData: { travelMonth: 'July' } } });
+    expect(edgesOf(r)[0]).toMatchObject({ status: 'unverified', durationSeconds: null,
+      routeTiming: { basis: 'travel_month', month: 'July 2027', seasonalRoadAccess: true } });
+    expect(edgesOf(r)[1]).toMatchObject({ status: 'verified', routeTiming: { basis: 'travel_month', month: 'July 2027' } });
+  });
+
+  test('undated trip: unchanged, no time for the detour', async () => {
+    const b = backend({ todaysRoads: true });
+    const h = harness(b);
+    const r = await h.run({ message: 'Plan a 2-day Yellowstone trip', snapshot: structuredClone(DRIVER) });
+    expect(edgesOf(r)[0]).toMatchObject({ status: 'unverified', durationSeconds: null,
+      routeTiming: { basis: 'current_roads', seasonalRoadAccess: true } });
   });
 });
