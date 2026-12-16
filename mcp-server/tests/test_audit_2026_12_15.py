@@ -220,3 +220,27 @@ def test_missing_fee_is_never_called_free():
              "designation": "National Monument", "entranceFees": []}
     structured, _ = format_compare({"data": {"parks": [BRYCE, nofee]}}, {})
     assert not any("free" in s or "fee" in s for p in structured["parks"] for s in p["strengths"])
+
+
+# ---- Live checks after deploy (Dec 15) ----
+
+def test_closure_until_further_notice_is_not_called_outdated_for_citing_an_old_event_date():
+    biscuit = _alert("Biscuit Basin Closed Due to Hydrothermal Explosion",
+                     "The parking lot, boardwalk, and Firehole River at Biscuit Basin is closed to all travel "
+                     "until further notice due to the possibility of another event at the site of a "
+                     "hydrothermal explosion that occurred July 23, 2024.",
+                     "2026-07-01", category="Park Closure")
+    structured, _ = format_park_details(GRSM, {"data": [biscuit]}, now=NOW)
+    [alert] = structured["alerts"]
+    assert alert["staleCaveat"] is None
+    assert alert["postedDate"] == "2026-07-01"
+
+
+def test_fee_strength_uses_the_fee_the_table_shows_not_the_largest_listed_fee():
+    zion = {**ZION, "entranceFees": [{"title": "Entrance - Private Vehicle", "cost": "35.00"},
+                                      {"title": "Commercial Tour - Van", "cost": "100.00"}]}
+    bryce = {**BRYCE, "entranceFees": [{"title": "Entrance - Private Vehicle", "cost": "35.00"},
+                                        {"title": "Commercial Tour - Bus", "cost": "300.00"}]}
+    structured, text = format_compare({"data": {"parks": [zion, bryce]}}, {})
+    assert not any("fee" in s for p in structured["parks"] for s in p["strengths"])
+    assert "$100.00" not in text and "$300.00" not in text
