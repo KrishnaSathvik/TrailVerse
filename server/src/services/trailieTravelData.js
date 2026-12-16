@@ -483,9 +483,18 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         await read(s, 'ridb', ridbTopic, entity, context);
         rows = [...s.evidence, ...s.reserve.values()];
       }
-      const matches = rows.filter(row => row.entityId === entity.entityId && row.evidenceType === 'fact'
-        && usableEvidence(row, now()) && row.source?.provider === 'ridb'
-        && row.topic === ridbTopic && resourceNameKey(row.claim?.normalizedValue?.name) === resourceNameKey(resource.name));
+      const listings = rows.filter(row => row.entityId === entity.entityId && row.evidenceType === 'fact'
+        && usableEvidence(row, now()) && row.source?.provider === 'ridb' && row.topic === ridbTopic);
+      let matches = listings.filter(row => resourceNameKey(row.claim?.normalizedValue?.name) === resourceNameKey(resource.name));
+      // "Half Dome permit" for the listing "Half Dome Permits": the listing whose name
+      // holds every word of the request, minus booking words, when only one does.
+      if (!matches.length) {
+        const core = ` ${resourceNameKey(resource.name).replace(/\b(?:permits?|lottery|lotteries|reservations?|campground|campsites?|tickets?|day hike|day hikers?)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
+        if (core.trim().split(' ').join('').length >= 4) {
+          const containing = listings.filter(row => ` ${resourceNameKey(row.claim?.normalizedValue?.name)} `.includes(core));
+          if (new Set(containing.map(row => row.claim?.normalizedValue?.facilityId)).size === 1) matches = containing;
+        }
+      }
       const identities = new Set(matches.map(row => row.claim?.normalizedValue?.facilityId).filter(Boolean));
       if (identities.size > 1) {
         s.unresolved.push({ topic: 'local_business', resource: resource.name, reasonCode: 'resource_identity_ambiguous' }); continue;
@@ -772,14 +781,32 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       modelContext };
 
   }
-  return { definitions: [toolDefinition], async execute(name, args, context) {
+  return { definitions: [toolDefinition], async execute(name, rawArgs, context) {
     const s = sessionFor(context.requestId);
+    // One malformed resource or booking entry drops that entry, not the whole read:
+    // a rejected read leaves the planner with no research at all.
+    const dropped = [];
+    const args = rawArgs && typeof rawArgs === 'object' ? { ...rawArgs } : rawArgs;
+    if (Array.isArray(args?.resources)) {
+      const kept = args.resources.filter(r => validResourceRequest(r)).slice(0, 3)
+        .map(r => ({ name: r.name, destination: r.destination, kind: r.kind }));
+      if (kept.length < args.resources.length) dropped.push({ topic: 'local_business', reasonCode: 'resource_request_dropped',
+        reason: `${args.resources.length - kept.length} resource request(s) were not valid and were skipped.` });
+      args.resources = kept;
+    }
+    if (Array.isArray(args?.booking)) {
+      const kept = [...new Set(args.booking.filter(c => BOOKING_CATEGORIES.includes(c)))];
+      if (kept.length < args.booking.length) dropped.push({ topic: 'travel_booking', reasonCode: 'booking_category_dropped',
+        reason: 'Only flights, lodging and rental_car search links are available.' });
+      args.booking = kept;
+    }
+    s.unresolved.push(...dropped);
     const invalid = name !== 'read_travel' ? 'unsupported_tool'
       : typeof args?.destination !== 'string' || !args.destination.trim() || args.destination.length > 2000 ? 'invalid_destination'
       : typeof args?.question !== 'string' || !args.question.trim() || args.question.length > 2000 ? 'invalid_question'
       : args.topics != null && (!Array.isArray(args.topics) || args.topics.some(t => typeof t !== 'string') || args.topics.length > 8) ? 'invalid_topics'
-      : args.resources != null && (!Array.isArray(args.resources) || args.resources.length > 3 || args.resources.some(r => !validResourceRequest(r) || Object.keys(r).some(key => !['name', 'destination', 'kind'].includes(key)))) ? 'invalid_resources'
-      : args.booking != null && (!Array.isArray(args.booking) || args.booking.length > 3 || args.booking.some(c => !BOOKING_CATEGORIES.includes(c))) ? 'invalid_booking'
+      : args.resources != null && !Array.isArray(args.resources) ? 'invalid_resources'
+      : args.booking != null && !Array.isArray(args.booking) ? 'invalid_booking'
       : args.places != null && (!Array.isArray(args.places) || args.places.some(p => typeof p !== 'string' || p.length > 2000)) ? 'invalid_places'
       : args.legs != null && (!Array.isArray(args.legs) || args.legs.length > 24 || args.legs.some(l => !l || typeof l !== 'object'
         || typeof l.from !== 'string' || typeof l.to !== 'string' || l.from.length > 2000 || l.to.length > 2000)) ? 'invalid_legs' : null;

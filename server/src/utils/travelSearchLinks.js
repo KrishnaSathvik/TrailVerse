@@ -35,6 +35,14 @@ function addDays(iso, days) {
   return date.toISOString().slice(0, 10);
 }
 
+const MAX_TRIP_SPAN_DAYS = 21;
+function spanDays(start, end) {
+  return Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5) + 1;
+}
+function wholeMonth(start, end) {
+  return start.slice(8) === '01' && start.slice(0, 7) === end.slice(0, 7) && addDays(end, 1).slice(8) === '01';
+}
+
 function count(value, { min = 0, max = 20 } = {}) {
   const n = Number(value);
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
@@ -91,6 +99,13 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
   const days = count(dates.durationDays, { min: 1, max: 60 });
   if (start && !end && days) end = addDays(start, Math.max(days - 1, 1));
   if (!start || (end && end < start)) end = null;
+  // A month-only trip can reach here as the whole month (Sep 1 to Sep 30) or a
+  // long span: those are placeholders, not travel dates, so no dates are used.
+  let placeholderMonth = null;
+  if (start && end && (spanDays(start, end) > MAX_TRIP_SPAN_DAYS || wholeMonth(start, end))) {
+    if (wholeMonth(start, end)) placeholderMonth = Number(start.slice(5, 7));
+    start = null; end = null;
+  }
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)
@@ -109,7 +124,7 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
   const monthName = String(dates.travelMonth || '').trim().toLowerCase().slice(0, 3);
   const monthIndex = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(monthName);
   return {
-    startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : null, adults, children: children || null,
+    startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : placeholderMonth, adults, children: children || null,
     // Departure city only as the traveler said it; never a guessed home airport.
     from: cleanPlace(transport.departureCity) || statedDeparture(statedStart, userMessage),
     drivingOwnVehicle: /^(drive|driving|road_trip|car|own_vehicle)$/.test(mode),

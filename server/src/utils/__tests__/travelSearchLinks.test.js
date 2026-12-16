@@ -151,3 +151,12 @@ describe('details from this request', () => {
     expect(decodeURIComponent(guessed.flights[0].searchUrl)).not.toContain('from');
   });
 });
+
+test('a month-only trip passed as the whole month gets no dates, but keeps its month for seasonal airports', () => {
+  const links = buildTravelSearchLinks({ park: { parkCode: 'acad' }, requestedDates: { startDate: '2027-09-01', endDate: '2027-09-30' },
+    planningState: { dates: { travelMonth: 'September' } } });
+  expect(links.tripDetailsUsed.dates).toBeNull();
+  expect(JSON.stringify(links)).not.toMatch(/2027-09/);
+  const january = buildTravelSearchLinks({ park: { parkCode: 'yell' }, requestedDates: { startDate: '2027-01-01', endDate: '2027-01-31' } });
+  expect(january.flights.map(f => f.airportCode)).not.toContain('WYS');
+});
