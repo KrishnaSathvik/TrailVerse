@@ -34,7 +34,7 @@ describe('seasonal detour detection', () => {
   });
 
   test('both the ratio and the absolute excess are required', () => {
-    expect(SEASONAL_DETOUR).toEqual({ minRatio: 3, minExcessMeters: 40000, steepRatio: 4, steepMinExcessMeters: 25000 });
+    expect(SEASONAL_DETOUR).toEqual({ minRatio: 3, minExcessMeters: 40000, steepRatio: 4, steepMinExcessMeters: 20000 });
     const origin = { lat: 40, lon: -105 }, destination = { lat: 40 + 20000 / 111195, lon: -105 };
     expect(assessSeasonalDetour({ origin, destination, distanceMeters: 61000 }).suspect).toBe(true);
     expect(assessSeasonalDetour({ origin, destination, distanceMeters: 59000 }).suspect).toBe(false);
@@ -44,6 +44,9 @@ describe('seasonal detour detection', () => {
     // Many Parks Curve -> Forest Canyon Overlook came back 36.6 km; Alpine Visitor Center -> Sheep Lakes 275 km.
     expect(assessSeasonalDetour({ origin: MANY_PARKS, destination: FOREST_CANYON, distanceMeters: 36600 }).suspect).toBe(true);
     expect(assessSeasonalDetour({ origin: ALPINE_VC, destination: SHEEP_LAKES, distanceMeters: 275000 }).suspect).toBe(true);
+    // The live undated run on Dec 16: 28.4 km for the planner's own pins ~6.9 km apart (4.1x, +21.5 km).
+    expect(assessSeasonalDetour({ origin: { lat: 40.3878041206, lon: -105.632800543 }, destination: { lat: 40.39576721191406, lon: -105.71388244628906 },
+      distanceMeters: 28403 })).toEqual({ suspect: true, detourRatio: 4.1 });
     // In season over Trail Ridge Road.
     expect(assessSeasonalDetour({ origin: MANY_PARKS, destination: FOREST_CANYON, distanceMeters: 15500 }).suspect).toBe(false);
     expect(assessSeasonalDetour({ origin: ALPINE_VC, destination: SHEEP_LAKES, distanceMeters: 30000 }).suspect).toBe(false);
