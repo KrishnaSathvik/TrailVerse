@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "trailverse-server-residual-2026-12-16",
+  "status": "proposed",
+  "owner": "KrishnaSathvik",
+  "expiresAt": null,
+  "approval": null,
+  "notes": [
+    "PROPOSAL ONLY. Not read by scripts/ci/development-exception.mjs and waives nothing.",
+    "Root and next-frontend audits (full and production) are clean; only the server workspace has findings.",
+    "The current evaluator only recognises the expired 2026-10-16 record and never waives production findings, so activating any part of this needs an owner decision and an evaluator change.",
+    "The expired 2026-10-16 record makes the evaluator return 'rejected' even when every audit is clean; when deciding, set it to 'revoked' or replace it.",
+    "Expiry left unset on purpose: the owner chooses it."
+  ],
+  "scopes": {
+    "server": {
+      "advisoryPaths": [
+        {
+          "advisory": "GHSA-qmhq-mh7j-xr7c",
+          "severity": "critical",
+          "package": "mongodb",
+          "version": "6.10.0",
+          "location": "node_modules/mongodb",
+          "production": true,
+          "reason": "Every 6.x driver is affected (fixed only in mongodb >=7.8); needs mongodb 7, a major driver upgrade used directly by scripts and alongside Mongoose."
+        },
+        {
+          "advisory": "GHSA-qmhq-mh7j-xr7c",
+          "severity": "critical",
+          "package": "mongodb",
+          "version": "5.9.2",
+          "location": "node_modules/mongoose/node_modules/mongodb",
+          "production": true,
+          "reason": "Pinned by mongoose 7.8.x (latest 7.x); clearing it needs mongoose 9 (two majors), a data-layer migration that should be its own tested change."
+        },
+        {
+          "advisory": "GHSA-c5cf-gf4q-92vj",
+          "severity": "moderate",
+          "package": "mongodb",
+          "version": "6.10.0",
+          "location": "node_modules/mongodb",
+          "production": true,
+          "reason": "OIDC ENVIRONMENT auth only; no server code configures MONGODB-OIDC (owner to confirm the connection string does not). Same mongodb 7 upgrade clears it."
+        },
+        {
+          "advisory": "GHSA-c5cf-gf4q-92vj",
+          "severity": "moderate",
+          "package": "mongodb",
+          "version": "5.9.2",
+          "location": "node_modules/mongoose/node_modules/mongodb",
+          "production": true,
+          "reason": "OIDC auth not used; cleared by the same mongoose 9 migration."
+        },
+        {
+          "advisory": "GHSA-4x64-245j-54h4",
+          "severity": "moderate",
+          "package": "css-what",
+          "version": "6.2.2",
+          "location": "node_modules/css-what",
+          "production": true,
+          "reason": "Via cheerio 1.2.0 (latest) > cheerio-select 2.1.0, which requires css-what ^6; selectors in our scrapers are static strings, never user input."
+        },
+        {
+          "advisory": "GHSA-2xp8-p559-r942",
+          "severity": "moderate",
+          "package": "css-what",
+          "version": "6.2.2",
+          "location": "node_modules/css-what",
+          "production": true,
+          "reason": "Parser stack overflow on deeply nested selectors; only static selectors are parsed. No cheerio release supports the ESM-only css-what 8.1."
+        },
+        {
+          "advisory": "GHSA-9j36-46c5-8qff",
+          "severity": "moderate",
+          "package": "css-what",
+          "version": "6.2.2",
+          "location": "node_modules/css-what",
+          "production": true,
+          "reason": "Selector serialisation stack exhaustion; not reachable with static selectors. Same upstream blocker as above."
+        },
+        {
+          "advisory": "GHSA-c6wh-w8c3-cv3g",
+          "severity": "moderate",
+          "package": "glob",
+          "version": "7.1.6",
+          "location": "node_modules/swagger-jsdoc/node_modules/glob",
+          "production": true,
+          "reason": "Exact pin in swagger-jsdoc 6.2.8 (6.3.0 pins vulnerable glob 11); only absolute ignore patterns are affected and swagger-jsdoc passes none. Overriding to glob 15 drops sorted results and can reorder /api-docs."
+        },
+        {
+          "advisory": "GHSA-c6wh-w8c3-cv3g",
+          "severity": "moderate",
+          "package": "glob",
+          "version": "7.2.3",
+          "location": "node_modules/glob",
+          "production": false,
+          "reason": "Dev only, via jest 29 (@jest/reporters, jest-config, jest-runtime, test-exclude); jest 30 depends on glob ^13, which is also affected, so no jest release clears it."
+        }
+      ]
+    }
+  }
+}
