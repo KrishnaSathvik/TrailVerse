@@ -4,7 +4,7 @@ const base = require('./jest.config');
 
 module.exports = {
   ...base,
-  setupFiles: ['<rootDir>/tests/liveAuthorizationBootstrap.js'],
+  setupFiles: ['<rootDir>/tests/liveAuthorizationBootstrap.js', '<rootDir>/tests/mongodbRuntimeAdaptersBootstrap.js'],
   testMatch: [
     '<rootDir>/tests/**/*.live.test.js',
     '<rootDir>/tests/**/*.live.spec.js',

@@ -35,18 +35,13 @@ const trailieEvidenceRawSchema = new mongoose.Schema({
   collection: 'trailie_evidence_raw',
 });
 
-trailieEvidenceRawSchema.pre('validate', function boundAndInspectRawEvidence(next) {
-  try {
-    if (!this.fetchedAt) this.fetchedAt = new Date();
-    if (!this.deleteAfter) this.deleteAfter = new Date(this.fetchedAt.getTime() + DEFAULT_RETENTION_MS);
-    assertPublicEvidenceWrite({
-      item: this.toObject({ depopulate: true }),
-      sourceRequest: { privacyScope: 'public', provider: this.provider },
-    });
-    next();
-  } catch (error) {
-    next(error);
-  }
+trailieEvidenceRawSchema.pre('validate', function boundAndInspectRawEvidence() {
+  if (!this.fetchedAt) this.fetchedAt = new Date();
+  if (!this.deleteAfter) this.deleteAfter = new Date(this.fetchedAt.getTime() + DEFAULT_RETENTION_MS);
+  assertPublicEvidenceWrite({
+    item: this.toObject({ depopulate: true }),
+    sourceRequest: { privacyScope: 'public', provider: this.provider },
+  });
 });
 
 trailieEvidenceRawSchema.index({ rawId: 1 }, { unique: true });

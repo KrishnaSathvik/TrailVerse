@@ -179,7 +179,7 @@ async function upsertPick({
   const pick = await DestinationPick.findOneAndUpdate(
     { sessionId: sid },
     Object.keys($unset).length ? { $set, $unset } : { $set },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
   );
 
   const stats = await buildStats({ parkCode: pick.parkCode });
@@ -198,7 +198,7 @@ async function setTravelWindow({ sessionId, travelWindow }) {
   const pick = await DestinationPick.findOneAndUpdate(
     { sessionId: sid },
     { $set: { travelWindow: window } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!pick) {
     const err = new Error('No destination pick for this session');

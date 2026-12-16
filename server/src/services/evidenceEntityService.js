@@ -70,7 +70,7 @@ async function upsertEntity({ EntityModel, entity } = {}) {
       },
       $setOnInsert: { schemaVersion: 1 },
     },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true }
   );
 }
 

@@ -374,7 +374,7 @@ async function recordTurnFromAiLog(event, {
   let saved = await TrailieAiTurn.findOneAndUpdate(
     { responseId: entry.responseId },
     { $setOnInsert: entry },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   // Close both race orders: the browser persistence receipt may have landed
   // while the turn row was being inserted.
@@ -392,7 +392,7 @@ async function recordTurnFromAiLog(event, {
           },
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
   return saved;
@@ -406,7 +406,7 @@ async function claimPromptV2CanaryTurn({ responseId } = {}) {
       'evidence.promptV2CanaryClaimed': { $ne: true },
     },
     { $set: { 'evidence.promptV2CanaryClaimed': true } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   return Boolean(claimed);
 }
@@ -431,7 +431,7 @@ async function markTurnPersistence({
   await TrailieTurnPersistence.findOneAndUpdate(
     { responseId: receipt.responseId },
     { $set: receipt },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   await TrailieAiTurn.updateOne(
     { responseId: receipt.responseId },
@@ -491,7 +491,7 @@ async function recordIntentShadowOutcome({ responseId, outcome, at = new Date() 
   let saved = await TrailieAiTurn.findOneAndUpdate(
     { responseId: String(responseId), 'intent.shadow.status': { $exists: false } },
     update,
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!saved) return TrailieAiTurn.findOne({ responseId: String(responseId) });
   const calls = saved.calls || [];
@@ -504,7 +504,7 @@ async function recordIntentShadowOutcome({ responseId, outcome, at = new Date() 
         costUsd: costKnown ? calls.reduce((sum, call) => sum + Number(call.costUsd || 0), 0) : null,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
   return saved;
 }
@@ -643,7 +643,7 @@ async function recordEvidenceBrokerShadowOutcome({ responseId, outcome } = {}) {
   let saved = await TrailieAiTurn.findOneAndUpdate(
     { responseId: String(responseId), 'evidence.brokerShadow.status': { $exists: false } },
     update,
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!saved || canary?.attempted !== true) return saved;
   const calls = saved.calls || [];
@@ -654,7 +654,7 @@ async function recordEvidenceBrokerShadowOutcome({ responseId, outcome } = {}) {
       costStatus: costKnown ? 'priced' : 'cost_unknown',
       costUsd: costKnown ? calls.reduce((sum, call) => sum + Number(call.costUsd || 0), 0) : null,
     } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   return saved;
 }
@@ -777,7 +777,7 @@ async function recordModelFirstTurn({
   return TrailieAiTurn.findOneAndUpdate(
     { responseId: entry.responseId },
     { $setOnInsert: entry },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: 'after' },
   );
 }
 

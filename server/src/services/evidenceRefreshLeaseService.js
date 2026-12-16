@@ -50,7 +50,8 @@ async function acquireEvidenceRefreshLease({
           },
         },
       ],
-      { upsert: true, new: true }
+      // Mongoose 9 rejects update pipelines unless explicitly opted in.
+      { upsert: true, returnDocument: 'after', updatePipeline: true }
     );
     return { outcome: LEASE_OUTCOME.ACQUIRED, lease: plainLease(lease) };
   } catch (error) {

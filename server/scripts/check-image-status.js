@@ -10,10 +10,7 @@ const BlogPost = require('../src/models/BlogPost');
 
 (async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true
-    });
+    await mongoose.connect(process.env.MONGODB_URI);
     
     const posts = await BlogPost.find({}).select('title slug featuredImage').sort({ createdAt: -1 }).lean();
     

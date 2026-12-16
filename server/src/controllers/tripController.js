@@ -281,7 +281,7 @@ exports.updateTrip = async (req, res, next) => {
       const updatedTrip = await TripPlan.findOneAndUpdate(
         { _id: trip._id, userId: req.user._id, status: trip.status },
         { $set: { status: req.body.status } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (!updatedTrip) {
         return res.status(409).json({ success: false, error: 'Trip changed; reload before retrying' });
@@ -498,7 +498,7 @@ exports.updateTrip = async (req, res, next) => {
           : { __v: trip.__v }),
       },
       { $set: updateData, $inc: { __v: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!updatedTrip) {
       observeTurnPersistence({
@@ -574,7 +574,7 @@ exports.updateTripMetadata = async (req, res, next) => {
     const updatedTrip = await TripPlan.findByIdAndUpdate(
       req.params.tripId,
       { $set: setDoc },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     res.status(200).json({ success: true, data: updatedTrip });

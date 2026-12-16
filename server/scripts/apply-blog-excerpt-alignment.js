@@ -64,7 +64,7 @@ async function main() {
     const post = await BlogPost.findOneAndUpdate(
       { slug },
       { excerpt },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!post) {
       console.warn(`SKIP: ${slug}`);

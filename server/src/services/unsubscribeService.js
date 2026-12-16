@@ -62,7 +62,7 @@ class UnsubscribeService {
       const user = await User.findOneAndUpdate(
         { email },
         { $set: updateData },
-        { new: true, select: 'email emailNotifications' }
+        { returnDocument: 'after', select: 'email emailNotifications' }
       );
 
       if (!user) {

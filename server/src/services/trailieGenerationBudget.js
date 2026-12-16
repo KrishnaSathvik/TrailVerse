@@ -98,7 +98,7 @@ function createGenerationBudget({
         await budgetModel().findOneAndUpdate(
           { _id: key, $expr: { $lte: [sumExpr, cap] } },
           { $inc: { [field]: amount }, $setOnInsert: { kind, createdAt: new Date(now()), expiresAt } },
-          { upsert: true, new: true, lean: true },
+          { upsert: true, returnDocument: 'after', lean: true },
         );
         return true;
       } catch (error) {
@@ -121,7 +121,7 @@ function createGenerationBudget({
     for (const row of stale) {
       // Conditional status flip: only the instance that flips it adjusts counters.
       const flipped = await reservationModel().findOneAndUpdate(
-        { _id: row._id, status: 'active' }, { $set: { status: 'expired', chargedUsd: null } }, { new: true, lean: true });
+        { _id: row._id, status: 'active' }, { $set: { status: 'expired', chargedUsd: null } }, { returnDocument: 'after', lean: true });
       if (!flipped) continue;
       for (const hold of flipped.holds) await adjust(hold.key, { reservedUsd: -hold.amountUsd, spentUsd: hold.amountUsd });
       log('[Trailie budget] expired reservation charged at its reserved amount', { reservation: row._id });
@@ -188,7 +188,7 @@ function createGenerationBudget({
         if (reservation) {
           const flipped = await reservationModel().findOneAndUpdate(
             { _id: reservation._id, status: 'active' },
-            { $set: { status: 'settled', chargedUsd: charge.usd } }, { new: true, lean: true });
+            { $set: { status: 'settled', chargedUsd: charge.usd } }, { returnDocument: 'after', lean: true });
           if (flipped) {
             for (const hold of flipped.holds) {
               // Actual recorded spend, which can exceed the reservation if the

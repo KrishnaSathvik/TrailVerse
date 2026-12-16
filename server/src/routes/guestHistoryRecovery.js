@@ -24,7 +24,7 @@ router.post('/restore-guest-history',async(req,res)=>{
   const prefix=recoveryPrefix(messages,scoped.messages);
   if(!prefix.length)return res.json({messages:scoped.messages,historyHash:current});
   const updated=await AnonymousSession.findOneAndUpdate({_id:session._id,isConverted:false,historyRecoveryHash:{$exists:false},updatedAt:session.updatedAt,turns:{$not:{$elemMatch:{status:'pending'}}}},
-   {$set:{messages:[...prefix,...session.messages],historyRecoveryHash:historyHash(prefix),lastActivity:new Date()}},{new:true});
+   {$set:{messages:[...prefix,...session.messages],historyRecoveryHash:historyHash(prefix),lastActivity:new Date()}},{returnDocument:'after'});
   if(!updated)return res.status(409).json({error:'history_changed'});
   // No quota reset, imported completed turns, canonical plans, or memory writes.
   const restored=selectGuestConversation(updated);

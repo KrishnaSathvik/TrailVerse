@@ -292,7 +292,7 @@ async function admitGuestTurn({
       },
       $set: { lastActivity: now },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (admitted) {
@@ -387,7 +387,7 @@ async function completeGuestTurn({
         : { $push: { messages: normalizedAssistant } }),
       $inc: { completedTurnCount: 1, messageCount: userMessage ? 2 : 1 },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (updated) {
@@ -432,7 +432,7 @@ async function failGuestTurn({ anonymousId, turnId, failureCode, now = new Date(
         lastActivity: now,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updated) {

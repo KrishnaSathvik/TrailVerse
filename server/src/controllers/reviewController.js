@@ -227,7 +227,7 @@ exports.updateParkReview = async (req, res, next) => {
     const updatedReview = await ParkReview.findByIdAndUpdate(
       reviewId,
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).populate('userId', 'name avatar');
 
     // Notify via WebSocket
@@ -454,7 +454,7 @@ exports.moderateReview = async (req, res, next) => {
     const review = await ParkReview.findByIdAndUpdate(
       reviewId,
       { status },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).populate('userId', 'name avatar');
 
     if (!review) {

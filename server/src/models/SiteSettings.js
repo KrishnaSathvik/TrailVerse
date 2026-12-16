@@ -56,7 +56,7 @@ siteSettingsSchema.statics.updateSettings = async function (data) {
   const settings = await this.findByIdAndUpdate(
     'singleton',
     { $set: updateData },
-    { new: true, upsert: true, runValidators: true }
+    { returnDocument: 'after', upsert: true, runValidators: true }
   ).lean();
   return settings;
 };

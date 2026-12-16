@@ -146,20 +146,15 @@ const trailieEvidenceSchema = new mongoose.Schema({
   collection: 'trailie_evidence',
 });
 
-trailieEvidenceSchema.pre('validate', function assertCanonicalWriteIsPublic(next) {
-  try {
-    if (this.claim?.polarity === 'negative' && !this.absenceProof?.providerDeclaredComplete) {
-      throw new Error('Negative evidence requires authoritative completeness proof');
-    }
-    const item = { privacyScope: 'public', ...this.toObject({ depopulate: true }) };
-    assertPublicEvidenceWrite({
-      item,
-      sourceRequest: { privacyScope: 'public', provider: this.source?.provider || 'unknown' },
-    });
-    next();
-  } catch (error) {
-    next(error);
+trailieEvidenceSchema.pre('validate', function assertCanonicalWriteIsPublic() {
+  if (this.claim?.polarity === 'negative' && !this.absenceProof?.providerDeclaredComplete) {
+    throw new Error('Negative evidence requires authoritative completeness proof');
   }
+  const item = { privacyScope: 'public', ...this.toObject({ depopulate: true }) };
+  assertPublicEvidenceWrite({
+    item,
+    sourceRequest: { privacyScope: 'public', provider: this.source?.provider || 'unknown' },
+  });
 });
 
 trailieEvidenceSchema.index({ evidenceId: 1 }, { unique: true });

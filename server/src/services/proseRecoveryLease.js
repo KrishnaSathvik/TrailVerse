@@ -75,7 +75,7 @@ async function acquireRecoveryLease({
           expiresAt,
         },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
     return { outcome: LEASE_OUTCOME.ACQUIRED, lease };
   } catch (err) {
@@ -121,7 +121,7 @@ async function transitionToAwaitingPersistence({
         expiresAt: new Date(now.getTime() + leaseMs),
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updated) return { ok: false, reason: 'stale_lease_token' };

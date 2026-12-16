@@ -54,10 +54,15 @@ async function probeTransactionSupport(connection) {
     });
     return { ok: true, reason: null, code: null };
   } catch (error) {
+    // MongoDB driver 7 rewraps the server's code-20 refusal ("Transaction
+    // numbers are only allowed on a replica set member or mongos") as a generic
+    // "does not support retryable writes" error and keeps the server's own
+    // answer on `originalError`. Report what the server said.
+    const serverError = error?.originalError ?? error;
     return {
       ok: false,
-      reason: String(error?.message || error).slice(0, 300),
-      code: Number.isFinite(error?.code) ? error.code : null,
+      reason: String(serverError?.message || serverError).slice(0, 300),
+      code: Number.isFinite(serverError?.code) ? serverError.code : null,
     };
   } finally {
     try { await session?.endSession(); } catch { /* probe teardown */ }

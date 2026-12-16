@@ -102,10 +102,7 @@ async function migrateLocalhostImageUrls() {
   try {
     // Connect to database
     console.log('\n📡 Connecting to database...');
-    await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true
-    });
+    await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ Connected to database');
     
     // Find all blog posts with localhost image URLs
