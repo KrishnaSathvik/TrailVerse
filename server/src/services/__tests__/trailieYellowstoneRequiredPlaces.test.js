@@ -18,8 +18,7 @@ const records = [
   official('Hayden Valley', 'hayden-valley', 44.65, -110.45),
 ];
 
-function tools() {
-  const lookup = jest.fn(async () => []);
+function tools(lookup = jest.fn(async () => [])) {
   const named = createNamedPlaceEvidenceProvider({ lookup, catalog: {}, now: () => NOW, officialLookup: async () => records, onDiagnostic: () => {} });
   const broker = createEvidenceBroker({ providers: [named], now: () => NOW, refreshHashSecret: 'offline-identity-test', recordRefreshEvent: async () => {},
     acquireLease: async () => { throw Error('ephemeral only'); }, releaseLease: async () => { throw Error('ephemeral only'); } });
@@ -48,6 +47,22 @@ test('Artist Point resolves to the official NPS place; the stay string is resolv
   expect(queries.some(query => /June/.test(query))).toBe(false);
   expect(JSON.stringify(result.unresolved)).not.toContain('June');
   expect(result.namedPlaceDiagnostics.some(row => /June|;/.test(row.inputName))).toBe(false);
+});
+
+test('Dec 16: Google listing West Thumb twice a short walk apart pins one stop, not an unresolved experience', async () => {
+  const listing = (id, types, lat) => ({ name: 'West Thumb Geyser Basin', place_id: id, types, formatted_address: 'Wyoming',
+    address_components: [{ short_name: 'US', types: ['country'] }, { short_name: 'WY', types: ['administrative_area_level_1'] }],
+    geometry: { location: { lat, lng: -110.5745 } } });
+  const lookup = jest.fn(async query => query === 'West Thumb Geyser Basin'
+    ? [listing('ChIJ5VEPQUf6UVMRQQb4a6gYd_k', ['tourist_attraction', 'point_of_interest', 'establishment'], 44.4187),
+      listing('ChIJSYRnLz_6UVMREEw4MzT4dCI', ['establishment'], 44.42005)]
+    : []);
+  const { travel } = tools(lookup);
+  const result = await travel.execute('read_travel', args, ctx);
+  const westThumb = result.namedPlaceResolutions.find(row => row.requestedName === 'West Thumb Geyser Basin');
+  expect(westThumb).toMatchObject({ status: 'resolved', mapEligible: true, canonicalPlaceId: 'google:place:ChIJ5VEPQUf6UVMRQQb4a6gYd_k', alternatives: [] });
+  // The official trailhead is still not the basin by name.
+  expect(westThumb.canonicalPlaceId).not.toBe('nps:place:west-thumb-trailhead');
 });
 
 describe('the Dec 11 plan_trip 422 (traveler_required_place_unresolved)', () => {
