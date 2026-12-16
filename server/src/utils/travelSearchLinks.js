@@ -116,7 +116,9 @@ function tripContext(planningState = {}, requestedDates = null, { formData = nul
   const chosen = usable(requestedDates?.startDate, requestedDates?.endDate, { capSpan: true })
     || usable(admittedStart, admittedEnd, { capSpan: false });
   const start = chosen?.start || null;
-  const end = chosen?.end || (start && days ? addDays(start, Math.max(days - 1, 1)) : null);
+  // A start-only date this turn that matches the saved trip keeps the saved end.
+  const end = chosen?.end || (start && start === admittedStart && admittedEnd && admittedEnd >= start ? admittedEnd : null)
+    || (start && days ? addDays(start, Math.max(days - 1, 1)) : null);
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)

@@ -206,4 +206,10 @@ describe('which trip dates a search uses', () => {
       requestedDates: { startDate: '2027-09-01', endDate: '2027-09-30' } });
     expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-09-10', end: '2027-09-13' });
   });
+  test('a start-only date that matches the saved trip keeps the saved end date', () => {
+    const links = buildTravelSearchLinks({ park: yell, categories: ['lodging'],
+      planningState: { dates: { startDate: '2027-07-12', endDate: '2027-07-17' } },
+      requestedDates: { startDate: '2027-07-12' } });
+    expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-07-12', end: '2027-07-17' });
+  });
 });
