@@ -10,6 +10,7 @@ const {
 const { npsSourceDetails, explicitCurrentClosure } = require('../../utils/npsSourceDetails');
 const { extractOperationalFacts } = require('../../utils/operationalFactExtraction');
 const { isScenicDriveSubject } = require('../../utils/scenicDriveSubject');
+const { resourceUrl } = require('../../utils/travelResourceLinks');
 const {
   filterActivitiesForLogicalPark,
   JOINT_FETCH_ALIASES,
@@ -635,16 +636,8 @@ function normalizeList(raw, request, observedAt) {
  * 7 am Pacific time"). Keep both so a plan can link the campground's booking
  * page; the link is NPS's, never one built from an ID.
  */
-function campgroundReservationUrl(value) {
-  try {
-    const url = new URL(String(value || '').trim());
-    if (url.protocol !== 'https:' || url.username || url.password || url.port || !url.hostname.includes('.')) return null;
-    return url.href;
-  } catch { return null; }
-}
-
 function campgroundValue(item) {
-  const reservationUrl = campgroundReservationUrl(item.reservationUrl);
+  const reservationUrl = resourceUrl(String(item.reservationUrl || '').trim());
   const info = typeof item.reservationInfo === 'string' ? item.reservationInfo.replace(/\s+/g, ' ').trim() : '';
   const reservable = Number(item.numberOfSitesReservable);
   const firstCome = Number(item.numberOfSitesFirstComeFirstServe);
