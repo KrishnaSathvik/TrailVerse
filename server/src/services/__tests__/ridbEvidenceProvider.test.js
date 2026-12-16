@@ -37,7 +37,6 @@ describe('WP5B RIDB evidence provider', () => {
 
   test.each([
     ['Permit', 'https://www.recreation.gov/permits/123'],
-    ['Timed Entry', 'https://www.recreation.gov/timed-entry/123'],
     ['Ticket Facility', 'https://www.recreation.gov/ticket/facility/123'],
     ['Tour Ticket', 'https://www.recreation.gov/ticket/tour/123'],
   ])('a %s listing without a returned URL gets its Recreation.gov page from the listing ID', (FacilityTypeDescription, url) => {
@@ -46,6 +45,14 @@ describe('WP5B RIDB evidence provider', () => {
     expect(fact.claim.normalizedValue).toMatchObject({ reservationUrl: url, listingUrl: url, linkSource: 'listing_id',
       currentAvailability: null, listingExists: true });
     expect(fact.claim.qualifiers).toEqual(expect.arrayContaining(['listing_existence_only', 'availability_unknown']));
+  });
+
+  test('a timed-entry listing gets no link from its ID, only a URL RIDB returns', () => {
+    expect(listing({ FacilityTypeDescription: 'Timed Entry' }, 'permits_reservations').claim.normalizedValue)
+      .toMatchObject({ reservationUrl: null, linkSource: null });
+    expect(listing({ FacilityTypeDescription: 'Timed Entry', FacilityReservationURL: 'https://www.recreation.gov/timed-entry/10086745' },
+      'permits_reservations').claim.normalizedValue).toMatchObject({
+      reservationUrl: 'https://www.recreation.gov/timed-entry/10086745', linkSource: 'provider_url' });
   });
 
   test('a campground gets a booking page from its ID only when RIDB marks it reservable', () => {

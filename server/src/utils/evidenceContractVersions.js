@@ -31,7 +31,8 @@ const { jointScopeFor } = require('./npsJointUnitActivityScope');
 // ridb-evidence-v2: permit, ticket and reservable campground listings carry their
 // Recreation.gov page from the listing ID. v1 rows (no link when RIDB's own
 // reservation URL was empty) miss and refresh.
-const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v2';
+// ridb-evidence-v3: no listing-ID link for timed-entry listings (retired programs stay in RIDB).
+const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v3';
 
 const REQUIRED_EXTRACTOR_VERSIONS = Object.freeze({
   'nps:activities': Object.freeze(['nps-activities-v11']),

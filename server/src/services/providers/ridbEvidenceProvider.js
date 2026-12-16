@@ -62,6 +62,10 @@ function listingIdUrl(facility) {
       ? recreationGovListingUrl({ ...facility, FacilityTypeDescription: 'Campground' }, { permitFallback: false })
       : null;
   }
+  // Timed-entry programs are seasonal and get retired while RIDB keeps the
+  // record (Arches' timed-entry ID now lands on the park's general page), so
+  // a timed-entry listing is linked only when RIDB returns its own URL.
+  if (type === 'timed entry') return null;
   return PERMIT_TYPES.has(type) ? recreationGovListingUrl(facility, { permitFallback: false }) : null;
 }
 
