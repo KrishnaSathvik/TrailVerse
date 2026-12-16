@@ -394,6 +394,63 @@ def _build_day_maps_url(stops: list[dict[str, Any]]) -> str | None:
 
 
 
+
+# ── Booking links ────────────────────────────────────────────────────────────
+# Trailie's accepted plan already carries every link it may show: the backend
+# guard admits only URLs its research returned (official reservation pages and
+# plain flight / lodging / rental car searches). This lists those links again
+# as data, so hosts can present them as clickable links without parsing prose.
+_MD_LINK = re.compile(r"\[([^\]\n]{1,200})\]\(\s*<?(https://[^\s)>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+
+
+def _booking_kind(url: str) -> str | None:
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return None
+    host = (parsed.hostname or "").lower()
+    path = parsed.path or ""
+    if host == "www.google.com" and path.startswith("/travel/flights"):
+        return "flights"
+    if host in {"www.booking.com", "booking.com"} and path.startswith("/searchresults"):
+        return "lodging_search"
+    if (host in {"www.kayak.com", "kayak.com"} and path.startswith("/cars")) or (
+        host in {"www.expedia.com", "expedia.com"} and path.startswith("/carsearch")
+    ):
+        return "rental_car_search"
+    if host == "recreation.gov" or host.endswith(".recreation.gov"):
+        if path.startswith("/permits/"):
+            return "permit"
+        if path.startswith("/camping/"):
+            return "campground"
+        return "reservation"
+    if host == "nps.gov" or host.endswith(".nps.gov"):
+        return "official_info"
+    return None
+
+
+def extract_booking_links(itinerary: dict[str, Any] | None, narrative: str = "") -> list[dict[str, str]]:
+    sources: list[str] = []
+    if isinstance(itinerary, dict):
+        for section in itinerary.get("narrativeSections") or []:
+            if isinstance(section, dict) and isinstance(section.get("markdown"), str):
+                sources.append(section["markdown"])
+    if narrative:
+        sources.append(narrative)
+    links: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for text in sources:
+        for label, url in _MD_LINK.findall(text):
+            kind = _booking_kind(url)
+            if not kind or url in seen:
+                continue
+            seen.add(url)
+            links.append({"label": label.strip(), "url": url, "kind": kind})
+            if len(links) >= 20:
+                return links
+    return links
+
+
 def format_plan_trip(
     resp: dict[str, Any],
     *,
@@ -508,6 +565,14 @@ def format_plan_trip(
     if outcome and TEXT_INCLUDES_CANONICAL_JSON:
         text += "\n\n```json\n" + json.dumps(outcome, ensure_ascii=False, separators=(",", ":")) + "\n```"
     structured["dayMaps"] = []
+    booking_links = extract_booking_links(itinerary, clean_text)
+    structured["bookingLinks"] = booking_links
+    narrative_urls = {url for _, url in _MD_LINK.findall(clean_text)}
+    missing = [link for link in booking_links if link["url"] not in narrative_urls]
+    if missing:
+        text += "\n\n### Booking and reservation links\n\n" + "\n".join(
+            f"- [{link['label']}]({link['url']})" for link in missing
+        ) + "\n\nSearch links open the provider's own search; they show no prices or availability from Trailie."
 
     text += f"\n\nContinue planning at {WEB_BASE}/plan-ai"
     if park_code:

@@ -160,7 +160,7 @@ function normalizeRidb(raw, request, observedAt) {
         evidenceType: 'fact',
         claim: {
           identity: `ridb-facility:${facility.FacilityID}`,
-          text: facility.FacilityDescription || facility.FacilityName || null,
+          text: listingDescription(facility),
           normalizedValue: common,
           unit: null, status: 'listing_only', subjectId: facilityId, objectId: recAreaId,
           qualifiers: ['listing_existence_only', 'availability_unknown'],
@@ -175,7 +175,7 @@ function normalizeRidb(raw, request, observedAt) {
         evidenceType: 'fact',
         claim: {
           identity: `ridb-permit-listing:${facility.FacilityID}`,
-          text: facility.FacilityDescription || facility.FacilityName || null,
+          text: listingDescription(facility),
           normalizedValue: { ...common, listingExists: true, currentAvailability: null },
           unit: null, status: 'listing_only', subjectId: parkId, objectId: facilityId,
           qualifiers: ['listing_existence_only', 'availability_unknown', 'owning_agency_rules_control'],
@@ -185,6 +185,27 @@ function normalizeRidb(raw, request, observedAt) {
     }
   }
   return candidates;
+}
+
+/**
+ * RIDB facility descriptions are copies that can lag the live Recreation.gov
+ * page. Half Dome's showed a daily-lottery window the page no longer uses, so
+ * a clock time read from a description could make a traveler miss a lottery.
+ * Keep the description, minus any sentence that states a clock time; the
+ * listing page linked with the row holds the current windows and deadlines.
+ */
+const CLOCK_TIME = /\b(?:\d{1,2}(?::\d{2})?\s*(?:a\.?\s?m\.?|p\.?\s?m\.?)(?![a-z])|midnight|noon|\d{1,2}:\d{2})/i;
+function listingDescription(facility) {
+  const plain = String(facility.FacilityDescription || '')
+    .replace(/<(?:br|\/p|\/li|\/h\d)[^>]*>/gi, '. ').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+    .replace(/\b([ap])\.\s?m\./gi, '$1m')
+    .replace(/\s+/g, ' ').trim();
+  if (!plain) return facility.FacilityName || null;
+  const kept = plain.split(/(?<=[.!?])\s+/).filter(sentence => !CLOCK_TIME.test(sentence));
+  const text = kept.join(' ').replace(/(?:\.\s*){2,}/g, '. ').trim();
+  const removed = kept.length < plain.split(/(?<=[.!?])\s+/).length;
+  return `${text || facility.FacilityName || ''}${removed ? ' (Application windows, release times and deadlines: see the current listing page.)' : ''}`.trim() || null;
 }
 
 function createRidbEvidenceProvider({ ridbClient = null, now = () => new Date() } = {}) {
@@ -240,4 +261,5 @@ function createRidbEvidenceProvider({ ridbClient = null, now = () => new Date() 
 module.exports = {
   SUPPORTED_TOPICS,
   createRidbEvidenceProvider,
+  listingDescription,
 };

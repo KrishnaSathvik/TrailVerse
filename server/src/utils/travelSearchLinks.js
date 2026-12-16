@@ -1,0 +1,211 @@
+'use strict';
+
+/**
+ * Plain booking search links (no affiliate codes, no paid APIs, no inventory).
+ *
+ * A link opens a search on the provider's own site with the traveler's known
+ * details filled in. It never states a price, availability or confirmation.
+ * Formats checked in a browser on 2026-12-16:
+ *   Google Flights  /travel/flights?q=Flights to BZN from Chicago on 2027-07-12 through 2027-07-18 for 2 adults
+ *                   fills origin, destination, both dates and passenger count; without an
+ *                   origin Google uses the visitor's own location, without dates its defaults.
+ *   Booking.com     searchresults.html?ss=&checkin=&checkout=&group_adults=&group_children=&no_rooms=1
+ *   KAYAK cars      /cars/BZN/2027-07-12/2027-07-18 (needs both dates)
+ *   Expedia cars    /carsearch?locn=ITO (undated: the airport is filled, dates left to the traveler)
+ */
+
+const { PARK_GATEWAYS } = require('../data/parkGateways');
+const { getNearestAirports } = require('./airportCoordinates');
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const IATA = /^[A-Z]{3}$/;
+const CATEGORIES = ['flights', 'lodging', 'rental_car'];
+const MAX_FLIGHT_AIRPORTS = 3;
+const MAX_LODGING_TOWNS = 3;
+
+function validIsoDate(value) {
+  if (typeof value !== 'string' || !ISO_DATE.test(value)) return null;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? value : null;
+}
+
+function addDays(iso, days) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function count(value, { min = 0, max = 20 } = {}) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
+/** Only a place the traveler named: letters, spaces and a few separators. */
+function cleanPlace(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (text.length < 2 || text.length > 80 || !/^[\p{L}\p{N} .,'()-]+$/u.test(text)) return null;
+  return text;
+}
+
+function passengerPhrase({ adults, children }) {
+  if (!adults && !children) return '';
+  const parts = [];
+  if (adults) parts.push(`${adults} adult${adults === 1 ? '' : 's'}`);
+  if (children) parts.push(`${children} child${children === 1 ? '' : 'ren'}`);
+  return ` for ${parts.join(' and ')}`;
+}
+
+function flightSearchUrl({ to, from = null, departDate = null, returnDate = null, adults = null, children = null }) {
+  if (!IATA.test(to || '')) return null;
+  let q = `Flights to ${to}`;
+  if (from) q += ` from ${from}`;
+  if (departDate) q += ` on ${departDate}`;
+  if (departDate && returnDate) q += ` through ${returnDate}`;
+  q += passengerPhrase({ adults, children });
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&hl=en&curr=USD`;
+}
+
+function hotelSearchUrl({ place, checkin = null, checkout = null, adults = null, children = null }) {
+  if (!cleanPlace(place)) return null;
+  const params = new URLSearchParams({ ss: `${place}, United States` });
+  if (checkin && checkout) { params.set('checkin', checkin); params.set('checkout', checkout); }
+  if (adults) params.set('group_adults', String(adults));
+  if (children) params.set('group_children', String(children));
+  params.set('no_rooms', '1');
+  params.set('lang', 'en-us');
+  return `https://www.booking.com/searchresults.html?${params.toString().replace(/\+/g, '%20')}`;
+}
+
+function carSearchUrl({ airport, pickup = null, dropoff = null }) {
+  if (!IATA.test(airport || '')) return null;
+  if (pickup && dropoff) return `https://www.kayak.com/cars/${airport}/${pickup}/${dropoff}`;
+  return `https://www.expedia.com/carsearch?locn=${airport}`;
+}
+
+/** Trip dates, travelers and travel mode from admitted planning state only. */
+function tripContext(planningState = {}, requestedDates = null) {
+  const dates = planningState.dates || {};
+  let start = validIsoDate(dates.startDate) || validIsoDate(requestedDates?.startDate);
+  let end = validIsoDate(dates.endDate) || validIsoDate(requestedDates?.endDate);
+  const days = count(dates.durationDays, { min: 1, max: 60 });
+  if (start && !end && days) end = addDays(start, Math.max(days - 1, 1));
+  if (!start || (end && end < start)) end = null;
+  const travelers = planningState.travelers || {};
+  const total = count(travelers.count, { min: 1 });
+  const children = count(travelers.children) ?? count(travelers.childrenCount)
+    ?? (travelers.hasChildren === false ? 0 : null);
+  const counted = total != null && total - (children || 0) >= 1 ? total - (children || 0) : null;
+  const adults = count(travelers.adults, { min: 1 }) ?? counted;
+  const transport = planningState.transportation || {};
+  const mode = String(transport.mode || '').toLowerCase();
+  const lodging = planningState.lodging || {};
+  const monthName = String(dates.travelMonth || '').trim().toLowerCase().slice(0, 3);
+  const monthIndex = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(monthName);
+  return {
+    startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : null, adults, children: children || null,
+    // Departure city only as the traveler said it; never a guessed home airport.
+    from: cleanPlace(transport.departureCity),
+    drivingOwnVehicle: /^(drive|driving|road_trip|car|own_vehicle)$/.test(mode),
+    flying: mode === 'fly' || mode === 'flying',
+    rentalCar: transport.rentalCar === true ? true : transport.rentalCar === false ? false : null,
+    lodgingBooked: lodging.booked === true,
+    lodgingType: String(lodging.type || '').toLowerCase() || null,
+    baseTown: cleanPlace(lodging.baseTown),
+  };
+}
+
+function inSeason(airport, month) {
+  return !Array.isArray(airport.months) || month == null || airport.months.includes(month);
+}
+
+/**
+ * Gateway knowledge for a park. Curated entry first; any other national park
+ * from the catalog falls back to the nearest large airports by straight-line
+ * distance and a lodging search near the park.
+ */
+function gatewayFor({ parkCode, displayName, latitude, longitude }) {
+  const curated = PARK_GATEWAYS[String(parkCode || '').toLowerCase()];
+  if (curated) return { ...curated, source: 'curated_gateways' };
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const airports = getNearestAirports(latitude, longitude, 3).map((airport, index) => ({
+    code: airport.code, name: airport.name.replace(/\s*\([A-Z]{3}\)$/, ''), role: index === 0 ? 'primary' : 'alternative',
+    note: 'Among the nearest large airports by straight-line distance; check which has flights that suit you',
+  }));
+  return { airports, towns: cleanPlace(displayName) ? [displayName] : [], access: 'drive', rentalCar: true,
+    source: 'nearest_airports' };
+}
+
+/**
+ * Build the search links a traveler can use for this trip. `categories` is what the
+ * planner asked for; the trip context removes what does not apply (no flights or
+ * rental car for travelers driving their own vehicle, no hotel search when lodging
+ * is already booked or the traveler is camping).
+ */
+function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES }) {
+  const gateway = park ? gatewayFor(park) : null;
+  if (!gateway) return null;
+  const trip = tripContext(planningState, requestedDates);
+  const wanted = new Set(categories.filter(c => CATEGORIES.includes(c)));
+  const month = trip.travelMonth;
+  const skipped = [];
+  const airports = gateway.airports.filter(airport => {
+    if (inSeason(airport, month)) return true;
+    skipped.push({ code: airport.code, reason: 'no_seasonal_service_for_travel_month' });
+    return false;
+  });
+  const result = {
+    park: park.displayName || null,
+    access: gateway.access,
+    ...(gateway.note ? { accessNote: gateway.note } : {}),
+    gatewaySource: gateway.source,
+    tripDetailsUsed: {
+      dates: trip.startDate ? { start: trip.startDate, end: trip.endDate } : null,
+      adults: trip.adults, children: trip.children,
+      departureCity: trip.from,
+    },
+    flights: [], lodging: [], rentalCars: [], omitted: [],
+    note: 'Plain search links with the known trip details filled in. They show no prices, availability or bookings; the traveler checks those on the site.',
+  };
+  if (wanted.has('flights')) {
+    if (trip.drivingOwnVehicle) result.omitted.push({ category: 'flights', reason: 'traveler_driving_own_vehicle' });
+    else {
+      for (const airport of airports.slice(0, MAX_FLIGHT_AIRPORTS)) {
+        result.flights.push({ airportCode: airport.code, airportName: airport.name, role: airport.role, note: airport.note,
+          ...(airport.months ? { seasonalService: true } : {}),
+          searchUrl: flightSearchUrl({ to: airport.code, from: trip.from, departDate: trip.startDate, returnDate: trip.endDate,
+            adults: trip.adults, children: trip.children }) });
+      }
+      if (!trip.from) result.flights.forEach(f => { f.departureCity = 'not_given'; });
+    }
+  }
+  if (wanted.has('lodging')) {
+    if (trip.lodgingBooked) result.omitted.push({ category: 'lodging', reason: 'lodging_already_booked' });
+    else if (/camp/.test(trip.lodgingType || '')) result.omitted.push({ category: 'lodging', reason: 'traveler_camping' });
+    else {
+      const towns = trip.baseTown ? [trip.baseTown] : gateway.towns.slice(0, MAX_LODGING_TOWNS);
+      const checkout = trip.startDate && trip.endDate && trip.endDate > trip.startDate ? trip.endDate : null;
+      for (const town of towns) {
+        const url = hotelSearchUrl({ place: town, checkin: checkout ? trip.startDate : null, checkout,
+          adults: trip.adults, children: trip.children });
+        if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}), searchUrl: url });
+      }
+    }
+  }
+  if (wanted.has('rental_car')) {
+    const reason = trip.drivingOwnVehicle ? 'traveler_driving_own_vehicle'
+      : trip.rentalCar === false ? 'traveler_said_no_rental_car'
+        : gateway.rentalCar === false && trip.rentalCar !== true ? 'not_needed_for_this_park' : null;
+    if (reason) result.omitted.push({ category: 'rental_car', reason });
+    else {
+      for (const airport of airports.slice(0, 2)) {
+        result.rentalCars.push({ airportCode: airport.code, airportName: airport.name,
+          searchUrl: carSearchUrl({ airport: airport.code, pickup: trip.startDate, dropoff: trip.endDate }) });
+      }
+    }
+  }
+  if (skipped.length && wanted.has('flights')) result.omitted.push(...skipped.map(s => ({ category: 'flights', airportCode: s.code, reason: s.reason })));
+  return result;
+}
+
+module.exports = { CATEGORIES, buildTravelSearchLinks, gatewayFor, tripContext, flightSearchUrl, hotelSearchUrl, carSearchUrl };

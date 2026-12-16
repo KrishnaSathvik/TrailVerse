@@ -4,11 +4,13 @@ const {
   NPS_NAMED_ACTIVITIES_EXTRACTOR_VERSION,
   NPS_JOINT_UNIT_ACTIVITY_EXTRACTOR_VERSION,
   NPS_ACTIVITY_TAXONOMY_EXTRACTOR_VERSION,
+  NPS_CAMPGROUNDS_EXTRACTOR_VERSION,
   OPERATIONAL_NORMALIZATION_QUALIFIER,
 } = require('../../utils/evidenceContractVersions');
 const { npsSourceDetails, explicitCurrentClosure } = require('../../utils/npsSourceDetails');
 const { extractOperationalFacts } = require('../../utils/operationalFactExtraction');
 const { isScenicDriveSubject } = require('../../utils/scenicDriveSubject');
+const { resourceUrl } = require('../../utils/travelResourceLinks');
 const {
   filterActivitiesForLogicalPark,
   JOINT_FETCH_ALIASES,
@@ -617,13 +619,35 @@ function normalizeList(raw, request, observedAt) {
             currentStatus: 'unknown',
             authority: 'official_owner',
           }
-          : { name: item.name || null },
+          : request.operation === 'campgrounds' ? campgroundValue(item)
+            : { name: item.name || null },
       sourceId: item.id || `${parkCode}:${request.operation}:${index}`,
       observedAt,
       status: request.operation === 'alerts' ? 'active' : null,
       title: name,
+      ...(request.operation === 'campgrounds' ? { extractorVersion: NPS_CAMPGROUNDS_EXTRACTOR_VERSION } : {}),
     });
   });
+}
+
+/**
+ * NPS campground records carry the park's own reservation link and booking
+ * window text (reservationInfo, e.g. "released on the 15th of each month at
+ * 7 am Pacific time"). Keep both so a plan can link the campground's booking
+ * page; the link is NPS's, never one built from an ID.
+ */
+function campgroundValue(item) {
+  const reservationUrl = resourceUrl(String(item.reservationUrl || '').trim());
+  const info = typeof item.reservationInfo === 'string' ? item.reservationInfo.replace(/\s+/g, ' ').trim() : '';
+  const reservable = Number(item.numberOfSitesReservable);
+  const firstCome = Number(item.numberOfSitesFirstComeFirstServe);
+  return {
+    name: item.name || null,
+    ...(reservationUrl ? { reservationUrl } : {}),
+    ...(info ? { reservationInfo: info.slice(0, 600) } : {}),
+    ...(Number.isFinite(reservable) ? { reservableSites: reservable } : {}),
+    ...(Number.isFinite(firstCome) ? { firstComeFirstServedSites: firstCome } : {}),
+  };
 }
 
 function createNpsEvidenceProvider({ npsClient = null, now = () => new Date() } = {}) {

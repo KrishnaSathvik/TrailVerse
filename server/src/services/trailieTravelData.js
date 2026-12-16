@@ -23,6 +23,7 @@ const { RESOURCE_KINDS, normalized: resourceNameKey, resourceUrl, validResourceR
 const { hashPayload } = require('../utils/canonicalResponse');
 const { routeWebSearchProvider } = require('./contextDev/contextDevConfig');
 const { routeTimingBasis, routeTimingForModel, annotateRouteRow } = require('../utils/routeTiming');
+const { CATEGORIES: BOOKING_CATEGORIES, buildTravelSearchLinks } = require('../utils/travelSearchLinks');
 
 // Discovery (search) providers: their rows are followed to the official page.
 const SEARCH_PROVIDERS = new Set(['brave', 'serper', 'tavily', 'context_dev']);
@@ -40,6 +41,7 @@ const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel f
         kind: { type: 'string', enum: RESOURCE_KINDS },
       },
     } },
+    booking: { type: 'array', maxItems: 3, uniqueItems: true, description: 'Only when the traveler asks how to get there, about flights, where to stay or a rental car, or when a new trip plan needs travel logistics the traveler has not already settled. Ask only for the categories that apply to this traveler. The backend returns plain search links (Google Flights, Booking.com, a rental car search) for the park\'s practical gateway airports and towns, filled in with the known dates and travelers; never prices, availability or bookings.', items: { type: 'string', enum: BOOKING_CATEGORIES } },
     travelMode: { type: 'string', enum: ['driving', 'walking', 'transit', 'bicycling'] },
     legs: { type: 'array', maxItems: 6, description: 'Optional. Ordered pairs of named places whose travel time matters to this decision (for example whether a day fits). Each is measured as a route; omit when travel time does not matter.', items: {
       type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: text, to: text },
@@ -510,6 +512,30 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         reasonCode: 'resource_link_unverified', reason: 'No exact resource page could be verified. Availability and price remain unknown.' });
     }
   }
+  // Plain booking search links, built locally from the park catalog entity and
+  // admitted trip state: no provider request, no price or availability. The row
+  // is evidence so the guard accepts exactly these URLs in Things to Know.
+  function travelSearchLinks(s, args, context) {
+    const entityId = String(s.entity?.entityId || '');
+    if (!entityId.startsWith('nps:park:')) {
+      s.unresolved.push({ topic: 'travel_booking', reasonCode: 'booking_links_need_park', reason: 'Booking search links are available for National Park Service sites.' });
+      return;
+    }
+    const links = buildTravelSearchLinks({
+      park: { parkCode: entityId.slice('nps:park:'.length), displayName: s.entity.displayName,
+        latitude: s.entity.latitude, longitude: s.entity.longitude },
+      planningState: context.snapshot?.planningState || {}, requestedDates: args.dates, categories: args.booking });
+    if (!links) return;
+    const at = now();
+    const evidenceId = `travel_search_links:${entityId}:${hashPayload(links).slice(0, 16)}`;
+    s.travelSearchLinks = links;
+    s.evidence = s.evidence.filter(row => row.source?.provider !== 'travel_search_links');
+    s.evidence.push({ evidenceId, entityId, topic: 'travel_booking', evidenceType: 'fact',
+      claim: { status: 'search_links', text: links.note, normalizedValue: links },
+      source: { provider: 'travel_search_links', sourceClass: 'generated_search_link', url: null },
+      observation: { observedAt: at.toISOString(), expiresAt: new Date(+at + 7 * 864e5).toISOString() },
+      quality: { conflictStatus: 'none' } });
+  }
   async function research(args, context, s) {
     s.request = args;
     // Legs disabled: ignore any `legs` argument entirely, exactly as before the capability.
@@ -544,7 +570,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
           observation: { observedAt: now().toISOString(), expiresAt: new Date(+now() + 86400000).toISOString() } });
         if (validLocation(row.claim?.normalizedValue?.location)) s.evidence.push(row);
       }
-      const requestedTopics = args.topics?.length ? args.topics : args.resources?.length ? [] : ['overview', 'activities', 'alerts_closures'];
+      const requestedTopics = args.topics?.length ? args.topics : (args.resources?.length || args.booking?.length) ? [] : ['overview', 'activities', 'alerts_closures'];
       const topics = [...new Set([...requestedTopics, ...(args.constraints?.mobility ? ['accessibility'] : []), ...(args.constraints?.pets ? ['pet_policy'] : [])])].slice(0, 8);
       const dependent = topics.filter(t => ['weather_current', 'weather_forecast', 'climate_normals', 'astronomy'].includes(t));
       const locationReady = s.evidence.some(row => validLocation(row.claim?.normalizedValue?.location));
@@ -613,6 +639,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       }
       if (!locationReady) await Promise.all(dependent.map(t => fact(s, t, ctx)));
       await resourceLinks(s, args.resources, ctx);
+      if (args.booking?.length) travelSearchLinks(s, args, context);
       // Transfer routing is finalized against the proposed stop order and activity groups.
       // Research order is not itinerary order.
     } catch { s.unresolved.push({ topic: 'destination_identity', status: 'unavailable', reason: 'The destination lookup did not finish.' }); }
@@ -655,6 +682,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     };
     const orderedEvidence=deduplicatedSelection.map((e,i)=>({e,i,t:selectionTier(e)})).sort((a,b)=>a.t-b.t||a.i-b.i).map(x=>x.e);
     for (const e of orderedEvidence) {
+      if (e.source?.provider === 'travel_search_links') continue;
       const fact = {evidenceId:e.evidenceId, topic:e.topic, fact:e.claim?.text, value:modelEvidenceValue(e.claim?.normalizedValue),
         source:e.source?.url, authority:e.source?.sourceClass, observation:e.observation};
       if (activeRestrictions && e.claim?.normalizedValue?.name) {
@@ -707,6 +735,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       ...(allLegs.length ? { travelTimes, travelTimesNote: 'Measured only for the listed legs. An unresolved or not_measured leg has unknown time, not zero.' } : {}),
       ...(timingForModel ? { routeTiming: timingForModel } : {}),
       ...(args.resources?.length ? { resourceLinks: s.resourceLinks } : {}),
+      ...(args.booking?.length && s.travelSearchLinks ? { travelSearchLinks: s.travelSearchLinks } : {}),
       parkWideAccess,
       omittedFactCount: selectionPool.length - facts.length, unresolved: s.unresolved,
       note: 'Unknown facts are not negative findings. Answer with what is available. No further research is needed.' };
@@ -749,6 +778,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       : typeof args?.question !== 'string' || !args.question.trim() || args.question.length > 2000 ? 'invalid_question'
       : args.topics != null && (!Array.isArray(args.topics) || args.topics.some(t => typeof t !== 'string') || args.topics.length > 8) ? 'invalid_topics'
       : args.resources != null && (!Array.isArray(args.resources) || args.resources.length > 3 || args.resources.some(r => !validResourceRequest(r) || Object.keys(r).some(key => !['name', 'destination', 'kind'].includes(key)))) ? 'invalid_resources'
+      : args.booking != null && (!Array.isArray(args.booking) || args.booking.length > 3 || args.booking.some(c => !BOOKING_CATEGORIES.includes(c))) ? 'invalid_booking'
       : args.places != null && (!Array.isArray(args.places) || args.places.some(p => typeof p !== 'string' || p.length > 2000)) ? 'invalid_places'
       : args.legs != null && (!Array.isArray(args.legs) || args.legs.length > 24 || args.legs.some(l => !l || typeof l !== 'object'
         || typeof l.from !== 'string' || typeof l.to !== 'string' || l.from.length > 2000 || l.to.length > 2000)) ? 'invalid_legs' : null;

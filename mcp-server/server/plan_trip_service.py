@@ -249,7 +249,7 @@ def slim_plan_trip_structured(structured: dict[str, Any]) -> dict[str, Any]:
     for key in ("canonicalPlan", "itinerary", "days", "hasItinerary", "park", "error",
                 "artifactStatus", "mutationStatus", "mutationIssues", "correctionAttempted",
                 "correctionIssues", "replyStatus", "critical_notices", "unverified",
-                "planningMode"):
+                "planningMode", "bookingLinks"):
         if key in structured:
             slim[key] = deepcopy(structured[key])
     return slim

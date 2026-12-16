@@ -1,0 +1,138 @@
+'use strict';
+const parkCatalog = require('../../../../next-frontend/src/data/park-slugs.json');
+const { isNationalParkRecord } = require('../nationalParks');
+const { PARK_GATEWAYS } = require('../../data/parkGateways');
+const { buildTravelSearchLinks, flightSearchUrl, hotelSearchUrl, carSearchUrl, tripContext, gatewayFor } = require('../travelSearchLinks');
+
+const nationalParks = parkCatalog.filter(isNationalParkRecord);
+const dated = {
+  dates: { startDate: '2027-07-12', endDate: '2027-07-17', durationDays: 6 },
+  travelers: { adults: 2, children: 1 },
+  transportation: { mode: 'fly', departureCity: 'Chicago' },
+};
+
+describe('park catalog coverage', () => {
+  test('the catalog, not a hardcoded count, decides which parks get links', () => {
+    expect(nationalParks.length).toBeGreaterThan(60);
+    for (const park of nationalParks) {
+      const links = buildTravelSearchLinks({ park: { parkCode: park.parkCode, displayName: park.fullName } });
+      expect(links).not.toBeNull();
+      expect(links.flights.length + links.lodging.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('every curated gateway belongs to a national park in the catalog and is well formed', () => {
+    const codes = new Set(nationalParks.map(p => p.parkCode));
+    for (const [code, gateway] of Object.entries(PARK_GATEWAYS)) {
+      expect(codes.has(code)).toBe(true);
+      expect(gateway.airports.length).toBeGreaterThan(0);
+      for (const airport of gateway.airports) {
+        expect(airport.code).toMatch(/^[A-Z]{3}$/);
+        expect(['primary', 'alternative', 'regional']).toContain(airport.role);
+        expect(airport.note).not.toMatch(/\b\d+(\.\d+)?\s*(hours?|hrs?|minutes?|min)\b/i);
+      }
+      expect(gateway.towns.length).toBeGreaterThan(0);
+      expect(['drive', 'boat', 'fly_in', 'island', 'urban']).toContain(gateway.access);
+      expect(typeof gateway.rentalCar).toBe('boolean');
+    }
+  });
+
+  test('a newly designated park with no curated entry falls back to the nearest large airports', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'newp', displayName: 'Newpark National Park', latitude: 36.1, longitude: -112.1 } });
+    expect(links.gatewaySource).toBe('nearest_airports');
+    expect(links.flights).toHaveLength(3);
+    expect(links.flights[0].note).toMatch(/straight-line/);
+    expect(links.lodging[0].place).toBe('Newpark National Park');
+  });
+
+  test('a park with neither a curated entry nor coordinates gets no links', () => {
+    expect(gatewayFor({ parkCode: 'none', displayName: 'Nowhere' })).toBeNull();
+  });
+});
+
+describe('link formats', () => {
+  test('Google Flights carries destination, origin, dates and passengers only when known', () => {
+    expect(flightSearchUrl({ to: 'BZN', from: 'Chicago', departDate: '2027-07-12', returnDate: '2027-07-18', adults: 2, children: 1 }))
+      .toBe('https://www.google.com/travel/flights?q=Flights%20to%20BZN%20from%20Chicago%20on%202027-07-12%20through%202027-07-18%20for%202%20adults%20and%201%20child&hl=en&curr=USD');
+    expect(flightSearchUrl({ to: 'EYW' })).toBe('https://www.google.com/travel/flights?q=Flights%20to%20EYW&hl=en&curr=USD');
+    expect(flightSearchUrl({ to: 'bzn' })).toBeNull();
+  });
+  test('Booking.com carries dates only as a pair, and travelers when known', () => {
+    expect(hotelSearchUrl({ place: 'Springdale, Utah', checkin: '2027-05-10', checkout: '2027-05-13', adults: 2 }))
+      .toBe('https://www.booking.com/searchresults.html?ss=Springdale%2C%20Utah%2C%20United%20States&checkin=2027-05-10&checkout=2027-05-13&group_adults=2&no_rooms=1&lang=en-us');
+    expect(hotelSearchUrl({ place: 'Springdale, Utah', checkin: '2027-05-10' })).not.toMatch(/checkin/);
+    expect(hotelSearchUrl({ place: '<script>' })).toBeNull();
+  });
+  test('rental car searches use KAYAK with both dates and Expedia without', () => {
+    expect(carSearchUrl({ airport: 'BZN', pickup: '2027-07-12', dropoff: '2027-07-18' })).toBe('https://www.kayak.com/cars/BZN/2027-07-12/2027-07-18');
+    expect(carSearchUrl({ airport: 'ITO' })).toBe('https://www.expedia.com/carsearch?locn=ITO');
+  });
+});
+
+describe('trip context', () => {
+  test('never assumes a departure city: a derived home airport alone is not used', () => {
+    expect(tripContext({ transportation: { departureAirportCode: 'ORD', airport: 'ORD' } }).from).toBeNull();
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yell', displayName: 'Yellowstone' }, planningState: { transportation: { departureAirportCode: 'ORD' } } });
+    expect(links.flights.every(f => !/from/.test(decodeURIComponent(f.searchUrl)))).toBe(true);
+    expect(links.flights[0].departureCity).toBe('not_given');
+  });
+  test('undated trips get no invented dates', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'havo', displayName: 'Hawaii Volcanoes' } });
+    const all = [...links.flights, ...links.lodging, ...links.rentalCars].map(l => decodeURIComponent(l.searchUrl)).join(' ');
+    expect(all).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(links.rentalCars[0].searchUrl).toBe('https://www.expedia.com/carsearch?locn=ITO');
+    expect(links.tripDetailsUsed.dates).toBeNull();
+  });
+  test('a start date and trip length give the end date; travelers fill every search', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'zion', displayName: 'Zion' },
+      planningState: { dates: { startDate: '2027-05-10', durationDays: 3 }, travelers: { count: 4, childrenCount: 2 } } });
+    expect(links.tripDetailsUsed).toMatchObject({ dates: { start: '2027-05-10', end: '2027-05-12' }, adults: 2, children: 2 });
+    expect(links.lodging[0].searchUrl).toContain('checkin=2027-05-10&checkout=2027-05-12&group_adults=2&group_children=2');
+    expect(links.rentalCars[0].searchUrl).toBe('https://www.kayak.com/cars/LAS/2027-05-10/2027-05-12');
+  });
+  test('Yellowstone in July uses the traveler details and keeps the summer-only West Yellowstone airport', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yell', displayName: 'Yellowstone' }, planningState: dated });
+    expect(links.flights.map(f => f.airportCode)).toEqual(['BZN', 'JAC', 'WYS']);
+    expect(decodeURIComponent(links.flights[0].searchUrl)).toContain('Flights to BZN from Chicago on 2027-07-12 through 2027-07-17 for 2 adults and 1 child');
+  });
+  test('a seasonal airport is left out in a month it has no service', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yell', displayName: 'Yellowstone' }, planningState: { dates: { travelMonth: 'January' } } });
+    expect(links.flights.map(f => f.airportCode)).not.toContain('WYS');
+    expect(links.omitted).toContainEqual({ category: 'flights', airportCode: 'WYS', reason: 'no_seasonal_service_for_travel_month' });
+  });
+});
+
+describe('contextual categories', () => {
+  test('a traveler driving their own vehicle gets no flights or rental car', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'acad', displayName: 'Acadia' }, planningState: { transportation: { mode: 'drive' } } });
+    expect(links.flights).toEqual([]); expect(links.rentalCars).toEqual([]);
+    expect(links.omitted).toEqual(expect.arrayContaining([{ category: 'flights', reason: 'traveler_driving_own_vehicle' },
+      { category: 'rental_car', reason: 'traveler_driving_own_vehicle' }]));
+    expect(links.lodging.length).toBeGreaterThan(0);
+  });
+  test('booked lodging and camping skip the hotel search; a chosen base town is the only search', () => {
+    expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { booked: true } } }).lodging).toEqual([]);
+    expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { type: 'camping' } } }).lodging).toEqual([]);
+    const base = buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { baseTown: 'Hurricane, Utah' } } });
+    expect(base.lodging).toEqual([expect.objectContaining({ place: 'Hurricane, Utah', travelerChoice: true })]);
+  });
+  test('only requested categories are built', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yose' }, categories: ['flights'] });
+    expect(links.flights.length).toBeGreaterThan(0); expect(links.lodging).toEqual([]); expect(links.rentalCars).toEqual([]);
+  });
+  test.each([['drto', 'EYW'], ['gaar', 'FAI'], ['katm', 'ANC'], ['glba', 'JNU'], ['viis', 'STT'], ['npsa', 'PPG']])(
+    '%s is reached by boat or plane: flights to %s, no rental car unless the traveler wants one', (code, airport) => {
+      const links = buildTravelSearchLinks({ park: { parkCode: code } });
+      expect(links.flights[0].airportCode).toBe(airport);
+      expect(links.rentalCars).toEqual([]);
+      expect(links.accessNote).toBeTruthy();
+      expect(buildTravelSearchLinks({ park: { parkCode: code }, planningState: { transportation: { rentalCar: true } } }).rentalCars.length).toBeGreaterThan(0);
+    });
+  test('a traveler who said no rental car gets none', () => {
+    expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { transportation: { rentalCar: false } } }).rentalCars).toEqual([]);
+  });
+  test.each(['yell', 'zion', 'yose', 'acad', 'dena', 'drto', 'havo'])('%s links contain no price or availability claim', code => {
+    const links = buildTravelSearchLinks({ park: { parkCode: code }, planningState: dated });
+    expect(JSON.stringify(links)).not.toMatch(/\$\d|available rooms|in stock|confirmed/i);
+  });
+});
