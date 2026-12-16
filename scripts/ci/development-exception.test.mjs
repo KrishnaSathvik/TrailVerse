@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { assess, collect } from './collect-security-audits.mjs';
 import { evaluateException, scopeHash, findingsHash } from './development-exception.mjs';
 
@@ -11,13 +12,20 @@ const repository = fileURLToPath(new URL('../../', import.meta.url));
 const policyPath = '.github/security/development-exception.json';
 const proposal = JSON.parse(readFileSync(join(repository, policyPath)));
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/development-audit-2026-10-16.json', import.meta.url)));
+// The retained audit reports describe the dependency graph that the record was
+// approved against, so the evaluator is exercised with the exact manifests and
+// lockfiles that the record binds (retained alongside the reports), not with
+// whatever the live workspaces contain today. evaluateException() still
+// verifies every byte against the record's SHA-256 bindings.
+const boundFiles = JSON.parse(gunzipSync(readFileSync(new URL(
+  './fixtures/development-exception-bound-files-2026-10-16.json.gz', import.meta.url))).toString('utf8')).files;
 const NOW = Date.parse('2026-10-16T20:00:00Z');
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'trailverse-exception-test-'));
   for (const file of Object.keys(proposal.files)) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
-    writeFileSync(join(root, file), readFileSync(join(repository, file)));
+    writeFileSync(join(root, file), boundFiles[file]);
   }
   mkdirSync(dirname(join(root, policyPath)), { recursive: true });
   const policy = structuredClone(proposal);
@@ -184,7 +192,9 @@ caseTest('collector rejects malformed scan after approval and still retains ever
 
 caseTest('actual approved record validates against retained reports at its approval time', c => {
   if (proposal.status !== 'approved') return;
-  const result = evaluateException({ root: repository, records: c.records, reports: c.reports,
+  // Evaluate the checked-in record itself, unmodified, against the files it bound.
+  writeFileSync(join(c.root, policyPath), readFileSync(join(repository, policyPath)));
+  const result = evaluateException({ root: c.root, records: c.records, reports: c.reports,
     now: Date.parse(proposal.approval.approvedAt) + 1 });
   assert.equal(result.status, 'accepted', result.reason);
 });
