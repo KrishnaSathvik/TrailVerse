@@ -73,7 +73,10 @@ const SAMPLES = [
     expect: 'strong',
     titleIncludes: 'Privacy Policy',
     h1Includes: 'Privacy Policy',
-    bodyAny: ['Information We Collect', 'cookies', 'trailverseteam@gmail.com'],
+    // Section heading, policy topic and contact address of the current policy
+    // (src/app/privacy/PrivacyPageClient.jsx). The footer uses hello@, so the
+    // support@ address only matches when the policy body itself is in the HTML.
+    bodyAny: ['Information you provide', 'cookies', 'support@nationalparksexplorerusa.com'],
     bodyMinMatches: 2,
     forbidBody: ['BETA'],
   },
