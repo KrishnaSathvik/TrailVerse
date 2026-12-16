@@ -94,18 +94,31 @@ function carSearchUrl({ airport, pickup = null, dropoff = null }) {
 /** Trip dates, travelers and travel mode from admitted planning state only. */
 function tripContext(planningState = {}, requestedDates = null, { formData = null, userMessage = '', statedStart = null } = {}) {
   const dates = planningState.dates || {};
-  let start = validIsoDate(dates.startDate) || validIsoDate(requestedDates?.startDate);
-  let end = validIsoDate(dates.endDate) || validIsoDate(requestedDates?.endDate);
-  const days = count(dates.durationDays, { min: 1, max: 60 });
-  if (start && !end && days) end = addDays(start, Math.max(days - 1, 1));
-  if (!start || (end && end < start)) end = null;
-  // A month-only trip can reach here as the whole month (Sep 1 to Sep 30) or a
-  // long span: those are placeholders, not travel dates, so no dates are used.
+  // This turn's dates first, so a date change asked for now is not searched
+  // with the saved trip's old dates; then the admitted trip dates.
   let placeholderMonth = null;
-  if (start && end && (spanDays(start, end) > MAX_TRIP_SPAN_DAYS || wholeMonth(start, end))) {
-    if (wholeMonth(start, end)) placeholderMonth = Number(start.slice(5, 7));
-    start = null; end = null;
-  }
+  const usable = (from, to, { capSpan }) => {
+    const first = validIsoDate(from);
+    if (!first) return null;
+    const last = validIsoDate(to);
+    if (last && last < first) return null;
+    // A month-only trip can arrive as the whole month (Sep 1 to Sep 30): that is
+    // a placeholder, not travel dates, though its month still counts for season.
+    if (last && wholeMonth(first, last)) { placeholderMonth = placeholderMonth ?? Number(first.slice(5, 7)); return null; }
+    // A long span the planner passed is a placeholder too; admitted dates the
+    // traveler gave are kept whatever their length.
+    if (last && capSpan && spanDays(first, last) > MAX_TRIP_SPAN_DAYS) return null;
+    return { start: first, end: last };
+  };
+  const days = count(dates.durationDays, { min: 1, max: 60 });
+  const admittedStart = validIsoDate(dates.startDate);
+  const admittedEnd = validIsoDate(dates.endDate) || (admittedStart && days ? addDays(admittedStart, Math.max(days - 1, 1)) : null);
+  const chosen = usable(requestedDates?.startDate, requestedDates?.endDate, { capSpan: true })
+    || usable(admittedStart, admittedEnd, { capSpan: false });
+  const start = chosen?.start || null;
+  // A start-only date this turn that matches the saved trip keeps the saved end.
+  const end = chosen?.end || (start && start === admittedStart && admittedEnd && admittedEnd >= start ? admittedEnd : null)
+    || (start && days ? addDays(start, Math.max(days - 1, 1)) : null);
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)
