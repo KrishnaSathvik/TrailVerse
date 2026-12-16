@@ -162,3 +162,68 @@ describe('general name equivalences seen in planning-time legs (2026-12-01 eval)
     expect(matchName('St. Mary Falls', point('Saint Mary Lake'), []).type).toBe('none');
   });
 });
+describe('one place listed twice by Google is one identity, not ambiguity', () => {
+ // Production 2026-12-16: "West Thumb Geyser Basin" came back as two Google place IDs
+ // a short walk apart, so a traveler-required stop ended unresolved and unpinned.
+ const yell={source:'nps',parkCode:'yell',sourceId:'nps:park:yell',name:'Yellowstone National Park',shortName:'Yellowstone',country:'US',states:['WY','MT','ID'],latitude:44.6,longitude:-110.5};
+ const g=(name,id,types,lat,lng)=>({name,place_id:id,types,address_components:[{short_name:'US',types:['country']},{short_name:'WY',types:['administrative_area_level_1']}],geometry:{location:{lat,lng}},formatted_address:'Wyoming'});
+ const basin='West Thumb Geyser Basin';
+ const trailhead={name:'West Thumb Geyser Basin Trailhead',place_id:'nps:place:west-thumb-trailhead',types:['point_of_interest'],officialParkCode:'yell',officialUrl:'https://www.nps.gov/places/000/west-thumb-trailhead.htm',
+  address_components:[{short_name:'US',types:['country']}],geometry:{location:{lat:44.4167,lng:-110.5735}},formatted_address:'WY, MT, ID'};
+ const run=async(rows,{anchor=yell,official=[]}={})=>{
+  const lookup=jest.fn(async()=>rows);const p=createNamedPlaceEvidenceProvider({catalog:{},lookup,officialLookup:async()=>official});
+  const q=p.buildRequest({entity:{displayName:basin},queryProvenance:{destinationAnchors:[anchor],contextualRegions:[{code:'WY'}]}});
+  const r=await p.fetch(q);return {...r,lookup,evidence:p.normalize(r.raw,q,r.metadata)};
+ };
+ test('two same-name listings ~150 m apart resolve to one pinned place, deterministically',async()=>{
+  const a=g(basin,'ChIJSYRnLz_6UVMREEw4MzT4dCI',['establishment'],44.4187,-110.5745);
+  const b=g(basin,'ChIJ5VEPQUf6UVMRQQb4a6gYd_k',['tourist_attraction','point_of_interest','establishment'],44.42005,-110.5745);
+  for(const rows of [[a,b],[b,a]]){
+   const r=await run(rows);
+   expect(r.raw).toMatchObject({canonicalId:'google:place:ChIJ5VEPQUf6UVMRQQb4a6gYd_k',lat:44.42005,lon:-110.5745,source:'google'});
+   expect(r.metadata.unresolvedReason).toBeNull();expect(r.metadata.alternatives).toEqual([]);
+   expect(r.evidence).toHaveLength(1);
+   expect(r.evidence[0].claim.normalizedValue).toMatchObject({name:basin,requestedName:basin,resolutionKind:'exact',latitude:44.42005,longitude:-110.5745});
+   expect(r.metadata.candidateDiagnostics.find(d=>d.placeId===a.place_id).rejectionReason).toBe('colocated_duplicate_listing');
+  }
+  // Same types on both: the stable place-ID order decides, whatever the provider order.
+  const c=g(basin,'ChIJSYRnLz_6UVMREEw4MzT4dCI',['point_of_interest'],44.4187,-110.5745);
+  const d=g(basin,'ChIJ5VEPQUf6UVMRQQb4a6gYd_k',['point_of_interest'],44.42005,-110.5745);
+  expect((await run([c,d])).raw.canonicalId).toBe((await run([d,c])).raw.canonicalId);
+ });
+ test('two same-name places 20 km apart stay ambiguous',async()=>{
+  const r=await run([g(basin,'near',['tourist_attraction'],44.4187,-110.5745),g(basin,'far',['tourist_attraction'],44.5987,-110.5745)]);
+  expect(r.raw).toBeNull();expect(r.metadata.unresolvedReason).toBe('ambiguous_identity');expect(r.evidence).toHaveLength(2);
+  expect(r.evidence.every(e=>e.claim.normalizedValue.resolutionKind==='grounded_alternative')).toBe(true);
+ });
+ test('different names never merge, however close',async()=>{
+  const r=await run([g('West Thumb Geyser Basin Trailhead','th',['point_of_interest'],44.4187,-110.5745),g('West Thumb Information Station','info',['point_of_interest'],44.4188,-110.5745)]);
+  expect(r.raw).toBeNull();expect(r.evidence.every(e=>e.claim.normalizedValue.alternativeFor===basin)).toBe(true);
+  // Both names are equivalent to the request (one by verified park qualifier) but not
+  // to each other, so the listings are not merged into one identity.
+  const q=await run([g(basin,'plain',['tourist_attraction'],44.4187,-110.5745),g(`Yellowstone National Park ${basin}`,'qualified',['tourist_attraction'],44.4188,-110.5745)]);
+  expect(q.metadata.candidateDiagnostics.map(d=>d.nameMatchType)).toEqual(['exact','contextual_exact']);
+  expect(q.raw).toBeNull();expect(q.metadata.unresolvedReason).toBe('ambiguous_identity');
+ });
+ test('co-located duplicates far from the park, or with no park location, stay ambiguous',async()=>{
+  const pair=[g(basin,'x',['tourist_attraction'],43.0,-108.0),g(basin,'y',['tourist_attraction'],43.0008,-108.0)];
+  expect((await run(pair)).metadata.unresolvedReason).toBe('ambiguous_identity');
+  const {latitude,longitude,...unlocated}=yell;
+  const close=[g(basin,'x',['tourist_attraction'],44.4187,-110.5745),g(basin,'y',['tourist_attraction'],44.42005,-110.5745)];
+  expect((await run(close,{anchor:unlocated})).metadata.unresolvedReason).toBe('ambiguous_identity');
+ });
+ test('the official trailhead never stands in for the basin by name',async()=>{
+  const none=await run([],{official:[trailhead]});
+  expect(none.raw).toBeNull();expect(none.lookup).toHaveBeenCalled();
+  const close=[g(basin,'x',['tourist_attraction'],44.4187,-110.5745),g(basin,'y',['point_of_interest'],44.42005,-110.5745),
+   g('West Thumb Geyser Basin Trailhead','th',['point_of_interest'],44.4167,-110.5735)];
+  const r=await run(close,{official:[trailhead]});
+  expect(r.raw).toMatchObject({canonicalId:'google:place:x',name:basin});
+  expect(r.metadata.candidateDiagnostics.find(d=>d.placeId==='th').rejectionReason).toBe('name_mismatch');
+ });
+ test('an official record of the basin itself still wins before Google',async()=>{
+  const own={...trailhead,name:basin,place_id:'nps:place:west-thumb'};
+  const r=await run([g(basin,'x',['tourist_attraction'],44.4187,-110.5745),g(basin,'y',['tourist_attraction'],44.42005,-110.5745)],{official:[own,trailhead]});
+  expect(r.raw).toMatchObject({canonicalId:'nps:place:west-thumb',source:'nps'});expect(r.lookup).not.toHaveBeenCalled();
+ });
+});

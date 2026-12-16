@@ -17,15 +17,16 @@ PARK_NAME = (
 )
 
 START_DATE = (
-    "Trip start date in YYYY-MM-DD format (e.g. 2026-10-15). When the user gives "
+    "Optional trip start date in YYYY-MM-DD format (e.g. 2026-10-15). When the user gives "
     "an exact date, populate this field rather than placing the date only in message. "
     "Keep a year the user states; for a month and day without a year, use the next "
     "upcoming occurrence unless the user is describing a past trip."
 )
 
 TRAVEL_MONTH = (
-    "Month-level travel timing when exact start_date is unknown "
-    "(e.g. October or 2026-10). Do not use together with start_date."
+    "Optional month-level travel timing when exact start_date is unknown "
+    "(e.g. October or 2026-10). Do not use together with start_date. Leave both empty "
+    "when the user has not chosen dates."
 )
 
 NUMBER_OF_DAYS = (

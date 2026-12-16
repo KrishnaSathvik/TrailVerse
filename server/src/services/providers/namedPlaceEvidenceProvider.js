@@ -80,6 +80,26 @@ function colocatedFeature(candidates) {
   const at = c => ({ lat: c.lat, lng: c.lon });
   return candidates.every(c => c === feature || distanceKm(at(c), at(feature)) <= COLOCATED_KM) ? feature : null;
 }
+// Google sometimes lists one physical place under two place IDs (2026-12-16:
+// "West Thumb Geyser Basin" twice, ~150 m apart). Exact-name ties are one identity
+// only when every candidate is a Google result, every pair has equivalent names and
+// lies within SAME_PLACE_KM, and all lie near a verified park anchor's coordinates.
+// Different names, a distant namesake, official NPS records or a missing park
+// location keep the tie ambiguous. The kept listing is a deterministic pick: an
+// attraction/feature type over parking/route/establishment-only, then place ID.
+const SAME_PLACE_KM = 0.6;
+const PARK_PROXIMITY_KM = 100;
+const PLACE_TYPES = new Set(['natural_feature', 'tourist_attraction', 'point_of_interest']);
+function colocatedSameNamePlace(candidates, anchors) {
+  if (candidates.length < 2 || candidates.some(c => c.source !== 'google' || c.experience)) return null;
+  const at = c => ({ lat: c.lat, lng: c.lon });
+  const parks = anchors.filter(a => Number.isFinite(a.latitude) && Number.isFinite(a.longitude)).map(a => ({ lat: a.latitude, lng: a.longitude }));
+  if (!parks.length || !candidates.every(c => parks.some(p => distanceKm(at(c), p) <= PARK_PROXIMITY_KM))) return null;
+  const sameName = (a, b) => matchName(a.canonicalPlaceName || a.name, { name: b.canonicalPlaceName || b.name }, []).type !== 'none';
+  if (!candidates.every(a => candidates.every(b => a === b || (sameName(a, b) && distanceKm(at(a), at(b)) <= SAME_PLACE_KM)))) return null;
+  const rank = c => (c.types || []).some(t => PLACE_TYPES.has(t)) ? 0 : 1;
+  return [...candidates].sort((a, b) => rank(a) - rank(b) || (a.canonicalId < b.canonicalId ? -1 : a.canonicalId > b.canonicalId ? 1 : 0))[0];
+}
 function defaultLookup() {
   return async (query, { signal, name, anchors = [] } = {}) => {
     const apiKey = process.env.GMAPS_SERVER_KEY;
@@ -216,7 +236,10 @@ function createNamedPlaceEvidenceProvider({ lookup = defaultLookup(), officialLo
       const eligible = domesticEligible.length ? domesticEligible : foreignEligible;
       const unique=new Map(eligible.filter(p=>p.candidate.exactMatch!==false).map(p=>[p.candidate.canonicalId,p.candidate]));
       const alternatives=[...new Map(eligible.map(p=>[p.candidate.canonicalId,p.candidate])).values()].slice(0,4);
-      const selected=unique.size===1 ? [...unique.values()][0] : colocatedFeature([...unique.values()]);
+      const tied=[...unique.values()];
+      const feature=unique.size===1 ? tied[0] : colocatedFeature(tied);
+      const duplicateListing=feature ? null : colocatedSameNamePlace(tied, anchors);
+      const selected=feature || duplicateListing;
       for (const diagnostic of diagnostics) {
         if (diagnostic.rejectionReason && diagnostic.rejectionReason !== 'country_mismatch') continue;
         const candidate = candidates.find(c => c.providerId === diagnostic.placeId);
@@ -231,7 +254,7 @@ function createNamedPlaceEvidenceProvider({ lookup = defaultLookup(), officialLo
         }
         diagnostic.rejectionReason = !valid.includes(candidate) ? 'invalid_coordinates'
           : !rank ? 'explicit_country_mismatch' : !diagnostic.contextMatch ? 'region_mismatch'
-          : unique.size > 1 && candidate !== selected ? (selected ? 'colocated_locality_of_feature' : 'ambiguous_identity')
+          : unique.size > 1 && candidate !== selected ? (duplicateListing ? 'colocated_duplicate_listing' : selected ? 'colocated_locality_of_feature' : 'ambiguous_identity')
             : (diagnostic.rejectionReason === 'country_mismatch' ? 'country_mismatch' : null);
       }
       return {raw:selected, metadata:{alternatives:selected?[]:alternatives,observedAt:now().toISOString(), unresolvedReason:selected ? null : unique.size>1?'ambiguous_identity':'identity_not_found', querySent:request.parameters.query, candidateDiagnostics:diagnostics,sourceAttempts:[...(known?['catalog']:[]),...(anchors.length?[`nps:${officialStatus}`]:[]),...(!known && !officialMatches.length?['google']:[])]},

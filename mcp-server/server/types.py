@@ -48,14 +48,15 @@ class PlanTripInput(BaseModel):
     )
     start_date: str | None = Field(
         None,
-        description="Trip start date in ISO format YYYY-MM-DD (e.g. 2026-10-15).",
+        description="Optional trip start date in ISO format YYYY-MM-DD (e.g. 2026-10-15).",
         pattern=r"^\d{4}-\d{2}-\d{2}$",
     )
     travel_month: str | None = Field(
         None,
         description=(
-            "Month-level travel timing when exact start_date is unknown "
-            "(e.g. October or 2026-10). Do not use with start_date."
+            "Optional month-level travel timing when exact start_date is unknown "
+            "(e.g. October or 2026-10). Do not use with start_date. Leave both empty "
+            "when the user has not chosen dates."
         ),
         max_length=20,
     )

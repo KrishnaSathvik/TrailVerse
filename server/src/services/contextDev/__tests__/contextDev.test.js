@@ -1,6 +1,9 @@
 'use strict';
 
 const { createHmac } = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const client = require('../contextDevClient');
 const { routeWebSearchProvider, officialPageReaderUsesContextDev, webSearchUsesContextDev } = require('../contextDevConfig');
@@ -50,10 +53,25 @@ describe('contextDevClient', () => {
   });
 
   test('the test-mode live-provider tripwire blocks real calls', async () => {
-    const http = fakeHttp({});
-    await expect(client.scrapePage('https://www.nps.gov/x', { env: { ...ON, TRAILIE_TEST_PROVIDER_MODE: 'deny_live' }, http }))
-      .rejects.toMatchObject({ code: 'live_provider_forbidden_in_test' });
-    expect(http.calls).toHaveLength(0);
+    // This test trips the tripwire on purpose. Capture its event in a private
+    // file (as providerTestPolicy.test.js does) so the deliberate trip is
+    // asserted here instead of being counted as a real outbound request in the
+    // run-wide TRAILIE_PROVIDER_ISOLATION_SUMMARY.
+    const originalTripwireFile = process.env.TRAILIE_TEST_TRIPWIRE_FILE;
+    const tripwireFile = path.join(os.tmpdir(), `trailie-contextdev-tripwire-test-${process.pid}-${Date.now()}.jsonl`);
+    process.env.TRAILIE_TEST_TRIPWIRE_FILE = tripwireFile;
+    try {
+      const http = fakeHttp({});
+      await expect(client.scrapePage('https://www.nps.gov/x', { env: { ...ON, TRAILIE_TEST_PROVIDER_MODE: 'deny_live' }, http }))
+        .rejects.toMatchObject({ code: 'live_provider_forbidden_in_test' });
+      expect(http.calls).toHaveLength(0);
+      const events = fs.readFileSync(tripwireFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+      expect(events).toEqual([expect.objectContaining({ type: 'live_provider_tripwire', phase: 'http' })]);
+    } finally {
+      if (originalTripwireFile === undefined) delete process.env.TRAILIE_TEST_TRIPWIRE_FILE;
+      else process.env.TRAILIE_TEST_TRIPWIRE_FILE = originalTripwireFile;
+      try { fs.unlinkSync(tripwireFile); } catch { /* absent is fine */ }
+    }
   });
 
   test('searchWeb forwards domains/freshness/highlights and normalizes results', async () => {
