@@ -41,6 +41,7 @@ from . import observability
 from .observability import NO_RESULTS, note_outcome, observed_tool
 from .conversations import conversation_store, guest_session_id_for, is_restorable_session_id
 from .formatters import (
+    WEB_BASE,
     format_compare,
     format_events,
     format_park_details,
@@ -177,9 +178,13 @@ def _load_widget(filename: str) -> str:
 
 # ---------- Create the FastMCP server ----------
 
+# Display identity: clients show "Trailie", the national park travel assistant
+# powered by TrailVerse. The service name (trailverse-mcp), endpoint, tool
+# names and schemas are unchanged.
 mcp = FastMCP(
-    name="TrailVerse",
+    name="Trailie",
     instructions=MCP_HOST_INSTRUCTIONS,
+    website_url=WEB_BASE,
     icons=[
         Icon(src=f"{_BASE_URL}/icon.svg", mimeType="image/svg+xml"),
         Icon(src=f"{_BASE_URL}/icon-512.png", mimeType="image/png", sizes=["512x512"]),
@@ -239,18 +244,18 @@ from mcp.server.fastmcp.prompts.base import UserMessage, AssistantMessage
 
 @mcp.prompt(
     name="welcome",
-    title="What is TrailVerse?",
-    description="What the TrailVerse tools cover: US trip planning and about 470 NPS sites",
+    title="What is Trailie?",
+    description="What Trailie covers: US national park trip planning and about 470 NPS sites",
 )
 def welcome() -> list[UserMessage]:
     # Prompt pickers insert this as the traveler's own turn; an assistant-role
     # message has no user turn to answer. The host answers from the server
-    # instructions' "Questions about TrailVerse itself" block.
+    # instructions' "Questions about Trailie" block.
     return [
         UserMessage(
             content=(
-                "What can TrailVerse do? Give me a short overview of its US trip planning "
-                "and National Park Service tools, with a few example requests."
+                "What is Trailie, and what can it do? Give me a short overview of its US national park "
+                "trip planning and park tools, with a few example requests."
             )
         ),
     ]
