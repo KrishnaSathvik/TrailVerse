@@ -157,8 +157,27 @@ def deployment_info(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def _posthog_token(env: Any = None) -> str | None:
+    """POSTHOG_PROJECT_TOKEN, else the public project key the service already carries."""
+    env = os.environ if env is None else env
+    for name in ("POSTHOG_PROJECT_TOKEN", "NEXT_PUBLIC_POSTHOG_KEY"):
+        value = (env.get(name) or "").strip()
+        if value:
+            return value
+    return None
+
+
+def _posthog_host(env: Any = None) -> str:
+    env = os.environ if env is None else env
+    for name in ("POSTHOG_HOST", "NEXT_PUBLIC_POSTHOG_HOST"):
+        value = (env.get(name) or "").strip()
+        if value.startswith("https://"):
+            return value.rstrip("/")
+    return "https://us.i.posthog.com"
+
+
 def posthog_configured() -> bool:
-    return bool(os.environ.get("POSTHOG_PROJECT_TOKEN"))
+    return bool(_posthog_token())
 
 
 # ---------- Emission ----------
@@ -198,10 +217,10 @@ def emit(record: dict[str, Any], *, post: Callable[..., Awaitable[Any]] | None =
         logger.info("mcp_tool_completed %s", json.dumps(record, separators=(",", ":")))
     except Exception:
         pass
-    token = os.environ.get("POSTHOG_PROJECT_TOKEN")
+    token = _posthog_token()
     if not token:
         return None
-    host = (os.environ.get("POSTHOG_HOST") or "https://us.i.posthog.com").rstrip("/")
+    host = _posthog_host()
     properties = {k: v for k, v in record.items() if k not in {"event", "at"}}
     properties["$process_person_profile"] = False
     payload = {

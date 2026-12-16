@@ -120,7 +120,21 @@ async def test_telemetry_failure_never_fails_the_tool():
 @pytest.mark.asyncio
 async def test_emit_without_token_only_logs(monkeypatch):
     monkeypatch.delenv("POSTHOG_PROJECT_TOKEN", raising=False)
+    monkeypatch.delenv("NEXT_PUBLIC_POSTHOG_KEY", raising=False)
     assert obs.emit({"event": "mcp_tool_completed", "client": "chatgpt"}) is None
+
+
+def test_posthog_token_falls_back_to_public_project_key():
+    assert obs._posthog_token({"NEXT_PUBLIC_POSTHOG_KEY": " phc_public "}) == "phc_public"
+    assert obs._posthog_token({"POSTHOG_PROJECT_TOKEN": "phc_a", "NEXT_PUBLIC_POSTHOG_KEY": "phc_b"}) == "phc_a"
+    assert obs._posthog_token({"POSTHOG_PROJECT_TOKEN": " "}) is None
+
+
+def test_posthog_host_only_uses_absolute_https_hosts():
+    assert obs._posthog_host({}) == "https://us.i.posthog.com"
+    assert obs._posthog_host({"NEXT_PUBLIC_POSTHOG_HOST": "/ingest"}) == "https://us.i.posthog.com"
+    assert obs._posthog_host({"NEXT_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com/"}) == "https://eu.i.posthog.com"
+    assert obs._posthog_host({"POSTHOG_HOST": "https://us.i.posthog.com", "NEXT_PUBLIC_POSTHOG_HOST": "https://x.example"}) == "https://us.i.posthog.com"
 
 
 @pytest.mark.asyncio
