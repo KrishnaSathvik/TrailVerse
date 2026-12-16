@@ -208,7 +208,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
       const modelInput = { input: structuredClone(input), instructions: `${instructions}\n${roundInstructions}${answerOnly ? `\n${ANSWER_INSTRUCTIONS}` : offerAnswer ? '\nFor an ordinary conversational answer with no itinerary or saved-state change, prefer begin_conversational_answer instead of writing the answer here. Research first when needed. Trip creation and revisions must still use propose_trip_update.' : ''}`,
         tools: answerOnly ? [] : offerAnswer ? [...roundTools, ANSWER_TOOL] : roundTools, toolChoice: answerOnly ? 'none' : 'auto' };
       const modelInputBytes = Buffer.byteLength(JSON.stringify(modelInput));
-      try { generation = await model({ ...modelInput, signal,
+      try { generation = await model({ ...modelInput, cachedPrefix: INSTRUCTIONS, signal,
         ...(answerOnly ? { onTextDelta: content => {
           if (cancelled()) return;
           if (content && telemetry.answerStream.firstTextMs == null) telemetry.answerStream.firstTextMs = Date.now() - started;
@@ -328,6 +328,12 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
             const recoveryIssues = requiredPlaceRecoveryIssues(placeRecovery, retained.plan, [...evidence.values()], now());
             if (recoveryIssues.length) retained = { ...retained, ok: false, issues: recoveryIssues };
           }
+          // Keep the real blocking reason visible: a plan held back by a
+          // non-memory issue must not be logged (or corrected) as memory-only.
+          if (!retained.ok && Array.isArray(retained.issues) && retained.issues.length) {
+            verdict = { ...verdict, issues: [...new Set([...verdict.issues, ...retained.issues])],
+              ...(retained.schemaFindings ? { schemaFindings: retained.schemaFindings } : {}) };
+          }
           if (retained.ok) {
             telemetry.timings.validationMs += Date.now() - validationStarted;
             telemetry.mutationIssues = verdict.issues;
@@ -346,7 +352,8 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         }
         telemetry.timings.validationMs += Date.now() - validationStarted;
         telemetry.mutationIssues = verdict.issues || [];
-        telemetry.mutationRounds.push({ issues: [...telemetry.mutationIssues], ...((verdict.guidanceLinksRemoved || []).length ? { linksRemoved: verdict.guidanceLinksRemoved.map(r => r.host) } : {}) });
+        telemetry.mutationRounds.push({ issues: [...telemetry.mutationIssues], ...((verdict.guidanceLinksRemoved || []).length ? { linksRemoved: verdict.guidanceLinksRemoved.map(r => r.host) } : {}),
+          ...((verdict.schemaFindings || []).length ? { schemaFindings: verdict.schemaFindings.slice(0, 3) } : {}) });
         try {
           captureProposal({
             responseId,
@@ -377,6 +384,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         // and omit the identical nested copy from correction feedback.
         const { groundedPlaces: _duplicateGroundedPlaces, ...correctionPlaceRecovery } = placeRecovery;
         const correctionFeedback = { accepted: false, issues: verdict.issues, issueMeanings: explainMutationIssues(verdict.issues),
+            ...((verdict.schemaFindings || []).length ? { schemaFindings: verdict.schemaFindings.slice(0, 3) } : {}),
             placeRecovery: correctionPlaceRecovery,
             existingCanonicalPlan: snapshot.plan || null,
             activeRestrictions: verdict.activeRestrictions || null, restrictionFindings: verdict.restrictionFindings || [],

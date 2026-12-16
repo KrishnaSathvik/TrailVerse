@@ -55,7 +55,7 @@ def test_mcp_followup_keeps_backend_session_authority():
              patch("server.main._check_rate_limit", AsyncMock(return_value=None)), \
              patch("server.main._resolve_park_code", AsyncMock(return_value="test")), \
              patch("server.main._park_display_name", AsyncMock(return_value="Recorded park")), \
-             patch("server.main._send_analytics"), patch("server.main.ENABLE_WIDGETS", False):
+             patch("server.observability.emit"), patch("server.main.ENABLE_WIDGETS", False):
             first = await plan_trip(park_code="test", start_date="2026-10-01", number_of_days=2)
             assert first.structuredContent["canonicalPlan"] == fixture["canonicalPlan"]
             assert not first.isError

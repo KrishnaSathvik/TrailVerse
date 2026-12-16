@@ -13,15 +13,36 @@ const { createAnswerCollector } = require('../utils/trailieAnswerStream');
 // response bodies, arbitrary headers, prompts, or credentials in call telemetry.
 const identifier = value => typeof value === 'string' && /^[a-zA-Z0-9_.:-]{1,200}$/.test(value) ? value : null;
 
+// Explicit prompt caching for the static Trailie instructions (about 5.7k
+// tokens). Without a breakpoint, gpt-6.1-sol reported every input token as a
+// cache WRITE ($2.50/M) and no turn ever read one ($0.10/M). The static text
+// becomes a cached developer message; everything that changes per turn (date,
+// saved context, round guidance) follows it unchanged in a second developer
+// message, so the model sees the same words in the same order.
+// TRAILIE_PROMPT_CACHE=off restores the previous request shape.
+function withPromptCache(body, instructions, cachedPrefix, env = process.env) {
+  if (String(env.TRAILIE_PROMPT_CACHE || '').toLowerCase() === 'off') return body;
+  if (typeof cachedPrefix !== 'string' || !cachedPrefix || typeof instructions !== 'string'
+    || !instructions.startsWith(cachedPrefix)) return body;
+  const rest = instructions.slice(cachedPrefix.length).replace(/^\n/, '');
+  const { instructions: _dropped, ...withoutInstructions } = body;
+  const head = [{ role: 'developer', content: [{ type: 'input_text', text: cachedPrefix,
+    prompt_cache_breakpoint: { mode: 'explicit' } }] }];
+  if (rest) head.push({ role: 'developer', content: [{ type: 'input_text', text: rest }] });
+  return { ...withoutInstructions, input: [...head, ...body.input],
+    prompt_cache_options: { mode: 'explicit', ttl: '30m' } };
+}
+
 function createSimpleModel({ client, route = FINAL_MODEL_ROUTE } = {}) {
   if (!client?.responses?.create) throw new TypeError('An explicitly supplied Responses client is required');
   if (route.model !== FINAL_MODEL_ROUTE.model || route.reasoningEffort !== 'low' || route.provider !== 'openai') throw new TypeError('Unsupported simple runtime route');
-  return async ({ input, instructions, tools, signal, toolChoice = 'auto', onPreviewDay = null, onTextDelta = null }) => {
+  return async ({ input, instructions, tools, signal, toolChoice = 'auto', onPreviewDay = null, onTextDelta = null, cachedPrefix = null }) => {
     if (onTextDelta && (tools.length || toolChoice !== 'none' || onPreviewDay)) throw new TypeError('Answer streaming requires a tool-free handoff');
     const request = createResponsesRequest({ provider: route.provider, model: route.model,
       instructions, input: [{ role: 'user', content: 'Native conversation supplied below.' }],
       tools, reasoning: { effort: route.reasoningEffort }, maxOutputTokens: 10000 });
-    const body = { ...buildOpenAIRequest(request), input, parallel_tool_calls: false, tool_choice: toolChoice };
+    const body = withPromptCache({ ...buildOpenAIRequest(request), input, parallel_tool_calls: false, tool_choice: toolChoice },
+      instructions, cachedPrefix);
     const started = performance.now();
     const attempt = { requestStartedAt: new Date().toISOString(), requestFinishedAt: null, failedAt: null,
       configuredTimeoutMs: Number.isFinite(client.timeout) ? client.timeout : null,
@@ -94,4 +115,4 @@ function createSimpleModel({ client, route = FINAL_MODEL_ROUTE } = {}) {
   };
 }
 
-module.exports = { createSimpleModel, FINAL_MODEL_ROUTE };
+module.exports = { withPromptCache, createSimpleModel, FINAL_MODEL_ROUTE };

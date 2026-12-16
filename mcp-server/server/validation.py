@@ -94,6 +94,28 @@ def timeout_error_result(seconds: float, *, partial: dict[str, Any] | None = Non
     )
 
 
+def upstream_error_result(err: Any, *, partial: dict[str, Any] | None = None) -> CallToolResult:
+    """isError result for a TrailVerseAPIError, keeping its stable code.
+
+    The message is already traveler-safe (see client.safe_backend_message);
+    ``retryable`` and ``needsInput`` tell the host whether to retry or ask.
+    """
+    error = validation_error(code=getattr(err, "code", None) or "BACKEND_ERROR", message=str(err))
+    error["retryable"] = bool(getattr(err, "retryable", False))
+    error["needsInput"] = bool(getattr(err, "needs_input", False))
+    retry_after = getattr(err, "retry_after", None)
+    if isinstance(retry_after, int):
+        error["retryAfterSeconds"] = retry_after
+    structured: dict[str, Any] = {"kind": "error", "status": "error", "error": error}
+    if partial:
+        structured["partial"] = partial
+    return CallToolResult(
+        content=[TextContent(type="text", text=f"TrailVerse error ({error['code']}): {error['message']}")],
+        structuredContent=structured,
+        isError=True,
+    )
+
+
 def _error_code_for_field(field: str, err_type: str) -> str:
     mapping = {
         "start_date": "INVALID_START_DATE",

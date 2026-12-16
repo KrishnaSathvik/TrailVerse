@@ -136,6 +136,38 @@ function conforms(value, schema) {
   if (type === 'array') return (!schema.maxItems || value.length <= schema.maxItems) && value.every(v => conforms(v, schema.items));
   return true;
 }
+// Where a proposal first breaks the tool schema, as bounded schema words only
+// (key names the schema knows, indexes, and the failed rule), never values.
+// Feeds telemetry and the single correction round, so the model fixes the real
+// field instead of regenerating the whole trip blind.
+const safeKey = key => (/^[A-Za-z0-9_]{1,40}$/.test(key) ? key : '<unknown_key>');
+function schemaFinding(value, schema, path = 'proposal', depth = 0) {
+  if (!schema || depth > 12) return null;
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+  if (schema.type && !types.includes(type) && !(types.includes('integer') && Number.isInteger(value))) return `${path}:expected_${types.join('_or_')}`;
+  if (schema.enum && !schema.enum.includes(value)) return `${path}:not_allowed_value`;
+  if (type === 'number' && !Number.isFinite(value)) return `${path}:not_finite`;
+  if (type === 'object') {
+    const missing = (schema.required || []).find(key => !Object.hasOwn(value, key));
+    if (missing) return `${path}.${safeKey(missing)}:missing`;
+    for (const [key, child] of Object.entries(value)) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') return `${path}:forbidden_key`;
+      if (schema.additionalProperties === false && !Object.hasOwn(schema.properties || {}, key)) return `${path}.${safeKey(key)}:unexpected_field`;
+      const found = schemaFinding(child, schema.properties?.[key], `${path}.${safeKey(key)}`, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (type === 'array') {
+    if (schema.maxItems && value.length > schema.maxItems) return `${path}:too_many_items`;
+    for (let i = 0; i < value.length; i++) {
+      const found = schemaFinding(value[i], schema.items, `${path}[${i}]`, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
 function typed(value, type) {
   if (type === 'date') return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -170,7 +202,14 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
   }
   if (!object(proposal) || !conforms(proposal, PROPOSE_TOOL.input_schema) || !(typeof proposal.response === 'string' && proposal.response.trim() && proposal.response.length <= 16000)
     || Object.keys(proposal).some(k => !['response', 'memory_updates', 'plan', 'plan_patch'].includes(k))) {
-    return { ok: false, issues: ['mutation_schema_invalid'] };
+    let finding = null;
+    try {
+      finding = !object(proposal) ? 'proposal:expected_object'
+        : schemaFinding(proposal, PROPOSE_TOOL.input_schema)
+          || (!(typeof proposal.response === 'string' && proposal.response.trim()) ? 'proposal.response:empty'
+            : proposal.response.length > 16000 ? 'proposal.response:too_long' : null);
+    } catch { finding = null; }
+    return { ok: false, issues: ['mutation_schema_invalid'], schemaFindings: finding ? [finding] : [] };
   }
   const updates = proposal.memory_updates || [];
   if (!Array.isArray(updates) || updates.length > 16) return { ok: false, issues: ['memory_schema_invalid'] };

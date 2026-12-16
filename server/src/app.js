@@ -172,6 +172,8 @@ if (process.env.NODE_ENV === 'development') {
 // MCP bypass — lets the trusted ChatGPT MCP server skip anonymous rate limits
 const mcpBypass = require('./middleware/mcpBypass');
 app.use(mcpBypass);
+// Correlation id + verified request source (after mcpBypass, which sets isTrustedMcp).
+app.use(require('./utils/requestContext').requestContext);
 
 // Rate limiting - Tiered model for public/authenticated access
 const windowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000; // 15 minutes
@@ -275,6 +277,7 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/user', require('./routes/userRoutes'));
 app.use('/api/users/preferences', require('./routes/userPreferences'));
 app.use('/api/blogs', requireFeature('enableBlog'), require('./routes/blogs'));
+app.use('/api/mcp', require('./routes/mcpTrust')); // key-match check for the MCP server; returns no secret
 app.use('/api/ai/simple-chat', require('./routes/simpleCanary'));
 app.use('/api/ai', requireFeature('enableAI'), require('./routes/ai'));
 app.use('/api/ai/feedback', require('./routes/feedback'));

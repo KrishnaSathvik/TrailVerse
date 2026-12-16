@@ -56,7 +56,7 @@ def test_wire_contract(monkeypatch, enabled):
                 assert main._tool_result({'kind': 'itinerary'}, 'x', {}, machine_readable=True).structuredContent == {'sessionId': 'same'}
                 slim.assert_called_once()
     try:
-        with patch.object(main, 'TrailVerseClient', return_value=api), patch.object(main, '_check_rate_limit', AsyncMock(return_value=None)), patch.object(main, '_resolve_park_code', AsyncMock(return_value='zion')), patch.object(main, '_send_analytics'):
+        with patch.object(main, 'TrailVerseClient', return_value=api), patch.object(main, '_check_rate_limit', AsyncMock(return_value=None)), patch.object(main, '_resolve_park_code', AsyncMock(return_value='zion')), patch("server.observability.emit"):
             asyncio.run(run())
     finally:
         monkeypatch.undo()

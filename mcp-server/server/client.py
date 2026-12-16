@@ -26,16 +26,205 @@ USER_AGENT = os.getenv("BACKEND_USER_AGENT", "TrailVerse-MCP/1.0")
 MCP_BYPASS_KEY = os.getenv("MCP_BYPASS_KEY", "")
 
 
+CORRELATION_HEADER = "X-TrailVerse-Correlation-Id"
+REQUEST_BUDGET_HEADER = "X-TrailVerse-Request-Budget-Ms"
+
+
+def _plan_trip_budget_ms() -> int | None:
+    """Optional request budget sent to the backend for plan_trip (unset = none).
+
+    The backend honors it only for trusted MCP traffic and clamps it to
+    5-600 seconds. Leaving MCP_PLAN_TRIP_BUDGET_MS unset keeps today's behavior.
+    """
+    raw = os.getenv("MCP_PLAN_TRIP_BUDGET_MS", "").strip()
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return value if 5000 <= value <= 600000 else None
+
+
 class TrailVerseAPIError(Exception):
     """Raised when the TrailVerse backend returns an error or is unreachable.
 
-    ``status`` carries the upstream HTTP status when there was one, so tools can
-    turn a 404 into "unknown park code" instead of a bare status number.
+    ``str(error)`` is always a message that is safe to show a traveler: either
+    one written here, or a recognized backend message that passed
+    ``safe_backend_message``. ``status`` carries the upstream HTTP status when
+    there was one, so tools can turn a 404 into "unknown park code". ``code`` is
+    a stable MCP error code; ``retryable`` and ``needs_input`` tell the host
+    whether trying again or asking the traveler makes sense.
     """
 
-    def __init__(self, message: str, status: int | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        status: int | None = None,
+        *,
+        code: str | None = None,
+        retryable: bool = False,
+        needs_input: bool = False,
+        retry_after: int | None = None,
+        backend_code: str | None = None,
+    ) -> None:
         super().__init__(message)
         self.status = status
+        if code is None:
+            # Older call sites pass only a message; keep their meaning.
+            code = "UPSTREAM_TIMEOUT" if "timed out" in message.lower() else "BACKEND_ERROR"
+        self.code = code
+        self.retryable = retryable
+        self.needs_input = needs_input
+        self.retry_after = retry_after
+        # The backend's own code, kept for logs only; never shown to travelers.
+        self.backend_code = backend_code
+
+    @property
+    def user_message(self) -> str:
+        return str(self)
+
+
+# Backend codes whose own message was written for travelers. Anything else gets
+# a message written here, so internal details can never reach a chat.
+_TRAVELER_MESSAGE_CODES = {
+    "model_incomplete",
+    "mutation_rejected",
+    "save_failed",
+    "trailie_capacity_busy",
+    "trailie_turn_rate_limited",
+    "trailie_daily_budget_exhausted",
+    "trailie_budget_unavailable",
+    "trailie_turn_model_call_limit",
+    "trailie_turn_cost_limit",
+}
+
+_UNSAFE_MESSAGE = re.compile(
+    r"(<[a-z!/]|traceback|\n\s+at\s|\bat\s+\S+\s*\(|node_modules|/src/|/opt/|/home/|\.js:\d|\.py\b|"
+    r"mongo|econn|enotfound|stack|exception|sk-[a-z0-9]|bearer\s|api[_-]?key|secret|token|password|"
+    r"https?://|\{|\})",
+    re.IGNORECASE,
+)
+_MAX_FORWARDED_MESSAGE = 400
+
+
+def safe_backend_message(message: Any, backend_code: str | None) -> str | None:
+    """Return the backend's message only when it is recognized and clean."""
+    if backend_code not in _TRAVELER_MESSAGE_CODES or not isinstance(message, str):
+        return None
+    text = " ".join(message.split())
+    if not text or len(text) > _MAX_FORWARDED_MESSAGE:
+        return None
+    if re.fullmatch(r"[a-z0-9_]+", text):  # a bare code, not a sentence
+        return None
+    if _UNSAFE_MESSAGE.search(text):
+        return None
+    return text
+
+
+def _backend_error_fields(resp: httpx.Response) -> tuple[str | None, Any]:
+    """(backend code, backend message) from a JSON error body, else (None, None)."""
+    try:
+        body = resp.json()
+    except Exception:
+        return None, None
+    if not isinstance(body, dict):
+        return None, None
+    err = body.get("error")
+    code = body.get("code")
+    message: Any = None
+    if isinstance(err, dict):
+        code = code or err.get("code")
+        message = err.get("message")
+    elif isinstance(err, str):
+        message = err
+    if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", code):
+        code = None
+    return code, message
+
+
+def _retry_after(resp: httpx.Response) -> int | None:
+    raw = resp.headers.get("retry-after")
+    try:
+        value = int(raw) if raw is not None else None
+    except ValueError:
+        return None
+    return value if value is not None and 0 <= value <= 86400 else None
+
+
+_RATE_LIMIT_CODES = {
+    "trailie_capacity_busy": "PLANNER_BUSY",
+    "trailie_turn_rate_limited": "RATE_LIMITED",
+    "trailie_daily_budget_exhausted": "PLANNER_CAPACITY",
+    "trailie_turn_model_call_limit": "PLANNER_CAPACITY",
+    "trailie_turn_cost_limit": "PLANNER_CAPACITY",
+}
+
+
+def error_from_response(resp: httpx.Response) -> TrailVerseAPIError:
+    """Turn a non-2xx backend response into a sanitized TrailVerseAPIError."""
+    status = resp.status_code
+    backend_code, backend_message = _backend_error_fields(resp)
+    forwarded = safe_backend_message(backend_message, backend_code)
+
+    def make(message: str, code: str, **kw: Any) -> TrailVerseAPIError:
+        return TrailVerseAPIError(forwarded or message, status, code=code, backend_code=backend_code, **kw)
+
+    if status == 400:
+        return make("TrailVerse couldn't use that request. Please adjust the details and try again.",
+                    "INVALID_REQUEST", needs_input=True)
+    if status in (401, 403):
+        return make("TrailVerse couldn't accept this request right now.", "BACKEND_AUTH_REJECTED")
+    if status == 404:
+        return make("TrailVerse couldn't find that.", "NOT_FOUND")
+    if status == 409:
+        return make("Trailie is still working on this trip. Please wait a moment and try again.",
+                    "PLANNER_BUSY", retryable=True)
+    if status == 422:
+        return make("Trailie couldn't finish this plan. Nothing was changed; please try again.",
+                    "PLANNER_COULD_NOT_COMPLETE", retryable=True)
+    if status == 429:
+        code = _RATE_LIMIT_CODES.get(backend_code or "", "RATE_LIMITED")
+        return make("TrailVerse is busy right now. Please try again in a few minutes.", code,
+                    retryable=True, retry_after=_retry_after(resp))
+    if status == 504 or backend_code in ("request_deadline_exceeded", "responses_timeout"):
+        return make("Trailie took too long to respond. Nothing was changed; please try again.",
+                    "UPSTREAM_TIMEOUT", retryable=True)
+    if status == 503 and backend_code == "trailie_budget_unavailable":
+        return make("Trailie can't take new plans right now. Please try again later.",
+                    "PLANNER_CAPACITY", retryable=True, retry_after=_retry_after(resp))
+    if status in (502, 503):
+        return make("TrailVerse is temporarily unavailable. Please try again shortly.",
+                    "BACKEND_UNAVAILABLE", retryable=True)
+    if status >= 500:
+        return make("TrailVerse hit a problem on its side. Please try again shortly.",
+                    "BACKEND_ERROR", retryable=True)
+    return make(f"TrailVerse couldn't complete the request (status {status}).", "BACKEND_ERROR")
+
+
+def _invalid_response() -> TrailVerseAPIError:
+    return TrailVerseAPIError(
+        "TrailVerse returned a response it couldn't read. Please try again.",
+        code="UPSTREAM_INVALID_RESPONSE", retryable=True,
+    )
+
+
+def parse_json_body(resp: httpx.Response) -> dict[str, Any]:
+    try:
+        body = resp.json()
+    except Exception as exc:
+        raise _invalid_response() from exc
+    if not isinstance(body, dict):
+        raise _invalid_response()
+    return body
+
+
+def _correlation_headers() -> dict[str, str]:
+    # Imported lazily so the client stays usable without the telemetry module.
+    from .observability import current_correlation_id
+
+    cid = current_correlation_id()
+    return {CORRELATION_HEADER: cid} if cid else {}
 
 
 class TrailVerseClient:
@@ -77,51 +266,58 @@ class TrailVerseClient:
     def _validate_park_code(park_code: str) -> str:
         """Validate and sanitize a park code to prevent path traversal."""
         if not park_code or not park_code.isalnum() or len(park_code) > 10:
-            raise TrailVerseAPIError(f"Invalid park code: must be 2-10 alphanumeric characters")
+            raise TrailVerseAPIError(
+                "Invalid park code: must be 2-10 alphanumeric characters",
+                code="INVALID_PARK_CODE", needs_input=True,
+            )
         return urllib.parse.quote(park_code, safe='')
 
-    async def _get(self, path: str, **params: Any) -> dict[str, Any]:
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        body: dict[str, Any] | None = None,
+        timeout: float | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
         assert self._client is not None, "Use 'async with TrailVerseClient()'"
-        clean = {k: v for k, v in params.items() if v is not None}
+        headers = {**_correlation_headers(), **(extra_headers or {})}
+        kwargs: dict[str, Any] = {"headers": headers}
+        if params is not None:
+            kwargs["params"] = params
+        if body is not None:
+            kwargs["json"] = body
+        if timeout is not None:
+            kwargs["timeout"] = timeout
         try:
-            resp = await self._client.get(path, params=clean)
-            resp.raise_for_status()
-        except httpx.HTTPStatusError as e:
-            logger.error("GET %s returned %s", path, e.response.status_code)
-            if e.response.status_code >= 500:
-                raise TrailVerseAPIError("Backend service temporarily unavailable", status=e.response.status_code) from e
-            elif e.response.status_code == 429:
-                raise TrailVerseAPIError("Rate limit exceeded, please try again later", status=429) from e
-            else:
-                raise TrailVerseAPIError(
-                    f"Request failed (status {e.response.status_code})",
-                    status=e.response.status_code,
-                ) from e
+            resp = await self._client.request(method, path, **kwargs)
+        except httpx.TimeoutException as e:
+            logger.error("%s %s timed out", method, path)
+            seconds = int(timeout if timeout is not None else self.timeout)
+            raise TrailVerseAPIError(
+                f"Request timed out after {seconds} seconds",
+                code="UPSTREAM_TIMEOUT", retryable=True,
+            ) from e
         except httpx.HTTPError as e:
-            logger.error("GET %s failed: %s", path, e)
-            raise TrailVerseAPIError("Backend service unreachable") from e
-        return resp.json()
+            logger.error("%s %s failed: %s", method, path, type(e).__name__)
+            raise TrailVerseAPIError(
+                "TrailVerse is temporarily unreachable. Please try again shortly.",
+                code="BACKEND_UNAVAILABLE", retryable=True,
+            ) from e
+        if resp.status_code >= 400:
+            err = error_from_response(resp)
+            logger.error("%s %s returned %s code=%s", method, path, resp.status_code, err.backend_code)
+            raise err
+        return parse_json_body(resp)
+
+    async def _get(self, path: str, **params: Any) -> dict[str, Any]:
+        clean = {k: v for k, v in params.items() if v is not None}
+        return await self._request("GET", path, params=clean)
 
     async def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
-        assert self._client is not None, "Use 'async with TrailVerseClient()'"
-        try:
-            resp = await self._client.post(path, json=body)
-            resp.raise_for_status()
-        except httpx.HTTPStatusError as e:
-            logger.error("POST %s returned %s", path, e.response.status_code)
-            if e.response.status_code >= 500:
-                raise TrailVerseAPIError("Backend service temporarily unavailable", status=e.response.status_code) from e
-            elif e.response.status_code == 429:
-                raise TrailVerseAPIError("Rate limit exceeded, please try again later", status=429) from e
-            else:
-                raise TrailVerseAPIError(
-                    f"Request failed (status {e.response.status_code})",
-                    status=e.response.status_code,
-                ) from e
-        except httpx.HTTPError as e:
-            logger.error("POST %s failed: %s", path, e)
-            raise TrailVerseAPIError("Backend service unreachable") from e
-        return resp.json()
+        return await self._request("POST", path, body=body)
 
     async def _post_with_timeout(
         self,
@@ -129,29 +325,14 @@ class TrailVerseClient:
         body: dict[str, Any],
         *,
         timeout: float,
+        extra_headers: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        assert self._client is not None, "Use 'async with TrailVerseClient()'"
-        try:
-            resp = await self._client.post(path, json=body, timeout=timeout)
-            resp.raise_for_status()
-        except httpx.TimeoutException as e:
-            logger.error("POST %s timed out after %ss", path, timeout)
-            raise TrailVerseAPIError(f"Request timed out after {int(timeout)} seconds") from e
-        except httpx.HTTPStatusError as e:
-            logger.error("POST %s returned %s", path, e.response.status_code)
-            if e.response.status_code >= 500:
-                raise TrailVerseAPIError("Backend service temporarily unavailable", status=e.response.status_code) from e
-            elif e.response.status_code == 429:
-                raise TrailVerseAPIError("Rate limit exceeded, please try again later", status=429) from e
-            else:
-                raise TrailVerseAPIError(
-                    f"Request failed (status {e.response.status_code})",
-                    status=e.response.status_code,
-                ) from e
-        except httpx.HTTPError as e:
-            logger.error("POST %s failed: %s", path, e)
-            raise TrailVerseAPIError("Backend service unreachable") from e
-        return resp.json()
+        return await self._request("POST", path, body=body, timeout=timeout, extra_headers=extra_headers)
+
+    async def check_backend_trust(self) -> bool:
+        """True when the backend accepted this server's MCP key. Returns no key material."""
+        body = await self._request("GET", "/api/mcp/trust")
+        return body.get("trusted") is True
 
     # ---------- Parks ----------
 
@@ -287,10 +468,12 @@ class TrailVerseClient:
         }
         if anonymous_id:
             body["anonymousId"] = anonymous_id
+        budget_ms = _plan_trip_budget_ms()
         return await self._post_with_timeout(
             "/api/ai/plan-itinerary",
             body,
             timeout=self.plan_trip_timeout,
+            extra_headers={REQUEST_BUDGET_HEADER: str(budget_ms)} if budget_ms else None,
         )
 
 

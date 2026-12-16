@@ -47,7 +47,7 @@ test('visibility does not bulk-copy reserve into correction feedback; full input
     const result=await createSimpleRuntime({model,travelTools:b.tools,now:()=>NOW})({message:'tomorrow',responseId:'test'});
     const correction=model.mock.calls[2][0].input.at(-1).output;
     expect(result.telemetry.correctionOutputBytes).toBe(Buffer.byteLength(correction));
-    result.telemetry.calls.forEach((c,i)=>{const {signal,...input}=model.mock.calls[i][0];expect(c.modelInputBytes).toBe(bytes(input));});
+    result.telemetry.calls.forEach((c,i)=>{const {signal,cachedPrefix,...input}=model.mock.calls[i][0];expect(c.modelInputBytes).toBe(bytes(input));});
     return {correction:JSON.parse(correction),result};
   };
   const a=await run(false),b=await run(true);
