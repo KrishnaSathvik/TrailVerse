@@ -179,6 +179,8 @@ describe('does a closure seen today hold for the trip?', () => {
     ['trip from late March into April', t('2027-03-29', '2027-04-02', '2026-12-16'), false],
     ['January trip planned in October', t('2027-01-10', '2027-01-12', '2026-10-20'), false],
     ['undated', t(null, null, '2026-12-16', 'current_roads'), false],
+    ['a past July trip being edited in December', t('2026-07-10', '2026-07-12', '2026-12-16'), false],
+    ['a past January trip being edited in February', t('2026-01-10', '2026-01-12', '2026-02-20'), false],
   ])('%s', (_label, timing, expected) => {
     expect(seasonalClosureApplies(timing)).toBe(expected);
   });

@@ -172,7 +172,10 @@ function seasonalClosureApplies(timing) {
   if (!today || !start || timing.basis === BASIS.current) return false;
   const end = isoDay(timing.endDate) || start;
   if (daysBetween(start, end) < 0) return false;
-  if (daysBetween(today, end) <= SEASONAL_CLOSURE.nearTermDays) return true;
+  // A trip that has already ended (an old saved trip being edited) is not near term.
+  const daysToEnd = daysBetween(today, end);
+  if (daysToEnd < 0) return false;
+  if (daysToEnd <= SEASONAL_CLOSURE.nearTermDays) return true;
   const months = windowMonths(start, end);
   const core = SEASONAL_CLOSURE.coreWinterMonths;
   return Boolean(months) && core.includes(Number(today.slice(5, 7))) && months.every(m => core.includes(m));
