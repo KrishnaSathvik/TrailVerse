@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 1000 });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.stack || error.message));
+    page.on('pageerror', error => errors.push(`${page.url()}: ${error.stack || error.message}`));
     const consoleErrors = [];
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
     // The proxy only lets /chat-history through with this cookie, so it must be
@@ -110,7 +110,11 @@ for (const width of [1440, 390]) {
     await page.getByRole('link', { name: 'Open trip', exact: true }).click();
     await expect(page).toHaveURL(/\/plan-ai\/my-trips-fixture-plan\/plan$/);
     await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-    await page.goto('/chat-history');
+    // Return the way a traveler would. A full reload here would unload the
+    // document while Socket.IO is long-polling; WebKit then reports the
+    // transport's close request from the dying page as a page error.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/chat-history$/);
     await page.getByRole('link', { name: 'Resume conversation', exact: true }).click();
     await expect(page).toHaveURL(/\/plan-ai\/my-trips-fixture-chat\?chat=true$/);
     await expect(page.getByText('Which park would suit a relaxed fall weekend?', { exact: true })).toBeVisible();
