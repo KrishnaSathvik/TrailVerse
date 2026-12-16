@@ -20,13 +20,19 @@ test.describe('Park Detail Pages', () => {
     // Wait for content to load
     await expect(page.locator('h1')).toBeVisible();
 
-    // Click camping tab
-    await page.getByRole('button', { name: /camping/i }).click();
-    await expect(page.getByText(/camping/i).first()).toBeVisible();
+    // Park sections are an ARIA tablist; camping lives under "Where to Stay".
+    const campingTab = page.getByRole('tab', { name: 'Where to Stay' });
+    await campingTab.click();
+    await expect(campingTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(/[?&]tab=camping\b/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Where to Stay' })).toBeVisible();
 
-    // Click alerts tab
-    await page.getByRole('button', { name: /alerts/i }).click();
-    await expect(page.getByText(/alerts|notices/i).first()).toBeVisible();
+    const alertsTab = page.getByRole('tab', { name: /^Alerts/ });
+    await alertsTab.click();
+    await expect(alertsTab).toHaveAttribute('aria-selected', 'true');
+    await expect(campingTab).toHaveAttribute('aria-selected', 'false');
+    await expect(page).toHaveURL(/[?&]tab=alerts\b/);
+    await expect(page.getByRole('heading', { level: 2, name: /^Alerts/ })).toBeVisible();
   });
 
   test('invalid park code shows 404', async ({ page }) => {
@@ -36,9 +42,15 @@ test.describe('Park Detail Pages', () => {
 
   test('structured data JSON-LD present', async ({ page }) => {
     await page.goto('/parks/yell');
-    const ldJson = await page.locator('script[type="application/ld+json"]').textContent();
-    const data = JSON.parse(ldJson);
-    expect(data['@type']).toBe('TouristAttraction');
-    expect(data.name).toBeTruthy();
+    // The root layout adds site-wide JSON-LD; the park page adds its own
+    // @graph whose place node is a NationalPark for national parks.
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const nodes = blocks
+      .map((text) => JSON.parse(text))
+      .flatMap((data) => (Array.isArray(data['@graph']) ? data['@graph'] : [data]));
+    const place = nodes.find((node) => node.name === 'Yellowstone National Park' && node.geo);
+    expect(place).toBeTruthy();
+    expect(place['@type']).toBe('NationalPark');
+    expect(place.url).toMatch(/\/parks\/[a-z0-9-]+$/);
   });
 });

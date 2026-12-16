@@ -34,8 +34,17 @@ const siteSettingsSchema = new mongoose.Schema({
 siteSettingsSchema.statics.getSettings = async function () {
   let settings = await this.findById('singleton').lean();
   if (!settings) {
-    settings = await this.create({ _id: 'singleton' });
-    settings = settings.toObject();
+    try {
+      settings = await this.create({ _id: 'singleton' });
+      settings = settings.toObject();
+    } catch (error) {
+      // Concurrent first requests on an empty database can both miss the read
+      // and race to create the singleton. The loser reads the winner's row
+      // instead of failing its request with E11000 (surfaced as HTTP 409).
+      if (error?.code !== 11000) throw error;
+      settings = await this.findById('singleton').lean();
+      if (!settings) throw error;
+    }
   }
   return settings;
 };
