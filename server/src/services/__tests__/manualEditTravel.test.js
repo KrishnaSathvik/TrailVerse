@@ -189,6 +189,48 @@ describe('measuring only the new segments', () => {
     expect(out.plan.days[0].stops[1].drivingTimeFromPreviousMin).toBeUndefined();
   });
 
+  describe('seasonal roads (same reading as the planner)', () => {
+    // a (40,-110) -> c (40.2,-110) are ~22 km apart; 122 km of road is a closure detour.
+    const detour = { distanceMeters: 122226, durationSeconds: 9272 };
+    const driver = extra => ({ planningState: { transportation: { rentalCar: true }, ...extra } });
+
+    test('undated trip: routed on current roads; a detour stays unverified with no time', async () => {
+      const r = removeB();
+      const { m, fetch } = measurer(async () => detour);
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver());
+      expect(fetch.mock.calls[0][0].parameters.departureTimeBucket).toBe(NOW.toISOString());
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'unverified', durationSeconds: null, distanceMeters: null, source: null,
+        routeTiming: { basis: 'current_roads', seasonalRoadAccess: true } });
+      expect(out.plan.days[0].stops[1].drivingTimeFromPreviousMin).toBeUndefined();
+      expect(out.telemetry.reasons).toEqual({ seasonal_road_access: 1 });
+      expect(JSON.stringify(out.plan)).not.toMatch(/9272|122226/);
+    });
+
+    test('undated trip: an ordinary leg keeps its time, labelled as current roads', async () => {
+      const r = removeB();
+      const { m } = measurer(async () => route(1500));
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver());
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', durationSeconds: 1500, routeTiming: { basis: 'current_roads' } });
+    });
+
+    test('saved travel month: routed for that month', async () => {
+      const r = removeB();
+      const { m, fetch } = measurer(async () => route(1500));
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver({ dates: { travelMonth: 'July' } }));
+      expect(fetch.mock.calls[0][0].parameters.departureTimeBucket).toBe('2027-07-16T17:00:00.000Z');
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', routeTiming: { basis: 'travel_month', month: 'July 2027' } });
+    });
+
+    test('saved exact dates: unchanged, even for a long route', async () => {
+      const r = removeB();
+      const { m, fetch } = measurer(async () => detour);
+      const out = await m.measurePendingEdges(r.plan, r.pendingEdges, driver({ dates: { startDate: '2027-07-10' } }));
+      expect(fetch.mock.calls[0][0].parameters.departureTimeBucket).toBe('2027-07-10T00:00:00.000Z');
+      expect(out.plan.days[0].travelEdges[0]).toMatchObject({ status: 'verified', durationSeconds: 9272 });
+      expect(out.plan.days[0].travelEdges[0]).not.toHaveProperty('routeTiming');
+    });
+  });
+
   test('an unresolved stop location is never routed', async () => {
     const r = removeB();
     r.plan.days[0].stops[1].location = { status: 'unresolved' };

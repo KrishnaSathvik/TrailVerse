@@ -22,6 +22,7 @@ const { modelEvidenceValue } = require('../utils/modelEvidenceView');
 const { RESOURCE_KINDS, normalized: resourceNameKey, resourceUrl, validResourceRequest } = require('../utils/travelResourceLinks');
 const { hashPayload } = require('../utils/canonicalResponse');
 const { routeWebSearchProvider } = require('./contextDev/contextDevConfig');
+const { routeTimingBasis, routeTimingForModel, annotateRouteRow } = require('../utils/routeTiming');
 
 // Discovery (search) providers: their rows are followed to the official page.
 const SEARCH_PROVIDERS = new Set(['brave', 'serper', 'tavily', 'context_dev']);
@@ -403,15 +404,44 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       && e.scope?.route?.destinationEntityId === b?.evidenceId && e.scope?.route?.travelMode === mode
       && usableEvidence(e, now())) || null;
   }
+  /**
+   * What the routes of this turn are measured for: the traveler's dates, their
+   * travel month, or (undated) current roads. Never a date they did not give;
+   * see utils/routeTiming. The model's research dates keep their existing role.
+   */
+  function routeTiming(s, context) {
+    const modelStartDate = s.request?.dates?.startDate || null;
+    if (!s.timing || s.timing.modelStartDate !== modelStartDate) {
+      s.timing = { modelStartDate, value: routeTimingBasis({ modelStartDate,
+        formData: context.requestContext?.formData || null, travelDates: context.travelDates || null,
+        planningDates: context.snapshot?.planningState?.dates || null, now: now(),
+        timeZone: context.travelDates?.timeZone || null }) };
+    }
+    return s.timing.value;
+  }
   async function routes(s, pairs, context, mode) {
     if (!mode) return;
+    const timing = routeTiming(s, context);
     await Promise.all(pairs.map(async ([a, b]) => {
       if (!validLocation(a?.claim?.normalizedValue?.location) || !validLocation(b?.claim?.normalizedValue?.location)) return;
       if (measuredRoute(s, a, b, mode)) return;
       const rows = await read(s, 'google_maps', 'driving_time', s.entity || {}, context, { routeScope: {
         origin: { entityId: a.evidenceId }, destination: { entityId: b.evidenceId }, travelMode: mode,
-        departureTimeBucket: s.request?.dates?.startDate || now().toISOString() } });
-      if (!rows.length) s.unresolved.push({ topic: 'driving_time', origin: a.evidenceId, destination: b.evidenceId, status: 'unresolved' });
+        departureTimeBucket: timing.departureTimeBucket } });
+      if (!rows.length) { s.unresolved.push({ topic: 'driving_time', origin: a.evidenceId, destination: b.evidenceId, status: 'unresolved' }); return; }
+      // Record what each measurement describes; a likely seasonal-closure detour on
+      // current roads keeps no time (utils/routeTiming). Session rows only.
+      for (const row of rows) {
+        if (row?.topic !== 'driving_time') continue;
+        const index = s.evidence.findIndex(e => e.evidenceId === row.evidenceId);
+        const current = index >= 0 ? s.evidence[index] : row;
+        if (current.claim?.normalizedValue?.routeTiming) continue;
+        const annotated = annotateRouteRow(current, { timing, origin: a.claim.normalizedValue.location, destination: b.claim.normalizedValue.location });
+        if (index >= 0) s.evidence[index] = annotated.row;
+        if (annotated.seasonalRoadAccess) s.unresolved.push({ topic: 'driving_time', origin: a.evidenceId, destination: b.evidenceId,
+          status: 'unresolved', reasonCode: 'seasonal_road_access',
+          reason: 'On current roads this drive is a long detour, likely around a seasonal road closure; its in-season time is unknown until travel dates are set.' });
+      }
     }));
   }
   // Park-wide access rules for every official park on the trip: one official-only
@@ -654,6 +684,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
         return { ...base, status: 'unresolved', reason: 'location_unknown' };
       }
       const route = measuredRoute(s, a, b, legMode);
+      if (route?.claim?.normalizedValue?.routeTiming?.seasonalRoadAccess) return { ...base, status: 'unresolved', reason: 'seasonal_road_access' };
       const seconds = route?.claim?.normalizedValue?.durationSeconds;
       if (!Number.isFinite(seconds) || seconds < 0) return { ...base, status: 'unresolved', reason: 'route_unavailable' };
       const meters = route.claim.normalizedValue.distanceMeters;
@@ -663,8 +694,10 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     });
     const routeLegs = { requested: allLegs.length, measured: travelTimes.filter(t => t.status === 'measured').length,
       unresolved: travelTimes.filter(t => t.status === 'unresolved').length, notMeasured: travelTimes.filter(t => t.status === 'not_measured').length };
+    const timingForModel = routeTimingForModel(routeTiming(s, context));
     let modelContext = { facts, namedPlaceResolutions, operationalAccess,
       ...(allLegs.length ? { travelTimes, travelTimesNote: 'Measured only for the listed legs. An unresolved or not_measured leg has unknown time, not zero.' } : {}),
+      ...(timingForModel ? { routeTiming: timingForModel } : {}),
       ...(args.resources?.length ? { resourceLinks: s.resourceLinks } : {}),
       parkWideAccess,
       omittedFactCount: selectionPool.length - facts.length, unresolved: s.unresolved,

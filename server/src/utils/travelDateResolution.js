@@ -363,6 +363,24 @@ function resolveTravelDates({ texts = null, text = '', now = new Date(), timeZon
   return { today: day.today, timeZone: zone.timeZone, timeZoneSource: zone.source, readings: readings.slice(-MAX_MENTIONS) };
 }
 
+/**
+ * Structured trip fields from the web form or MCP (startDate/endDate/travelMonth)
+ * as traveler-style date text, so they are read by the same resolver as the
+ * traveler's own words. Data only; never model text.
+ */
+function formDateTexts(formData) {
+  if (!formData || typeof formData !== 'object') return [];
+  const value = v => (typeof v === 'string' && v.length <= 40 ? v.trim() : '');
+  const start = value(formData.startDate), end = value(formData.endDate), month = value(formData.travelMonth);
+  if (start && end) return [`${start} to ${end}`];
+  if (start) return [start];
+  if (/^\d{4}-\d{2}$/.test(month)) {
+    const name = new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    return [`in ${name} ${month.slice(0, 4)}`];
+  }
+  return month ? [`in ${month}`] : [];
+}
+
 /** The reading a single-window consumer should use: the first dated reading in the text. */
 function primaryReading(resolution) {
   const readings = resolution?.readings || [];
@@ -372,6 +390,8 @@ function primaryReading(resolution) {
 module.exports = {
   FALLBACK_TIME_ZONE,
   MONTHS,
+  MONTH_NAMES,
+  formDateTexts,
   resolveTimeZone,
   travelerToday,
   currentDateLine,

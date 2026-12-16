@@ -24,6 +24,7 @@ const {
   stampTripSchemaVersion,
 } = require('../../../shared/tripSchemaVersion.cjs');
 const { evaluateUsPlanGeography } = require('../utils/usPlanGeography');
+const { edgeRouteTiming } = require('../utils/routeTiming');
 const { validateOvernightLimit, validateGuidanceLinks, normalizeGuidanceLinkLabels, sanitizeUnsupportedGuidanceLinks } = require('../utils/itineraryReliability');
 
 // Reuse storage shapes, without the old prompt's quality/stance instructions or
@@ -451,12 +452,16 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
         const seconds = route?.claim?.normalizedValue?.durationSeconds;
         const mode = transferRouteMode(state.transportation, { requiredMode, requestedMode: route?.scope?.route?.travelMode });
         const verified = Number.isFinite(seconds) && seconds >= 0;
+        // Undated or month-only routing says what it measured; a likely seasonal
+        // detour arrives without a time and stays unverified (utils/routeTiming).
+        const routeTiming = edgeRouteTiming(route?.claim?.normalizedValue);
         day.travelEdges.push({ sourceStopId: day.stops[i - 1].id, targetStopId: day.stops[i].id, relationship: 'transfer',
           modeIntent: verified && route.scope.route.travelMode === 'driving' ? 'drive' : null,
           modeAuthority: mode.authority, operationalAccess,
           travelMode: verified ? route.scope.route.travelMode : null, status: verified ? 'verified' : 'unverified',
           durationSeconds: verified ? seconds : null, distanceMeters: verified ? route.claim.normalizedValue.distanceMeters ?? null : null,
-          source: verified ? { evidenceId: route.evidenceId, provider: route.source.provider, url: route.source.url || null } : null });
+          source: verified ? { evidenceId: route.evidenceId, provider: route.source.provider, url: route.source.url || null } : null,
+          ...(routeTiming && (verified || routeTiming.seasonalRoadAccess) ? { routeTiming } : {}) });
         if (!verified && Number.isFinite(state.preferences?.maxDailyDriveMinutes) && transferRouteMode(state.transportation).mode === 'driving') reject('driving_limit_unverifiable');
         if (verified) {
           minutes += seconds / 60;
@@ -505,9 +510,13 @@ function validateSimpleMutation({ proposal, snapshot = {}, message, evidence = [
     plan = plan || clone(prior);
     for (const day of plan.days || []) {
       for (const stop of day.stops || []) delete stop.drivingTimeFromPreviousMin;
-      day.travelEdges = (day.travelEdges || []).map(edge => edge.travelMode === 'driving' || edge.modeIntent === 'drive'
-        ? { ...edge, travelMode: null, modeIntent: null, status: 'unverified', durationSeconds: null, distanceMeters: null, source: null, modeAuthority: 'traveler' }
-        : edge);
+      day.travelEdges = (day.travelEdges || []).map(edge => {
+        // A driving measurement basis means nothing once driving is ruled out.
+        const { routeTiming: _routeTiming, ...rest } = edge;
+        return edge.travelMode === 'driving' || edge.modeIntent === 'drive'
+          ? { ...rest, travelMode: null, modeIntent: null, status: 'unverified', durationSeconds: null, distanceMeters: null, source: null, modeAuthority: 'traveler' }
+          : _routeTiming ? rest : edge;
+      });
     }
   }
   if (plan || prior) issues.push(...validateOvernightLimit(plan || prior, state.lodging));
