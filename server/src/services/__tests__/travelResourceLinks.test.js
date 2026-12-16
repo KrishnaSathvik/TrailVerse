@@ -120,3 +120,65 @@ test('unverified direct-answer hyperlinks are removed without a model repair', (
    expect(stripUnverifiedLinks(text, [])).not.toContain('https://fake.example');
  }
 });
+
+describe('travel booking search links through read_travel', () => {
+ function bookingTools(entity = { entityId: 'nps:park:yell', displayName: 'Yellowstone National Park', latitude: 44.6, longitude: -110.5 }) {
+  const broker = createEvidenceBroker({ providers: [], now: () => NOW, refreshHashSecret: 'offline-booking', recordRefreshEvent: async () => {},
+    acquireLease: async () => { throw Error('ephemeral only'); }, releaseLease: async () => {} });
+  return createSimpleTravelTools({ broker, now: () => NOW, destinationResolver: async () => entity });
+ }
+ const snapshot = { planningState: { dates: { startDate: '2027-07-12', endDate: '2027-07-17' }, travelers: { adults: 2 },
+   transportation: { departureCity: 'Chicago' } } };
+ test('returns plain search links the guard accepts, with no provider request and no prices', async () => {
+  const tools = bookingTools();
+  const result = await tools.execute('read_travel', { destination: 'Yellowstone National Park', question: 'How do we get there and where do we stay?',
+    booking: ['flights', 'lodging', 'rental_car'] }, { requestId: 'booking', userMessage: 'How do we get there?', snapshot });
+  const links = result.modelContext.travelSearchLinks;
+  expect(links.flights[0]).toMatchObject({ airportCode: 'BZN', role: 'primary' });
+  expect(links.lodging[0].searchUrl).toContain('booking.com/searchresults.html?ss=West%20Yellowstone');
+  expect(links.rentalCars[0].searchUrl).toBe('https://www.kayak.com/cars/BZN/2027-07-12/2027-07-17');
+  expect(result.modelContext.facts.some(f => f.topic === 'travel_booking')).toBe(false);
+  expect(result.providerAttemptCount).toBe(0);
+  const markdown = `Fly into Bozeman: [flights](${links.flights[0].searchUrl}), [stays in West Yellowstone](${links.lodging[0].searchUrl}), [rental cars](${links.rentalCars[0].searchUrl}).`;
+  const sections = [{ placement: 'after_plan', heading: 'Things to Know', markdown }];
+  expect(validateGuidanceLinks(sections, result.evidence)).toEqual([]);
+  expect(stripUnverifiedLinks(markdown, result.evidence)).toBe(markdown);
+  expect(validateGuidanceLinks([{ ...sections[0], markdown: '[flights](https://www.google.com/travel/flights?q=Flights%20to%20WYS%20cheap)' }], result.evidence))
+    .toEqual(['guidance_link_unsupported']);
+ });
+ test('rejects an unknown booking category and explains a destination outside the park catalog', async () => {
+  const invalid = await bookingTools().execute('read_travel', { destination: 'Yellowstone', question: 'Cruises?', booking: ['cruise'] }, { requestId: 'bad' });
+  expect(invalid.unresolved[0].reasonCode).toBe('invalid_booking');
+  const city = await bookingTools({ entityId: 'place:query:boston', displayName: 'Boston' })
+    .execute('read_travel', { destination: 'Boston', question: 'Flights?', booking: ['flights'], topics: ['overview'] }, { requestId: 'city', userMessage: 'Flights?' });
+  expect(city.modelContext.travelSearchLinks).toBeUndefined();
+  expect(city.unresolved).toContainEqual(expect.objectContaining({ reasonCode: 'booking_links_need_park' }));
+ });
+});
+
+describe('official reservation details kept for campgrounds and permits', () => {
+ const { createNpsEvidenceProvider } = require('../providers/npsEvidenceProvider');
+ const { listingDescription } = require('../providers/ridbEvidenceProvider');
+ test('NPS campground evidence keeps the park\'s own reservation link and booking window text', async () => {
+  const npsClient = { getParkCampgroundsEvidence: async () => ({ data: [{ id: 'c1', name: 'Upper Pines Campground',
+    description: 'Valley campground.', reservationUrl: 'https://www.recreation.gov/camping/campgrounds/232447',
+    reservationInfo: 'Reservations are available on the 15th of each month at 7 am Pacific time.', numberOfSitesReservable: '235',
+    numberOfSitesFirstComeFirstServe: '0' }] }), getParkCampgrounds: async () => [] };
+  const provider = createNpsEvidenceProvider({ npsClient, now: () => NOW });
+  const req = provider.buildRequest({ topic: 'campgrounds', entity: { entityId: 'nps:park:yose', displayName: 'Yosemite' } });
+  const fetched = await provider.fetch(req);
+  const rows = provider.normalize(fetched.raw, req, fetched.metadata);
+  const row = rows.find(r => r.claim.normalizedValue?.name === 'Upper Pines Campground');
+  expect(row.claim.normalizedValue).toMatchObject({ reservationUrl: 'https://www.recreation.gov/camping/campgrounds/232447',
+    reservationInfo: expect.stringContaining('7 am Pacific'), reservableSites: 235, firstComeFirstServedSites: 0 });
+  expect(row.provenance.extractorVersion).toBe('nps-campgrounds-v1');
+  expect(validateGuidanceLinks([{ markdown: '[Upper Pines](https://www.recreation.gov/camping/campgrounds/232447)' }], rows)).toEqual([]);
+ });
+ test('a RIDB listing description loses clock-time sentences that can lag the live listing page', () => {
+  const text = listingDescription({ FacilityName: 'Half Dome Permits', FacilityDescription: '<p>Permits are required when the cables are up.</p><p>The daily lottery runs two days before, from midnight to 1 p.m. Pacific time.</p>' });
+  expect(text).toContain('Permits are required when the cables are up.');
+  expect(text).not.toMatch(/1 p\.?m|midnight/i);
+  expect(text).toMatch(/see the current listing page/);
+  expect(listingDescription({ FacilityName: 'Plain', FacilityDescription: 'No times here.' })).toBe('No times here.');
+ });
+});

@@ -426,7 +426,7 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
       catch { result = { status: 'unavailable', evidence: [], unresolved: [{ reason: 'Travel information could not be retrieved.' }] }; }
       if (cancelled()) return finish('cancelled');
       researched = true;
-      resourceHelp = Boolean(call.input?.resources?.length);
+      resourceHelp = Boolean(call.input?.resources?.length || call.input?.booking?.length);
       researchResolved = result.status === 'fulfilled' && Array.isArray(result.evidence) && result.evidence.length > 0
         && !result.unresolved?.length;
       telemetry.timings.travelDataMs += Date.now() - dataStarted;

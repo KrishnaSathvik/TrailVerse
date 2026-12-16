@@ -32,10 +32,16 @@ const { jointScopeFor } = require('./npsJointUnitActivityScope');
 // Recreation.gov page from the listing ID. v1 rows (no link when RIDB's own
 // reservation URL was empty) miss and refresh.
 // ridb-evidence-v3: no listing-ID link for timed-entry listings (retired programs stay in RIDB).
-const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v3';
+// ridb-evidence-v4: listing descriptions lose sentences that state clock times
+// (lottery windows, release times), which can lag the live listing page.
+const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v4';
+// nps-campgrounds-v1: campground rows keep NPS's own reservationUrl and
+// reservationInfo. Older nps-evidence-v2 campground rows (name only) refresh.
+const NPS_CAMPGROUNDS_EXTRACTOR_VERSION = 'nps-campgrounds-v1';
 
 const REQUIRED_EXTRACTOR_VERSIONS = Object.freeze({
   'nps:activities': Object.freeze(['nps-activities-v11']),
+  'nps:campgrounds': Object.freeze([NPS_CAMPGROUNDS_EXTRACTOR_VERSION]),
   'ridb:campgrounds': Object.freeze([RIDB_EVIDENCE_EXTRACTOR_VERSION]),
   'ridb:permits_reservations': Object.freeze([RIDB_EVIDENCE_EXTRACTOR_VERSION]),
 });
@@ -207,6 +213,7 @@ function evaluateEvidenceContractCompatibility(candidate, { topic } = {}) {
 module.exports = {
   REQUIRED_EXTRACTOR_VERSIONS,
   RIDB_EVIDENCE_EXTRACTOR_VERSION,
+  NPS_CAMPGROUNDS_EXTRACTOR_VERSION,
   OPERATIONAL_NORMALIZATION_CONTRACT_VERSION,
   OPERATIONAL_NORMALIZATION_QUALIFIER,
   OPERATIONAL_NORMALIZATION_QUALIFIER_PREFIX,
