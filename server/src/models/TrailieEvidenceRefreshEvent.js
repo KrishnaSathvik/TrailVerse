@@ -43,10 +43,9 @@ trailieEvidenceRefreshEventSchema.index({ refreshEventId: 1 }, { unique: true })
 trailieEvidenceRefreshEventSchema.index({ refreshKeyHash: 1, completedAt: -1 });
 trailieEvidenceRefreshEventSchema.index({ provider: 1, operation: 1, completedAt: -1 });
 
-trailieEvidenceRefreshEventSchema.pre('validate', function validateTerminalEvent(next) {
-  if (this.completedAt < this.startedAt) return next(new Error('Evidence refresh completion precedes start'));
-  if (this.costStatus === 'unknown' && this.costUsd != null) return next(new Error('Unknown evidence refresh cost must be null'));
-  return next();
+trailieEvidenceRefreshEventSchema.pre('validate', function validateTerminalEvent() {
+  if (this.completedAt < this.startedAt) throw new Error('Evidence refresh completion precedes start');
+  if (this.costStatus === 'unknown' && this.costUsd != null) throw new Error('Unknown evidence refresh cost must be null');
 });
 
 module.exports = mongoose.models.TrailieEvidenceRefreshEvent

@@ -30,18 +30,17 @@ const trailieEvidenceConflictSchema = new mongoose.Schema({
   collection: 'trailie_evidence_conflicts',
 });
 
-trailieEvidenceConflictSchema.pre('validate', function validateConflictLinks(next) {
+trailieEvidenceConflictSchema.pre('validate', function validateConflictLinks() {
   const distinct = [...new Set(this.evidenceIds || [])];
   if (distinct.length < 2 || distinct.length !== (this.evidenceIds || []).length) {
-    return next(new Error('Conflict requires at least two distinct evidence IDs'));
+    throw new Error('Conflict requires at least two distinct evidence IDs');
   }
   this.evidenceIds = distinct.sort();
   if (this.status !== 'open' && this.status !== 'expired') {
     if (!this.resolution?.winningEvidenceId || !distinct.includes(this.resolution.winningEvidenceId)) {
-      return next(new Error('Resolved conflict winning evidence must link to a conflicting evidence ID'));
+      throw new Error('Resolved conflict winning evidence must link to a conflicting evidence ID');
     }
   }
-  return next();
 });
 
 trailieEvidenceConflictSchema.index({ conflictId: 1 }, { unique: true });

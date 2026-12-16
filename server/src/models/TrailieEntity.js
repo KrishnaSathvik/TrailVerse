@@ -46,14 +46,13 @@ const trailieEntitySchema = new mongoose.Schema({
   collection: 'trailie_entities',
 });
 
-trailieEntitySchema.pre('validate', function normalizeEntityLookup(next) {
+trailieEntitySchema.pre('validate', function normalizeEntityLookup() {
   const normalized = [this.canonicalName, ...(this.aliases || [])]
     .map((value) => String(value || '').trim().replace(/\s+/g, ' ').toLowerCase())
     .filter(Boolean);
   this.aliasesNormalized = [...new Set(normalized)].sort();
   this.stateCodes = [...new Set((this.stateCodes || []).map((code) => String(code).trim().toUpperCase()))].sort();
   this.countryCode = String(this.countryCode || 'US').trim().toUpperCase();
-  next();
 });
 
 trailieEntitySchema.index({ entityId: 1 }, { unique: true });

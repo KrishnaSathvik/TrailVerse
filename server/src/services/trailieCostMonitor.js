@@ -78,11 +78,11 @@ function createCostMonitor({
       $setOnInsert: { ...base, expiresAt: new Date(at + SPEND_RETENTION_MS) },
     };
     try {
-      return await SpendModel.findOneAndUpdate({ _id: id }, update, { upsert: true, new: true, lean: true });
+      return await SpendModel.findOneAndUpdate({ _id: id }, update, { upsert: true, returnDocument: 'after', lean: true });
     } catch (error) {
       // Two instances racing the first upsert of the day: one loses on _id.
       if (error?.code !== 11000) throw error;
-      return SpendModel.findOneAndUpdate({ _id: id }, update, { upsert: true, new: true, lean: true });
+      return SpendModel.findOneAndUpdate({ _id: id }, update, { upsert: true, returnDocument: 'after', lean: true });
     }
   }
 

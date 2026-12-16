@@ -49,7 +49,10 @@ async function connect() {
 }
 
 async function getCollectionStats() {
-  const stats = await Analytics.collection.stats().catch(() => null);
+  // Collection#stats() was removed in MongoDB driver 7; run collStats directly.
+  const stats = await mongoose.connection.db
+    .command({ collStats: Analytics.collection.collectionName })
+    .catch(() => null);
   return {
     count: await Analytics.countDocuments(),
     size: stats?.size || 0,

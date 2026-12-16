@@ -43,7 +43,7 @@ function createGenerationLeaseService({
       await LeaseModel.findOneAndUpdate(
         { _id: key, expiresAt: { $lte: new Date(at) } },
         { $set: { ...fields, acquiredAt: new Date(at), expiresAt: new Date(at + ttlMs) } },
-        { upsert: true, new: true, lean: true },
+        { upsert: true, returnDocument: 'after', lean: true },
       );
       return { acquired: true };
     } catch (error) {

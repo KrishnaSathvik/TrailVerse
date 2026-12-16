@@ -49,7 +49,7 @@ function createSimpleTripStore({ TripPlan, notify = () => {} } = {}) {
       else saved = await TripPlan.findOneAndUpdate({ _id: tripId, userId,
         updatedAt: snapshot.updatedAt || null,
         ...(snapshot.__v == null || snapshot.__v === 0 ? { $or: [{ __v: 0 }, { __v: { $exists: false } }] } : { __v: snapshot.__v }),
-      }, { $set: values, $inc: { __v: 1 } }, { new: true });
+      }, { $set: values, $inc: { __v: 1 } }, { returnDocument: 'after' });
       if (!saved) return { ok: false, status: 409, code: 'canonical_write_conflict' };
       try { await notify({ userId, trip: saved }); } catch { /* accepted write remains accepted */ }
       return { ok: true, tripId: String(saved._id), canonicalPlan: plan || null };

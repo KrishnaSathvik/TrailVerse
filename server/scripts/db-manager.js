@@ -37,7 +37,8 @@ const getDatabaseStats = async () => {
     const collectionStats = {};
     for (const collection of collections) {
       const count = await mongoose.connection.db.collection(collection.name).countDocuments();
-      const stats = await mongoose.connection.db.collection(collection.name).stats();
+      // Collection#stats() was removed in MongoDB driver 7; run collStats directly.
+      const stats = await mongoose.connection.db.command({ collStats: collection.name });
       
       collectionStats[collection.name] = {
         count,

@@ -193,7 +193,7 @@ parkReviewSchema.statics.getTopRatedParks = function(limit = 10) {
 };
 
 // Pre-save middleware
-parkReviewSchema.pre('save', function(next) {
+parkReviewSchema.pre('save', function() {
   // Ensure activities and highlights are trimmed
   if (this.activities) {
     this.activities = this.activities.map(activity => activity.trim()).filter(activity => activity.length > 0);
@@ -204,7 +204,6 @@ parkReviewSchema.pre('save', function(next) {
   if (this.challenges) {
     this.challenges = this.challenges.map(challenge => challenge.trim()).filter(challenge => challenge.length > 0);
   }
-  next();
 });
 
 module.exports = mongoose.model('ParkReview', parkReviewSchema);

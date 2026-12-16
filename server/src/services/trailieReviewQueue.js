@@ -171,7 +171,7 @@ async function claimNextJob({ leaseOwner, leaseMs, now = new Date() } = {}) {
       },
       $inc: { attempts: 1 },
     },
-    { sort: { nextRunAt: 1 }, new: true }
+    { sort: { nextRunAt: 1 }, returnDocument: 'after' }
   );
 }
 
@@ -180,7 +180,7 @@ async function renewLease({ jobId, leaseOwner, leaseMs, now = new Date() }) {
   return TrailieReviewJob.findOneAndUpdate(
     { jobId, status: JOB_STATUS.LEASED, leaseOwner },
     { $set: { leaseExpiresAt: new Date(now.getTime() + leaseMs) } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 
@@ -199,7 +199,7 @@ async function completeJob({ jobId, leaseOwner, result = null, now = new Date() 
         leaseExpiresAt: null,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 
@@ -264,7 +264,7 @@ async function markInvalid({ jobId, leaseOwner, reason, payloadRetentionSeconds 
         payloadExpiresAt: new Date(now.getTime() + payloadRetentionSeconds * 1000),
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 

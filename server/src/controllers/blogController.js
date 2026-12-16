@@ -140,7 +140,7 @@ exports.trackView = async (req, res, next) => {
       { slug: req.params.slug },
       { $inc: { views: 1 } },
       // Views are operational: never advance updatedAt (or contentUpdatedAt).
-      { new: true, select: 'views slug', timestamps: false }
+      { returnDocument: 'after', select: 'views slug', timestamps: false }
     );
 
     if (!post) {

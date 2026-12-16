@@ -257,7 +257,7 @@ userSchema.methods.addTokenUsage = async function addTokenUsage(inputTokens, out
   }, { $set: { 'tokenUsage.dailyTokensUsed': 0, 'tokenUsage.lastResetDate': now } });
   const updated = await this.constructor.findOneAndUpdate({ _id: this._id }, {
     $inc: { 'tokenUsage.dailyTokensUsed': totalTokens, 'tokenUsage.totalTokensUsed': totalTokens },
-  }, { new: true }).select('tokenUsage');
+  }, { returnDocument: 'after' }).select('tokenUsage');
   if (updated) this.tokenUsage = updated.tokenUsage;
   return this;
 };

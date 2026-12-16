@@ -222,7 +222,7 @@ blogPostSchema.index({
 });
 
 // Generate slug from title only when slug is not set (new posts)
-blogPostSchema.pre('save', function(next) {
+blogPostSchema.pre('save', function() {
   if (!this.slug && this.title) {
     this.slug = this.title
       .toLowerCase()
@@ -237,8 +237,6 @@ blogPostSchema.pre('save', function(next) {
     const wordCount = this.content.split(/\s+/).length;
     this.readTime = Math.ceil(wordCount / 200);
   }
-  
-  next();
 });
 
 // Remember the editorial state as loaded, so saves can detect real changes
@@ -251,11 +249,10 @@ blogPostSchema.post('init', function() {
 // Set publishedAt the first time a post goes live. Runs before the freshness
 // hook so a publish via the model alone still records the public baseline.
 // An existing publishedAt is never overwritten (re-publish keeps the original).
-blogPostSchema.pre('save', function(next) {
+blogPostSchema.pre('save', function() {
   if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
     this.publishedAt = new Date();
   }
-  next();
 });
 
 // Advance contentUpdatedAt only when a genuine editorial revision becomes
@@ -263,7 +260,7 @@ blogPostSchema.pre('save', function(next) {
 // published post whose editorial fields differ from what readers last saw.
 // Edits made while drafting/scheduling a never-published post are part of the
 // original publication; draft saves of an unpublished post never touch it.
-blogPostSchema.pre('save', function(next) {
+blogPostSchema.pre('save', function() {
   const loadedSnapshot = this.$locals.editorialSnapshot;
 
   // Legacy posts (no stored fingerprint): the version loaded while live is
@@ -273,7 +270,7 @@ blogPostSchema.pre('save', function(next) {
   }
 
   const isLive = this.status === 'published' && this.publishedAt;
-  if (!isLive) return next();
+  if (!isLive) return;
 
   const currentHash = editorialHash(editorialSnapshot(this));
   const baseline = this.lastPublicEditorialHash;
@@ -282,7 +279,6 @@ blogPostSchema.pre('save', function(next) {
     if (now >= this.publishedAt) this.contentUpdatedAt = now;
   }
   if (baseline !== currentHash) this.lastPublicEditorialHash = currentHash;
-  next();
 });
 
 // Refresh the snapshot after a successful save so a reused document compares

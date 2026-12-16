@@ -98,7 +98,7 @@ async function upsertSnapshot({ grain, periodKey, periodStart, periodEnd, human,
   return AnalyticsSnapshot.findOneAndUpdate(
     { grain, periodKey },
     { grain, periodKey, periodStart, periodEnd, human, bots, totals },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
 }
 

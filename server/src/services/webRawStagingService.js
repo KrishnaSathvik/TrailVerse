@@ -88,7 +88,7 @@ async function stageWebRawEvidence({
   return Model.findOneAndUpdate(
     { rawId },
     { $setOnInsert: record },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
 }
 

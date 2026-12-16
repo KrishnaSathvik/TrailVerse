@@ -200,7 +200,7 @@ describe('status-only PUT deployment compatibility', () => {
     expect(cap.set).toEqual({ status: to });
     expect(TripPlan.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'trip-1', userId: OWNER, status: from },
-      { $set: { status: to } }, { new: true, runValidators: true });
+      { $set: { status: to } }, { returnDocument: 'after', runValidators: true });
   });
 
   test('another owner cannot archive', async () => {
