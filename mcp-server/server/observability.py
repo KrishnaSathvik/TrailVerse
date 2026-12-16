@@ -185,7 +185,7 @@ def posthog_configured() -> bool:
 # ---------- Emission ----------
 
 _pending_tasks: set[asyncio.Task[Any]] = set()
-_last_warning = 0.0
+_last_warning = float("-inf")  # first warning always logs, whatever the host uptime
 
 
 def _warn_rate_limited(message: str, **fields: Any) -> None:

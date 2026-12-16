@@ -161,7 +161,7 @@ async def test_emit_keeps_task_reference_and_sends_safe_payload(monkeypatch):
 @pytest.mark.parametrize("behavior", ["rejected", "raises"])
 async def test_failed_delivery_is_reported_but_harmless(monkeypatch, caplog, behavior):
     monkeypatch.setenv("POSTHOG_PROJECT_TOKEN", "phc_test")
-    obs._last_warning = 0.0
+    obs._last_warning = float("-inf")
 
     async def post(url, json):
         if behavior == "raises":
