@@ -39,7 +39,7 @@ from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, F
 from .client import TrailVerseAPIError, TrailVerseClient, PLAN_TRIP_TIMEOUT, safe_backend_message
 from . import observability
 from .observability import NO_RESULTS, note_outcome, observed_tool
-from .conversations import conversation_store
+from .conversations import conversation_store, guest_session_id_for, is_restorable_session_id
 from .formatters import (
     format_compare,
     format_events,
@@ -73,8 +73,11 @@ from .plan_trip_schema import (
     TRAVEL_MONTH,
 )
 from .plan_trip_service import (
+    UNDATED_NOTE,
     build_plan_trip_form_data,
     build_plan_trip_message,
+    is_undated_new_plan,
+    mark_undated_plan,
     slim_plan_trip_structured,
     validate_plan_trip_business_rules,
 )
@@ -518,6 +521,36 @@ def _client_time_zone(ctx: Context | None) -> str | None:
         return None
 
 
+async def _restore_conversation(session_id: str):
+    """Rebuild a plan_trip conversation from the backend's persisted guest session.
+
+    Keyed only by the unguessable session id this server minted: the guest id is
+    derived from it, so no other session can be reached. Returns None when the id
+    is not one of ours or the backend no longer holds a conversation for it.
+    Raises TrailVerseAPIError when the backend cannot be reached.
+    """
+    if not is_restorable_session_id(session_id):
+        return None
+    async with TrailVerseClient() as client:
+        status = await client.get_guest_session(guest_session_id_for(session_id))
+    if not isinstance(status, dict):
+        logger.info("plan_trip session not found in backend")
+        return None
+    history = status.get("authoritativeMessages")
+    if not isinstance(history, list):
+        history = [
+            m for m in status.get("messages") or []
+            if isinstance(m, dict) and m.get("lifecycleStatus") != "failed"
+        ]
+    conv = conversation_store.restore(session_id, history)
+    if conv is None:
+        # A guest session with no completed turn holds no plan to revise.
+        logger.info("plan_trip session found in backend without history")
+        return None
+    logger.info("plan_trip session restored from backend")
+    return conv
+
+
 # ---------- Tools ----------
 
 # readOnlyHint is False: every call persists the itinerary and messages in an
@@ -632,6 +665,14 @@ async def plan_trip(
     if payload.session_id:
         conv = conversation_store.get(payload.session_id)
         if not conv:
+            # A restart or prune empties the in-memory cache; the backend still
+            # holds the guest session, so read it back by the session id alone.
+            try:
+                conv = await _restore_conversation(payload.session_id)
+            except TrailVerseAPIError as e:
+                logger.error("plan_trip session restore failed code=%s status=%s", e.code, e.status)
+                return upstream_error_result(e)
+        if not conv:
             return validation_error_result(
                 validation_error(
                     code="SESSION_EXPIRED",
@@ -728,6 +769,11 @@ async def plan_trip(
             display = await _park_display_name(code_for_name)
             if display:
                 structured.setdefault("park", {})["name"] = display
+
+    if is_undated_new_plan(payload):
+        # Same shared planner as a dated trip; the result is labelled undated.
+        mark_undated_plan(structured)
+        text += "\n\n" + UNDATED_NOTE
 
     structured["sessionId"] = conv.session_id
     structured["session_id"] = conv.session_id
