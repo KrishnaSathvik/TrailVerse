@@ -273,6 +273,23 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
       if (mutationCall) {
         telemetry.mutationProposed = true;
         if (Array.isArray(mutationCall.input?.memory_updates)) turnMemoryUpdates.push(...mutationCall.input.memory_updates);
+        // Memory verification depends only on the proposal's memory facts and the
+        // traveler's words, never on place grounding. When the facts already need it,
+        // start it now so it overlaps grounding instead of running after it.
+        let earlyVerification = null;
+        if (!memoryVerificationAttempted && typeof verifyMemory === 'function'
+          && travelTools.finalizeProposal && mutationCall.input?.memory_updates?.length) {
+          let preview = null;
+          try { preview = validateSimpleMutation({ proposal: mutationCall.input, snapshot, message: travelerText,
+            evidence: [...evidence.values()], scope, now: now(), memoryAuthority, ...constraintArgs() }); }
+          catch { preview = null; }
+          if (preview?.issues?.includes('memory_authority_unverified')
+            && !preview.issues.some(code => ['mutation_schema_invalid', 'memory_schema_invalid', 'memory_source_missing'].includes(code))) {
+            earlyVerification = Promise.resolve()
+              .then(() => verifyMemory({ message: travelerText, updates: structuredClone(mutationCall.input.memory_updates), dateReadings: travelDates.readings, signal }))
+              .catch(() => ({ status: 'unavailable', receipt: null }));
+          }
+        }
         if (travelTools.finalizeProposal) {
           const dataStarted = Date.now();
           // Correction may repair specific new/changed place identities only.
@@ -290,12 +307,23 @@ function createSimpleRuntime({ model, travelTools, verifyMemory = null, store = 
         try { verdict = validateSimpleMutation({ proposal: mutationCall.input, snapshot, message: travelerText,
           evidence: [...evidence.values()], scope, now: now(), memoryAuthority, ...constraintArgs() }); }
         catch { verdict = { ok: false, issues: ['mutation_schema_invalid'] }; }
-        if (!memoryVerificationAttempted && typeof verifyMemory === 'function'
+        const needsVerification = !memoryVerificationAttempted && typeof verifyMemory === 'function'
           && verdict.issues?.includes('memory_authority_unverified')
-          && !verdict.issues.some(code => ['mutation_schema_invalid', 'memory_schema_invalid', 'memory_source_missing'].includes(code))) {
+          && !verdict.issues.some(code => ['mutation_schema_invalid', 'memory_schema_invalid', 'memory_source_missing'].includes(code));
+        if (earlyVerification && !needsVerification) {
+          // Started early but not needed after all: still account for its cost.
+          const unused = await earlyVerification;
+          const attempt = unused?.generation?.modelAttempt || unused?.modelAttempt;
+          if (attempt) telemetry.calls.push({ ...attempt, purpose: 'memory_verification',
+            usage: unused.generation?.usage || null, costUsd: unused.generation?.costUsd ?? null });
+          if (unused?.generation?.costStatus === 'priced' && Number.isFinite(unused.generation.costUsd)) telemetry.modelCostUsd += unused.generation.costUsd;
+          else if (attempt) telemetry.costStatus = 'unknown';
+        }
+        if (needsVerification) {
           memoryVerificationAttempted = true;
           let verification;
-          try { verification = await verifyMemory({ message: travelerText, updates: structuredClone(mutationCall.input.memory_updates), dateReadings: travelDates.readings, signal }); }
+          try { verification = earlyVerification ? await earlyVerification
+            : await verifyMemory({ message: travelerText, updates: structuredClone(mutationCall.input.memory_updates), dateReadings: travelDates.readings, signal }); }
           catch { verification = { status: 'unavailable', receipt: null }; }
           memoryAuthority = verification.receipt || null;
           telemetry.memoryVerification = { status: verification.status, attempts: 1,

@@ -241,3 +241,26 @@ test.each(['low', 'high', null])('correction memory recovery preserves restricti
     expect(store.commit).not.toHaveBeenCalled();
   }
 });
+
+test('memory verification overlaps place grounding instead of waiting for it', async () => {
+  const message = 'We’re renting a car.';
+  const order = [];
+  const verifier = stubMemoryVerifier();
+  const verifyMemory = jest.fn(async args => { order.push('verify:start'); await new Promise(r => setTimeout(r, 30)); order.push('verify:end'); return verifier(args); });
+  const travelTools = tools();
+  travelTools.finalizeProposal = jest.fn(async () => { order.push('ground:start'); await new Promise(r => setTimeout(r, 30)); order.push('ground:end'); return { evidence }; });
+  const result = await createSimpleRuntime({ model: async () => propose({ response: 'A driving itinerary.',
+    memory_updates: [update(message)], plan: plan() }), travelTools, verifyMemory, now: () => now })({ message });
+  expect(result.status).toBe('complete');
+  expect(result.planningState.transportation.rentalCar).toBe(true);
+  expect(verifyMemory).toHaveBeenCalledTimes(1);
+  expect(order.indexOf('verify:start')).toBeLessThan(order.indexOf('ground:end'));
+});
+
+test('no early memory verification when the facts need none', async () => {
+  const verifyMemory = jest.fn(stubMemoryVerifier());
+  const result = await createSimpleRuntime({ model: async () => propose({ response: 'Two places.', plan: plan() }),
+    travelTools: tools(), verifyMemory, now: () => now })({ message: 'I want to visit Zion.' });
+  expect(result.status).toBe('complete');
+  expect(verifyMemory).not.toHaveBeenCalled();
+});
