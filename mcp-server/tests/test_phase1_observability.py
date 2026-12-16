@@ -423,7 +423,10 @@ async def test_health_reports_version_and_booleans_only(monkeypatch):
     body = (await main.health(None)).body.decode()
     data = json.loads(body)
     assert data["deployment"]["service"] == "trailverse-mcp"
-    assert data["config"] == {"telemetryConfigured": True, "backendKeyConfigured": True}
+    assert data["config"]["telemetryConfigured"] is True
+    assert data["config"]["backendKeyConfigured"] is True
+    assert data["config"]["telemetry"]["tokenSource"] == "POSTHOG_PROJECT_TOKEN"
+    assert data["config"]["telemetry"]["tokenKind"] == "project_key"
     assert SECRET not in body and "phc_secret_value" not in body
 
 
@@ -455,3 +458,26 @@ async def test_backend_trust_reports_verdict_only(monkeypatch, configured, outco
 def test_rate_limit_message_helper_still_validation_shaped():
     result = validation_error_result(validation_error(code="MCP_RATE_LIMITED", message="m"))
     assert result.isError is True
+
+
+def test_telemetry_diagnostics_never_expose_the_key():
+    env = {"POSTHOG_PROJECT_TOKEN": "phc_secretvalue123", "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"}
+    diag = obs.telemetry_diagnostics(env)
+    assert diag["tokenSource"] == "POSTHOG_PROJECT_TOKEN"
+    assert diag["tokenKind"] == "project_key"
+    assert diag["host"] == "us.i.posthog.com"
+    assert "secretvalue" not in json.dumps(diag)
+    assert obs.telemetry_diagnostics({"NEXT_PUBLIC_POSTHOG_KEY": "phx_personal"})["tokenKind"] == "personal_key"
+    assert obs.telemetry_diagnostics({})["tokenSource"] is None
+
+
+def test_capture_records_last_status_without_payload():
+    class Resp:
+        status_code = 200
+
+    async def post(url, json):
+        return Resp()
+
+    assert asyncio.run(obs._capture({"api_key": "phc_x", "event": "e"}, "https://us.i.posthog.com", post)) is True
+    last = obs.telemetry_diagnostics({})["lastCapture"]
+    assert last["status"] == 200 and "at" in last and "phc_x" not in json.dumps(last)

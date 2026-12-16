@@ -495,6 +495,10 @@ def format_plan_trip(
             text += "\n\n### Itinerary\n\n" + summary
     if outcome:
         text += "\n\n### Trip save state\n\n" + describe_save_state(outcome)
+    not_provided = plan_not_provided(itinerary)
+    structured["notProvided"] = not_provided
+    if not_provided:
+        text += "\n\n### Not in this plan\n\n" + describe_not_provided(not_provided)
     if itinerary and TEXT_INCLUDES_CANONICAL_JSON:
         text += (
             "\n\n### Canonical trip (machine-readable)\n\n```json\n"
@@ -510,6 +514,44 @@ def format_plan_trip(
         text += f" | Park details: {WEB_BASE}/parks/{park_code}"
 
     return structured, text
+
+
+_COST_KEY_RE = re.compile(r"(cost|price|fee|budget|usd|dollar)", re.IGNORECASE)
+
+
+def _has_cost_keys(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(_COST_KEY_RE.search(str(k)) or _has_cost_keys(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_has_cost_keys(v) for v in value)
+    return False
+
+
+def plan_not_provided(plan: dict[str, Any] | None) -> list[str]:
+    """What the canonical plan does not contain, so a host can't pass its own guesses off as Trailie's."""
+    if not plan or not plan.get("days"):
+        return []
+    missing: list[str] = []
+    stops = [st for d in plan.get("days") or [] for st in d.get("stops") or [] if isinstance(st, dict)]
+    if not any((st.get("startTime") or "").strip() for st in stops):
+        missing.append("clock_times")
+    if not _has_cost_keys(plan):
+        missing.append("prices_and_costs")
+    return missing
+
+
+def describe_not_provided(missing: list[str]) -> str:
+    lines = []
+    if "clock_times" in missing:
+        lines.append("- Clock times: Trailie planned this trip by time of day (morning, midday, afternoon, evening), not by the clock.")
+    if "prices_and_costs" in missing:
+        lines.append("- Prices and costs: Trailie did not calculate any prices, fees or trip cost estimates.")
+    lines.append(
+        "If the traveler asks for these, say TrailVerse did not provide them. Any figure added in this "
+        "conversation is the assistant's own estimate and needs to be labeled that way, not as TrailVerse "
+        "or Trailie information. Entrance fees for an NPS site are available from get_park_details."
+    )
+    return "\n".join(lines)
 
 
 def _stop_line(stop: dict[str, Any]) -> str:
