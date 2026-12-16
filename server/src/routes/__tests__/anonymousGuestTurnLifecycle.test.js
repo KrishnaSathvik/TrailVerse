@@ -102,6 +102,20 @@ const openGate = () => {
   gateBarrier = new Promise((resolve) => { releaseGate = resolve; });
 };
 
+/**
+ * Waits until the first turn has left `pending`. The route's `settle` safety net
+ * runs in `finally`, after the response is sent, so a read straight after the
+ * response can race it under load.
+ */
+async function waitForTurnResolved(anonymousId) {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const session = await AnonymousSession.findOne({ anonymousId });
+    if (session?.turns?.[0] && session.turns[0].status !== 'pending') return session;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  return AnonymousSession.findOne({ anonymousId });
+}
+
 /** Waits until the pending reservation is visible in the database. */
 async function waitForPendingTurn(anonymousId) {
   for (let attempt = 0; attempt < 200; attempt += 1) {
@@ -287,7 +301,7 @@ describe('Stage 14.8A.2 §7/§10 — failed turns consume nothing', () => {
     const res = await send(anonymousId, { clientTurnId: 'ct-1', scenario: 'empty_terminal' });
 
     expect(res.body.completedTurnIncrement).toBe(0);
-    const session = await AnonymousSession.findOne({ anonymousId });
+    const session = await waitForTurnResolved(anonymousId);
     expect(session.messages).toHaveLength(0);
     expect(session.turns[0].status).toBe('failed');
     expect((await readGuestQuota(anonymousId)).completedGuestTurns).toBe(0);
