@@ -44,12 +44,19 @@ def test_park_details_lists_hiking_for_glacier():
 
 
 def test_compare_strengths_are_not_umbrella_categories():
+    # Strengths now list only what sets a park apart (2026-12-15 audit), so the
+    # second park lacks hiking and the umbrella category the first one has.
+    lists = {
+        "yell": NPS_ALPHABETICAL,
+        "grte": [a for a in NPS_ALPHABETICAL if a not in ("Hiking", "Arts and Culture")],
+    }
     parks = [{"parkCode": c, "fullName": n, "states": "WY",
-              "activities": [{"name": a} for a in NPS_ALPHABETICAL]}
+              "activities": [{"name": a} for a in lists[c]]}
              for c, n in (("yell", "Yellowstone National Park"), ("grte", "Grand Teton National Park"))]
     _, text = format_compare({"data": {"parks": parks}}, {})
     assert "arts and culture" not in text.lower()
-    assert "Known for hiking" in text
+    strengths = text.split("## Strengths")[1].split("---")[0]
+    assert "NPS lists hiking here" in strengths
 
 
 # ---------- search output ----------
