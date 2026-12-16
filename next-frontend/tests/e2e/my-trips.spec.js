@@ -16,7 +16,9 @@ for (const width of [1440, 390]) {
     page.on('pageerror', error => errors.push(error.stack || error.message));
     const consoleErrors = [];
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
-    await context.addCookies([{ name: 'trailverse_auth_token', value: 'local-fixture-only', url: 'http://127.0.0.1:3000' }]);
+    // The proxy only lets /chat-history through with this cookie, so it must be
+    // scoped to the origin the page is actually served from.
+    await context.addCookies([{ name: 'trailverse_auth_token', value: 'local-fixture-only', url: testInfo.project.use.baseURL }]);
     await page.addInitScript(user => {
       localStorage.setItem('token', 'local-fixture-only');
       localStorage.setItem('user', JSON.stringify(user));
