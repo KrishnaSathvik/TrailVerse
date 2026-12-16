@@ -248,9 +248,18 @@ def _alert_staleness(
         if posted < today:
             return "relative"
     dates = _mentioned_dates(text, posted or today)
-    if dates and max(dates) < today:
+    if dates and max(dates) < today and not _OPEN_ENDED_RE.search(text):
         return "dates_passed"
     return None
+
+
+# A closure "until further notice" stays in force however old the dates it cites
+# (e.g. the date of the event that caused it), so those dates never make it stale.
+_OPEN_ENDED_RE = re.compile(
+    r"\b(until further notice|until further|indefinite(?:ly)?|remains? (?:closed|in effect)|"
+    r"ongoing|until (?:it is|conditions)|no (?:re)?opening date)\b",
+    re.IGNORECASE,
+)
 
 
 def nps_alerts_url(park_code: str) -> str:
@@ -1069,24 +1078,25 @@ _FEATURE_TOPIC_WORDS = (
 
 
 def _fee_value(raw_park: dict[str, Any], shown_fee: Any) -> float | None:
-    """Numeric entry fee, or None when unknown (never guessed as free)."""
+    """The same entry fee the comparison table shows, or None when unknown.
+
+    Never the largest of all listed fees (commercial or annual-pass rows would
+    make a cheaper park look dearer), and never guessed as free.
+    """
+    if shown_fee not in (None, ""):
+        try:
+            return float(str(shown_fee).replace("$", "").replace(",", "").strip())
+        except (TypeError, ValueError):
+            pass
     fees = raw_park.get("entranceFees")
-    if isinstance(fees, list) and fees:
-        costs = []
+    if isinstance(fees, list):
         for f in fees:
-            if isinstance(f, dict):
+            if isinstance(f, dict) and "private vehicle" in str(f.get("title") or "").lower():
                 try:
-                    costs.append(float(str(f.get("cost")).replace("$", "")))
+                    return float(str(f.get("cost")).replace("$", "").replace(",", ""))
                 except (TypeError, ValueError):
-                    pass
-        if costs:
-            return max(costs)
-    if shown_fee is None or shown_fee == "":
-        return None
-    try:
-        return float(str(shown_fee).replace("$", "").strip())
-    except (TypeError, ValueError):
-        return None
+                    return None
+    return None
 
 
 def _topic_names(raw_park: dict[str, Any]) -> list[str]:
