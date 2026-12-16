@@ -532,8 +532,11 @@ def plan_not_provided(plan: dict[str, Any] | None) -> list[str]:
     if not plan or not plan.get("days"):
         return []
     missing: list[str] = []
-    stops = [st for d in plan.get("days") or [] for st in d.get("stops") or [] if isinstance(st, dict)]
-    if not any((st.get("startTime") or "").strip() for st in stops):
+    days = [d for d in plan.get("days") or [] if isinstance(d, dict)]
+    timed = [st for d in days for st in d.get("stops") or [] if isinstance(st, dict)]
+    # Exact commitments (a ferry, a reservation) can sit on day-structure blocks instead of stops.
+    timed += [b for d in days for b in ((d.get("dayStructure") or {}).get("blocks") or []) if isinstance(b, dict)]
+    if not any(str(item.get("startTime") or "").strip() for item in timed):
         missing.append("clock_times")
     if not _has_cost_keys(plan):
         missing.append("prices_and_costs")

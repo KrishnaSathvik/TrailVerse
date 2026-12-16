@@ -30,3 +30,9 @@ def test_plan_trip_text_and_structured_carry_the_section():
     assert "Trailie did not calculate any prices" in text
     assert "budget" not in text.lower()
     assert "own estimate" in text
+
+
+def test_clock_on_a_day_structure_block_counts():
+    plan = _plan()
+    plan["days"][0]["dayStructure"] = {"blocks": [{"kind": "transfer", "label": "Ferry", "startTime": "08:00", "timingReason": "ferry departure"}]}
+    assert "clock_times" not in plan_not_provided(plan)
