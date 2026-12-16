@@ -219,6 +219,36 @@ const getAuthContext = (req) => {
   }
 };
 
+// TEMPORARY proxy-chain survey (remove once the trust proxy hop count is set).
+// Logs only the shape of the forwarding chain for the first few production
+// requests: entry counts and address classes, never an address.
+const net = require('net');
+let proxyShapeSamples = 0;
+const addressClass = (value) => {
+  const ip = String(value || '').replace(/^::ffff:/, '');
+  if (!net.isIP(ip)) return 'invalid';
+  if (/^(127\.|::1$)/.test(ip)) return 'loopback';
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|f[cd][0-9a-f]{2}:|fe80:)/i.test(ip)) return 'private';
+  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip)) return 'cgnat';
+  return 'public';
+};
+app.use('/api/', (req, res, next) => {
+  if (process.env.NODE_ENV === 'production' && proxyShapeSamples < 10) {
+    proxyShapeSamples += 1;
+    const chain = String(req.headers['x-forwarded-for'] || '').split(',').map(part => part.trim()).filter(Boolean);
+    const cfClient = req.headers['cf-connecting-ip'];
+    console.log('[proxy-shape]', JSON.stringify({
+      forwardedEntries: chain.length,
+      forwardedClasses: chain.map(addressClass),
+      socketClass: addressClass(req.socket.remoteAddress),
+      cfConnectingIpIndex: cfClient ? chain.indexOf(String(cfClient).trim()) : null,
+      trueClientIpPresent: Boolean(req.headers['true-client-ip']),
+      xRealIpPresent: Boolean(req.headers['x-real-ip']),
+    }));
+  }
+  next();
+});
+
 // Tiered API rate limiting: 200 req/15min for authenticated, 60 req/15min for anonymous
 const tieredLimiter = rateLimit({
   windowMs,
