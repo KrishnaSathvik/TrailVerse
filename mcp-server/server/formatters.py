@@ -1136,7 +1136,16 @@ _PARK_LOGISTICS_NOTES: dict[str, str] = {
 }
 
 
-def _search_park_block(p: dict[str, Any], rank: int, generic_reasons: frozenset[str] = frozenset()) -> list[str]:
+def _miles(value: Any) -> str:
+    return f"about {value:,} mi" if isinstance(value, int) else f"about {value} mi"
+
+
+def _search_park_block(
+    p: dict[str, Any],
+    rank: int,
+    generic_reasons: frozenset[str] = frozenset(),
+    origin: dict[str, Any] | None = None,
+) -> list[str]:
     """One park entry for search tool text — complete enough to send as the user reply."""
     pname = p.get("name", "Unknown")
     states = p.get("states") or ""
@@ -1151,6 +1160,10 @@ def _search_park_block(p: dict[str, Any], rank: int, generic_reasons: frozenset[
     summary = p.get("summary") or ""
     # The park's own description first: a reason shared by every result
     # ("Low-stress and peaceful…" five times) says nothing about this park.
+    if origin is not None and p.get("distanceMiles") is not None:
+        lines.append(
+            f"**Distance:** {_miles(p['distanceMiles'])} from {origin.get('name')} (straight line)"
+        )
     if summary:
         lines.append(summary)
     if match_reason:
@@ -1184,8 +1197,18 @@ def _search_vibe_guide_links(query: str | None) -> list[str]:
 
 
 def format_search(
-    resp: dict[str, Any], query: str | None = None
+    resp: dict[str, Any],
+    query: str | None = None,
+    origin: dict[str, Any] | None = None,
+    note: str | None = None,
+    interpreted: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], str]:
+    """Search result → (structured, text).
+
+    ``origin`` marks a distance search ("parks near Denver"): parks carry
+    ``distanceMiles`` (great-circle) and are already sorted nearest first.
+    ``note`` is one plain sentence shown above the list (e.g. a corrected name).
+    """
     results = resp.get("data") or resp.get("results") or []
     if isinstance(results, dict) and "parks" in results:
         results = results["parks"]
@@ -1208,6 +1231,8 @@ def format_search(
             "link": f"{WEB_BASE}/parks/{code}" if code else None,
             "mapsUrl": maps_url,
         })
+        if origin is not None and p.get("distanceMiles") is not None:
+            parks[-1]["distanceMiles"] = p["distanceMiles"]
 
     # Preserve API relevance order (token score from backend); no NPS designation bias.
 
@@ -1217,12 +1242,28 @@ def format_search(
         "count": len(parks),
         "links": {"exploreAll": f"{WEB_BASE}/explore"},
     }
+    if origin is not None:
+        structured["origin"] = origin
+        structured["sortedBy"] = "distance"
+        structured["distanceUnit"] = "miles (straight-line)"
+    if interpreted is not None:
+        structured["interpretedAs"] = interpreted
+    if note:
+        structured["note"] = note
 
     # Finished Trailie reply — ChatGPT should pass this through, not invent a new list.
     text_lines: list[str] = []
 
     if not parks:
+        if note:
+            text_lines.extend([note, ""])
         label = f" for '{query.strip()}'" if query and query.strip() else ""
+        if origin is not None:
+            text_lines.append(
+                f"No National Park Service sites matched{label} near {origin.get('name')}. "
+                "Try a wider distance or fewer keywords."
+            )
+            return structured, "\n".join(text_lines)
         text_lines.append(
             f"No National Park Service sites matched{label}. TrailVerse search covers US NPS "
             "sites only (not cities abroad, state parks, or private venues). Try a different "
@@ -1233,13 +1274,21 @@ def format_search(
     headline = _search_headline(query)
     text_lines.append(f"# {headline}")
     text_lines.append("")
-    text_lines.append(_search_framing_sentence(query, len(parks)))
+    if origin is not None:
+        text_lines.append(
+            f"TrailVerse ranked **{len(parks)}** NPS sites by distance from **{origin.get('name')}**, "
+            "nearest first. Distances are straight-line miles; driving distances are longer."
+        )
+    else:
+        text_lines.append(_search_framing_sentence(query, len(parks)))
     text_lines.append("")
+    if note:
+        text_lines.extend([note, ""])
 
     top = parks[:5]
     rest = parks[5:]
 
-    text_lines.append("## Top picks")
+    text_lines.append("## Nearest" if origin is not None else "## Top picks")
     text_lines.append("")
     reason_counts: dict[str, int] = {}
     for p in parks:
@@ -1249,7 +1298,7 @@ def format_search(
         r for r, n in reason_counts.items() if n > 1 or r == "Matches what you searched for."
     )
     for i, p in enumerate(top, 1):
-        text_lines.extend(_search_park_block(p, i, generic_reasons))
+        text_lines.extend(_search_park_block(p, i, generic_reasons, origin))
 
     if rest:
         text_lines.append("## Also consider")
@@ -1258,6 +1307,8 @@ def format_search(
             pname = p.get("name", "Unknown")
             states = p.get("states") or ""
             line = f"- **{pname}** ({states})"
+            if origin is not None and p.get("distanceMiles") is not None:
+                line += f" · {_miles(p['distanceMiles'])}"
             match_reason = p.get("matchReason")
             if match_reason and match_reason not in generic_reasons:
                 line += f" — {match_reason}"

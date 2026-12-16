@@ -95,8 +95,16 @@ from .tool_metadata import (
     SEARCH_QUERY,
     STATE_FILTER,
 )
-from .search_query import detect_proximity, count_search_results, expand_search_query
-from .park_resolution import ParkResolution, resolve_park
+from .geo import Origin, rank_by_distance, resolve_origin
+from .search_query import (
+    ProximityPhrase,
+    count_search_results,
+    expand_search_query,
+    parse_proximity,
+    proximity_keywords,
+    wants_national_parks_only,
+)
+from .park_resolution import ParkResolution, core_tokens, match_known_park, resolve_park
 from .search_ranking import normalize_state, rank_catalog_results, rerank_search_results
 from .types import (
     CompareParksInput,
@@ -317,6 +325,13 @@ async def _search_for_resolution(query: str) -> list[dict[str, Any]]:
     return _parks_from_search(resp)
 
 
+async def _catalog_for_resolution() -> list[dict[str, Any]]:
+    """Every NPS unit's code and name, read only when a name matched nothing."""
+    async with TrailVerseClient() as client:
+        resp = await client.search_parks(limit=500, fields="parkCode,fullName,name,designation")
+    return _parks_from_search(resp)
+
+
 async def _park_display_name(park_code: str) -> str:
     """Resolve NPS display name from a park code (e.g. zion → Zion National Park)."""
     code = (park_code or "").strip().lower()
@@ -335,7 +350,7 @@ async def _park_display_name(park_code: str) -> str:
 
 async def _resolve_park(name_or_code: str) -> ParkResolution:
     """Resolve a park name or code with confidence gating (see park_resolution)."""
-    return await resolve_park(name_or_code, _search_for_resolution)
+    return await resolve_park(name_or_code, _search_for_resolution, _catalog_for_resolution)
 
 
 async def _resolve_park_code(name_or_code: str) -> str:
@@ -997,6 +1012,73 @@ async def compare_parks(
     return _tool_result(structured, content_blocks, meta)
 
 
+def _lead_with(resp: dict[str, Any], code: str) -> dict[str, Any]:
+    """Move the park the query named to the top of the results."""
+    parks = _parks_from_search(resp)
+    hit = [p for p in parks if (p.get("parkCode") or p.get("code") or "").lower() == code]
+    if not hit:
+        return resp
+    ordered = hit[:1] + [p for p in parks if p is not hit[0]]
+    data = resp.get("data") if isinstance(resp, dict) else None
+    if isinstance(data, dict) and "parks" in data:
+        return {**resp, "data": {**data, "parks": ordered}}
+    return {**resp, "data": ordered}
+
+
+async def _search_near(payload: SearchParksInput, phrase: ProximityPhrase, origin: Origin) -> CallToolResult:
+    """Rank NPS units by great-circle distance from a known city."""
+    keywords = proximity_keywords(phrase.rest)
+    national_only = wants_national_parks_only(payload.query)
+    note: str | None = None
+    try:
+        async with TrailVerseClient() as client:
+            candidates: list[dict[str, Any]] = []
+            if keywords:
+                resp = await client.search_parks(
+                    q=keywords, state=payload.state, activity=payload.activity,
+                    limit=500, fields=_SEARCH_FIELDS,
+                )
+                candidates = _parks_from_search(resp)
+                if not candidates:
+                    note = (
+                        f"No NPS sites matched '{keywords}', so these are the nearest NPS sites "
+                        "of any kind."
+                    )
+            if not candidates:
+                resp = await client.search_parks(
+                    state=payload.state, activity=payload.activity, limit=500, fields=_SEARCH_FIELDS,
+                )
+                candidates = _parks_from_search(resp)
+    except TrailVerseAPIError as e:
+        logger.exception("search_parks proximity backend call failed")
+        return upstream_error_result(e)
+
+    ranked = rank_by_distance(
+        candidates, origin, national_parks_only=national_only, radius_miles=phrase.radius_miles
+    )
+    # Counts only: the place and the query are user text and stay out of logs.
+    logger.info(
+        "search_parks proximity | keywords=%s candidates=%s ranked=%s",
+        bool(keywords), len(candidates), len(ranked),
+    )
+    structured, text = format_search(
+        {"data": ranked[: payload.limit]},
+        query=payload.query,
+        origin=origin.as_dict(),
+        note=note,
+    )
+    if not structured.get("parks"):
+        note_outcome(NO_RESULTS)
+    parks_data = structured.get("parks", [])
+    image_md = _markdown_images(
+        [{"url": p.get("heroImage"), "altText": p.get("name", "Park photo")} for p in parks_data[:3] if p.get("heroImage")],
+        limit=3,
+    )
+    full_text = (image_md + "\n\n" + text) if image_md else text
+    meta = _tool_meta(invoking="Searching NPS sites…", invoked="Results ready")
+    return _tool_result(structured, _text_content(full_text), meta)
+
+
 # Fields format_search needs; used for filter-only searches that pull the whole
 # state/activity set so it can be ranked before truncation.
 _SEARCH_FIELDS = (
@@ -1052,29 +1134,41 @@ async def search_parks(
             )
         )
 
-    near = detect_proximity(payload.query)
-    if near:
-        near_state, is_state = normalize_state(near)
-        if is_state and near_state:
-            # "parks near Utah" is a state filter, not a distance search.
-            rest = re.sub(r"\s+", " ", re.sub(re.escape(near), " ", payload.query or "", flags=re.IGNORECASE)).strip()
+    phrase = parse_proximity(payload.query)
+    if phrase:
+        origin = resolve_origin(phrase.place, phrase.region)
+        near_state, is_state = normalize_state(phrase.place)
+        if origin.ok:
+            return await _search_near(payload, phrase, origin)
+        if origin.status == "not_found" and is_state and near_state and not phrase.region:
+            # "parks near Utah" names a state, not a starting point: filter by it.
+            rest = re.sub(r"\s+", " ", re.sub(re.escape(phrase.place), " ", payload.query or "", flags=re.IGNORECASE)).strip()
             rest = re.sub(r"\b(near(by)?|close to|around|in)\s*$", "", rest, flags=re.IGNORECASE).strip()
             payload = payload.model_copy(update={"state": payload.state or near_state, "query": rest or None})
         else:
+            # Never fall back to a state or a keyword match on the place name:
+            # "near Chicago" once matched Port Chicago Naval Magazine in California.
             return validation_error_result(
                 validation_error(
-                    code="PROXIMITY_SEARCH_UNSUPPORTED",
-                    message=(
-                        f"search_parks has no distance search, so '{near}' cannot be used as a "
-                        "starting point (a keyword match would return unrelated sites). Retry "
-                        "with the state that place is in, and neighboring states if the traveler "
-                        "will drive further, using the state filter."
-                    ),
+                    code="AMBIGUOUS_ORIGIN" if origin.status == "ambiguous" else "UNKNOWN_ORIGIN",
+                    message=origin.explain(),
                     field="query",
                     received=payload.query,
-                    expected="state filter, e.g. state='IL'",
+                    expected="a major US city or gateway town, e.g. 'parks near Denver'",
                 )
+                | ({"candidates": origin.options} if origin.options else {})
             )
+
+    # A query that is itself a park name ("Smokies", "Zion NP", "Yosemitie")
+    # searches by that park's official name and leads with it.
+    name_match = match_known_park(payload.query) if payload.query else None
+    note: str | None = None
+    interpreted: dict[str, Any] | None = None
+    if name_match and name_match.code and name_match.name:
+        if core_tokens(payload.query or "") != core_tokens(name_match.name):
+            note = f"Showing results for **{name_match.name}** (searched for '{payload.query}')."
+            interpreted = {"parkCode": name_match.code, "name": name_match.name}
+        payload = payload.model_copy(update={"query": name_match.name})
 
     try:
         async with TrailVerseClient() as client:
@@ -1137,8 +1231,13 @@ async def search_parks(
         return upstream_error_result(e)
 
     resp = rerank_search_results(resp, raw_query, limit=payload.limit if raw_query else None)
+    if name_match and name_match.code:
+        resp = _lead_with(resp, name_match.code)
 
-    structured, text = format_search(resp, query=raw_query or query)
+    # Headline and framing describe what the traveler typed, not the rewrite.
+    structured, text = format_search(
+        resp, query=query if name_match else (raw_query or query), note=note, interpreted=interpreted
+    )
     if not structured.get("parks"):
         note_outcome(NO_RESULTS)  # a legitimate empty search, not a failure
 
