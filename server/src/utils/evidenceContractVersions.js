@@ -34,7 +34,8 @@ const { jointScopeFor } = require('./npsJointUnitActivityScope');
 // ridb-evidence-v3: no listing-ID link for timed-entry listings (retired programs stay in RIDB).
 // ridb-evidence-v4: listing descriptions lose sentences that state clock times
 // (lottery windows, release times), which can lag the live listing page.
-const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v4';
+// ridb-evidence-v5: facilities are read past RIDB's 50-per-page limit.
+const RIDB_EVIDENCE_EXTRACTOR_VERSION = 'ridb-evidence-v5';
 // nps-campgrounds-v1: campground rows keep NPS's own reservationUrl and
 // reservationInfo. Older nps-evidence-v2 campground rows (name only) refresh.
 const NPS_CAMPGROUNDS_EXTRACTOR_VERSION = 'nps-campgrounds-v1';

@@ -261,10 +261,19 @@ class RIDBService {
     // ridb.recreation.gov anyway — caught by the Stage 14.7E outbound guard.
     if (!RIDB_API_KEY) return [];
     try {
-      const response = await this.api.get(`/recareas/${recAreaId}/facilities`, {
-        params: { limit: 50 }
-      });
-      return response.data?.RECDATA || [];
+      // RIDB returns at most 50 facilities a page; large parks list more, so
+      // read on until RIDB's own total is reached (six pages at most).
+      const facilities = [];
+      for (let page = 0; page < 6; page++) {
+        const response = await this.api.get(`/recareas/${recAreaId}/facilities`, {
+          params: { limit: 50, offset: page * 50 }
+        });
+        const records = response.data?.RECDATA || [];
+        facilities.push(...records);
+        const total = Number(response.data?.METADATA?.RESULTS?.TOTAL_COUNT);
+        if (records.length < 50 || (Number.isFinite(total) && facilities.length >= total)) break;
+      }
+      return facilities;
     } catch (error) {
       if (error.response?.status === 429) {
         console.warn(`⚠️ RIDB 429 on facilities for recArea ${recAreaId}`);
