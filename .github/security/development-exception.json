@@ -21,16 +21,16 @@
     "package.json": "68b4f9cc399e6c409006fa0e2b338d7a03f5fae3461b23b8d8eeeafbb5ee4279",
     "package-lock.json": "b3030b267d72ae571f89924829f4ac2e2c8ef5c1e42923c6684cafe49f218eca",
     "next-frontend/package.json": "379c0e2fd0ea8d42461f33294f790e26851b25939e10ada6301768f8d6d1853c",
-    "next-frontend/package-lock.json": "e9d4dcd7a6c1254ebc334ec6097bf0be9ca8cd0b6b5fedfa8d898b2ae7118351",
+    "next-frontend/package-lock.json": "5e7211dc63da2e541d6e4d661c2c21129e757645903999d6421f93d88ff0313b",
     "server/package.json": "2267e9b522f78c8e4009ae9a7eadc245320d993b50d065de007c867033883f7e",
     "server/package-lock.json": "05053023fc5baa08e337aab1bb9041feca71b9d57e7288a8736fbc457b40b77b",
     "docs/releases/remaining-ci-dependency-paths-2026-12-16.json": "f1ce59bb3a90864b0a6321ab9ac1668c656db7b0f67b54e560d529bbd8bfa958"
   },
-  "scopeSha256": "dcb12e73bd796e862d033e793b560051d8807872dd6a3c70297b7ecc92b7d0c3",
+  "scopeSha256": "8da9c6c8e03bac4339b4d7ab2453f92402afb429f9850e98103c1db9731d727e",
   "approval": {
     "approvedBy": "KrishnaSathvik",
-    "approvedAt": "2026-12-16T15:32:01Z",
-    "decisionReference": "Owner instructed this exception in the TrailVerse project chat on 2026-12-16, after css-what was fixed, because no compatible upstream fix exists for the glob used by Jest (see docs/releases/remaining-ci-dependency-paths-2026-12-16.json).",
-    "scopeSha256": "dcb12e73bd796e862d033e793b560051d8807872dd6a3c70297b7ecc92b7d0c3"
+    "approvedAt": "2026-12-16T20:02:44Z",
+    "decisionReference": "Owner instructed this exception in the TrailVerse project chat on 2026-12-16, after css-what was fixed, because no compatible upstream fix exists for the glob used by Jest (see docs/releases/remaining-ci-dependency-paths-2026-12-16.json). Re-recorded unchanged by the owner on 2026-12-16 (approved in the TrailVerse project chat at 20:02 UTC) after next-frontend/package-lock.json moved the dev-only vite under vite-node from 7.3.7 to 7.3.8 for GHSA-p4f5-76q4-ffq7; scope, expiry and the 2027-02-16 review date are unchanged.",
+    "scopeSha256": "8da9c6c8e03bac4339b4d7ab2453f92402afb429f9850e98103c1db9731d727e"
   }
 }
