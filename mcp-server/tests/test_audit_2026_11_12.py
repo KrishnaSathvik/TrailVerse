@@ -92,11 +92,13 @@ def test_detects_distance_phrases():
     assert detect_proximity("dark sky") is None
 
 
-def test_near_city_returns_actionable_error_not_a_word_match():
+def test_near_city_is_a_distance_search_not_a_word_match():
+    # Proximity is now ranked by distance (tests/test_search_names_and_proximity.py).
+    # The place name must never be sent as a keyword: "Chicago" matched Port Chicago, CA.
     result, backend = run_tool(main.search_parks, query="best parks near Chicago for a weekend")
-    assert result.isError
-    assert _err(result)["code"] == "PROXIMITY_SEARCH_UNSUPPORTED"
-    assert not any(name == "search_parks" for name, _ in backend.calls)
+    assert not result.isError
+    assert "Port Chicago" not in _text(result)
+    assert not any("chicago" in (kw.get("q") or "").lower() for name, kw in backend.calls if name == "search_parks")
 
 
 def test_near_state_becomes_a_state_filter():

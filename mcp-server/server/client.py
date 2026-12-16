@@ -28,6 +28,10 @@ MCP_BYPASS_KEY = os.getenv("MCP_BYPASS_KEY", "")
 
 CORRELATION_HEADER = "X-TrailVerse-Correlation-Id"
 REQUEST_BUDGET_HEADER = "X-TrailVerse-Request-Budget-Ms"
+# Backend V2 guest bearer id (server/src/utils/anonymousIdGenerator.js).
+_GUEST_ID_RE = re.compile(
+    r"^guest_v2_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.IGNORECASE
+)
 
 
 def _plan_trip_budget_ms() -> int | None:
@@ -431,6 +435,42 @@ class TrailVerseClient:
         except Exception:
             # Analytics must never break tool execution
             logger.debug("Failed to send MCP analytics event", exc_info=True)
+
+    # ---------- Anonymous guest session (read back) ----------
+
+    async def get_guest_session(self, anonymous_id: str) -> dict[str, Any] | None:
+        """Read one guest session by its bearer id; None when the backend has none.
+
+        The same read the website uses to restore a guest chat. The id is a
+        bearer secret, so it is never logged (only the status is).
+        """
+        assert self._client is not None, "Use 'async with TrailVerseClient()'"
+        if not _GUEST_ID_RE.match(anonymous_id or ""):
+            return None
+        try:
+            resp = await self._client.get(
+                f"/api/ai/session-status/{anonymous_id}",
+                headers=_correlation_headers(),
+            )
+        except httpx.TimeoutException as e:
+            logger.error("GET guest session status timed out")
+            raise TrailVerseAPIError(
+                f"Request timed out after {int(self.timeout)} seconds",
+                code="UPSTREAM_TIMEOUT", retryable=True,
+            ) from e
+        except httpx.HTTPError as e:
+            logger.error("GET guest session status failed: %s", type(e).__name__)
+            raise TrailVerseAPIError(
+                "TrailVerse is temporarily unreachable. Please try again shortly.",
+                code="BACKEND_UNAVAILABLE", retryable=True,
+            ) from e
+        if resp.status_code == 404:
+            return None
+        if resp.status_code >= 400:
+            err = error_from_response(resp)
+            logger.error("GET guest session status returned %s code=%s", resp.status_code, err.backend_code)
+            raise err
+        return parse_json_body(resp)
 
     # ---------- AI Planner (anonymous) ----------
 
