@@ -84,7 +84,7 @@ function carSearchUrl({ airport, pickup = null, dropoff = null }) {
 }
 
 /** Trip dates, travelers and travel mode from admitted planning state only. */
-function tripContext(planningState = {}, requestedDates = null) {
+function tripContext(planningState = {}, requestedDates = null, { formData = null, userMessage = '', statedStart = null } = {}) {
   const dates = planningState.dates || {};
   let start = validIsoDate(dates.startDate) || validIsoDate(requestedDates?.startDate);
   let end = validIsoDate(dates.endDate) || validIsoDate(requestedDates?.endDate);
@@ -94,9 +94,15 @@ function tripContext(planningState = {}, requestedDates = null) {
   const travelers = planningState.travelers || {};
   const total = count(travelers.count, { min: 1 });
   const children = count(travelers.children) ?? count(travelers.childrenCount)
-    ?? (travelers.hasChildren === false ? 0 : null);
+    ?? (travelers.hasChildren === false ? 0 : null) ?? count(formData?.children) ?? (formData?.hasKids === false ? 0 : null);
   const counted = total != null && total - (children || 0) >= 1 ? total - (children || 0) : null;
-  const adults = count(travelers.adults, { min: 1 }) ?? counted;
+  // Structured request fields (the website form, ChatGPT's adults/children) fill
+  // what this turn's memory has not admitted yet.
+  const form = formData && typeof formData === 'object' ? formData : {};
+  const formChildren = count(form.children) ?? (form.hasKids === false ? 0 : null);
+  const formAdults = count(form.adults, { min: 1 })
+    ?? (form.hasKids === false ? count(form.groupSize, { min: 1 }) : null);
+  const adults = count(travelers.adults, { min: 1 }) ?? counted ?? formAdults;
   const transport = planningState.transportation || {};
   const mode = String(transport.mode || '').toLowerCase();
   const lodging = planningState.lodging || {};
@@ -105,7 +111,7 @@ function tripContext(planningState = {}, requestedDates = null) {
   return {
     startDate: start, endDate: end, travelMonth: start ? Number(start.slice(5, 7)) : monthIndex >= 0 ? monthIndex + 1 : null, adults, children: children || null,
     // Departure city only as the traveler said it; never a guessed home airport.
-    from: cleanPlace(transport.departureCity),
+    from: cleanPlace(transport.departureCity) || statedDeparture(statedStart, userMessage),
     drivingOwnVehicle: /^(drive|driving|road_trip|car|own_vehicle)$/.test(mode),
     flying: mode === 'fly' || mode === 'flying',
     rentalCar: transport.rentalCar === true ? true : transport.rentalCar === false ? false : null,
@@ -113,6 +119,14 @@ function tripContext(planningState = {}, requestedDates = null) {
     lodgingType: String(lodging.type || '').toLowerCase() || null,
     baseTown: cleanPlace(lodging.baseTown),
   };
+}
+
+/** A departure place the planner passed, kept only when the traveler's own message names it. */
+function statedDeparture(place, userMessage) {
+  const clean = cleanPlace(place);
+  if (!clean || typeof userMessage !== 'string') return null;
+  const words = value => ` ${value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  return words(userMessage).includes(words(clean.split(',')[0])) ? clean : null;
 }
 
 function inSeason(airport, month) {
@@ -142,10 +156,10 @@ function gatewayFor({ parkCode, displayName, latitude, longitude }) {
  * rental car for travelers driving their own vehicle, no hotel search when lodging
  * is already booked or the traveler is camping).
  */
-function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES }) {
+function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES, request = {} }) {
   const gateway = park ? gatewayFor(park) : null;
   if (!gateway) return null;
-  const trip = tripContext(planningState, requestedDates);
+  const trip = tripContext(planningState, requestedDates, request);
   const wanted = new Set(categories.filter(c => CATEGORIES.includes(c)));
   const month = trip.travelMonth;
   const skipped = [];

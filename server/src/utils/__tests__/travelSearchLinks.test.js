@@ -136,3 +136,18 @@ describe('contextual categories', () => {
     expect(JSON.stringify(links)).not.toMatch(/\$\d|available rooms|in stock|confirmed/i);
   });
 });
+
+describe('details from this request', () => {
+  test('structured adults and children fill the searches before memory admits them', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'yell' }, planningState: { dates: { startDate: '2027-07-12', endDate: '2027-07-15' } },
+      request: { formData: { adults: 2, children: 1, groupSize: 3, hasKids: true } } });
+    expect(links.tripDetailsUsed).toMatchObject({ adults: 2, children: 1 });
+    expect(links.lodging[0].searchUrl).toContain('group_adults=2&group_children=1');
+  });
+  test('a departure city is used only when the traveler\'s own message names it', () => {
+    const named = buildTravelSearchLinks({ park: { parkCode: 'yell' }, request: { userMessage: "We're flying from Chicago.", statedStart: 'Chicago, Illinois' } });
+    expect(decodeURIComponent(named.flights[0].searchUrl)).toContain('from Chicago, Illinois');
+    const guessed = buildTravelSearchLinks({ park: { parkCode: 'yell' }, request: { userMessage: 'Plan Yellowstone for us.', statedStart: 'Chicago' } });
+    expect(decodeURIComponent(guessed.flights[0].searchUrl)).not.toContain('from');
+  });
+});

@@ -41,7 +41,7 @@ const READ_TOOL = { name: 'read_travel', description: 'Get answer-ready travel f
         kind: { type: 'string', enum: RESOURCE_KINDS },
       },
     } },
-    booking: { type: 'array', maxItems: 3, uniqueItems: true, description: 'Only when the traveler asks how to get there, about flights, where to stay or a rental car, or when a new trip plan needs travel logistics the traveler has not already settled. Ask only for the categories that apply to this traveler. The backend returns plain search links (Google Flights, Booking.com, a rental car search) for the park\'s practical gateway airports and towns, filled in with the known dates and travelers; never prices, availability or bookings.', items: { type: 'string', enum: BOOKING_CATEGORIES } },
+    booking: { type: 'array', maxItems: 3, uniqueItems: true, description: 'Only when the traveler asks how to get there, about flights, where to stay or a rental car, or when a new trip plan needs travel logistics the traveler has not already settled. Ask only for the categories that apply to this traveler. The backend returns plain search links (Google Flights, Booking.com, a rental car search) for the park\'s practical gateway airports and towns, filled in with the known dates and travelers; never prices, availability or bookings. Put a departure city the traveler named in context.start; never guess one.', items: { type: 'string', enum: BOOKING_CATEGORIES } },
     travelMode: { type: 'string', enum: ['driving', 'walking', 'transit', 'bicycling'] },
     legs: { type: 'array', maxItems: 6, description: 'Optional. Ordered pairs of named places whose travel time matters to this decision (for example whether a day fits). Each is measured as a route; omit when travel time does not matter.', items: {
       type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: text, to: text },
@@ -524,7 +524,8 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     const links = buildTravelSearchLinks({
       park: { parkCode: entityId.slice('nps:park:'.length), displayName: s.entity.displayName,
         latitude: s.entity.latitude, longitude: s.entity.longitude },
-      planningState: context.snapshot?.planningState || {}, requestedDates: args.dates, categories: args.booking });
+      planningState: context.snapshot?.planningState || {}, requestedDates: args.dates, categories: args.booking,
+      request: { formData: context.requestContext?.formData || null, userMessage: context.userMessage || '', statedStart: args.context?.start || null } });
     if (!links) return;
     const at = now();
     const evidenceId = `travel_search_links:${entityId}:${hashPayload(links).slice(0, 16)}`;
