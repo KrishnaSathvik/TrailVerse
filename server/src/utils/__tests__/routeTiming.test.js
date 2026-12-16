@@ -84,6 +84,24 @@ describe('routing basis', () => {
       .toMatchObject({ startDate: '2027-05-20', endDate: '2027-05-23' });
   });
 
+  test("today is the traveler's calendar day, not the UTC day", () => {
+    // 8:30 PM Dec 16 in Denver is already Dec 17 in UTC.
+    const evening = new Date('2026-12-17T03:30:00Z');
+    const dates = { startDate: '2026-12-14', endDate: '2026-12-16' };
+    const denver = routeTimingBasis({ now: evening, planningDates: dates, timeZone: 'America/Denver' });
+    expect(denver).toMatchObject({ basis: 'travel_dates', today: '2026-12-16' });
+    expect(seasonalClosureApplies(denver)).toBe(true);
+    // The traveler's zone can also arrive with the resolved travel dates.
+    expect(routeTimingBasis({ now: evening, planningDates: dates, travelDates: { timeZone: 'America/Los_Angeles', readings: [] } }).today)
+      .toBe('2026-12-16');
+    // Early morning Dec 17 in Tokyo is still Dec 16 in UTC; a trip that ended Dec 16 is past there.
+    const tokyo = routeTimingBasis({ now: new Date('2026-12-16T16:00:00Z'), planningDates: dates, timeZone: 'Asia/Tokyo' });
+    expect(tokyo.today).toBe('2026-12-17');
+    expect(seasonalClosureApplies(tokyo)).toBe(false);
+    // No zone given: the same fallback zone the traveler's dates are read in.
+    expect(routeTimingBasis({ now: new Date('2026-12-17T03:30:00Z') }).today).toBe('2026-12-16');
+  });
+
   test('a past trip mentioned in conversation is not a travel date', () => {
     const travelDates = resolveTravelDates({ texts: ['We went in July 2019. Plan 2 days in Yellowstone'], now: NOW });
     expect(routeTimingBasis({ now: NOW, travelDates }).basis).toBe('current_roads');
@@ -181,6 +199,11 @@ describe('does a closure seen today hold for the trip?', () => {
     ['undated', t(null, null, '2026-12-16', 'current_roads'), false],
     ['a past July trip being edited in December', t('2026-07-10', '2026-07-12', '2026-12-16'), false],
     ['a past January trip being edited in February', t('2026-01-10', '2026-01-12', '2026-02-20'), false],
+    ['a trip under way (started yesterday, ends in two days)', t('2026-12-15', '2026-12-18', '2026-12-16'), true],
+    ['a trip that ends today', t('2026-12-14', '2026-12-16', '2026-12-16'), true],
+    ['a trip that ended yesterday', t('2026-12-13', '2026-12-15', '2026-12-16'), false],
+    ['a trip ending exactly 14 days out', t('2026-12-28', '2026-12-30', '2026-12-16'), true],
+    ['a trip ending 15 days out in April (roads may open)', t('2027-03-30', '2027-04-01', '2027-03-17'), false],
   ])('%s', (_label, timing, expected) => {
     expect(seasonalClosureApplies(timing)).toBe(expected);
   });
