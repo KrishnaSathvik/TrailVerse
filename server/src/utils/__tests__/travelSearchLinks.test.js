@@ -180,3 +180,30 @@ describe('traveler counts written in the message', () => {
     expect(links.tripDetailsUsed.adults).toBe(3);
   });
 });
+
+describe('which trip dates a search uses', () => {
+  const yell = { parkCode: 'yell', displayName: 'Yellowstone National Park' };
+  test('a date change asked for this turn wins over the saved trip dates', () => {
+    const links = buildTravelSearchLinks({ park: yell, categories: ['lodging'],
+      planningState: { dates: { startDate: '2027-07-12', endDate: '2027-07-15' } },
+      requestedDates: { startDate: '2027-08-02', endDate: '2027-08-05' } });
+    expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-08-02', end: '2027-08-05' });
+  });
+  test('saved dates the traveler gave are kept even past three weeks', () => {
+    const links = buildTravelSearchLinks({ park: yell, categories: ['flights'],
+      planningState: { dates: { startDate: '2027-01-05', endDate: '2027-01-28' } } });
+    expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-01-05', end: '2027-01-28' });
+    expect(links.flights.map(f => f.airportCode)).not.toContain('WYS');
+  });
+  test('a long span the planner passed is still treated as no dates', () => {
+    const links = buildTravelSearchLinks({ park: yell, categories: ['lodging'],
+      requestedDates: { startDate: '2027-06-01', endDate: '2027-07-20' } });
+    expect(links.tripDetailsUsed.dates).toBeNull();
+  });
+  test('a placeholder this turn falls back to the saved trip dates', () => {
+    const links = buildTravelSearchLinks({ park: yell, categories: ['lodging'],
+      planningState: { dates: { startDate: '2027-09-10', durationDays: 4 } },
+      requestedDates: { startDate: '2027-09-01', endDate: '2027-09-30' } });
+    expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-09-10', end: '2027-09-13' });
+  });
+});
