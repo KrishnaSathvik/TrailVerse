@@ -120,8 +120,11 @@ def format_booking_links(
     if lodging:
         lines.append("\n## Places to stay")
         for l in lodging:
-            if l.get("searchUrl"):
-                lines.append(f"- [Stays in {l.get('place')}]({l['searchUrl']})")
+            links = [f"[Booking.com]({l['searchUrl']})"] if l.get("searchUrl") else []
+            if l.get("airbnbSearchUrl"):
+                links.append(f"[Airbnb]({l['airbnbSearchUrl']})")
+            if links:
+                lines.append(f"- {l.get('place')}: " + " · ".join(links))
     if cars:
         lines.append("\n## Rental cars")
         for c in cars:

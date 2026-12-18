@@ -213,3 +213,26 @@ describe('which trip dates a search uses', () => {
     expect(links.tripDetailsUsed.dates).toEqual({ start: '2027-07-12', end: '2027-07-17' });
   });
 });
+
+describe('Airbnb search links', () => {
+  const { airbnbSearchUrl } = require('../travelSearchLinks');
+  test('every hotel search has a matching Airbnb search with the same details', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'zion', displayName: 'Zion' },
+      planningState: { dates: { startDate: '2027-05-10', endDate: '2027-05-13' }, travelers: { adults: 2, children: 1 } } });
+    expect(links.lodging.length).toBeGreaterThan(0);
+    for (const stay of links.lodging) {
+      expect(stay.airbnbSearchUrl).toMatch(/^https:\/\/www\.airbnb\.com\/s\/homes\?/);
+      expect(stay.airbnbSearchUrl).toContain('checkin=2027-05-10&checkout=2027-05-13&adults=2&children=1');
+      expect(decodeURIComponent(stay.airbnbSearchUrl)).toContain(`query=${stay.place}, United States`);
+    }
+  });
+  test('undated and unknown travelers open the search without them', () => {
+    expect(airbnbSearchUrl({ place: 'Springdale, Utah' }))
+      .toBe('https://www.airbnb.com/s/homes?query=Springdale%2C%20Utah%2C%20United%20States');
+    expect(airbnbSearchUrl({ place: '<script>' })).toBeNull();
+  });
+  test('camping and booked lodging get no Airbnb search either', () => {
+    expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { type: 'camping' } } }).lodging).toEqual([]);
+    expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { booked: true } } }).lodging).toEqual([]);
+  });
+});

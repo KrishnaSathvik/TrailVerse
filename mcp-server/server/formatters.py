@@ -414,6 +414,8 @@ def _booking_kind(url: str) -> str | None:
         return "flights"
     if host in {"www.booking.com", "booking.com"} and path.startswith("/searchresults"):
         return "lodging_search"
+    if host in {"www.airbnb.com", "airbnb.com"} and path.startswith("/s/"):
+        return "lodging_search"
     if (host in {"www.kayak.com", "kayak.com"} and path.startswith("/cars")) or (
         host in {"www.expedia.com", "expedia.com"} and path.startswith("/carsearch")
     ):

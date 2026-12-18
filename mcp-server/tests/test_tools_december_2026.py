@@ -149,7 +149,8 @@ LINKS = {"data": {
     "tripDetailsUsed": {"dates": {"start": "2027-05-10", "end": "2027-05-13"}, "adults": 2, "children": None, "departureCity": None},
     "flights": [{"airportCode": "LAS", "airportName": "Harry Reid International", "role": "primary",
                  "searchUrl": "https://www.google.com/travel/flights?q=Flights%20to%20LAS", "departureCity": "not_given"}],
-    "lodging": [{"place": "Springdale", "searchUrl": "https://www.booking.com/searchresults.html?ss=Springdale"}],
+    "lodging": [{"place": "Springdale", "searchUrl": "https://www.booking.com/searchresults.html?ss=Springdale",
+                 "airbnbSearchUrl": "https://www.airbnb.com/s/homes?query=Springdale"}],
     "rentalCars": [], "omitted": [{"category": "rental_car", "reason": "traveler_said_no_rental_car"}],
 }}
 
@@ -161,7 +162,8 @@ def test_booking_links_text_says_they_are_searches_and_lists_official_reservatio
     structured, text = format_booking_links(LINKS, campgrounds, permits)
     assert "[Watchman Campground](https://www.recreation.gov/camping/campgrounds/232445)" in text
     assert "Angels Landing Permits" in text
-    assert "Stays in Springdale" in text
+    assert "Springdale: [Booking.com](https://www.booking.com/searchresults.html?ss=Springdale)" in text
+    assert "[Airbnb](https://www.airbnb.com/s/homes?query=Springdale)" in text
     assert "show no prices or availability, and nothing is booked" in text
     assert "No departure city was given" in text
     assert "Rental cars left out because they said they do not need one." in text
@@ -294,3 +296,9 @@ def test_find_things_to_do_end_to_end():
     result, _ = _run(main.find_things_to_do, park_code="romo", query="easy hikes")
     assert not result.isError
     assert "Bear Lake Loop" in _text(result)
+
+
+def test_airbnb_search_counts_as_a_lodging_search_link():
+    from server.formatters import extract_booking_links
+    links = extract_booking_links(None, "Stay in [Springdale on Airbnb](https://www.airbnb.com/s/homes?query=Springdale%2C%20Utah)")
+    assert links == [{"label": "Springdale on Airbnb", "url": "https://www.airbnb.com/s/homes?query=Springdale%2C%20Utah", "kind": "lodging_search"}]
