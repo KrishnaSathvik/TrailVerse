@@ -83,7 +83,7 @@ export default function ChatGPTPage() {
                 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
                 style={{ color: 'var(--text-primary)' }}
               >
-                Five tools for your trip
+                Eight tools for your trip
               </h2>
               <p className="text-lg public-content" style={{ color: 'var(--text-secondary)' }}>
                 Ask for park information or a trip plan, then refine your dates, pace, or interests. Tool results can use current sources when available; generated answers still need checking before you travel.

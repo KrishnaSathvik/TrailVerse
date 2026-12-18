@@ -7,7 +7,7 @@ export default function IntegrationDetails({ host }) {
       <div className="info-card-grid">
         <div className="info-panel">
           <h3 className="mb-3">What the connection can do</h3>
-          <p className="text-sm leading-7 text-[var(--text-secondary)]">The five tools retrieve park information and generate plans. They do not book campsites, buy permits, or access your TrailVerse account favorites. Follow-up planning uses a temporary session; ask for a fresh plan if that session expires.</p>
+          <p className="text-sm leading-7 text-[var(--text-secondary)]">The eight tools retrieve park information, official pages, and plain booking searches, and generate plans. They do not book campsites, buy permits, or access your TrailVerse account favorites. Follow-up planning uses a temporary session; ask for a fresh plan if that session expires.</p>
         </div>
         <div className="info-panel">
           <h3 className="mb-3">What is sent and stored</h3>

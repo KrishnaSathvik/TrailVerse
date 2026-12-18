@@ -11,6 +11,7 @@ import {
 } from '@/components/distribution/DistributionTrackedLink';
 
 const DIST_CHANNEL = 'mcp';
+const CLAUDE_PLUGIN_URL = 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ';
 
 export const metadata = {
   title: 'TrailVerse for Claude — MCP Integration',
@@ -65,7 +66,7 @@ export default function MCPPage() {
               channel={DIST_CHANNEL}
               ctaId="hero_install"
               label="Install in Claude"
-              href="#install"
+              href={CLAUDE_PLUGIN_URL}
               className="public-action public-action-secondary gap-2 px-6 text-sm font-semibold"
             >
               <Image src="/brand/claude.svg" alt="" width={24} height={24} unoptimized className="rounded bg-white p-0.5" />
@@ -73,7 +74,7 @@ export default function MCPPage() {
             </TrackedCtaLink>
         </InfoPageHeader>
 
-        {/* Five tools for your trip — 5 Tool Cards */}
+        {/* Eight tools for your trip — 8 Tool Cards */}
         <section className="info-section">
           <div className="w-full">
             <div className="mb-8">
@@ -82,11 +83,11 @@ export default function MCPPage() {
                 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
                 style={{ color: 'var(--text-primary)' }}
               >
-                Five tools for your trip
+                Eight tools for your trip
               </h2>
               <p className="text-lg public-content" style={{ color: 'var(--text-secondary)' }}>
-                Five MCP tools on the same server as the ChatGPT app. Park details, search, compare,
-                and events cover the <strong>NPS catalog</strong>; Plan a trip also works for{' '}
+                Eight MCP tools on the same server as the ChatGPT app. Park details, search, compare,
+                events, booking links, live conditions, and things to do cover the <strong>NPS catalog</strong>; Plan a trip also works for{' '}
                 <strong>state parks, cities, and road trips</strong> using relevant sources when available. Coverage varies, and generated details need checking.
               </p>
             </div>
@@ -131,6 +132,7 @@ export default function MCPPage() {
               </h2>
             </div>
 
+            <p className="mb-4 text-sm text-[var(--text-secondary)]">The quickest way is the <a className="underline" href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">Trailie plugin in Claude</a>. You can also add TrailVerse yourself as a custom connector or in Claude Code, as below.</p>
             <p className="mb-6 text-sm text-[var(--text-secondary)]">Setup labels and access can change. <a className="underline" href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Claude’s official connector guide</a> has the current instructions. No TrailVerse account or personal API key is required.</p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Claude.ai */}

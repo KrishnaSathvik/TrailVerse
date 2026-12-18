@@ -8,6 +8,8 @@ import { INTENT_LANDINGS } from '@/data/intentLandings';
 
 const BASE = 'https://www.nationalparksexplorerusa.com';
 const MCP = 'https://mcp.nationalparksexplorerusa.com/mcp';
+const CHATGPT_PLUGIN = 'https://chatgpt.com/plugins/plugin_asdk_app_69e9c67943c08191a37c464b803ebdbe';
+const CLAUDE_PLUGIN = 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ';
 
 /**
  * @returns {string}
@@ -35,8 +37,8 @@ export function buildLlmsTxt() {
   lines.push('');
   lines.push(`- [Plan with Trailie (web)](${BASE}/plan-ai): Trailie plans outdoor and national park trips — live NPS data for 470+ sites; sign in for state parks, saved trips, and chat history.`);
   lines.push(`- [Trailie interactive demo](${BASE}/trailie-demo): Replay sample chats (NPS parks, state parks, comparisons, permits, multi-day itineraries) before opening live Trailie.`);
-  lines.push(`- [TrailVerse ChatGPT app](${BASE}/chatgpt): Install guide — plan trips, park details, compare, search, events inside ChatGPT.`);
-  lines.push(`- [Claude MCP connector](${BASE}/mcp): Install guide for Claude Desktop / claude.ai — connector URL \`${MCP}\`.`);
+  lines.push(`- [TrailVerse ChatGPT app](${BASE}/chatgpt): Install guide — eight tools inside ChatGPT: plan trips, park details, compare, search, events, booking links, live conditions, things to do. Plugin: ${CHATGPT_PLUGIN}`);
+  lines.push(`- [Claude MCP connector](${BASE}/mcp): Install guide for Claude Desktop / claude.ai — the same eight tools. Plugin: ${CLAUDE_PLUGIN}; connector URL \`${MCP}\`.`);
   lines.push(`- [Compare parks](${BASE}/compare): Side-by-side comparison of 2–4 parks (weather, crowds, activities).`);
   lines.push(`- [Interactive map](${BASE}/map): Full-screen park map.`);
   lines.push('');
