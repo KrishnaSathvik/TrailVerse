@@ -155,18 +155,18 @@ const FeaturesPage = () => {
     {
       icon: MessageSquare,
       title: 'TrailVerse for ChatGPT',
-      description: 'Use five tools inside ChatGPT to plan trips, find NPS sites and events, compare parks, and check available conditions. Planning can use relevant web evidence beyond the NPS catalog. No TrailVerse account is required.',
-      href: '/chatgpt',
-      cta: 'Install ChatGPT app',
-      benefits: ['5 MCP tools (NPS-focused)', 'Multi-turn planning', 'Live NPS catalog data', 'Broader planning when evidence is available'],
+      description: 'Use eight tools inside ChatGPT to plan trips, find NPS sites, events and things to do, compare parks, check live conditions, and get booking links. Planning can use relevant web evidence beyond the NPS catalog. No TrailVerse account is required.',
+      href: 'https://chatgpt.com/plugins/plugin_asdk_app_69e9c67943c08191a37c464b803ebdbe',
+      cta: 'Open in ChatGPT',
+      benefits: ['8 MCP tools (NPS-focused)', 'Multi-turn planning', 'Live NPS catalog data', 'Broader planning when evidence is available'],
     },
     {
       icon: Bot,
       title: 'TrailVerse MCP for Claude',
-      description: 'Connect Claude Desktop or claude.ai to the same live park data via our MCP server — plan trips, compare parks, and pull real-time conditions without leaving Claude.',
-      href: '/mcp',
-      cta: 'Connect in Claude',
-      benefits: ['Custom MCP connector', 'Same 5 tools as ChatGPT', 'Live weather & alerts', 'Developer-friendly setup'],
+      description: 'Add the Trailie plugin to Claude for the same live park data — plan trips, compare parks, and pull real-time conditions without leaving Claude.',
+      href: 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ',
+      cta: 'Install in Claude',
+      benefits: ['Trailie plugin or custom connector', 'Same 8 tools as ChatGPT', 'Live weather & alerts', 'Developer-friendly setup'],
     },
   ];
 
