@@ -11,14 +11,14 @@ import {
 } from '@/components/distribution/DistributionTrackedLink';
 
 const DIST_CHANNEL = 'mcp';
-const CLAUDE_PLUGIN_URL = 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ';
+const CLAUDE_PLUGIN_URL = 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ?via=directory';
 
 export const metadata = {
-  title: 'TrailVerse for Claude — MCP Integration',
+  title: 'TrailVerse for Claude — Trailie plugin',
   description:
     'Connect Claude to TrailVerse — live NPS data for 470+ sites plus AI trip planning for US destinations beyond the NPS catalog. Alerts, weather, compare, search, and events via MCP.',
   openGraph: {
-    title: 'TrailVerse for Claude — MCP Integration',
+    title: 'TrailVerse for Claude — Trailie plugin',
     description:
       'Trailie in Claude — 470+ NPS sites with live data, plus day-by-day trip planning for US destinations beyond the NPS catalog.',
     url: 'https://www.nationalparksexplorerusa.com/mcp',
@@ -27,7 +27,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TrailVerse for Claude — MCP Integration',
+    title: 'TrailVerse for Claude — Trailie plugin',
     description:
       'Live NPS data and AI trip planning in Claude — 470+ sites plus state parks, cities, and road trips.',
     images: ['/og-image-trailverse.jpg'],
@@ -132,7 +132,7 @@ export default function MCPPage() {
               </h2>
             </div>
 
-            <p className="mb-4 text-sm text-[var(--text-secondary)]">The quickest way is the <a className="underline" href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">Trailie plugin in Claude</a>. You can also add TrailVerse yourself as a custom connector or in Claude Code, as below.</p>
+            <p className="mb-4 text-sm text-[var(--text-secondary)]">The quickest way is the <a className="underline" href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">public Trailie plugin in Claude&rsquo;s directory</a>, which adds TrailVerse as a connector for you. To do it yourself, add it as a custom connector or in Claude Code, as below.</p>
             <p className="mb-6 text-sm text-[var(--text-secondary)]">Setup labels and access can change. <a className="underline" href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Claude’s official connector guide</a> has the current instructions. No TrailVerse account or personal API key is required.</p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Claude.ai */}

@@ -206,7 +206,7 @@ const Footer = () => {
           <FooterSection title="Apps">
             <FooterLink href="/trailie-demo">Trailie Demo</FooterLink>
             <FooterLink href="/chatgpt">ChatGPT App</FooterLink>
-            <FooterLink href="/mcp">MCP for Claude</FooterLink>
+            <FooterLink href="/mcp">Claude Plugin</FooterLink>
             {showInstallLink && (
               <li>
                 <a

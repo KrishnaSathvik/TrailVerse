@@ -162,11 +162,11 @@ const FeaturesPage = () => {
     },
     {
       icon: Bot,
-      title: 'TrailVerse MCP for Claude',
+      title: 'Trailie plugin for Claude',
       description: 'Add the Trailie plugin to Claude for the same live park data — plan trips, compare parks, and pull real-time conditions without leaving Claude.',
-      href: 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ',
+      href: 'https://claude.ai/plugins/id/plugin_01Uid9Ec7HAobmrYnE1jKLQZ?via=directory',
       cta: 'Install in Claude',
-      benefits: ['Trailie plugin or custom connector', 'Same 8 tools as ChatGPT', 'Live weather & alerts', 'Developer-friendly setup'],
+      benefits: ['Trailie plugin or custom connector', 'Same 8 tools as ChatGPT', 'Live weather & alerts', 'Public plugin in Claude\'s directory'],
     },
   ];
 
