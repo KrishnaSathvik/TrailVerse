@@ -223,12 +223,12 @@ export default function ChatGPTPage() {
               <TrackedCtaLink
                 channel={DIST_CHANNEL}
                 ctaId="cross_link_mcp"
-                label="Install TrailVerse via MCP for Claude"
+                label="Install the Trailie plugin for Claude"
                 href="/mcp"
                 className="underline underline-offset-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Install TrailVerse via MCP for Claude
+                Install the Trailie plugin for Claude
               </TrackedCtaLink>
             </p>
           </div>
