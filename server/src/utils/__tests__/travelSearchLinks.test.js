@@ -236,3 +236,28 @@ describe('Airbnb search links', () => {
     expect(buildTravelSearchLinks({ park: { parkCode: 'zion' }, planningState: { lodging: { booked: true } } }).lodging).toEqual([]);
   });
 });
+
+describe('no home city given', () => {
+  test('names the catalog airports and leaves the departure to the traveler', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'zion', displayName: 'Zion' }, planningState: {} });
+    expect(links.flights.map(f => f.airportCode)).toEqual(['LAS', 'SGU', 'CDC']);
+    expect(links.flights[0].airportName).toBe('Las Vegas');
+    for (const flight of links.flights) {
+      expect(flight.departureCity).toBe('not_given');
+      const q = decodeURIComponent(new URL(flight.searchUrl).searchParams.get('q'));
+      expect(q).toBe(`Flights to ${flight.airportCode}`);
+      expect(flight).not.toHaveProperty('price');
+      expect(flight).not.toHaveProperty('driveTime');
+    }
+  });
+
+  test('dates and travelers fill in only when given, still with no departure city', () => {
+    const links = buildTravelSearchLinks({
+      park: { parkCode: 'zion', displayName: 'Zion' },
+      planningState: { dates: { startDate: '2027-05-10', endDate: '2027-05-13' }, travelers: { adults: 2, children: 1 } },
+    });
+    const q = new URL(links.flights[0].searchUrl).searchParams.get('q');
+    expect(q).toBe('Flights to LAS on 2027-05-10 through 2027-05-13 for 2 adults and 1 child');
+    expect(q).not.toMatch(/ from /);
+  });
+});

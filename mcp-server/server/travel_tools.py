@@ -116,7 +116,7 @@ def format_booking_links(
             extra = f" {f['note']}" if f.get("note") else ""
             lines.append(f"- [{f.get('airportName') or f.get('airportCode')} ({f.get('airportCode')})]({f['searchUrl']}) — {role}.{extra}")
         if any(f.get("departureCity") == "not_given" for f in flights):
-            lines.append("No departure city was given, so Google Flights fills in the traveler's own location.")
+            lines.append("No departure city was given, so each flight search starts from the traveler's own location, which they can change on Google Flights.")
     if lodging:
         lines.append("\n## Places to stay")
         for l in lodging:

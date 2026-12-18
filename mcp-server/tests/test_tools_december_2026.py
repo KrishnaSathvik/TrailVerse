@@ -166,6 +166,9 @@ def test_booking_links_text_says_they_are_searches_and_lists_official_reservatio
     assert "[Airbnb](https://www.airbnb.com/s/homes?query=Springdale)" in text
     assert "show no prices or availability, and nothing is booked" in text
     assert "No departure city was given" in text
+    assert "[Harry Reid International (LAS)](https://www.google.com/travel/flights?q=Flights%20to%20LAS)" in text
+    assert "which they can change on Google Flights" in text
+    assert "$" not in text
     assert "Rental cars left out because they said they do not need one." in text
     assert structured["officialReservations"]["campgrounds"][0]["name"] == "Watchman Campground"
 
