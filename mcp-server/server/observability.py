@@ -285,6 +285,23 @@ async def drain(timeout: float = 2.0) -> None:
         await asyncio.wait(list(_pending_tasks), timeout=timeout)
 
 
+_AGENT_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9._-]{0,39}")
+
+
+def client_agent(ctx: Any) -> str | None:
+    """The first product token of the caller's User-Agent ("Claude-User",
+    "openai-mcp"), so the logs can show which host sent a call. Never the
+    whole header: versions and platform details stay out."""
+    try:
+        request = ctx.request_context.request if ctx is not None else None
+        headers = getattr(request, "headers", None)
+        agent = (headers.get("user-agent") or "") if headers is not None else ""
+    except Exception:
+        return None
+    match = _AGENT_TOKEN.match(agent.strip())
+    return match.group(0) if match else None
+
+
 def observed_tool(tool_name: str, detect_client: Callable[[Any], str]) -> Callable[[Callable[..., Awaitable[Any]]], Callable[..., Awaitable[Any]]]:
     """Wrap an MCP tool: correlation id, timing, honest outcome, log + capture.
 
@@ -318,6 +335,7 @@ def observed_tool(tool_name: str, detect_client: Callable[[Any], str]) -> Callab
                         "version": deployment["commit"],
                         "tool": tool_name,
                         "client": detect_client(kwargs.get("ctx")),
+                        "client_agent": client_agent(kwargs.get("ctx")),
                         "outcome": outcome,
                         "is_error": bool(getattr(result, "isError", False)) or error is not None,
                         "error_code": code,

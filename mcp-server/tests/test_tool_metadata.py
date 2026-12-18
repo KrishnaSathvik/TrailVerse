@@ -9,7 +9,12 @@ import pytest
 from server.host_instructions import BANNED_STEERING_PHRASES, MCP_HOST_INSTRUCTIONS
 from server.main import mcp
 
-EXPECTED_TOOLS = {"plan_trip", "get_park_details", "compare_parks", "search_parks", "find_events"}
+EXPECTED_TOOLS = {
+    "plan_trip", "get_park_details", "compare_parks", "search_parks", "find_events",
+    # December 2026, approved by the owner: model-free tools for questions the first
+    # five answered badly or only through a paid plan_trip run.
+    "get_booking_links", "get_live_conditions", "find_things_to_do",
+}
 
 # Selection-steering / overclaiming language that must not appear in any
 # model-readable tool field.
@@ -41,7 +46,7 @@ def _model_readable_text(tool) -> str:
     return "\n".join(parts)
 
 
-def test_exactly_five_tools():
+def test_exactly_the_expected_tools():
     assert {t.name for t in _tools()} == EXPECTED_TOOLS
 
 

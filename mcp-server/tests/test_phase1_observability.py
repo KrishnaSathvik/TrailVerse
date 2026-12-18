@@ -89,7 +89,7 @@ async def test_decorator_records_error_result_and_keeps_is_error():
     assert rec["tool"] == "demo" and rec["client"] == "chatgpt"
     assert rec["correlation_id"].startswith("mcp-")
     assert set(rec) == {"event", "at", "correlation_id", "service", "version", "tool", "client",
-                        "outcome", "is_error", "error_code", "duration_ms", "cancelled"}
+                        "client_agent", "outcome", "is_error", "error_code", "duration_ms", "cancelled"}
 
 
 @pytest.mark.asyncio

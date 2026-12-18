@@ -2,6 +2,8 @@
 
 /**
  * Plain booking search links (no affiliate codes, no paid APIs, no inventory).
+ * Built here from the park catalog and the traveler's details: no web search,
+ * no Brave, no Context.dev and no provider API is called.
  *
  * A link opens a search on the provider's own site with the traveler's known
  * details filled in. It never states a price, availability or confirmation.
@@ -10,6 +12,8 @@
  *                   fills origin, destination, both dates and passenger count; without an
  *                   origin Google uses the visitor's own location, without dates its defaults.
  *   Booking.com     searchresults.html?ss=&checkin=&checkout=&group_adults=&group_children=&no_rooms=1
+ *   Airbnb          /s/homes?query=&checkin=&checkout=&adults=&children= (checked 2026-12-18:
+ *                   opens "Homes in Springdale, May 10 - 13, 2027, 3 guests")
  *   KAYAK cars      /cars/BZN/2027-07-12/2027-07-18 (needs both dates)
  *   Expedia cars    /carsearch?locn=ITO (undated: the airport is filled, dates left to the traveler)
  */
@@ -83,6 +87,15 @@ function hotelSearchUrl({ place, checkin = null, checkout = null, adults = null,
   params.set('no_rooms', '1');
   params.set('lang', 'en-us');
   return `https://www.booking.com/searchresults.html?${params.toString().replace(/\+/g, '%20')}`;
+}
+
+function airbnbSearchUrl({ place, checkin = null, checkout = null, adults = null, children = null }) {
+  if (!cleanPlace(place)) return null;
+  const params = new URLSearchParams({ query: `${place}, United States` });
+  if (checkin && checkout) { params.set('checkin', checkin); params.set('checkout', checkout); }
+  if (adults) params.set('adults', String(adults));
+  if (children) params.set('children', String(children));
+  return `https://www.airbnb.com/s/homes?${params.toString().replace(/\+/g, '%20')}`;
 }
 
 function carSearchUrl({ airport, pickup = null, dropoff = null }) {
@@ -247,9 +260,13 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
       const towns = trip.baseTown ? [trip.baseTown] : gateway.towns.slice(0, MAX_LODGING_TOWNS);
       const checkout = trip.startDate && trip.endDate && trip.endDate > trip.startDate ? trip.endDate : null;
       for (const town of towns) {
-        const url = hotelSearchUrl({ place: town, checkin: checkout ? trip.startDate : null, checkout,
-          adults: trip.adults, children: trip.children });
-        if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}), searchUrl: url });
+        const stay = { place: town, checkin: checkout ? trip.startDate : null, checkout,
+          adults: trip.adults, children: trip.children };
+        const url = hotelSearchUrl(stay);
+        // Same town, same filled-in details: a hotel search and a vacation-rental search.
+        const airbnbUrl = airbnbSearchUrl(stay);
+        if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}), searchUrl: url,
+          ...(airbnbUrl ? { airbnbSearchUrl: airbnbUrl } : {}) });
       }
     }
   }
@@ -269,4 +286,4 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
   return result;
 }
 
-module.exports = { CATEGORIES, buildTravelSearchLinks, gatewayFor, tripContext, flightSearchUrl, hotelSearchUrl, carSearchUrl };
+module.exports = { CATEGORIES, buildTravelSearchLinks, gatewayFor, tripContext, flightSearchUrl, hotelSearchUrl, airbnbSearchUrl, carSearchUrl };

@@ -19,9 +19,12 @@ def test_server_identity_is_trailie_powered_by_trailverse():
     assert SERVICE_NAME == "trailverse-mcp"
 
 
-def test_five_tools_keep_their_names():
-    tools = asyncio.run(main.mcp.list_tools())
-    assert {t.name for t in tools} == {"plan_trip", "get_park_details", "compare_parks", "search_parks", "find_events"}
+def test_original_tools_keep_their_names():
+    tools = {t.name for t in asyncio.run(main.mcp.list_tools())}
+    assert {"plan_trip", "get_park_details", "compare_parks", "search_parks", "find_events"} <= tools
+    assert tools - {"plan_trip", "get_park_details", "compare_parks", "search_parks", "find_events"} == {
+        "get_booking_links", "get_live_conditions", "find_things_to_do",
+    }
 
 
 def test_instructions_describe_trailie_without_replacing_the_host_identity():
