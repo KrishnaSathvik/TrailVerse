@@ -1386,6 +1386,33 @@ class NPSService {
     });
   }
 
+  /**
+   * Every NPS things-to-do record for one park, read per park and paged. The
+   * bulk list behind getParkActivities can stop short (it caps at 2,000 records
+   * across all parks), which left some parks with a handful of entries. Used by
+   * the MCP find_things_to_do tool; falls back to getParkActivities when NPS is
+   * rate limited or the per-park read fails.
+   */
+  async getParkThingsToDoComplete(parkCode) {
+    const code = this._normalizeParkCode(parkCode);
+    if (!code) return [];
+    const cacheKey = `thingstodo_complete_${code}`;
+    const cached = this._getEndpointListCache(cacheKey, 'activities');
+    if (cached) return cached;
+    if (!this._isRateLimited()) {
+      try {
+        const page = await this._getParkEvidenceListPaginated('/thingstodo', code, { maxPages: 6 });
+        if (page.data.length) {
+          this._setEndpointCache(cacheKey, page.data, 'activities');
+          return page.data;
+        }
+      } catch (error) {
+        console.warn(`⚠️ Per-park things to do for ${code} failed (${error.message}); using the cached list`);
+      }
+    }
+    return this.getParkActivities(code);
+  }
+
   // Bulk-fetch all alerts from NPS API and group by parkCode
   async getAllAlerts() {
     return this._runBulkGroupedFetch({

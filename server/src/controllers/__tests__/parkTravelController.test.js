@@ -5,10 +5,13 @@ jest.mock('../../services/npsService', () => {
     zion: { parkCode: 'zion', fullName: 'Zion National Park', latitude: '37.29839254', longitude: '-113.0265138' },
     jeff: { parkCode: 'jeff', fullName: 'Gateway Arch National Park', latitude: '38.6247', longitude: '-90.1848' },
   };
-  return { getNpsService: () => ({ getParkByCode: async code => parks[code] || null }) };
+  return { getNpsService: () => ({
+    getParkByCode: async code => parks[code] || null,
+    getParkThingsToDoComplete: async code => (code === 'romo' ? [{ id: 'a' }, { id: 'b' }] : []),
+  }) };
 });
 
-const { getParkBookingLinks, getParkLiveConditions, _test } = require('../parkTravelController');
+const { getParkBookingLinks, getParkLiveConditions, getParkThingsToDo, _test } = require('../parkTravelController');
 
 function run(handler, req) {
   return new Promise((resolve, reject) => {
@@ -75,5 +78,18 @@ describe('getParkLiveConditions', () => {
   test('only the trusted MCP server may spend search credits', async () => {
     const { status } = await run(getParkLiveConditions, { params: { parkCode: 'zion' }, query: { q: 'road' } });
     expect(status).toBe(403);
+  });
+});
+
+describe('getParkThingsToDo', () => {
+  test('returns the per-park NPS list', async () => {
+    const { status, body } = await run(getParkThingsToDo, { params: { parkCode: 'ROMO' } });
+    expect(status).toBe(200);
+    expect(body.data).toHaveLength(2);
+  });
+
+  test('malformed codes are rejected', async () => {
+    const { status } = await run(getParkThingsToDo, { params: { parkCode: '../x' } });
+    expect(status).toBe(400);
   });
 });

@@ -258,6 +258,9 @@ class Backend:
     async def get_park_activities(self, code):
         return THINGS
 
+    async def get_park_things_to_do(self, code):
+        return THINGS
+
 
 def _run(fn, **kwargs):
     backend = Backend()
@@ -305,3 +308,53 @@ def test_airbnb_search_counts_as_a_lodging_search_link():
     from server.formatters import extract_booking_links
     links = extract_booking_links(None, "Stay in [Springdale on Airbnb](https://www.airbnb.com/s/homes?query=Springdale%2C%20Utah)")
     assert links == [{"label": "Springdale on Airbnb", "url": "https://www.airbnb.com/s/homes?query=Springdale%2C%20Utah", "kind": "lodging_search"}]
+
+
+# ---------- follow-up fixes ----------
+
+def test_things_to_do_names_the_park_from_the_nps_records_when_given_a_code():
+    resp = {"data": [{"title": "Bear Lake Loop", "duration": "30-60 Minutes", "shortDescription": "An easy loop.",
+                      "activities": [{"name": "Hiking"}],
+                      "relatedParks": [{"parkCode": "romo", "fullName": "Rocky Mountain National Park"}]}]}
+    structured, text = format_things_to_do(resp, park_code="romo", park_name=None, query=None, max_hours=None, limit=5)
+    assert text.startswith("# Things to do at Rocky Mountain National Park")
+    _, fallback = format_things_to_do({"data": []}, park_code="romo", park_name=None, query=None, max_hours=None, limit=5)
+    assert fallback.startswith("# Things to do at ROMO")
+
+
+def test_find_things_to_do_reads_the_per_park_list_and_falls_back_on_404():
+    from server.client import TrailVerseAPIError
+
+    record = {"title": "Sprague Lake", "duration": "1-2 Hours", "shortDescription": "Flat loop.",
+              "activities": [{"name": "Hiking"}], "relatedParks": [{"parkCode": "romo", "fullName": "Rocky Mountain National Park"}]}
+
+    class Backend:
+        def __init__(self, has_route):
+            self.has_route = has_route
+            self.calls = []
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def get_park_things_to_do(self, code):
+            self.calls.append("things-to-do")
+            if not self.has_route:
+                raise TrailVerseAPIError("not found", status=404)
+            return {"data": [record]}
+
+        async def get_park_activities(self, code):
+            self.calls.append("activities")
+            return {"data": [record]}
+
+    for has_route, expected in ((True, ["things-to-do"]), (False, ["things-to-do", "activities"])):
+        backend = Backend(has_route)
+        with patch.object(main, "TrailVerseClient", lambda: backend), \
+             patch.object(main, "_resolve_park", AsyncMock(return_value=SimpleNamespace(ok=True, code="romo", name=None))), \
+             patch.object(main, "_check_rate_limit", AsyncMock(return_value=None)):
+            result = asyncio.run(main.find_things_to_do(park_code="romo", query=None, max_duration_hours=None, limit=5, ctx=None))
+        assert backend.calls == expected
+        assert "Sprague Lake" in result.content[0].text
+        assert "Rocky Mountain National Park" in result.content[0].text

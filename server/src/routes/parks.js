@@ -26,7 +26,7 @@ const {
   getParkTransit,
   getRelatedParks,
 } = require('../controllers/parkController');
-const { getParkBookingLinks, getParkLiveConditions } = require('../controllers/parkTravelController');
+const { getParkBookingLinks, getParkLiveConditions, getParkThingsToDo } = require('../controllers/parkTravelController');
 
 // Parks list changes slowly — cache full-catalog responses 24h in memory per query string.
 router.get('/', cacheMiddleware(86400), getAllParks);
@@ -51,6 +51,7 @@ router.get('/:parkCode/planning', getParkPlanning);
 router.get('/:parkCode/related', getRelatedParks);
 router.get('/:parkCode/booking-links', getParkBookingLinks);
 router.get('/:parkCode/live-conditions', getParkLiveConditions);
+router.get('/:parkCode/things-to-do', getParkThingsToDo);
 router.get('/:parkCode/explore-index', getParkExploreIndex);
 router.get('/:parkCode/facilities', getParkFacilities);
 router.get('/:parkCode', getParkByCode);

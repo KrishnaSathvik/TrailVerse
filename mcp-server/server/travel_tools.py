@@ -282,6 +282,16 @@ def select_things_to_do(
     return [r[3] for r in scored[:limit]], applied
 
 
+def _park_name_from_records(items: list[Any], park_code: str) -> str | None:
+    """The park's full name as NPS gives it in the records' relatedParks."""
+    code = park_code.lower()
+    for item in items:
+        for park in (item.get("relatedParks") or []) if isinstance(item, dict) else []:
+            if isinstance(park, dict) and str(park.get("parkCode", "")).lower() == code and park.get("fullName"):
+                return str(park["fullName"]).strip()
+    return None
+
+
 def format_things_to_do(
     resp: dict[str, Any], *, park_code: str, park_name: str | None, query: str | None,
     max_hours: float | None, limit: int,
@@ -289,7 +299,7 @@ def format_things_to_do(
     raw = _data(resp)
     items = raw if isinstance(raw, list) else []
     chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit)
-    name = park_name or park_code.upper()
+    name = park_name or _park_name_from_records(items, park_code) or park_code.upper()
     out_items = []
     lines = [f"# Things to do at {name}"]
     if query:

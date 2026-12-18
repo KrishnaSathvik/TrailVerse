@@ -382,6 +382,11 @@ class TrailVerseClient:
         safe_code = self._validate_park_code(park_code)
         return await self._get(f"/api/parks/{safe_code}/activities")
 
+    async def get_park_things_to_do(self, park_code: str) -> dict[str, Any]:
+        """Every NPS things-to-do record for one park, read per park by the backend."""
+        safe_code = self._validate_park_code(park_code)
+        return await self._get(f"/api/parks/{safe_code}/things-to-do")
+
     async def get_booking_links(self, park_code: str, **trip: Any) -> dict[str, Any]:
         """Plain flight, lodging and rental car search links (no model, no prices)."""
         safe_code = self._validate_park_code(park_code)

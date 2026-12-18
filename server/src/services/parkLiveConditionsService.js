@@ -80,11 +80,58 @@ function questionTerms(question, parkName) {
     .filter(w => w.length >= 3 && !STOPWORDS.has(w) && !parkWords.has(w)))].slice(0, 12);
 }
 
+// Site chrome on official park pages, read as flat text: the .gov banner, the
+// skip links and menus before the content, and the footer after it. Removed
+// before sentences are picked so a quote holds only the page's own content.
+const CONTENT_START_MARKERS = [
+  /\bCalendar Fees Contact Us\b/g, // NPS park navigation bar, just before the page title
+  /\bExiting nps\.gov Cancel\b/g,
+];
+const CONTENT_END_MARKERS = [/\bPark footer\b/, /\bLast updated:/, /\bContact Info Mailing Address\b/];
+const CHROME_PHRASES = [
+  /\bAn official website of the United States government\b.*?\bsecure websites\./gi,
+  /\bSkip to (?:global NPS navigation|this park navigation|the main content|main content|this park information section|the footer section|footer)\b/gi,
+  /\b(?:Search This Site All NPS|Open Menu Close Menu|Explore This Park Explore the National Park Service|Navigate to Navigation)\b/gi,
+  /\bDuration: \d+ minutes?(?:, \d+ seconds?)?/gi,
+];
+
+function cleanPageText(text) {
+  let body = String(text || '').replace(/\s+/g, ' ');
+  // Content starts after the last navigation marker found near the top.
+  let start = 0;
+  for (const marker of CONTENT_START_MARKERS) {
+    for (const m of body.slice(0, 3000).matchAll(marker)) start = Math.max(start, m.index + m[0].length);
+  }
+  body = body.slice(start);
+  let end = body.length;
+  for (const marker of CONTENT_END_MARKERS) {
+    const m = marker.exec(body);
+    if (m && m.index > 0) end = Math.min(end, m.index);
+  }
+  body = body.slice(0, end);
+  for (const phrase of CHROME_PHRASES) body = body.replace(phrase, ' ');
+  return body.replace(/\s+/g, ' ').trim();
+}
+
+// Abbreviations a sentence does not end on ("U.S. Hwy 34", "St. George").
+const NO_BREAK_AFTER = /(?:\bU\.S\.|\bSt\.|\bMt\.|\bHwy\.|\bNo\.|\bRd\.|\ba\.m\.|\bp\.m\.|\be\.g\.|\bi\.e\.|\bapprox\.)$/i;
+
 function splitSentences(text) {
-  return String(text || '').replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/)
-    .map(s => s.trim())
-    .filter(s => s.length >= 25 && s.length <= 500);
+  const parts = cleanPageText(text).split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/);
+  const sentences = [];
+  for (const part of parts) {
+    if (sentences.length && NO_BREAK_AFTER.test(sentences[sentences.length - 1])) sentences[sentences.length - 1] += ` ${part}`;
+    else sentences.push(part);
+  }
+  return sentences.map(s => s.trim()).filter(s => s.length >= 25 && s.length <= 500 && !looksLikeMenu(s));
+}
+
+/** A run of capitalized link labels with almost no ordinary words is a menu, not a sentence. */
+function looksLikeMenu(sentence) {
+  const words = sentence.split(' ').filter(w => /[A-Za-z]/.test(w));
+  if (words.length < 8) return false;
+  const capitalized = words.filter(w => /^[A-Z]/.test(w)).length;
+  return capitalized / words.length >= 0.75;
 }
 
 const wordRe = word => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
@@ -259,6 +306,7 @@ function resetLiveConditionsCacheForTests() { responseCache.flushAll(); }
 module.exports = {
   ALLOWED_TOPICS,
   CONDITION_TOPICS,
+  cleanPageText,
   extractPassages,
   getLiveConditions,
   pickTopics,
