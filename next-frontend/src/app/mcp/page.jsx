@@ -23,7 +23,7 @@ export const metadata = {
       'Trailie in Claude — 470+ NPS sites with live data, plus day-by-day trip planning for US destinations beyond the NPS catalog.',
     url: 'https://www.nationalparksexplorerusa.com/mcp',
     type: 'website',
-    images: [{ url: '/og-image-trailverse.jpg', width: 1200, height: 630, alt: 'TrailVerse MCP for Claude' }],
+    images: [{ url: '/og-image-trailverse.jpg', width: 1200, height: 630, alt: 'Trailie plugin for Claude' }],
   },
   twitter: {
     card: 'summary_large_image',
