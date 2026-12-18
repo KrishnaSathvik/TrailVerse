@@ -377,6 +377,27 @@ class TrailVerseClient:
         safe_code = self._validate_park_code(park_code)
         return await self._get(f"/api/parks/{safe_code}/permits")
 
+    async def get_park_activities(self, park_code: str) -> dict[str, Any]:
+        """NPS "things to do" records for one park (cached by the backend)."""
+        safe_code = self._validate_park_code(park_code)
+        return await self._get(f"/api/parks/{safe_code}/activities")
+
+    async def get_booking_links(self, park_code: str, **trip: Any) -> dict[str, Any]:
+        """Plain flight, lodging and rental car search links (no model, no prices)."""
+        safe_code = self._validate_park_code(park_code)
+        return await self._get(f"/api/parks/{safe_code}/booking-links", **trip)
+
+    async def get_live_conditions(
+        self, park_code: str, question: str | None = None, topics: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Passages from the park's official pages about current conditions."""
+        safe_code = self._validate_park_code(park_code)
+        return await self._get(
+            f"/api/parks/{safe_code}/live-conditions",
+            q=question or None,
+            topics=",".join(topics) if topics else None,
+        )
+
     async def get_park_of_day(self, park_code: str | None = None) -> dict[str, Any]:
         """
         Fetch the Daily Nature Feed's park-of-day editorial content.

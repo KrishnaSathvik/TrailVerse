@@ -1,14 +1,17 @@
 """
 TrailVerse MCP Server — OpenAI Apps SDK compatible.
 
-Exposes 5 tools that wrap the TrailVerse Express backend:
+Exposes 8 tools that wrap the TrailVerse Express backend:
   1. plan_trip           — AI-powered itinerary for any US destination
   2. get_park_details    — Live info for any of the 470+ NPS sites
   3. compare_parks       — Side-by-side 2-4 NPS site comparison
   4. search_parks        — Search/filter all 470+ NPS sites
   5. find_events         — Ranger programs and events at NPS sites
+  6. find_things_to_do   — Named hikes, walks and tours inside one site (NPS records)
+  7. get_live_conditions — Road, trail and parking status quoted from official pages
+  8. get_booking_links   — Flight, lodging and rental car searches + Recreation.gov pages
 
-No tool requires authentication. Four tools are read-only. plan_trip is not:
+No tool requires authentication. Seven tools are read-only. plan_trip is not:
 it persists the itinerary in an anonymous TrailVerse guest session (48 h TTL)
 so revisions can build on it. Trusted MCP traffic (X-TrailVerse-MCP-Key) is
 not subject to the website's 5-message guest cap.
@@ -27,7 +30,7 @@ import time
 
 import httpx
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.resources import FunctionResource
@@ -49,6 +52,12 @@ from .formatters import (
     format_search,
 )
 from .host_instructions import MCP_HOST_INSTRUCTIONS
+from .travel_tools import (
+    alert_titles,
+    format_booking_links,
+    format_live_conditions,
+    format_things_to_do,
+)
 from .plan_trip_schema import (
     ACCOMMODATION,
     ADULTS,
@@ -85,6 +94,26 @@ from .plan_trip_service import (
 from .rate_limit import plan_trip_limiter, read_tool_limiter
 from .tool_metadata import (
     ACTIVITY_FILTER,
+    BOOKING_ADULTS,
+    BOOKING_CATEGORIES,
+    BOOKING_CHILDREN,
+    BOOKING_END_DATE,
+    BOOKING_FROM_CITY,
+    BOOKING_LODGING,
+    BOOKING_PARK_CODE,
+    BOOKING_START_DATE,
+    BOOKING_TRAVEL_MODE,
+    BOOKING_TRAVEL_MONTH,
+    FIND_THINGS_TO_DO_DESCRIPTION,
+    GET_BOOKING_LINKS_DESCRIPTION,
+    GET_LIVE_CONDITIONS_DESCRIPTION,
+    LIVE_PARK_CODE,
+    LIVE_QUESTION,
+    LIVE_TOPICS,
+    THINGS_LIMIT,
+    THINGS_MAX_HOURS,
+    THINGS_PARK_CODE,
+    THINGS_QUERY,
     COMPARE_PARK_CODES,
     COMPARE_PARKS_DESCRIPTION,
     EVENTS_CATEGORY,
@@ -108,7 +137,7 @@ from .search_query import (
     proximity_keywords,
     wants_national_parks_only,
 )
-from .park_resolution import ParkResolution, core_tokens, match_known_park, resolve_park
+from .park_resolution import ParkResolution, core_tokens, find_park_in_query, match_known_park, resolve_park
 from .search_ranking import normalize_state, rank_catalog_results, rerank_search_results
 from .types import (
     CompareParksInput,
@@ -518,20 +547,49 @@ async def _check_rate_limit(bucket: str) -> CallToolResult | None:
 
 # ---------- MCP analytics helpers ----------
 
+def _request_meta(ctx: Context | None) -> dict[str, Any]:
+    try:
+        meta = ctx.request_context.meta if ctx is not None else None
+        return meta.model_dump() if meta is not None else {}
+    except Exception:
+        return {}
+
+
+def _request_user_agent(ctx: Context | None) -> str:
+    try:
+        request = ctx.request_context.request if ctx is not None else None
+        headers = getattr(request, "headers", None)
+        return (headers.get("user-agent") or "") if headers is not None else ""
+    except Exception:
+        return ""
+
+
 def _detect_mcp_client(ctx: Context | None) -> str:
-    """Detect whether the connected MCP client is ChatGPT, Claude, or unknown."""
+    """ChatGPT, Claude, or unknown.
+
+    The server runs stateless HTTP, so a tool call arrives without the
+    initialize handshake and clientInfo is usually absent. The request itself
+    still says who sent it: ChatGPT puts openai/* keys in the request _meta,
+    and hosts name themselves in the User-Agent header.
+    """
     if ctx is None:
         return "unknown"
+    if any(str(k).startswith("openai/") for k in _request_meta(ctx)):
+        return "chatgpt"
+    agent = _request_user_agent(ctx).lower()
+    if "openai" in agent or "chatgpt" in agent:
+        return "chatgpt"
+    if "claude" in agent or "anthropic" in agent:
+        return "claude"
     try:
         params = ctx.request_context.session.client_params
         client_info = getattr(params, "clientInfo", None)
         if client_info:
             name = (getattr(client_info, "name", "") or "").lower()
-            if "claude" in name:
+            if "claude" in name or "anthropic" in name:
                 return "claude"
             if "chatgpt" in name or "openai" in name:
                 return "chatgpt"
-        # Fallback: check experimental capabilities for OpenAI keys
         caps = getattr(params, "capabilities", None)
         exp = getattr(caps, "experimental", None)
         if isinstance(exp, dict) and any(k.startswith("openai") for k in exp):
@@ -546,8 +604,7 @@ def _client_time_zone(ctx: Context | None) -> str | None:
     if ctx is None:
         return None
     try:
-        meta = ctx.request_context.meta
-        location = (meta.model_dump() if meta is not None else {}).get("openai/userLocation") or {}
+        location = _request_meta(ctx).get("openai/userLocation") or {}
         zone = location.get("timezone") if isinstance(location, dict) else None
         return zone if isinstance(zone, str) and 0 < len(zone) <= 64 else None
     except Exception:
@@ -790,6 +847,9 @@ async def plan_trip(
         user_message=user_message,
         park_code_hint=resolved_park_code or "",
         park_name_hint=park_name_hint,
+        # ChatGPT also receives the canonical plan as structuredContent; repeating
+        # it as JSON in the text doubled what its model reads. Claude reads text only.
+        canonical_json_in_text=False if _detect_mcp_client(ctx) == "chatgpt" else None,
     )
 
     if not structured.get("park", {}).get("name"):
@@ -1089,6 +1149,57 @@ def _lead_with(resp: dict[str, Any], code: str) -> dict[str, Any]:
     return {**resp, "data": ordered}
 
 
+async def _lead_with_named(resp: dict[str, Any], code: str, name: str, limit: int) -> dict[str, Any]:
+    """Lead with the named park, fetching it when the keyword search missed it."""
+    parks = _parks_from_search(resp)
+    if not any((p.get("parkCode") or p.get("code") or "").lower() == code for p in parks):
+        try:
+            async with TrailVerseClient() as client:
+                found = _parks_from_search(await client.search_parks(q=name, limit=5))
+        except TrailVerseAPIError:
+            found = []
+        hit = [p for p in found if (p.get("parkCode") or p.get("code") or "").lower() == code]
+        if not hit:
+            return resp
+        parks = (hit[:1] + parks)[: max(limit, 1)]
+        data = resp.get("data") if isinstance(resp, dict) else None
+        if isinstance(data, dict) and "parks" in data:
+            resp = {**resp, "data": {**data, "parks": parks}}
+        else:
+            resp = {**(resp if isinstance(resp, dict) else {}), "data": parks}
+    return _lead_with(resp, code)
+
+
+NEAR_KEYWORD_RADIUS_MILES = 300
+
+
+def _rank_matches_near(
+    ranked: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    keywords: str,
+    phrase: ProximityPhrase,
+    origin: Origin,
+) -> tuple[list[dict[str, Any]], str | None]:
+    """'waterfall hikes near Denver': the best matches within reach, not the nearest sites.
+
+    The backend returns keyword matches strongest first. Sorting them by distance
+    alone threw that order away, so a historic fort came third for waterfalls.
+    Within the traveler's radius (or 300 miles), keep the backend's match order;
+    with fewer than 3 matches in reach, fall back to nearest first.
+    """
+    radius = phrase.radius_miles or NEAR_KEYWORD_RADIUS_MILES
+    order = {(p.get("parkCode") or p.get("code") or "").lower(): i for i, p in enumerate(candidates)}
+    within = [p for p in ranked if float(p.get("distanceMiles") or 0) <= radius]
+    if len(within) < 3:
+        return ranked, None
+    within.sort(key=lambda p: order.get((p.get("parkCode") or p.get("code") or "").lower(), len(order)))
+    place = f"{origin.name}, {origin.state}" if origin.name and origin.state else (origin.name or phrase.place)
+    return within, (
+        f"Ranked by how well each site matches '{keywords}', among NPS sites within about "
+        f"{radius} miles of {place} (straight-line distance shown)."
+    )
+
+
 async def _search_near(payload: SearchParksInput, phrase: ProximityPhrase, origin: Origin) -> CallToolResult:
     """Rank NPS units by great-circle distance from a known city."""
     keywords = proximity_keywords(phrase.rest)
@@ -1120,6 +1231,8 @@ async def _search_near(payload: SearchParksInput, phrase: ProximityPhrase, origi
     ranked = rank_by_distance(
         candidates, origin, national_parks_only=national_only, radius_miles=phrase.radius_miles
     )
+    if keywords and note is None:
+        ranked, note = _rank_matches_near(ranked, candidates, keywords, phrase, origin)
     # Counts only: the place and the query are user text and stay out of logs.
     logger.info(
         "search_parks proximity | keywords=%s candidates=%s ranked=%s",
@@ -1226,6 +1339,9 @@ async def search_parks(
     # A query that is itself a park name ("Smokies", "Zion NP", "Yosemitie")
     # searches by that park's official name and leads with it.
     name_match = match_known_park(payload.query) if payload.query else None
+    # A park named inside a longer query ("easy hikes in Rocky Mountain") leads
+    # the list; the rest of the query still ranks the other results.
+    embedded = None if name_match else (find_park_in_query(payload.query) if payload.query else None)
     note: str | None = None
     interpreted: dict[str, Any] | None = None
     if name_match and name_match.code and name_match.name:
@@ -1297,6 +1413,12 @@ async def search_parks(
     resp = rerank_search_results(resp, raw_query, limit=payload.limit if raw_query else None)
     if name_match and name_match.code:
         resp = _lead_with(resp, name_match.code)
+    if embedded and embedded.code and embedded.name:
+        resp = await _lead_with_named(resp, embedded.code, embedded.name, payload.limit)
+        note = (
+            f"**{embedded.name}** is named in this search, so it leads. For specific hikes, "
+            "viewpoints or tours inside it, use find_things_to_do."
+        )
 
     # Headline and framing describe what the traveler typed, not the rewrite.
     structured, text = format_search(
@@ -1390,7 +1512,26 @@ async def find_events(
         return upstream_error_result(e)
 
     structured, text = format_events(resp, park_name=park_label)
-    if not _events_list(resp):
+    if resolved_code and not _events_list(resp):
+        # The NPS feed lists nothing: read the park's own official pages for
+        # programs instead (same official-only reader as get_live_conditions).
+        try:
+            async with TrailVerseClient() as client:
+                live = await client.get_live_conditions(
+                    resolved_code, "ranger programs, guided walks and events", ["events"]
+                )
+            live_structured, _ = format_live_conditions(live)
+            findings = live_structured.get("findings") or []
+        except Exception:  # the fallback adds to an answer; it never fails one
+            logger.warning("find_events official-page fallback unavailable", exc_info=True)
+            findings = []
+        if findings:
+            structured["officialPages"] = findings
+            text += "\n\n## From the park's official pages\n" + "\n".join(
+                f"\n[{f.get('title') or f.get('url')}]({f.get('url')}), read {f.get('observedAt')}\n> {f.get('excerpt')}"
+                for f in findings
+            ) + "\n\n_The NPS events feed lists nothing for this park; these passages are quoted from its own pages._"
+    if not _events_list(resp) and not structured.get("officialPages"):
         note_outcome(NO_RESULTS)  # no scheduled events is an answer, not a failure
 
     content_blocks = _text_content(text)
@@ -1407,6 +1548,200 @@ def _events_list(resp: dict[str, Any]) -> list[Any]:
     if isinstance(events, dict):
         events = events.get("events") or []
     return events if isinstance(events, list) else []
+
+
+# ---------- Tools added December 2026: booking searches, live conditions, things to do ----------
+
+_LIVE_TOPIC_VALUES = ("roads", "parking", "trail_conditions", "vehicle_restrictions", "alerts_closures")
+_BOOKING_CATEGORY_VALUES = ("flights", "lodging", "rental_car")
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+@mcp.tool(
+    name="get_booking_links",
+    title="Booking searches for an NPS site",
+    description=GET_BOOKING_LINKS_DESCRIPTION,
+    annotations={
+        "title": "Booking searches for an NPS site",
+        "readOnlyHint": True,
+        "openWorldHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+    },
+    meta=_tool_meta(invoking="Finding gateway airports and towns…", invoked="Booking searches ready"),
+)
+@observed_tool("get_booking_links", _detect_mcp_client)
+async def get_booking_links(
+    park_code: Annotated[str, Field(description=BOOKING_PARK_CODE, json_schema_extra={"minLength": 2, "maxLength": 100})],
+    start_date: Annotated[str | None, Field(description=BOOKING_START_DATE, json_schema_extra={"maxLength": 10})] = None,
+    end_date: Annotated[str | None, Field(description=BOOKING_END_DATE, json_schema_extra={"maxLength": 10})] = None,
+    travel_month: Annotated[str | None, Field(description=BOOKING_TRAVEL_MONTH, json_schema_extra={"maxLength": 12})] = None,
+    adults: Annotated[int | None, Field(description=BOOKING_ADULTS, json_schema_extra={"minimum": 1, "maximum": 20})] = None,
+    children: Annotated[int | None, Field(description=BOOKING_CHILDREN, json_schema_extra={"minimum": 0, "maximum": 20})] = None,
+    from_city: Annotated[str | None, Field(description=BOOKING_FROM_CITY, json_schema_extra={"maxLength": 80})] = None,
+    travel_mode: Annotated[Literal["fly", "drive"] | None, Field(description=BOOKING_TRAVEL_MODE)] = None,
+    lodging: Annotated[Literal["camping", "booked"] | None, Field(description=BOOKING_LODGING)] = None,
+    categories: Annotated[
+        list[Literal["flights", "lodging", "rental_car"]] | None,
+        Field(description=BOOKING_CATEGORIES, json_schema_extra={"maxItems": 3}),
+    ] = None,
+    ctx: Context | None = None,
+) -> CallToolResult:
+    if (limited := await _check_rate_limit("read")):
+        return limited
+    for field, value in (("start_date", start_date), ("end_date", end_date)):
+        if value and not _ISO_DATE_RE.match(value.strip()):
+            return validation_error_result(validation_error(
+                code="INVALID_DATE", message=f"{field} must be YYYY-MM-DD.", field=field,
+                received=value, expected="YYYY-MM-DD",
+            ))
+    if adults is not None and not 1 <= adults <= 20:
+        return validation_error_result(validation_error(code="INVALID_ADULTS", message="adults must be 1–20.", field="adults"))
+    if children is not None and not 0 <= children <= 20:
+        return validation_error_result(validation_error(code="INVALID_CHILDREN", message="children must be 0–20.", field="children"))
+    resolution = await _resolve_park(park_code)
+    if not resolution.ok:
+        return _resolution_error(resolution, "park_code")
+    code = resolution.code
+    cats = [c for c in (categories or []) if c in _BOOKING_CATEGORY_VALUES]
+    trip = {
+        "start": start_date.strip() if start_date else None,
+        "end": end_date.strip() if end_date else None,
+        "month": travel_month.strip() if travel_month and travel_month.strip() else None,
+        "adults": adults,
+        "children": children,
+        "from": from_city.strip() if from_city and from_city.strip() else None,
+        "mode": travel_mode,
+        "lodging": lodging,
+        "categories": ",".join(dict.fromkeys(cats)) or None,
+    }
+    try:
+        async with TrailVerseClient() as client:
+            async def _safe(coro):
+                try:
+                    return await coro
+                except TrailVerseAPIError:
+                    return None
+            links, campgrounds, permits = await asyncio.gather(
+                client.get_booking_links(code, **trip),
+                _safe(client.get_park_campgrounds(code)) if not cats or "lodging" in cats else asyncio.sleep(0, None),
+                _safe(client.get_park_permits(code)),
+            )
+    except TrailVerseAPIError as e:
+        if getattr(e, "status", None) in (400, 404):
+            return _unknown_code_error(code, "park_code")
+        logger.exception("get_booking_links backend call failed")
+        return upstream_error_result(e)
+    structured, text = format_booking_links(links, campgrounds, permits, park_name=resolution.name)
+    meta = _tool_meta(invoking="Finding gateway airports and towns…", invoked="Booking searches ready")
+    return _tool_result(structured, _text_content(text), meta)
+
+
+@mcp.tool(
+    name="get_live_conditions",
+    title="Current road, trail and parking conditions",
+    description=GET_LIVE_CONDITIONS_DESCRIPTION,
+    annotations={
+        "title": "Current road, trail and parking conditions",
+        "readOnlyHint": True,
+        "openWorldHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+    },
+    meta=_tool_meta(invoking="Reading the park's official condition pages…", invoked="Conditions checked"),
+)
+@observed_tool("get_live_conditions", _detect_mcp_client)
+async def get_live_conditions(
+    park_code: Annotated[str, Field(description=LIVE_PARK_CODE, json_schema_extra={"minLength": 2, "maxLength": 100})],
+    question: Annotated[str, Field(description=LIVE_QUESTION, json_schema_extra={"minLength": 2, "maxLength": 300})],
+    topics: Annotated[
+        list[Literal["roads", "parking", "trail_conditions", "vehicle_restrictions", "alerts_closures"]] | None,
+        Field(description=LIVE_TOPICS, json_schema_extra={"maxItems": 3}),
+    ] = None,
+    ctx: Context | None = None,
+) -> CallToolResult:
+    if (limited := await _check_rate_limit("read")):
+        return limited
+    if not isinstance(question, str) or not question.strip():
+        return validation_error_result(validation_error(
+            code="MISSING_QUESTION", message="Pass the user's question, e.g. 'Is Trail Ridge Road open?'", field="question"))
+    resolution = await _resolve_park(park_code)
+    if not resolution.ok:
+        return _resolution_error(resolution, "park_code")
+    code = resolution.code
+    chosen = [t for t in (topics or []) if t in _LIVE_TOPIC_VALUES][:3] or None
+    try:
+        async with TrailVerseClient() as client:
+            async def _safe_alerts():
+                try:
+                    return await client.get_park_alerts(code)
+                except TrailVerseAPIError:
+                    return None
+            resp, alerts = await asyncio.gather(
+                client.get_live_conditions(code, question.strip()[:300], chosen),
+                _safe_alerts(),
+            )
+    except TrailVerseAPIError as e:
+        if getattr(e, "status", None) in (400, 404):
+            return _unknown_code_error(code, "park_code")
+        logger.exception("get_live_conditions backend call failed")
+        return upstream_error_result(e)
+    structured, text = format_live_conditions(resp, nps_alerts=alert_titles(alerts))
+    if not structured.get("findings"):
+        note_outcome(NO_RESULTS)
+    meta = _tool_meta(invoking="Reading the park's official condition pages…", invoked="Conditions checked")
+    return _tool_result(structured, _text_content(text), meta)
+
+
+@mcp.tool(
+    name="find_things_to_do",
+    title="Hikes and things to do in an NPS site",
+    description=FIND_THINGS_TO_DO_DESCRIPTION,
+    annotations={
+        "title": "Hikes and things to do in an NPS site",
+        "readOnlyHint": True,
+        "openWorldHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+    },
+    meta=_tool_meta(invoking="Looking up things to do…", invoked="Things to do ready"),
+)
+@observed_tool("find_things_to_do", _detect_mcp_client)
+async def find_things_to_do(
+    park_code: Annotated[str, Field(description=THINGS_PARK_CODE, json_schema_extra={"minLength": 2, "maxLength": 100})],
+    query: Annotated[str | None, Field(description=THINGS_QUERY, json_schema_extra={"maxLength": 100})] = None,
+    max_duration_hours: Annotated[float | None, Field(description=THINGS_MAX_HOURS, json_schema_extra={"minimum": 0.25, "maximum": 72})] = None,
+    limit: Annotated[int, Field(description=THINGS_LIMIT, json_schema_extra={"minimum": 1, "maximum": 20})] = 10,
+    ctx: Context | None = None,
+) -> CallToolResult:
+    if (limited := await _check_rate_limit("read")):
+        return limited
+    if not 1 <= int(limit) <= 20:
+        return validation_error_result(validation_error(code="INVALID_LIMIT", message="limit must be 1–20.", field="limit"))
+    if max_duration_hours is not None and not 0.25 <= float(max_duration_hours) <= 72:
+        return validation_error_result(validation_error(
+            code="INVALID_DURATION", message="max_duration_hours must be 0.25–72.", field="max_duration_hours"))
+    resolution = await _resolve_park(park_code)
+    if not resolution.ok:
+        return _resolution_error(resolution, "park_code")
+    code = resolution.code
+    try:
+        async with TrailVerseClient() as client:
+            resp = await client.get_park_activities(code)
+    except TrailVerseAPIError as e:
+        if getattr(e, "status", None) in (400, 404):
+            return _unknown_code_error(code, "park_code")
+        logger.exception("find_things_to_do backend call failed")
+        return upstream_error_result(e)
+    q = query.strip() if isinstance(query, str) and query.strip() else None
+    structured, text = format_things_to_do(
+        resp, park_code=code, park_name=resolution.name, query=q,
+        max_hours=float(max_duration_hours) if max_duration_hours is not None else None, limit=int(limit),
+    )
+    if not structured.get("items"):
+        note_outcome(NO_RESULTS)
+    meta = _tool_meta(invoking="Looking up things to do…", invoked="Things to do ready")
+    return _tool_result(structured, _text_content(text), meta)
 
 
 # ---------- Health / root routes (so Render and connector wizards don't 502) ----------

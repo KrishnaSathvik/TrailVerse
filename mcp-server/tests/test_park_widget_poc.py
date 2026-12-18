@@ -23,7 +23,7 @@ def test_wire_contract(monkeypatch, enabled):
     async def run():
         async with create_connected_server_and_client_session(main.mcp) as client:
             tools = {t.name: t for t in (await client.list_tools()).tools}
-            assert len(tools) == 5
+            assert len(tools) == 8
             assert len((await client.list_prompts()).prompts) == 6
             assert len((await client.list_resources()).resources) == (2 if enabled else 0)
             for tool, slug in [('search_parks', 'park-list'), ('get_park_details', 'park-details')]:

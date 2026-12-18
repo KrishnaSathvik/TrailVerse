@@ -366,6 +366,43 @@ def match_known_park(text: str) -> ParkResolution | None:
     return found if found is not None and found.ok else None
 
 
+# A query that names a park only to ask for others ("parks like Zion",
+# "alternatives to Arches") must not lead with that park.
+_RELATIVE_PARK_RE = re.compile(
+    r"\b(like|similar|other than|instead of|besides|except|alternatives? to|"
+    r"compared? (to|with)|near|nearby|close to|around|not)\b"
+)
+
+
+def find_park_in_query(text: str) -> ParkResolution | None:
+    """A known park named inside a longer query ("easy hikes in Rocky Mountain").
+
+    match_known_park only accepts a query that *is* a park name. This finds
+    one park named by a run of the query's words, exactly (no typo budget:
+    inside free text a near-miss is more likely another word than a typo).
+    Returns None when the query names several parks or asks for parks
+    relative to one ("like Zion", "near Arches").
+    """
+    words = name_tokens(text or "")
+    if len(words) < 2 or _RELATIVE_PARK_RE.search(" ".join(words)):
+        return None
+    known = {tuple(core_tokens(name)): (code, name) for code, name in KNOWN_PARKS}
+    found: dict[str, str] = {}
+    for size in range(min(6, len(words)), 0, -1):
+        for start in range(len(words) - size + 1):
+            span = " ".join(words[start:start + size])
+            hit = PARK_ALIASES.get(span) if len(span) >= 4 else None
+            core = tuple(core_tokens(span))
+            if hit is None and core and len("".join(core)) >= 4:
+                hit = known.get(core)
+            if hit:
+                found[hit[0]] = hit[1]
+    if len(found) != 1:
+        return None
+    code, name = next(iter(found.items()))
+    return ParkResolution(input=text, status="matched", code=code, name=name)
+
+
 def _known_park_dicts() -> list[dict[str, str]]:
     return [{"parkCode": code, "fullName": name} for code, name in KNOWN_PARKS]
 

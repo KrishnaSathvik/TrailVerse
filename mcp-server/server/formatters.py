@@ -457,8 +457,15 @@ def format_plan_trip(
     user_message: str,
     park_code_hint: str = "",
     park_name_hint: str = "",
+    canonical_json_in_text: bool | None = None,
 ) -> tuple[dict[str, Any], str]:
-    """Format an AI planner response into widget + text."""
+    """Format an AI planner response into widget + text.
+
+    canonical_json_in_text: append the canonical plan as JSON to the text.
+    Text-only hosts (Claude) need it; ChatGPT already receives it as
+    structuredContent, so the server passes False there. None = env default.
+    """
+    include_json = TEXT_INCLUDES_CANONICAL_JSON if canonical_json_in_text is None else canonical_json_in_text
     data = resp.get("data", resp)  # support both wrapped and unwrapped shapes
     content = data.get("content") or ""
     # The backend now returns the parsed itinerary directly (stripped from content).
@@ -556,13 +563,13 @@ def format_plan_trip(
     structured["notProvided"] = not_provided
     if not_provided:
         text += "\n\n### Not in this plan\n\n" + describe_not_provided(not_provided)
-    if itinerary and TEXT_INCLUDES_CANONICAL_JSON:
+    if itinerary and include_json:
         text += (
             "\n\n### Canonical trip (machine-readable)\n\n```json\n"
             + json.dumps(itinerary, ensure_ascii=False, separators=(",", ":"))
             + "\n```"
         )
-    if outcome and TEXT_INCLUDES_CANONICAL_JSON:
+    if outcome and include_json:
         text += "\n\n```json\n" + json.dumps(outcome, ensure_ascii=False, separators=(",", ":")) + "\n```"
     structured["dayMaps"] = []
     booking_links = extract_booking_links(itinerary, clean_text)
@@ -768,6 +775,41 @@ def describe_save_state(outcome: dict[str, Any]) -> str:
 
 # ---------- get_park_details ----------
 
+def _fee_cost(value: Any) -> str:
+    try:
+        return f"${float(value):.2f}"
+    except (TypeError, ValueError):
+        return f"${value}" if value not in (None, "") else "?"
+
+
+def _fee_qualifier(description: str) -> str:
+    """First clause of NPS's own fee description, kept short."""
+    text = _strip_html(description or "").strip()
+    if not text:
+        return ""
+    first = re.split(r"(?<=[.;])\s", text, maxsplit=1)[0].rstrip(".;").strip()
+    return _smart_truncate(first, 110)
+
+
+def fee_lines(fees: list[Any]) -> list[str]:
+    """Fee lines; fees that share a title carry NPS's description to tell them apart.
+
+    Rocky Mountain lists two "Entrance - Private Vehicle" fees ($30 and $35):
+    without the description they read as a contradiction.
+    """
+    rows = [f for f in fees if isinstance(f, dict) and f.get("title")]
+    titles = [str(f["title"]).strip() for f in rows]
+    lines = []
+    for f, title in zip(rows, titles):
+        line = f"{title}: {_fee_cost(f.get('cost'))}"
+        if titles.count(title) > 1:
+            qualifier = _fee_qualifier(f.get("description") or "")
+            if qualifier:
+                line += f" ({qualifier})"
+        lines.append(line)
+    return lines
+
+
 def format_park_details(
     details: dict[str, Any],
     alerts: dict[str, Any] | None = None,
@@ -934,7 +976,8 @@ def format_park_details(
     if park.get("states"):
         text_lines[0] += f" — {park['states']}"
 
-    photos_md = _format_images_markdown(park, limit=5)
+    # One photo: every extra image line is tokens the model reads and rarely uses.
+    photos_md = _format_images_markdown(park, limit=1)
     if photos_md:
         text_lines.append("")
         text_lines.append(photos_md)
@@ -951,6 +994,12 @@ def format_park_details(
                 text_lines.append("")
             for a in info_alerts:
                 text_lines.append(_format_alert_markdown(a, high_priority=False))
+
+    text_lines.append(
+        "\n_These are the alerts NPS has posted. Whether a specific road, trail or parking "
+        "area is open today can be on the park's own conditions pages: get_live_conditions "
+        "reads those._"
+    )
 
     # Weather section — cite actual numbers, or note unavailability
     has_weather = current and current.get("tempF") is not None
@@ -1016,10 +1065,8 @@ def format_park_details(
         text_lines.append(f"\n## Logistics")
     if fees:
         text_lines.append("**Entrance fees:**")
-        for f in fees[:4]:
-            if isinstance(f, dict) and f.get("title"):
-                cost = f.get("cost", "?")
-                text_lines.append(f"- {f['title']}: ${cost}")
+        for line in fee_lines(fees[:6]):
+            text_lines.append(f"- {line}")
     if hours:
         text_lines.append("\n**Hours:**")
         for h in hours:
@@ -1369,6 +1416,21 @@ def _compare_strengths(ctx: list[dict[str, Any]]) -> list[list[str]]:
     return out
 
 
+def straight_line_gaps(parks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Great-circle miles between consecutive parks, from catalog coordinates."""
+    from .geo import haversine_miles, park_coords
+
+    gaps: list[dict[str, Any]] = []
+    for a, b in zip(parks, parks[1:]):
+        ca, cb = park_coords(a), park_coords(b)
+        if ca is None or cb is None:
+            continue
+        miles = haversine_miles(ca[0], ca[1], cb[0], cb[1])
+        gaps.append({"from": a.get("name") or a.get("parkCode"), "to": b.get("name") or b.get("parkCode"),
+                     "miles": int(round(miles)) if miles >= 10 else round(miles, 1)})
+    return gaps
+
+
 def format_compare(
     compare: dict[str, Any],
     summary: dict[str, Any] | None = None,
@@ -1454,6 +1516,12 @@ def format_compare(
 
     for park, strengths in zip(parks, _compare_strengths(strength_ctx)):
         park["strengths"] = strengths
+    for park, ctx in zip(parks, strength_ctx):
+        others = {a.lower() for o in strength_ctx if o is not ctx for a in o["activities"]}
+        park["uniqueActivities"] = [
+            a for a in ctx["activities"]
+            if a.lower() not in others and a.lower() not in _GENERIC_STRENGTH_ACTIVITIES
+        ][:5]
 
     shared: list[str] = []
     if summary:
@@ -1532,18 +1600,27 @@ def format_compare(
     text_lines.append("| **Entry fee** | " + " | ".join(
         str(p.get("entranceFee") or "—") for p in parks
     ) + " |")
-    text_lines.append("| **Top activities** | " + " | ".join(
-        ", ".join(p.get("topActivities", [])[:3]) or "—" for p in parks
+    # Activities NPS lists for one park and not the others. The same top three
+    # ("Hiking, Wildlife Watching, Camping") in every column told the reader nothing.
+    text_lines.append("| **Activities only here** | " + " | ".join(
+        ", ".join(p.get("uniqueActivities", [])[:3]) or "—" for p in parks
     ) + " |")
     text_lines.append("| **Location** | " + " | ".join(
         p.get("states") or "—" for p in parks
     ) + " |")
 
-    if directions_url:
+    apart = straight_line_gaps(parks)
+    structured["straightLineMiles"] = apart
+    if directions_url or apart:
         text_lines.append("\n## Getting Between Them")
-        text_lines.append(
-            f"[Route on Google Maps]({directions_url}) — open for drive times; TrailVerse does not compute them here."
-        )
+        for gap in apart:
+            text_lines.append(
+                f"- {gap['from']} to {gap['to']}: about {gap['miles']} miles in a straight line (driving is longer)."
+            )
+        if directions_url:
+            text_lines.append(
+                f"[Route on Google Maps]({directions_url}) — open for drive times; TrailVerse does not compute them here."
+            )
 
     # Strengths say what sets each park apart; a line every park would share
     # (e.g. "Known for hiking" for Zion and Bryce alike) is not printed.
