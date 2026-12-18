@@ -1761,7 +1761,7 @@ async def root(_request: Request) -> HTMLResponse:
         f'<link rel="icon" href="{_BASE_URL}/icon.svg" type="image/svg+xml">'
         f'<link rel="apple-touch-icon" href="{_BASE_URL}/icon-512.png">'
         "</head><body>"
-        "<p>TrailVerse MCP server is running. MCP endpoint: /mcp</p>"
+        "<p>TrailVerse MCP server is running. MCP endpoint: / or /mcp</p>"
         "</body></html>"
     )
 
@@ -1834,5 +1834,41 @@ async def openai_verification(_request: Request) -> PlainTextResponse:
     return PlainTextResponse(os.getenv("OPENAI_VERIFICATION_TOKEN", ""))
 
 
+class RootMcpAlias:
+    """Serve MCP at "/" as well as at /mcp.
+
+    ChatGPT's plugin settings use the bare origin (https://mcp.nationalparksexplorerusa.com/)
+    as the MCP URL, while Claude's connector and existing installs use /mcp.
+    A browser GET of "/" still gets the small status page; any other request
+    to "/" (POST, DELETE, or a GET asking for an event stream) goes to the
+    same handler as /mcp.
+    """
+
+    def __init__(self, app: Any, mcp_path: str = "/mcp") -> None:
+        self.app = app
+        self.mcp_path = mcp_path
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") == "http" and scope.get("path") == "/" and self._is_mcp_request(scope):
+            scope = dict(scope, path=self.mcp_path, raw_path=self.mcp_path.encode())
+        await self.app(scope, receive, send)
+
+    @staticmethod
+    def _is_mcp_request(scope: dict[str, Any]) -> bool:
+        method = scope.get("method", "GET").upper()
+        if method == "GET":
+            accept = dict(scope.get("headers") or []).get(b"accept", b"").decode("latin-1").lower()
+            return "text/event-stream" in accept and "text/html" not in accept
+        return method not in ("HEAD", "OPTIONS")
+
+
+def http_app() -> Any:
+    """The streamable HTTP app with MCP served at both "/" and /mcp."""
+    return RootMcpAlias(mcp.streamable_http_app(), mcp.settings.streamable_http_path)
+
+
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    import uvicorn
+
+    uvicorn.run(http_app(), host=mcp.settings.host, port=mcp.settings.port,
+                log_level=mcp.settings.log_level.lower())
