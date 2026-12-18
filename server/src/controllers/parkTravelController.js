@@ -112,4 +112,18 @@ exports.getParkLiveConditions = async (req, res, next) => {
   }
 };
 
+// @route GET /api/parks/:parkCode/things-to-do
+// Every NPS things-to-do record for the park, read per park (the bulk list
+// behind /activities can stop short for some parks). NPS data only.
+exports.getParkThingsToDo = async (req, res, next) => {
+  try {
+    const code = String(req.params.parkCode || '').toLowerCase();
+    if (!CODE_RE.test(code)) return res.status(400).json({ success: false, error: 'Invalid park code' });
+    const data = await getNpsService().getParkThingsToDoComplete(code);
+    return res.status(200).json({ success: true, data: Array.isArray(data) ? data : [] });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 exports._test = { planningStateFromQuery, monthName };

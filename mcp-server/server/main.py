@@ -1727,7 +1727,13 @@ async def find_things_to_do(
     code = resolution.code
     try:
         async with TrailVerseClient() as client:
-            resp = await client.get_park_activities(code)
+            try:
+                resp = await client.get_park_things_to_do(code)
+            except TrailVerseAPIError as e:
+                # A backend without the per-park route (404) still has the cached list.
+                if getattr(e, "status", None) != 404:
+                    raise
+                resp = await client.get_park_activities(code)
     except TrailVerseAPIError as e:
         if getattr(e, "status", None) in (400, 404):
             return _unknown_code_error(code, "park_code")

@@ -1,6 +1,7 @@
 'use strict';
 
 const {
+  cleanPageText,
   extractPassages,
   getLiveConditions,
   pickTopics,
@@ -81,6 +82,34 @@ describe('extractPassages', () => {
 
   test('returns nothing when no sentence speaks to the question', () => {
     expect(extractPassages('The visitor center store sells maps and books about the park.', { terms: ['ridge'], topic: 'roads' })).toBe('');
+  });
+});
+
+describe('official page chrome', () => {
+  // Flat text as the page reader gives it for an nps.gov page: banner, skip
+  // links and menus, then the content, then the park footer.
+  const PAGE = 'Park Roads - Rocky Mountain National Park (U.S. National Park Service) --> An official website of the United States government Here\'s how you know Official websites use .gov A .gov website belongs to an official government organization in the United States. Secure .gov websites use HTTPS A lock means you\'ve safely connected to the .gov website. Share sensitive information only on official, secure websites. Skip to global NPS navigation Skip to this park navigation Skip to the main content Skip to this park information section Skip to the footer section National Park Service Rocky Mountain National Park Search Search This Site All NPS Open Menu Close Menu Explore This Park Explore the National Park Service Exiting nps.gov Cancel Rocky Mountain National Park Info Alerts Maps Calendar Fees Contact Us Park Roads Navigate to Navigation Trail Ridge Road (U.S. Hwy 34 inside Rocky Mountain National Park) is closed to through travel for the season. For updates, call the recorded Trail Ridge Road Status Line at 970-586-1222. Duration: 7 minutes, 47 seconds Ranger Programs Take in a ranger program to discover the park. Last updated: December 1, 2026 Park footer Contact Info Mailing Address: 1000 US Hwy 36 Estes Park, CO 80517 Phone: 970 586-1206 Trail Ridge Road road conditions line is open daily.';
+
+  test('drops the banner, skip links, menus and footer', () => {
+    const body = cleanPageText(PAGE);
+    expect(body.startsWith('Park Roads Trail Ridge Road')).toBe(true);
+    expect(body).not.toMatch(/Skip to|Open Menu|Exiting nps\.gov|official website of the United States|Duration:|Park footer|Mailing Address/);
+  });
+
+  test('quotes whole sentences, keeping "U.S. Hwy 34" in one piece', () => {
+    const excerpt = extractPassages(PAGE, { terms: ['trail', 'ridge', 'road', 'open'], topic: 'roads' });
+    expect(excerpt).toContain('Trail Ridge Road (U.S. Hwy 34 inside Rocky Mountain National Park) is closed to through travel for the season.');
+    expect(excerpt).not.toMatch(/Skip to|Menu|footer|Mailing Address|road conditions line is open daily/);
+  });
+
+  test('a menu of capitalized link labels is not quoted', () => {
+    const menu = 'Plan Your Visit Things To Do Hiking Trails Scenic Drives Camping Lodging Maps Ranger Programs Calendar Of Events Road Status.';
+    expect(extractPassages(menu, { terms: ['road'], topic: 'roads' })).toBe('');
+  });
+
+  test('text from other sites is left as it was', () => {
+    const text = 'The lot fills by 8 a.m. on summer weekends. Arrive early or ride the shuttle.';
+    expect(cleanPageText(text)).toBe(text);
   });
 });
 
