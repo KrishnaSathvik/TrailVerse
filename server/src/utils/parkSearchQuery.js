@@ -180,7 +180,13 @@ function rankParksByHybridSearch(parks, traitIntent, queryTokens, query) {
       return keywordScore > 0 || traitScore >= MIN_TRAIT_ONLY_SCORE;
     })
     .sort((a, b) => b.total - a.total)
-    .map(({ park }) => attachSearchMatch(park, traitIntent, queryTokens, query));
+    .map(({ park, total }) => {
+      // The relevance score goes out with each park, so a client that reorders
+      // results (the MCP server) can keep the order between sites that differ
+      // in relevance and only break ties.
+      park.searchScore = Math.round(total * 100) / 100;
+      return attachSearchMatch(park, traitIntent, queryTokens, query);
+    });
 }
 
 function filterParksBySearchQuery(parks, q) {

@@ -62,6 +62,10 @@ function canonicalToApiPark(park) {
     activities: park.activities.map((name) => ({ name })),
   };
 
+  if (typeof park.searchScore === 'number') {
+    base.searchScore = park.searchScore;
+  }
+
   if (park.searchMatch) {
     base.matchReason = park.searchMatch.matchReason;
     base.matchedTraits = park.searchMatch.matchedTraits;

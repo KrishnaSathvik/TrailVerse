@@ -107,3 +107,10 @@ describe('a whole NPS topic named in the query', () => {
     expect(filterParksBySearchQuery(parks, 'karst').map((p) => p.id)).toEqual(['wica']);
   });
 });
+
+test('each ranked park carries its relevance score to the API', () => {
+  const { canonicalToApiPark } = require('../../adapters/npsParkAdapter');
+  const [first] = filterParksBySearchQuery(catalog, 'caves');
+  expect(typeof first.searchScore).toBe('number');
+  expect(canonicalToApiPark(first).searchScore).toBe(first.searchScore);
+});

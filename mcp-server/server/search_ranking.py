@@ -49,12 +49,12 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
         name_words = [w for w in re.split(r"[^a-z0-9]+", name) if w]
         primary = q_tokens[0]
         if not names_a_park:
-            # National parks first and trails or heritage areas last, as for
-            # trait queries; every other kind of site keeps relevance order, so
-            # monuments no longer outrank battlefields or historic sites.
+            # The backend's relevance score decides first, when it sends one;
+            # among equally relevant sites, national parks come first and trails
+            # or heritage areas last, as for trait queries.
             tier = _designation_tier(park)
             bucket = 0 if tier == 0 else 2 if tier == 3 else 1
-            return (9, bucket, tier > 0 and _state_count(park) > 1, order[id(park)])
+            return (9, -_score(park), bucket, tier > 0 and _state_count(park) > 1, order[id(park)])
 
         if name == q:
             return (0, -len(name), name)
@@ -71,7 +71,7 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
         # parks before monuments, and multi-state historic trails last — they
         # were outranking Bryce and Canyonlands for "dark sky" in Utah.
         tier = _designation_tier(park)
-        return (9, tier, tier > 0 and _state_count(park) > 1, order[id(park)])
+        return (9, -_score(park), tier, tier > 0 and _state_count(park) > 1, order[id(park)])
 
     ranked = sorted(parks, key=score)
     more: list[str] = []
@@ -86,6 +86,14 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
             return {**resp, "data": data, "moreMatches": more}
         return {**data, "moreMatches": more}
     return {**resp, "data": ranked, "moreMatches": more}
+
+
+def _score(park: dict[str, Any]) -> float:
+    """The backend's relevance score, or 0 when it sends none (all ties)."""
+    try:
+        return float(park.get("searchScore") or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _singular(word: str) -> str:
