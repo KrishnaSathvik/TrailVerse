@@ -12,7 +12,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .formatters import WEB_BASE, _smart_truncate, _strip_html
+from .formatters import (
+    WEB_BASE,
+    _normalize_alert,
+    _smart_truncate,
+    _sort_alerts_newest_first,
+    _strip_html,
+)
 
 BOOKING_NOTE = (
     "These are plain searches with the trip details filled in. They show no prices or "
@@ -124,7 +130,8 @@ def format_booking_links(
             if l.get("airbnbSearchUrl"):
                 links.append(f"[Airbnb]({l['airbnbSearchUrl']})")
             if links:
-                lines.append(f"- {l.get('place')}: " + " · ".join(links))
+                side = f" ({l['side']})" if l.get("side") else ""
+                lines.append(f"- {l.get('place')}{side}: " + " · ".join(links))
     if cars:
         lines.append("\n## Rental cars")
         for c in cars:
@@ -164,7 +171,9 @@ TOPIC_LABELS = {
 }
 
 
-def format_live_conditions(resp: dict[str, Any], *, nps_alerts: list[str] | None = None) -> tuple[dict[str, Any], str]:
+def format_live_conditions(
+    resp: dict[str, Any], *, nps_alerts: list[str | dict[str, Any]] | None = None
+) -> tuple[dict[str, Any], str]:
     data = _data(resp) or {}
     park = (data.get("park") or {}).get("name") or "this park"
     findings = data.get("findings") or []
@@ -176,11 +185,12 @@ def format_live_conditions(resp: dict[str, Any], *, nps_alerts: list[str] | None
         "checkedAt": data.get("checkedAt"),
         "topics": topics,
         "findings": findings,
+        "npsAlerts": [a for a in (nps_alerts or []) if isinstance(a, dict)],
     }
     lines = [f"# Current conditions: {park}"]
     if nps_alerts:
         lines.append("\n## NPS alerts")
-        lines.extend(f"- {a}" for a in nps_alerts)
+        lines.extend(f"- {_alert_line(a)}" for a in nps_alerts)
     if findings:
         lines.append("\n## From the park's official pages")
         for f in findings:
@@ -203,23 +213,45 @@ def format_live_conditions(resp: dict[str, Any], *, nps_alerts: list[str] | None
     return structured, "\n".join(lines)
 
 
-def alert_titles(alerts_resp: Any, limit: int = 5) -> list[str]:
+def _alert_line(alert: str | dict[str, Any]) -> str:
+    """One NPS alert: its title (linked), when NPS posted it, and the same
+    possibly-outdated caveat get_park_details shows."""
+    if isinstance(alert, str):
+        return alert
+    title = alert.get("title") or "Alert"
+    head = f"[{title}]({alert['url']})" if alert.get("url") else title
+    if alert.get("staleCaveat"):
+        return f"{head} — {alert['staleCaveat']}"
+    if alert.get("postedLabel"):
+        return f"{head} — posted {alert['postedLabel']}"
+    return head
+
+
+def alert_titles(alerts_resp: Any, limit: int = 5, *, park_code: str = "", today: Any = None) -> list[dict[str, Any]]:
+    """NPS alerts normalized exactly as get_park_details does (posted date and
+    the possibly-outdated caveat), newest first."""
     raw = _data(alerts_resp) if alerts_resp else []
     if isinstance(raw, dict):
         raw = raw.get("alerts") or []
-    out = []
-    for a in raw if isinstance(raw, list) else []:
-        if isinstance(a, dict) and a.get("title"):
-            title = _strip_html(a["title"])
-            url = a.get("url")
-            out.append(f"[{title}]({url})" if url else title)
-    return out[:limit]
+    out = [
+        _normalize_alert(a, park_code=park_code, today=today)
+        for a in (raw if isinstance(raw, list) else [])
+        if isinstance(a, dict) and a.get("title")
+    ]
+    return _sort_alerts_newest_first(out)[:limit]
 
 
 # ---------- find_things_to_do ----------
+#
+# Two NPS sources for one park: the things-to-do records (activities with a
+# duration, season and reservation flag) and the places records (named lakes,
+# trailheads, viewpoints), which hold most named trails. A result is a "real"
+# match only when the asked-for kind is in its title, activities, tags or
+# amenities; a word that only turns up in a description is a passing mention.
 
 _DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-|–|to)?\s*(\d+(?:\.\d+)?)?\s*(minute|min|hour|hr|day)", re.I)
-_SHORT_WORDS = {"easy", "short", "quick", "easier", "beginner", "kids", "kid", "family", "families"}
+_SHORT_WORDS = {"easy", "short", "quick", "easier", "beginner", "kids", "kid", "family", "families",
+                "accessible", "stroller", "wheelchair", "flat"}
 _SYNONYMS = {
     "hike": "hiking", "hikes": "hiking", "hiking": "hiking", "trail": "hiking", "trails": "hiking",
     "walk": "walking", "walks": "walking", "stroll": "walking",
@@ -231,8 +263,43 @@ _SYNONYMS = {
     "stargazing": "astronomy", "wildlife": "wildlife", "birds": "birding", "birding": "birding",
     "snowshoe": "snowshoeing", "snowshoeing": "snowshoeing", "ski": "skiing", "skiing": "skiing",
 }
+# What each kind looks like in NPS text (matched at word starts, so "hik" finds hike/hiking/hikers).
+_TERM_FORMS = {
+    "hiking": ("hik", "trail", "trailhead"),
+    "walking": ("walk", "stroll", "nature trail", "boardwalk", "loop"),
+    "viewpoint": ("viewpoint", "overlook", "vista", "view"),
+    "scenic": ("scenic",),
+    "driving": ("drive", "driving", "road"),
+    "tour": ("tour",),
+    "waterfall": ("waterfall", "falls", "cascade"),
+    "lake": ("lake",),
+    "biking": ("bik", "bicycl", "cycling"),
+    "paddling": ("paddl", "kayak", "canoe"),
+    "astronomy": ("astronom", "star", "night sky"),
+    "wildlife": ("wildlife",),
+    "birding": ("bird",),
+    "snowshoeing": ("snowsho",),
+    "skiing": ("ski",),
+}
 _FILLER = {"best", "good", "great", "things", "thing", "to", "do", "in", "at", "the", "a", "an", "for", "with",
-           "near", "park", "national", "and", "or", "of", "some", "any", "top", "fun", "what", "are"}
+           "near", "park", "national", "and", "or", "of", "some", "any", "top", "fun", "what", "are", "me",
+           "show", "list", "find", "recommend", "options", "ideas"}
+# Places that are services, not things to do (entrances, offices, transit stops).
+_FACILITY_RE = re.compile(
+    r"\b(entrance(?: station)?|visitor cent(?:er|re)|information (?:office|station|center)|ranger station|"
+    r"wilderness office|headquarters|fee (?:booth|station)|restrooms?|park (?:&|and) ride|transit|shuttle stop|"
+    r"bus stop|post office|gas station|maintenance)\b",
+    re.I,
+)
+# NPS wording that says a walk is short, gentle or open to everyone. Quoted, never inferred.
+_EASY_RE = re.compile(
+    r"\b(fully accessible|wheelchair[- ]accessible|accessible|stroller|easy|easiest|short walk|short hike|"
+    r"short trail|flat|level|gentle|all abilities|family[- ]friendly|paved)\b",
+    re.I,
+)
+_HARD_RE = re.compile(r"\b(strenuous|difficult|very steep|steep|challenging|technical|scrambl\w*)\b", re.I)
+_TIMED_ENTRY_RE = re.compile(r"\btimed[- ]entry\b", re.I)
+_USEFUL_AMENITY_RE = re.compile(r"trailhead|accessib|wheelchair|parking", re.I)
 
 
 def duration_hours(value: str | None) -> float | None:
@@ -245,6 +312,21 @@ def duration_hours(value: str | None) -> float | None:
     return high / 60 if unit.startswith("min") else high * 24 if unit.startswith("day") else high
 
 
+def duration_label(value: str | None) -> str | None:
+    """NPS duration in plain words: "2-2 Hours" -> "2 hours", "1-2 Hours" -> "1–2 hours"."""
+    m = _DURATION_RE.search(value or "")
+    if not m:
+        return None
+    low, high = m.group(1), m.group(2) or m.group(1)
+    unit = m.group(3).lower()
+    word = "minute" if unit.startswith("min") else "day" if unit.startswith("day") else "hour"
+    num = (lambda x: x[:-2] if x.endswith(".0") else x)
+    low, high = num(low), num(high)
+    span = low if float(low) == float(high) else f"{low}–{high}"
+    plural = "" if span == "1" else "s"
+    return f"{span} {word}{plural}"
+
+
 def _query_terms(query: str | None) -> tuple[list[str], bool]:
     words = re.findall(r"[a-z]+", (query or "").lower())
     short = any(w in _SHORT_WORDS for w in words)
@@ -252,34 +334,115 @@ def _query_terms(query: str | None) -> tuple[list[str], bool]:
     return list(dict.fromkeys(terms)), short
 
 
-def _haystack(item: dict[str, Any]) -> str:
-    acts = " ".join(a.get("name", "") for a in item.get("activities") or [] if isinstance(a, dict))
-    tags = " ".join(str(t) for t in item.get("tags") or [])
-    return " ".join([item.get("title") or "", item.get("shortDescription") or "", acts, tags]).lower()
+# A road named with "Trail" (Trail Ridge Road) is not a trail.
+_ROAD_NAMED_TRAIL_RE = re.compile(
+    r"\btrails?(?:\s+(?!(?:to|the|a|near|by|along|off|from|on|at|and|or)\b)[a-z'-]+){0,2}"
+    r"\s+(?:road|rd|highway|hwy|parkway|pkwy|drive|pass)\b",
+    re.I,
+)
+
+
+def _has_form(text: str, term: str) -> bool:
+    forms = _TERM_FORMS.get(term, (term.rstrip("s"),))
+    if term in ("hiking", "walking"):
+        text = _ROAD_NAMED_TRAIL_RE.sub(" road ", text)
+    return any(re.search(rf"\b{re.escape(f)}", text) for f in forms)
+
+
+def _first_sentence(text: str, limit: int = 160) -> str:
+    clean = _strip_html(text or "")
+    m = re.match(r"(.+?[.!?])(?:\s|$)", clean)
+    return _smart_truncate(m.group(1) if m else clean, limit)
+
+
+def _easy_sentence(text: str) -> str | None:
+    """The NPS sentence that calls a walk accessible, short or easy, as written."""
+    for sentence in re.split(r"(?<=[.!?])\s+", _strip_html(text or "")):
+        if _EASY_RE.search(sentence) and 20 <= len(sentence) <= 300:
+            return sentence.strip()
+    return None
+
+
+def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
+    """Both NPS sources as one list; a place that a things-to-do record already
+    names (Holzwarth Historic Site) is left out so it is not listed twice."""
+    out: list[dict[str, Any]] = []
+    thing_titles: list[str] = []
+    for item in things:
+        if not isinstance(item, dict) or not item.get("title"):
+            continue
+        acts = [a.get("name", "") for a in item.get("activities") or [] if isinstance(a, dict)]
+        tags = [str(t) for t in item.get("tags") or []]
+        desc = " ".join([_strip_html(item.get("shortDescription") or ""), _strip_html(item.get("longDescription") or "")])
+        thing_titles.append(_strip_html(item["title"]).lower())
+        out.append({
+            "source": "things_to_do", "raw": item, "title": _strip_html(item["title"]),
+            "strong": " ".join([item["title"], *acts, *tags]).lower(),
+            "weak": desc.lower(),
+            "easyText": " ".join([desc, _strip_html(item.get("durationDescription") or ""),
+                                  _strip_html(item.get("accessibilityInformation") or "")]),
+            "hours": duration_hours(item.get("duration")),
+        })
+    for place in places:
+        if not isinstance(place, dict) or not place.get("title"):
+            continue
+        title = _strip_html(place["title"])
+        tags = [str(t) for t in place.get("tags") or []]
+        if _FACILITY_RE.search(title) or any("safety" in t.lower() for t in tags):
+            continue
+        low = title.lower()
+        if any(low == t or low in t for t in thing_titles):
+            continue
+        amenities = [str(a) for a in place.get("amenities") or []]
+        body = " ".join([_strip_html(place.get("listingDescription") or ""), _strip_html(place.get("bodyText") or "")])
+        out.append({
+            "source": "places", "raw": place, "title": title,
+            "strong": " ".join([title, *tags, *amenities]).lower(),
+            "weak": body.lower(),
+            "easyText": body,
+            "hours": None,
+        })
+    return out
 
 
 def select_things_to_do(
-    items: list[dict[str, Any]], *, query: str | None, max_hours: float | None, limit: int
+    items: list[dict[str, Any]], *, query: str | None, max_hours: float | None, limit: int,
+    places: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Matching entries, best first. Each returned entry is the candidate dict
+    (title, source, raw record, easy sentence, hours)."""
     terms, short = _query_terms(query)
     scored = []
-    for index, item in enumerate(items):
-        if not isinstance(item, dict) or not item.get("title"):
+    passing = 0
+    for index, cand in enumerate(_candidates(items, places or [])):
+        hours = cand["hours"]
+        if max_hours is not None and hours is not None and hours > max_hours:
             continue
-        hours = duration_hours(item.get("duration"))
-        if max_hours is not None and (hours is None or hours > max_hours):
+        strong = sum(1 for t in terms if _has_form(cand["strong"], t))
+        weak = sum(1 for t in terms if _has_form(cand["weak"], t))
+        if terms and not strong:
+            if weak:
+                passing += 1
             continue
-        hay = _haystack(item)
-        hits = sum(1 for t in terms if t in hay or t.rstrip("s") in hay)
-        if terms and not hits:
-            continue
-        scored.append((hits, hours, index, item))
+        easy = _easy_sentence(cand["easyText"]) if short else None
+        hard = bool(short and not easy and _HARD_RE.search(cand["easyText"]))
+        cand = {**cand, "easySentence": easy}
+        scored.append((strong * 3 + weak, bool(easy), hours, index, cand, hard))
     if short:
-        scored.sort(key=lambda r: (-r[0], r[1] if r[1] is not None else 999, r[2]))
+        # Entries NPS itself calls accessible, short or easy first, then any with a
+        # listed duration (shortest first), then the rest in NPS order; entries NPS
+        # calls strenuous or steep go last.
+        scored.sort(key=lambda r: (r[5], not r[1], r[2] is None, r[2] if r[2] is not None else 0, -r[0], r[3]))
     else:
-        scored.sort(key=lambda r: (-r[0], r[2]))
-    applied = {"terms": terms, "shortFirst": short, "maxHours": max_hours}
-    return [r[3] for r in scored[:limit]], applied
+        scored.sort(key=lambda r: (-r[0], r[3]))
+    chosen = [r[4] for r in scored[:limit]]
+    applied = {
+        "terms": terms, "shortFirst": short, "maxHours": max_hours,
+        "passingMentionsLeftOut": passing,
+        "withDuration": sum(1 for c in chosen if c["hours"] is not None),
+        "withEasyWording": sum(1 for c in chosen if c.get("easySentence")),
+    }
+    return chosen, applied
 
 
 def _park_name_from_records(items: list[Any], park_code: str) -> str | None:
@@ -292,56 +455,114 @@ def _park_name_from_records(items: list[Any], park_code: str) -> str | None:
     return None
 
 
+def _entry(cand: dict[str, Any]) -> dict[str, Any]:
+    raw = cand["raw"]
+    if cand["source"] == "places":
+        return {
+            "title": cand["title"],
+            "source": "nps_places",
+            "summary": _smart_truncate(_strip_html(raw.get("listingDescription") or raw.get("bodyText") or ""), 260),
+            "duration": None,
+            "activities": [],
+            "amenities": [str(a) for a in raw.get("amenities") or [] if _USEFUL_AMENITY_RE.search(str(a))][:4],
+            "season": [],
+            "reservationRequired": None,
+            "reservationNote": None,
+            "feesApply": None,
+            "petsAllowed": None,
+            "easyWording": cand.get("easySentence"),
+            "url": raw.get("url") or None,
+        }
+    acts = [a.get("name") for a in raw.get("activities") or [] if isinstance(a, dict) and a.get("name")]
+    season = raw.get("season") or []
+    reserve = str(raw.get("isReservationRequired")).strip().lower() == "true"
+    note = _first_sentence(raw.get("reservationDescription") or "", 200) if reserve else ""
+    return {
+        "title": cand["title"],
+        "source": "nps_things_to_do",
+        "summary": _smart_truncate(_strip_html(raw.get("shortDescription") or ""), 260),
+        "duration": duration_label(raw.get("duration")),
+        "activities": acts[:4],
+        "amenities": [],
+        "season": season if isinstance(season, list) else [],
+        "reservationRequired": reserve,
+        "reservationNote": note or None,
+        "reservationIsParkTimedEntry": bool(reserve and _TIMED_ENTRY_RE.search(raw.get("reservationDescription") or "")),
+        "feesApply": str(raw.get("doFeesApply")).strip().lower() == "true",
+        "petsAllowed": raw.get("arePetsPermitted"),
+        "easyWording": cand.get("easySentence"),
+        "url": raw.get("url") or None,
+    }
+
+
 def format_things_to_do(
     resp: dict[str, Any], *, park_code: str, park_name: str | None, query: str | None,
     max_hours: float | None, limit: int,
 ) -> tuple[dict[str, Any], str]:
     raw = _data(resp)
     items = raw if isinstance(raw, list) else []
-    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit)
-    name = park_name or _park_name_from_records(items, park_code) or park_code.upper()
-    out_items = []
+    places = resp.get("places") if isinstance(resp, dict) and isinstance(resp.get("places"), list) else []
+    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places)
+    name = park_name or _park_name_from_records(items, park_code) or _park_name_from_records(places, park_code) \
+        or park_code.upper()
+    entries = [_entry(c) for c in chosen]
+    timed = [e for e in entries if e.get("reservationIsParkTimedEntry")]
+
     lines = [f"# Things to do at {name}"]
+    sources = f"{len(items)} NPS things-to-do records"
+    if places:
+        sources += f" and {len(places)} NPS places"
     if query:
-        lines.append(f"Matching '{query}' in the NPS things-to-do records ({len(items)} listed for this park).")
-    if applied["shortFirst"]:
-        lines.append("Shortest first: NPS gives durations, not difficulty ratings.")
-    for item in chosen:
-        acts = [a.get("name") for a in item.get("activities") or [] if isinstance(a, dict) and a.get("name")]
-        season = item.get("season") or []
-        entry = {
-            "title": item.get("title"),
-            "summary": _smart_truncate(_strip_html(item.get("shortDescription") or ""), 260),
-            "duration": item.get("duration") or None,
-            "activities": acts[:4],
-            "season": season if isinstance(season, list) else [],
-            "reservationRequired": str(item.get("isReservationRequired")).lower() == "true",
-            "feesApply": str(item.get("doFeesApply")).lower() == "true",
-            "petsAllowed": item.get("arePetsPermitted"),
-            "url": item.get("url") or None,
-        }
-        out_items.append(entry)
-        title = f"[{entry['title']}]({entry['url']})" if entry["url"] else entry["title"]
+        lines.append(f"Matching '{query}' in {sources} for this park.")
+    if max_hours is not None:
+        lines.append(f"Entries whose NPS duration is over {max_hours:g} hours are left out; entries with no "
+                     f"listed duration are kept, so check their length on the NPS page.")
+    if applied["shortFirst"] and entries:
+        if applied["withEasyWording"] or applied["withDuration"]:
+            lines.append("NPS gives no difficulty ratings. Entries whose NPS text calls them accessible, short or easy "
+                         "come first (quoted), then any with a listed duration, shortest first.")
+        else:
+            lines.append("NPS gives no difficulty ratings or durations for these, so they are not ordered by length; "
+                         "check each NPS page for distance and elevation.")
+    if timed:
+        lines.append(f"NPS marks {len(timed)} of these as needing a reservation because of the park's timed-entry "
+                     f"system, not a booking for the activity itself: \"{timed[0]['reservationNote']}\"")
+
+    for e in entries:
+        title = f"[{e['title']}]({e['url']})" if e["url"] else e["title"]
         facts = [f for f in (
-            entry["duration"],
-            ", ".join(entry["activities"][:3]) if entry["activities"] else None,
-            ("Season: " + ", ".join(entry["season"])) if entry["season"] else None,
-            "reservation required" if entry["reservationRequired"] else None,
-            "fees apply" if entry["feesApply"] else None,
+            e["duration"],
+            ", ".join(e["activities"][:3]) if e["activities"] else None,
+            ", ".join(e["amenities"][:3]) if e["amenities"] else None,
+            ("Season: " + ", ".join(e["season"])) if e["season"] else None,
+            None if e.get("reservationIsParkTimedEntry") else (
+                f"reservation: {e['reservationNote']}" if e["reservationRequired"] and e["reservationNote"]
+                else "reservation required" if e["reservationRequired"] else None),
+            "fees apply" if e["feesApply"] else None,
         ) if f]
         lines.append(f"\n**{title}**" + (f" — {'; '.join(facts)}" if facts else ""))
-        if entry["summary"]:
-            lines.append(entry["summary"])
-    if not chosen:
-        if items:
-            lines.append("\nNo NPS things-to-do record for this park matches that. Ask without a filter to see the full list.")
+        if e["easyWording"]:
+            lines.append(f"NPS: \"{_smart_truncate(e['easyWording'], 220)}\"")
+        if e["summary"]:
+            lines.append(e["summary"])
+
+    if not entries:
+        what = f"'{query}'" if query else "that"
+        if query and (items or places):
+            lines.append(f"\nNothing in the NPS records for this park is listed as {what}.")
+            if applied["passingMentionsLeftOut"]:
+                n = applied["passingMentionsLeftOut"]
+                lines.append(f"{n} record{'s' if n != 1 else ''} only mention{'s' if n == 1 else ''} it in passing, so "
+                             f"{'it was' if n == 1 else 'they were'} left out. Ask without a filter to see the full list.")
+        elif items or places:
+            lines.append("\nNo NPS record for this park fits that time limit.")
         else:
-            lines.append("\nNPS lists no things-to-do records for this park.")
+            lines.append("\nNPS lists no things-to-do records or places for this park.")
     lines.append(
-        f"\n_From NPS records via TrailVerse (cached; can be several days old). Whether a trail is open "
-        f"today is not in these records: get_live_conditions checks the park's own pages._\n\n"
+        f"\n_From NPS things-to-do and places records via TrailVerse (cached; can be several days old). "
+        f"Whether a trail is open today is not in these records: get_live_conditions checks the park's own pages._\n\n"
         f"More on [TrailVerse]({WEB_BASE}/parks/{park_code})"
     )
     structured = {"kind": "things_to_do", "parkCode": park_code, "park": name, "query": query,
-                  "applied": applied, "totalListed": len(items), "items": out_items}
+                  "applied": applied, "totalListed": len(items), "placesListed": len(places), "items": entries}
     return structured, "\n".join(lines)

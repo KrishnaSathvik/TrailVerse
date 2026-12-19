@@ -4,6 +4,9 @@ const {
   cleanPageText,
   extractPassages,
   getLiveConditions,
+  isPointerSentence,
+  orderFindings,
+  pageKey,
   pickTopics,
   questionTerms,
   resetLiveConditionsCacheForTests,
@@ -57,10 +60,56 @@ beforeEach(() => resetLiveConditionsCacheForTests());
 
 describe('pickTopics', () => {
   test('routes question words to topics and defaults to roads and parking', () => {
-    expect(pickTopics('Is Trail Ridge Road open?')).toEqual(['trail_conditions', 'roads']);
+    expect(pickTopics('Is Trail Ridge Road open?')).toEqual(['roads']);
     expect(pickTopics('Is the Bear Lake parking lot full?')).toEqual(['parking']);
     expect(pickTopics('anything I should know')).toEqual(['roads', 'parking']);
     expect(pickTopics('', ['events', 'bogus'])).toEqual(['events']);
+  });
+});
+
+describe('a road named "Trail ..."', () => {
+  test('asks about the road, not trails', () => {
+    expect(pickTopics('is trail ridge road open')).toEqual(['roads']);
+    expect(pickTopics('Is the Trail Ridge Rd plowed?')).toEqual(['roads']);
+  });
+
+  test('a real trail question still reads trails, with the asked topic first', () => {
+    expect(pickTopics('Are the trails near Bear Lake icy?')).toEqual(['trail_conditions']);
+    expect(pickTopics('Is the trail near the road open?')).toEqual(['trail_conditions', 'roads']);
+    expect(pickTopics('Is the Bear Lake parking lot full and are trails open?')).toEqual(['parking', 'trail_conditions']);
+    expect(pickTopics('Is the Rim Trail open and is Desert View Drive open?')).toEqual(['trail_conditions', 'roads']);
+  });
+});
+
+describe('pageKey', () => {
+  test('www.nps.gov and home.nps.gov are the same page', () => {
+    expect(pageKey('https://home.nps.gov/romo/planyourvisit/road_status.htm'))
+      .toBe(pageKey(new URL('https://www.nps.gov/romo/planyourvisit/road_status.htm')));
+    expect(pageKey('https://www.nps.gov/romo/planyourvisit/road_status.htm'))
+      .not.toBe(pageKey('https://www.nps.gov/romo/planyourvisit/trail_conditions.htm'));
+    expect(pageKey('https://www.recreation.gov/a')).toBe(pageKey('https://recreation.gov/a/'));
+  });
+});
+
+describe('pointer sentences', () => {
+  test('a sentence that only points to another page is not a passage', () => {
+    expect(isPointerSentence('See the latest trail conditions report here!')).toBe(true);
+    expect(isPointerSentence('Current Conditions Alerts Park Roads Learn about road conditions and updates Trail Conditions vary.')).toBe(true);
+    expect(isPointerSentence('Trail Ridge Road is closed to through travel for the season.')).toBe(false);
+  });
+});
+
+describe('orderFindings', () => {
+  const road = { topic: 'roads', url: 'r', excerpt: 'Trail Ridge Road is closed to through travel for the season.' };
+  const trail = { topic: 'trail_conditions', url: 't', excerpt: 'Bear Lake Nature Trail is covered with snow and ice.' };
+  const other = { topic: 'trail_conditions', url: 'o', excerpt: 'Expect deep snow on the way to Emerald Lake.' };
+  test('the passage naming what was asked comes first; ones naming nothing asked are left out', () => {
+    const out = orderFindings([trail, other, road], { terms: ['trail', 'ridge', 'road'], topics: ['roads'] });
+    expect(out.map(f => f.url)).toEqual(['r', 't']);
+  });
+  test('without a named match, order follows the question topics', () => {
+    const out = orderFindings([trail, road], { terms: [], topics: ['roads', 'trail_conditions'] });
+    expect(out.map(f => f.url)).toEqual(['r', 't']);
   });
 });
 
@@ -122,12 +171,37 @@ describe('getLiveConditions', () => {
       searchUrls: { roads: ['https://example.com/blog/trail-ridge', page], trail_conditions: [page] },
     });
     const result = await getLiveConditions({ parkCode: 'romo', question: 'Is Trail Ridge Road open?', deps });
-    expect(calls.searches.map(s => s.topic)).toEqual(['trail_conditions', 'roads']);
+    expect(calls.searches.map(s => s.topic)).toEqual(['roads']);
     expect(calls.reads).toEqual([page]); // the blog is never read; the shared page once
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0]).toMatchObject({ url: page, authority: 'official_owner', observedAt: '2026-12-18T19:00:00.000Z' });
     expect(result.findings[0].excerpt).toContain('Trail Ridge Road is closed for the season');
     expect(result.park).toEqual({ parkCode: 'romo', name: 'Rocky Mountain National Park' });
+  });
+
+  test('the same page from www.nps.gov and home.nps.gov is read and quoted once', async () => {
+    const home = 'https://home.nps.gov/romo/planyourvisit/conditions.htm';
+    const { deps, calls } = fakeDeps({
+      pages: { [page]: CONDITIONS_PAGE, [home]: CONDITIONS_PAGE },
+      searchUrls: { roads: [page, home] },
+    });
+    const result = await getLiveConditions({ parkCode: 'romo', question: 'Is Trail Ridge Road open?', deps });
+    expect(calls.reads).toEqual([page]);
+    expect(result.findings).toHaveLength(1);
+  });
+
+  test('a hub page that only points to other pages is not quoted', async () => {
+    const hub = 'https://www.nps.gov/romo/planyourvisit/conditions.htm';
+    const report = 'https://www.nps.gov/romo/planyourvisit/trail_conditions.htm';
+    const { deps } = fakeDeps({
+      pages: {
+        [hub]: 'Current Conditions Alerts Park Roads Learn about road conditions and updates Trail Conditions Trail conditions can vary greatly. See the latest trail conditions report here!',
+        [report]: 'Bear Lake Nature Trail is covered with snow and ice. Traction devices are recommended on icy trails.',
+      },
+      searchUrls: { trail_conditions: [hub, report] },
+    });
+    const result = await getLiveConditions({ parkCode: 'romo', question: 'Are the trails icy at Bear Lake?', deps });
+    expect(result.findings.map(f => f.url)).toEqual([report]);
   });
 
   test('a page that fails the destination check is not quoted', async () => {

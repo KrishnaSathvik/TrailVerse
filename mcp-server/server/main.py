@@ -1686,7 +1686,7 @@ async def get_live_conditions(
             return _unknown_code_error(code, "park_code")
         logger.exception("get_live_conditions backend call failed")
         return upstream_error_result(e)
-    structured, text = format_live_conditions(resp, nps_alerts=alert_titles(alerts))
+    structured, text = format_live_conditions(resp, nps_alerts=alert_titles(alerts, park_code=code))
     if not structured.get("findings"):
         note_outcome(NO_RESULTS)
     meta = _tool_meta(invoking="Reading the park's official condition pages…", invoked="Conditions checked")

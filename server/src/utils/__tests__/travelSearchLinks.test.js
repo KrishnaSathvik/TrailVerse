@@ -261,3 +261,46 @@ describe('no home city given', () => {
     expect(q).not.toMatch(/ from /);
   });
 });
+
+describe('which side of the park each lodging town serves', () => {
+  const { lodgingTowns } = require('../travelSearchLinks');
+  const { PARK_GATEWAYS } = require('../../data/parkGateways');
+
+  test('Rocky Mountain names the east and west gateway towns', () => {
+    const links = buildTravelSearchLinks({
+      park: { parkCode: 'romo', displayName: 'Rocky Mountain National Park', latitude: 40.36, longitude: -105.7 },
+      planningState: {}, categories: ['lodging'],
+    });
+    expect(links.lodging.map(l => [l.place, l.side])).toEqual([
+      ['Estes Park, Colorado', 'East side, near the Beaver Meadows and Fall River entrances'],
+      ['Grand Lake, Colorado', 'West side, near the Grand Lake entrance'],
+    ]);
+  });
+
+  test('towns on a side not yet listed come before a second town on the same side', () => {
+    expect(lodgingTowns(PARK_GATEWAYS.glac)).toEqual(['West Glacier, Montana', 'Whitefish, Montana', 'St. Mary, Montana']);
+    expect(lodgingTowns(PARK_GATEWAYS.grsm)).toContain('Cherokee, North Carolina');
+  });
+
+  test('a park without side notes keeps its first three towns', () => {
+    expect(lodgingTowns(PARK_GATEWAYS.acad)).toEqual(PARK_GATEWAYS.acad.towns.slice(0, 3));
+  });
+
+  test('every side note names a town the park lists', () => {
+    for (const [code, gateway] of Object.entries(PARK_GATEWAYS)) {
+      for (const town of Object.keys(gateway.townSides || {})) {
+        expect([code, gateway.towns.includes(town)]).toEqual([code, true]);
+        expect(gateway.townSides[town].side).toMatch(/^[a-z_]+$/);
+        expect(gateway.townSides[town].note.length).toBeGreaterThan(5);
+      }
+    }
+  });
+
+  test('a base town the traveler chose carries no catalog side note', () => {
+    const links = buildTravelSearchLinks({
+      park: { parkCode: 'romo', displayName: 'Rocky Mountain National Park', latitude: 40.36, longitude: -105.7 },
+      planningState: { lodging: { baseTown: 'Estes Park, Colorado' } }, categories: ['lodging'],
+    });
+    expect(links.lodging[0].side).toBeUndefined();
+  });
+});
