@@ -33,6 +33,12 @@ const TOKEN_ALIASES = {
   viewing: ['watching'],
   accessible: ['accessibility', 'wheelchair', 'mobility'],
   accessibility: ['accessible', 'wheelchair'],
+  // NPS designations and topics name these subjects in other words.
+  battlefield: ['battle', 'battles', 'battleground'],
+  cave: ['cavern', 'caverns', 'karst'],
+  volcano: ['volcanic', 'volcanoes', 'caldera', 'lava'],
+  lighthouse: ['lighthouses'],
+  president: ['presidents', 'presidential'],
 };
 
 function tokenizeParkSearchQuery(q) {

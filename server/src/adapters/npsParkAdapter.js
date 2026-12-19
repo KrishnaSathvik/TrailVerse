@@ -27,6 +27,9 @@ function npsRecordToCanonical(npsPark) {
     states: npsPark.states || '',
     description: npsPark.description || '',
     activities,
+    // NPS's own subject tags ("Civil War", "Battlefields", "Volcanoes",
+    // "Lighthouses", "Presidents"): what a site is about, curated by NPS.
+    topics: (npsPark.topics || []).map((t) => (typeof t === 'string' ? t : (t.name || ''))).filter(Boolean),
     amenities: [],
     location: {
       lat: parseFloat(npsPark.latitude) || null,

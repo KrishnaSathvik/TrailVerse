@@ -49,3 +49,61 @@ describe('topic searches find every park that fits, not only exact names', () =>
     expect(filterParksBySearchQuery(catalog, 'wind cave').map((p) => p.id)).toEqual(['wica']);
   });
 });
+
+describe('NPS topics and designations count in topic searches', () => {
+  function npsPark(code, fullName, designation, description, topics) {
+    const { npsRecordToCanonical } = require('../../adapters/npsParkAdapter');
+    return npsRecordToCanonical({ parkCode: code, fullName, designation, description, states: 'US',
+      activities: [], topics: topics.map((name) => ({ name })) });
+  }
+  const parks = [
+    npsPark('abli', 'Abraham Lincoln Birthplace National Historical Park', 'National Historical Park',
+      'Birthplace of the president who led the nation through the Civil War.', ['Presidents', 'Birthplaces']),
+    npsPark('anti', 'Antietam National Battlefield', 'National Battlefield',
+      'The bloodiest one-day battle in American history.', ['Battlefields', 'Civil War', 'Wars and Conflicts']),
+    npsPark('gett', 'Gettysburg National Military Park', 'National Military Park',
+      'The Battle of Gettysburg was a turning point in the Civil War.', ['Battlefields', 'Civil War']),
+    npsPark('vick', 'Vicksburg National Military Park', 'National Military Park',
+      'The site of the Civil War Battle of Vicksburg.', ['Civil War', 'Military']),
+    npsPark('havo', 'Hawaii Volcanoes National Park', 'National Park', 'Two active volcanoes.', ['Volcanoes']),
+    npsPark('yell', 'Yellowstone National Park', 'National Park', 'Geysers and hot springs.', ['Volcanoes', 'Geothermal']),
+    npsPark('glac', 'Glacier National Park', 'National Park', 'Peaks and lakes.', ['Glaciers']),
+  ];
+
+  test('battlefields NPS tags or describes as battles lead, ahead of a site that only mentions the war', () => {
+    const ids = filterParksBySearchQuery(parks, 'civil war battlefields').map((p) => p.id);
+    expect(ids.slice(0, 3).sort()).toEqual(['anti', 'gett', 'vick']);
+    expect(ids.indexOf('abli')).toBeGreaterThan(2);
+  });
+
+  test('volcanoes finds every park NPS tags with the topic', () => {
+    const ids = filterParksBySearchQuery(parks, 'volcanoes').map((p) => p.id);
+    expect(ids).toEqual(expect.arrayContaining(['havo', 'yell']));
+    expect(ids).not.toContain('glac');
+  });
+});
+
+describe('a whole NPS topic named in the query', () => {
+  const { npsRecordToCanonical } = require('../../adapters/npsParkAdapter');
+  const mk = (code, fullName, designation, description, topics) => npsRecordToCanonical({
+    parkCode: code, fullName, designation, description, states: 'US', activities: [],
+    topics: topics.map((name) => ({ name })) });
+  const parks = [
+    mk('wjc', 'President William Jefferson Clinton Birthplace Home National Historic Site', 'National Historic Site',
+      'His first home.', ['Presidents']),
+    mk('hstr', 'Harry S Truman National Historic Site', 'National Historic Site', 'The family farm.', ['Presidents']),
+    mk('wica', 'Wind Cave National Park', 'National Park', 'Prairie above.', ['Caves, Caverns and Karst']),
+    mk('glac', 'Glacier National Park', 'National Park', 'A home for grizzlies.', ['Glaciers']),
+  ];
+
+  test('keeps every site NPS tags with that topic, even when one name fully matches', () => {
+    const ids = filterParksBySearchQuery(parks, 'presidents homes').map((p) => p.id);
+    expect(ids[0]).toBe('wjc');
+    expect(ids).toContain('hstr');
+    expect(ids).not.toContain('glac');
+  });
+
+  test('a topic listed with others ("Caves, Caverns and Karst") counts for each', () => {
+    expect(filterParksBySearchQuery(parks, 'karst').map((p) => p.id)).toEqual(['wica']);
+  });
+});

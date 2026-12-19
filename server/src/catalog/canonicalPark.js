@@ -50,6 +50,7 @@ function createCanonicalPark(fields) {
     states: fields.states || '',
     description: fields.description || '',
     activities: Array.isArray(fields.activities) ? fields.activities : [],
+    topics: Array.isArray(fields.topics) ? fields.topics : [],
     amenities: Array.isArray(fields.amenities) ? fields.amenities : [],
     location: {
       lat: location.lat ?? null,
@@ -75,9 +76,24 @@ function buildSearchHaystack(park) {
     park.source,
     ...(park.activities || []),
     ...(park.amenities || []),
+    ...(park.topics || []),
   ]
     .filter(Boolean)
     .join(' ')
+    .toLowerCase();
+}
+
+/**
+ * The fields that say what a site is, not what its description mentions in
+ * passing: its name, NPS designation and NPS topics.
+ * @param {CanonicalPark} park
+ * @returns {string}
+ */
+function buildIdentityHaystack(park) {
+  return [park.name, park.category, park.sourceRecord?.designation, ...(park.topics || [])]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/_/g, ' ')
     .toLowerCase();
 }
 
@@ -108,6 +124,7 @@ function canonicalParkMatchesActivity(park, activityQuery) {
 }
 
 module.exports = {
+  buildIdentityHaystack,
   createCanonicalPark,
   normalizeCategory,
   buildSearchHaystack,
