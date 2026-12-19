@@ -121,7 +121,7 @@ def test_compare_shows_activities_only_one_park_has_and_straight_line_miles():
     zion, brca = structured["parks"]
     assert "Climbing" in zion["uniqueActivities"] and "Hiking" not in zion["uniqueActivities"]
     assert brca["uniqueActivities"] == ["Snowshoeing"]
-    assert "Activities only here" in text and "Top activities" not in text
+    assert "Activities NPS lists only for this park" in text and "Top activities" not in text
     assert structured["straightLineMiles"][0]["miles"] in range(45, 60)
     assert "miles in a straight line (driving is longer)" in text
 

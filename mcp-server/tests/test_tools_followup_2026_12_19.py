@@ -125,7 +125,7 @@ def test_hikes_come_from_nps_fields_not_descriptions():
     assert "easy" not in text.replace("easy hikes", "")
     # On an easy search, the trailhead whose NPS description says strenuous is left out, and the answer says so.
     assert "Sky Pond Trailhead" not in titles
-    assert "Left out 1 entry whose NPS description says strenuous or steep" in text
+    assert "Left out 1 entry whose NPS description calls it moderate, difficult, challenging, strenuous or steep" in text
     assert "Hikes are the places NPS lists with a trailhead or a hiking tag" in text
     assert "read it to judge how hard a walk is" in text
 
@@ -309,7 +309,7 @@ def test_word_filter_only_on_gentle_or_timed_searches():
                "listingDescription": "A short walk to the base of the fall."}]
     structured, text = _ttd([], places, "waterfalls for kids")
     assert [i["title"] for i in structured["items"]] == ["Bridalveil Fall Trailhead"]
-    assert "Left out 1 entry whose NPS description says strenuous or steep" in text
+    assert "Left out 1 entry whose NPS description calls it moderate, difficult, challenging, strenuous or steep" in text
     structured, _ = _ttd([], places, "waterfalls", max_hours=2)
     assert [i["title"] for i in structured["items"]] == ["Bridalveil Fall Trailhead"]
     structured, text = _ttd([], places, "waterfalls")

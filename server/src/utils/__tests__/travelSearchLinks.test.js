@@ -343,3 +343,14 @@ describe('test report fixes, Dec 19', () => {
     expect(links.rentalCars.map(c => c.airportCode)).toContain('GTF');
   });
 });
+
+describe('audit fixes, Dec 19', () => {
+  test('every NPS site name in the catalog, "&" included, can be a lodging search place', () => {
+    for (const park of parkCatalog) {
+      const gateway = gatewayFor({ parkCode: 'zzzz', displayName: park.fullName, latitude: 39, longitude: -77 });
+      expect(gateway.towns).toEqual([park.fullName]);
+    }
+    expect(hotelSearchUrl({ place: 'Chesapeake & Ohio Canal National Historical Park' }))
+      .toContain('ss=Chesapeake%20%26%20Ohio%20Canal');
+  });
+});

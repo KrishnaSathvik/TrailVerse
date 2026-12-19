@@ -1,7 +1,15 @@
 /**
  * Park-name oriented search — prefix typing ("grand te" → Grand Teton).
  */
-const { STOP_WORDS } = require('./searchTokens');
+const { STOP_WORDS, singularForm } = require('./searchTokens');
+
+/** A name word matches a typed word, its prefix, or its singular ("caves" ↔ "Cave"). */
+function nameWordMatches(word, token) {
+  if (word === token || word.startsWith(token)) return true;
+  if (token.length < 4) return false;
+  const singular = singularForm(token);
+  return singular !== token && (word === singular || word.startsWith(singular));
+}
 
 /**
  * Tokens for name prefix matching (allows 2-char fragments like "te").
@@ -36,7 +44,7 @@ function scoreParkNamePrefix(park, nameTokens) {
   for (const word of nameWords) {
     if (qi >= nameTokens.length) break;
     const token = nameTokens[qi];
-    if (word === token || word.startsWith(token)) {
+    if (nameWordMatches(word, token)) {
       qi += 1;
     }
   }
@@ -58,7 +66,7 @@ function parkNameMatchesAllTokens(park, nameTokens) {
     .filter(Boolean);
 
   return nameTokens.every((token) =>
-    nameWords.some((word) => word === token || word.startsWith(token))
+    nameWords.some((word) => nameWordMatches(word, token))
   );
 }
 

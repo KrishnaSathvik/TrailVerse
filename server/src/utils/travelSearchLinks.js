@@ -56,7 +56,7 @@ function count(value, { min = 0, max = 20 } = {}) {
 function cleanPlace(value) {
   if (typeof value !== 'string') return null;
   const text = value.normalize('NFKC').replace(/\s+/g, ' ').trim();
-  if (text.length < 2 || text.length > 80 || !/^[\p{L}\p{N} .,'()-]+$/u.test(text)) return null;
+  if (text.length < 2 || text.length > 80 || !/^[\p{L}\p{N} .,'()&-]+$/u.test(text)) return null;
   return text;
 }
 

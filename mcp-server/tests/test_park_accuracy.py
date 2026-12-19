@@ -307,7 +307,7 @@ def test_three_way_crowd_tie_does_not_crown_a_winner():
     assert "Go with" not in text
     assert "less crowded" not in text.lower()
     assert "Lightest crowds" not in text
-    assert "same right now" in text
+    assert "Estimated crowd levels are the same" in text
     assert "hitting both" not in text and "covering both" not in text
     assert "covering these parks" in text
     assert "All 3 offer" in text
@@ -316,7 +316,7 @@ def test_three_way_crowd_tie_does_not_crown_a_winner():
 def test_unique_lowest_crowd_is_called_out():
     result, _ = run_tool(main.compare_parks, ["zion", "brca"])
     text = _text(result)
-    assert "Lightest crowds right now: Zion National Park" in text
+    assert "Lightest estimated crowds: Zion National Park" in text
     assert "covering both" in text
     assert "Both offer" in text
 

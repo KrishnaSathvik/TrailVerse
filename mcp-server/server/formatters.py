@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import json
+import html
 import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
@@ -133,8 +134,8 @@ def _strip_trailing_offers(text: str) -> str:
 
 
 def _strip_html(text: str) -> str:
-    """Remove HTML tags and collapse whitespace."""
-    return " ".join(_TAG_RE.sub("", text).split())
+    """Remove HTML tags, decode HTML entities (&amp; -> &) and collapse whitespace."""
+    return " ".join(html.unescape(_TAG_RE.sub("", text)).split())
 
 
 def _is_link_placeholder_description(desc: str) -> bool:
@@ -211,31 +212,67 @@ def _format_alert_date(d: date, today: date) -> str:
     return label if d.year == today.year else f"{label}, {d.year}"
 
 
-def _mentioned_dates(text: str, ref: date) -> list[date]:
-    """Calendar dates written in an alert, a missing year read near ``ref``."""
-    found: list[tuple[int, int, int | None]] = []
+# A date that only says when something began ("Effective November 7",
+# "Starting Sept 21", "as of 3/2/2026") does not end anything, so its passing
+# never makes the alert stale: the closure or rule it starts may still hold.
+_START_WORDS_RE = re.compile(
+    r"\b(?:effective|starting|beginning|begins|began|as of|since|commencing|"
+    r"in effect (?:from|on|since)|started)\b[^.;:]{0,20}$",
+    re.IGNORECASE,
+)
+
+
+# The day after a dash in "Dec 14-31" (a time like "9-11 am" is not a day).
+_DAY_RANGE_END_RE = re.compile(
+    r"\s*[-\u2013]\s*(\d{1,2})(?:st|nd|rd|th)?(?!\s*(?:a\.?m|p\.?m|:|\d))(?:,?\s+(\d{4}))?\b",
+    re.IGNORECASE,
+)
+
+
+def _mentioned_dates_with_kind(text: str, ref: date) -> list[tuple[date, bool]]:
+    """Calendar dates written in an alert, each with whether it only marks a start.
+
+    A missing year is read near ``ref``."""
+    found: list[tuple[int, int, int | None, int]] = []
     for m in _MONTH_DAY_RE.finditer(text):
         year = int(m.group(3)) if m.group(3) else None
-        found.append((_MONTHS[m.group(1).lower()], int(m.group(2)), year))
+        month = _MONTHS[m.group(1).lower()]
+        rng = None if m.group(3) else _DAY_RANGE_END_RE.match(text, m.end())
+        if rng:
+            # "December 14-31, 2026": the range ends on the second day.
+            year = int(rng.group(2)) if rng.group(2) else None
+            found.append((month, int(rng.group(1)), year, m.start()))
+        found.append((month, int(m.group(2)), year, m.start()))
     for m in _NUMERIC_DATE_RE.finditer(text):
         year = int(m.group(3))
         if year < 100:
             year += 2000
-        found.append((int(m.group(1)), int(m.group(2)), year))
-    out: list[date] = []
-    for month, day, year in found:
+        found.append((int(m.group(1)), int(m.group(2)), year, m.start()))
+    out: list[tuple[date, bool]] = []
+    for month, day, year, pos in found:
+        start_only = bool(_START_WORDS_RE.search(text[max(0, pos - 40):pos]))
         try:
             if year is not None:
-                out.append(date(year, month, day))
+                out.append((date(year, month, day), start_only))
                 continue
             d = date(ref.year, month, day)
             # "Jan 5" in an alert posted Dec 11 means next January.
             if (ref - d).days > 180:
                 d = date(ref.year + 1, month, day)
-            out.append(d)
+            out.append((d, start_only))
         except ValueError:
             continue
     return out
+
+
+def _mentioned_dates(text: str, ref: date) -> list[date]:
+    """Calendar dates written in an alert, a missing year read near ``ref``."""
+    return [d for d, _ in _mentioned_dates_with_kind(text, ref)]
+
+
+# An alert NPS has not touched for longer than this gets a caveat even when its
+# wording reads current: it is kept and shown, only marked.
+_ALERT_OLD_DAYS = 365
 
 
 def _alert_staleness(
@@ -247,9 +284,16 @@ def _alert_staleness(
             return "relative_undated"
         if posted < today:
             return "relative"
-    dates = _mentioned_dates(text, posted or today)
-    if dates and max(dates) < today and not _OPEN_ENDED_RE.search(text):
-        return "dates_passed"
+    dates = _mentioned_dates_with_kind(text, posted or today)
+    # Only dates that end or mark something can pass; a start date alone cannot.
+    ending = [d for d, start_only in dates if not start_only]
+    if ending and max(ending) < today and not _OPEN_ENDED_RE.search(text):
+        # A start date later than the passed ones means the alert still runs.
+        starts = [d for d, start_only in dates if start_only]
+        if not starts or max(starts) <= max(ending):
+            return "dates_passed"
+    if posted is not None and (today - posted).days > _ALERT_OLD_DAYS:
+        return "old"
     return None
 
 
@@ -286,10 +330,12 @@ def _normalize_alert(
     caveat = None
     if reason:
         when = f"Posted {posted_label}" if posted_label else "NPS gave no posting date"
-        why = (
-            "the dates it mentions have passed, so it may be outdated"
-            if reason == "dates_passed" else "it may be outdated"
-        )
+        if reason == "dates_passed":
+            why = "the dates it mentions have passed, so it may be outdated"
+        elif reason == "old":
+            why = "NPS hasn't updated it in over a year, so it may be outdated"
+        else:
+            why = "it may be outdated"
         caveat = f"{when}; {why}. Check the NPS page for current status."
     return {
         "title": title,
@@ -1046,7 +1092,7 @@ def format_park_details(
     if editorial and editorial.get("atAGlance"):
         glance = editorial["atAGlance"]
         if isinstance(glance, dict) and glance.get("crowdLevel"):
-            text_lines.append(f"\n**Crowds right now:** {glance['crowdLevel']}")
+            text_lines.append(f"\n**Estimated crowds:** {glance['crowdLevel']} ({CROWD_ESTIMATE_NOTE})")
 
     # The park itself
     desc = park.get("description") or park.get("summary")
@@ -1239,6 +1285,9 @@ def _pick_activities(park: dict[str, Any]) -> list[str]:
 
 # ---------- compare_parks ----------
 
+# TrailVerse's crowd level is an estimate from the park's type, the season, the
+# weekday and holidays, not a visitor count, so it is always labeled as one.
+CROWD_ESTIMATE_NOTE = "TrailVerse estimate from season, weekday and holidays, not a visitor count"
 _CROWD_ORDER = {"very low": 1, "low": 2, "moderate": 3, "high": 4, "very high": 5}
 
 
@@ -1578,11 +1627,11 @@ def format_compare(
         others = [p for p in parks if p is not least_crowded]
         detail = ", ".join(f"{p['name']}: {p.get('crowdLevel')}" for p in others)
         leads.append(
-            f"**Lightest crowds right now: {least_crowded['name']}** "
+            f"**Lightest estimated crowds: {least_crowded['name']}** "
             f"({least_crowded.get('crowdLevel')}; {detail})."
         )
     elif all(_crowd_rank(p) is not None for p in parks) and len({_crowd_rank(p) for p in parks}) == 1:
-        leads.append(f"Crowd levels are the same right now ({parks[0].get('crowdLevel')} at every park).")
+        leads.append(f"Estimated crowd levels are the same ({parks[0].get('crowdLevel')} at every park).")
     if warmest:
         leads.append(f"Warmest right now: {warmest['name']} ({warmest.get('currentTempF')}°F).")
     text_lines.extend(leads)
@@ -1596,7 +1645,7 @@ def format_compare(
     text_lines.append("| **Temp** | " + " | ".join(
         f"{p['currentTempF']}°F" if p.get("currentTempF") is not None else "—" for p in parks
     ) + " |")
-    text_lines.append("| **Crowds** | " + " | ".join(
+    text_lines.append("| **Estimated crowds** | " + " | ".join(
         str(p.get("crowdLevel") or "—") for p in parks
     ) + " |")
     text_lines.append("| **Entry fee** | " + " | ".join(
@@ -1604,12 +1653,14 @@ def format_compare(
     ) + " |")
     # Activities NPS lists for one park and not the others. The same top three
     # ("Hiking, Wildlife Watching, Camping") in every column told the reader nothing.
-    text_lines.append("| **Activities only here** | " + " | ".join(
+    text_lines.append("| **Activities NPS lists only for this park** | " + " | ".join(
         ", ".join(p.get("uniqueActivities", [])[:3]) or "—" for p in parks
     ) + " |")
     text_lines.append("| **Location** | " + " | ".join(
         p.get("states") or "—" for p in parks
     ) + " |")
+    if any(p.get("crowdLevel") for p in parks):
+        text_lines.append(f"\n_Estimated crowds: {CROWD_ESTIMATE_NOTE}._")
 
     apart = straight_line_gaps(parks)
     structured["straightLineMiles"] = apart

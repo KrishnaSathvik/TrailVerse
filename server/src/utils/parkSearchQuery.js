@@ -98,24 +98,35 @@ function rankParksByHybridSearch(parks, traitIntent, queryTokens, query) {
   const nameTokens = tokenizeNameSearchQuery(query);
   const hasTraitIntent = Object.keys(traitIntent || {}).length > 0;
 
-  return parks
-    .map((park) => {
-      const keywordScore = scoreParkForTokens(park, queryTokens);
-      const traitScore = scoreTraitIntent(park, traitIntent);
-      const namePrefixScore = scoreParkNamePrefix(park, nameTokens);
+  const scored = parks.map((park) => {
+    const keywordScore = scoreParkForTokens(park, queryTokens);
+    const traitScore = scoreTraitIntent(park, traitIntent);
+    const namePrefixScore = scoreParkNamePrefix(park, nameTokens);
+    return { park, keywordScore, traitScore, namePrefixScore };
+  });
+  // A query that is a park name ("grand te") lists the parks so named. A topic
+  // query no park name fully matches ("civil war battlefields") also lists the
+  // parks whose NPS description or activities carry its words, and a name that
+  // shares only one of its words no longer outranks them.
+  const fullNameMatch = nameTokens.length > 0
+    && scored.some(({ namePrefixScore }) => namePrefixScore >= nameTokens.length * 2);
+  const nameWeight = fullNameMatch || nameTokens.length === 0 ? NAME_PREFIX_WEIGHT : KEYWORD_WEIGHT;
+
+  return scored
+    .map((row) => {
       let total =
-        keywordScore * KEYWORD_WEIGHT +
-        traitScore * TRAIT_WEIGHT +
-        namePrefixScore * NAME_PREFIX_WEIGHT;
-      total = applyIntentAdjustments(total, park, traitIntent, query);
-      return { park, keywordScore, traitScore, namePrefixScore, total };
+        row.keywordScore * KEYWORD_WEIGHT +
+        row.traitScore * TRAIT_WEIGHT +
+        row.namePrefixScore * nameWeight;
+      total = applyIntentAdjustments(total, row.park, traitIntent, query);
+      return { ...row, total };
     })
     .filter(({ keywordScore, traitScore, namePrefixScore }) => {
       if (namePrefixScore > 0) return true;
       if (hasTraitIntent) {
         return keywordScore > 0 || traitScore >= MIN_TRAIT_ONLY_SCORE;
       }
-      if (nameTokens.length > 0) {
+      if (nameTokens.length > 0 && fullNameMatch) {
         return false;
       }
       return keywordScore > 0 || traitScore >= MIN_TRAIT_ONLY_SCORE;
