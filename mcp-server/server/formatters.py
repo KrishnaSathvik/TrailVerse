@@ -1092,7 +1092,7 @@ def format_park_details(
     if editorial and editorial.get("atAGlance"):
         glance = editorial["atAGlance"]
         if isinstance(glance, dict) and glance.get("crowdLevel"):
-            text_lines.append(f"\n**Crowds right now:** {glance['crowdLevel']}")
+            text_lines.append(f"\n**Estimated crowds:** {glance['crowdLevel']} ({CROWD_ESTIMATE_NOTE})")
 
     # The park itself
     desc = park.get("description") or park.get("summary")
@@ -1285,6 +1285,9 @@ def _pick_activities(park: dict[str, Any]) -> list[str]:
 
 # ---------- compare_parks ----------
 
+# TrailVerse's crowd level is an estimate from the park's type, the season, the
+# weekday and holidays, not a visitor count, so it is always labeled as one.
+CROWD_ESTIMATE_NOTE = "TrailVerse estimate from season, weekday and holidays, not a visitor count"
 _CROWD_ORDER = {"very low": 1, "low": 2, "moderate": 3, "high": 4, "very high": 5}
 
 
@@ -1624,11 +1627,11 @@ def format_compare(
         others = [p for p in parks if p is not least_crowded]
         detail = ", ".join(f"{p['name']}: {p.get('crowdLevel')}" for p in others)
         leads.append(
-            f"**Lightest crowds right now: {least_crowded['name']}** "
+            f"**Lightest estimated crowds: {least_crowded['name']}** "
             f"({least_crowded.get('crowdLevel')}; {detail})."
         )
     elif all(_crowd_rank(p) is not None for p in parks) and len({_crowd_rank(p) for p in parks}) == 1:
-        leads.append(f"Crowd levels are the same right now ({parks[0].get('crowdLevel')} at every park).")
+        leads.append(f"Estimated crowd levels are the same ({parks[0].get('crowdLevel')} at every park).")
     if warmest:
         leads.append(f"Warmest right now: {warmest['name']} ({warmest.get('currentTempF')}°F).")
     text_lines.extend(leads)
@@ -1642,7 +1645,7 @@ def format_compare(
     text_lines.append("| **Temp** | " + " | ".join(
         f"{p['currentTempF']}°F" if p.get("currentTempF") is not None else "—" for p in parks
     ) + " |")
-    text_lines.append("| **Crowds** | " + " | ".join(
+    text_lines.append("| **Estimated crowds** | " + " | ".join(
         str(p.get("crowdLevel") or "—") for p in parks
     ) + " |")
     text_lines.append("| **Entry fee** | " + " | ".join(
@@ -1650,12 +1653,14 @@ def format_compare(
     ) + " |")
     # Activities NPS lists for one park and not the others. The same top three
     # ("Hiking, Wildlife Watching, Camping") in every column told the reader nothing.
-    text_lines.append("| **Activities only here** | " + " | ".join(
+    text_lines.append("| **Activities NPS lists only for this park** | " + " | ".join(
         ", ".join(p.get("uniqueActivities", [])[:3]) or "—" for p in parks
     ) + " |")
     text_lines.append("| **Location** | " + " | ".join(
         p.get("states") or "—" for p in parks
     ) + " |")
+    if any(p.get("crowdLevel") for p in parks):
+        text_lines.append(f"\n_Estimated crowds: {CROWD_ESTIMATE_NOTE}._")
 
     apart = straight_line_gaps(parks)
     structured["straightLineMiles"] = apart

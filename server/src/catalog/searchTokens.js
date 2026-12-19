@@ -43,16 +43,33 @@ function tokenizeParkSearchQuery(q) {
     .filter((token) => token.length > 2 && !STOP_WORDS.has(token));
 }
 
+/**
+ * The singular of an English plural, so "caves" finds Mammoth Cave and
+ * "beaches" finds a park that says "beach". Words that only look plural
+ * (glass, canyonlands) keep their form.
+ * @param {string} word
+ * @returns {string}
+ */
+function singularForm(word) {
+  if (!word || word.length <= 3 || word.endsWith('ss') || word.endsWith('us') || word.endsWith('is')) return word;
+  if (/(ches|shes|xes|sses|zes)$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith('ies') && word.length > 4) return `${word.slice(0, -3)}y`;
+  if (word.endsWith('s')) return word.slice(0, -1);
+  return word;
+}
+
 function haystackMatchesToken(haystack, token) {
   if (!token) return false;
-  const needles = [token, ...(TOKEN_ALIASES[token] || [])];
+  const singular = singularForm(token);
+  const needles = [...new Set([token, singular, ...(TOKEN_ALIASES[token] || []), ...(TOKEN_ALIASES[singular] || [])])];
   const words = haystack.split(/[^a-z0-9]+/).filter(Boolean);
 
   return needles.some((needle) =>
     words.some((word) => {
       if (word === needle) return true;
-      // Long tokens (e.g. acadia) must match whole words — avoids "acadian" false positives.
-      if (needle.length >= 5) return false;
+      // Long tokens (e.g. acadia) must match whole words — avoids "acadian" false positives —
+      // but a plural and its singular are the same word.
+      if (needle.length >= 5) return singularForm(word) === singularForm(needle);
       return word.startsWith(needle);
     })
   );
@@ -63,4 +80,5 @@ module.exports = {
   TOKEN_ALIASES,
   tokenizeParkSearchQuery,
   haystackMatchesToken,
+  singularForm,
 };

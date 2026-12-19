@@ -62,9 +62,15 @@ def validate_plan_trip_business_rules(payload: PlanTripInput) -> dict[str, Any] 
     if not payload.park_code and not payload.park_name:
         return validation_error(
             code="MISSING_PARK",
-            message="Provide park_code or park_name to plan a new itinerary.",
+            message=(
+                "Provide park_code or park_name to plan a new itinerary. park_name can be any US "
+                "destination, not only an NPS site: a state park, national forest, city, or a road "
+                "trip's route or main stop (e.g. 'Pacific Coast Highway' or 'Great Smoky Mountains'), "
+                "with the rest of the route in message. For an open ask such as 'somewhere warm', "
+                "use search_parks first, or ask the traveler to pick a destination."
+            ),
             field="park_code",
-            expected="NPS code (e.g. shen) or full park name",
+            expected="NPS code (e.g. shen), or a park, place or route name in park_name",
         )
 
     if payload.number_of_days is None:
