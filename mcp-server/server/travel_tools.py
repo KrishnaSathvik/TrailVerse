@@ -89,6 +89,14 @@ def format_booking_links(
     details = []
     if used.get("dates"):
         details.append(f"{used['dates'].get('start')} to {used['dates'].get('end') or '?'}")
+    if used.get("month") and not used.get("dates"):
+        try:
+            month_name = ("January February March April May June July August September October November "
+                          "December").split()[int(used["month"]) - 1]
+        except (TypeError, ValueError, IndexError):
+            month_name = None
+        if month_name:
+            details.append(f"travel in {month_name} (no exact dates, so the searches open without dates)")
     if used.get("adults"):
         details.append(f"{used['adults']} adult{'s' if used['adults'] != 1 else ''}")
     if used.get("children"):
@@ -301,6 +309,21 @@ _NAME_FORMS = {
 _HIKE_TAGS = {"hiking", "hike", "hikes", "trail", "trails", "day hike", "day hiking"}
 _HIKE_ACTIVITIES = {"hiking", "walking", "front-country hiking", "backcountry hiking"}
 _SHOWN_AMENITIES = {"trailhead", "wheelchair accessible"}
+# NPS places that are services, not things to do: an NPS "Bus/Shuttle Stop"
+# amenity, an NPS "picnic area" tag or "Picnic Area" name, an NPS FAQ page.
+# Left out unless the traveler's own words ask for them.
+_SERVICE_AMENITIES = {"bus/shuttle stop"}
+_SERVICE_NAME_RE = re.compile(r"\b(picnic area|frequently asked questions)\b", re.I)
+_SERVICE_ASK_WORDS = {"shuttle", "shuttles", "bus", "picnic", "picnics", "faq", "faqs", "questions"}
+# Another NPS site named as a place inside this one (Fort Raleigh National
+# Historic Site at Cape Hatteras): NPS's own unit designations.
+_NPS_UNIT_RE = re.compile(
+    r"\bNational (Park|Monument|Historic(al)? (Site|Park)|Seashore|Lakeshore|Memorial|Battlefield( Park| Site)?|"
+    r"Military Park|Preserve|Recreation Area|Reserve|Scenic (River|Trail)|Historic Trail|Parkway)\b")
+# The one word filter, kept narrow on purpose: on easy, short, kids or timed
+# searches, an entry whose own NPS description says strenuous or steep is left
+# out, and the answer says how many were left out.
+_HARD_WORD_RE = re.compile(r"\b(strenuous|steep)\b", re.I)
 
 
 def duration_hours(value: str | None) -> float | None:
@@ -427,12 +450,48 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
     return out
 
 
-def _term_hit(cand: dict[str, Any], term: str) -> bool:
-    """The traveler's word in an NPS title, activity name, tag or amenity."""
+def _term_hit(cand: dict[str, Any], term: str) -> int:
+    """Where the traveler's word appears: 2 in the NPS title or activity name,
+    1 only in an NPS tag or amenity, 0 nowhere."""
     stem = term[:-1] if term.endswith("s") and len(term) > 4 else term
     forms = _NAME_FORMS.get(term) or _NAME_FORMS.get(stem) or (stem,)
-    labels = " ".join([cand["title"], *cand["activities"], *cand["tags"], *cand["amenities"]]).lower()
-    return any(re.search(rf"\b{re.escape(f)}", labels) for f in forms)
+
+    def found(texts: list[str]) -> bool:
+        text = " ".join(texts).lower()
+        return any(re.search(rf"\b{re.escape(f)}", text) for f in forms)
+
+    if found([cand["title"], *cand["activities"]]):
+        return 2
+    return 1 if found([*cand["tags"], *cand["amenities"]]) else 0
+
+
+def _is_service(cand: dict[str, Any]) -> bool:
+    if cand["source"] != "places":
+        return False
+    if any(a.lower() in _SERVICE_AMENITIES for a in cand["amenities"]):
+        return True
+    return bool(_SERVICE_NAME_RE.search(cand["title"]) or any(_SERVICE_NAME_RE.search(t) for t in cand["tags"]))
+
+
+def _other_nps_site(cand: dict[str, Any], park_name: str | None) -> bool:
+    if cand["source"] != "places" or not _NPS_UNIT_RE.search(cand["title"]):
+        return False
+    # A facility of this park that carries its name ("Olympic National Park
+    # Visitor Center") is this park's own place.
+    own = (park_name or "").strip().lower()
+    return not own or own not in cand["title"].strip().lower()
+
+
+def _shown_description(cand: dict[str, Any]) -> str:
+    raw = cand["raw"]
+    if cand["source"] == "places":
+        return _strip_html(raw.get("listingDescription") or raw.get("bodyText") or "")
+    return _strip_html(raw.get("shortDescription") or "")
+
+
+def _needs_reservation(cand: dict[str, Any]) -> bool:
+    return cand["source"] == "things_to_do" and \
+        str(cand["raw"].get("isReservationRequired")).strip().lower() == "true"
 
 
 def _named_in_alert(title: str, alerts: list[dict[str, Any]] | None) -> dict[str, Any] | None:
@@ -451,10 +510,15 @@ def _named_in_alert(title: str, alerts: list[dict[str, Any]] | None) -> dict[str
 def select_things_to_do(
     items: list[dict[str, Any]], *, query: str | None, max_hours: float | None, limit: int,
     places: list[dict[str, Any]] | None = None, alerts: list[dict[str, Any]] | None = None,
+    park_name: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Matching entries in the order shown. Each is the candidate dict (title,
     source, raw record, NPS flags, hours, alert)."""
     q = _query_parts(query)
+    words = set(re.findall(r"[a-z]+", (query or "").lower()))
+    wants_services = bool(words & _SERVICE_ASK_WORDS)
+    gentle = q["shortFirst"] or max_hours is not None
+    left_out = {"services": 0, "otherSites": 0, "hardWords": 0, "tagOnly": 0}
     scored = []
     for index, cand in enumerate(_candidates(items, places or [])):
         hours = cand["hours"]
@@ -464,19 +528,38 @@ def select_things_to_do(
             continue
         if q["accessibleOnly"] and not cand["accessible"]:
             continue
-        hits = sum(1 for t in q["terms"] if _term_hit(cand, t))
-        if q["terms"] and not hits:
+        hits = [_term_hit(cand, t) for t in q["terms"]]
+        if q["terms"] and not any(hits):
             continue
-        cand = {**cand, "alert": _named_in_alert(cand["title"], alerts)}
-        scored.append((cand, hits, index))
+        if not wants_services and _is_service(cand):
+            left_out["services"] += 1
+            continue
+        if _other_nps_site(cand, park_name):
+            left_out["otherSites"] += 1
+            continue
+        if gentle and _HARD_WORD_RE.search(_shown_description(cand)):
+            left_out["hardWords"] += 1
+            continue
+        cand = {**cand, "alert": _named_in_alert(cand["title"], alerts),
+                "reservation": _needs_reservation(cand)}
+        scored.append((cand, sum(1 for h in hits if h), max(hits, default=0), index))
 
-    def order(row: tuple[dict[str, Any], int, int]) -> tuple:
-        cand, hits, index = row
-        if q["shortFirst"]:
-            # NPS durations, shortest first; then places NPS marks wheelchair
-            # accessible; then trailheads; then the rest in NPS order.
-            return (-hits, cand["hours"] is None, cand["hours"] or 0, not cand["accessible"],
-                    not cand["trailhead"], index)
+    # When some entries carry the traveler's word in their NPS name or activity,
+    # entries that only carry it in a tag (the stops along a self-guided cave
+    # tour tagged "cave tour") are left out instead of filling the list.
+    if q["terms"] and any(strength == 2 for _, _, strength, _ in scored):
+        before = len(scored)
+        scored = [row for row in scored if row[2] == 2]
+        left_out["tagOnly"] = before - len(scored)
+
+    def order(row: tuple[dict[str, Any], int, int, int]) -> tuple:
+        cand, hits, _strength, index = row
+        if gentle:
+            # Things NPS says need a reservation or permit go after the rest,
+            # before anything else; then the traveler's words; then NPS durations, shortest first; then places NPS marks
+            # wheelchair accessible; then trailheads; then NPS order.
+            return (cand["reservation"], -hits, cand["hours"] is None, cand["hours"] or 0,
+                    not cand["accessible"], not cand["trailhead"], index)
         return (-hits, not (cand["trailhead"] or cand["hours"] is not None), index)
 
     scored.sort(key=order)
@@ -486,6 +569,8 @@ def select_things_to_do(
         "accessibleOnly": q["accessibleOnly"], "maxHours": max_hours,
         "withDuration": sum(1 for c in chosen if c["hours"] is not None),
         "accessibleListed": sum(1 for c in chosen if c["accessible"]),
+        "reservationLast": gentle,
+        "leftOut": left_out,
     }
     return chosen, applied
 
@@ -547,10 +632,10 @@ def format_things_to_do(
     # The backend says whether it read the park's whole places list; when it could
     # not, an empty answer must not claim NPS has nothing.
     places_checked = isinstance(resp, dict) and resp.get("placesComplete") is True
-    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places,
-                                          alerts=alerts)
     name = park_name or _park_name_from_records(items, park_code) or _park_name_from_records(places, park_code) \
         or park_code.upper()
+    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places,
+                                          alerts=alerts, park_name=None if name == park_code.upper() else name)
     entries = [_entry(c) for c in chosen]
 
     lines = [f"# Things to do at {name}"]
@@ -571,6 +656,24 @@ def format_things_to_do(
     if max_hours is not None:
         lines.append(f"Entries whose NPS duration is over {max_hours:g} hours are left out; entries with no "
                      f"listed duration are kept, so check their length on the NPS page.")
+    if applied["reservationLast"] and any(c.get("reservation") for c in chosen):
+        lines.append("Things NPS says need a reservation or permit are listed after the rest.")
+    out = applied["leftOut"]
+    if out["hardWords"]:
+        n = out["hardWords"]
+        lines.append(f"Left out {n} {'entry' if n == 1 else 'entries'} whose NPS description says strenuous or "
+                     f"steep, because this search asked for short or gentle walks or gave a time limit.")
+    if out["tagOnly"]:
+        n = out["tagOnly"]
+        lines.append(f"Left out {n} more NPS {'place' if n == 1 else 'places'} that only carry those words in an "
+                     f"NPS tag, not in the name.")
+    if out["services"]:
+        n = out["services"]
+        lines.append(f"Left out {n} NPS {'place' if n == 1 else 'places'} that {'is a' if n == 1 else 'are'} "
+                     f"shuttle stop, picnic area or FAQ page.")
+    if out["otherSites"]:
+        n = out["otherSites"]
+        lines.append(f"Left out {n} NPS {'place' if n == 1 else 'places'} named as a separate NPS site.")
     # One reservation note NPS repeats on several records is shown once.
     notes = [e["reservationNote"] for e in entries if e.get("reservationNote")]
     repeated = {n for n in notes if notes.count(n) > 1}

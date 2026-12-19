@@ -117,13 +117,15 @@ def test_hikes_come_from_nps_fields_not_descriptions():
                                            query="easy hikes", max_hours=None, limit=10)
     titles = [i["title"] for i in structured["items"]]
     # Hikes: places with NPS's Trailhead amenity or hiking tag, records under NPS's Hiking activity.
-    assert set(titles) == {"Bear Lake", "Sky Pond Trailhead", "Alluvial Fan", "Hiking with Traction Devices",
+    assert set(titles) == {"Bear Lake", "Alluvial Fan", "Hiking with Traction Devices",
                            "Visit the Holzwarth Historic Site"}
     # A meadow whose description mentions trails, an entrance, and a drive on "Trail Ridge Road" are not hikes.
     assert not {"Moraine Park", "Beaver Meadows Entrance", "Enjoy a Scenic Drive on Trail Ridge Road"} & set(titles)
     # Nothing is labeled easy; NPS's own description is shown as written.
     assert "easy" not in text.replace("easy hikes", "")
-    assert "A strenuous climb past Alberta Falls." in text
+    # On an easy search, the trailhead whose NPS description says strenuous is left out, and the answer says so.
+    assert "Sky Pond Trailhead" not in titles
+    assert "Left out 1 entry whose NPS description says strenuous or steep" in text
     assert "Hikes are the places NPS lists with a trailhead or a hiking tag" in text
     assert "read it to judge how hard a walk is" in text
 
@@ -242,3 +244,97 @@ def test_paddling_words_find_nps_paddling_records():
         structured, _ = format_things_to_do({"data": things, "places": [], "placesComplete": True}, park_code="voya",
                                             park_name="Voyageurs", query=q, max_hours=None, limit=5)
         assert [i["title"] for i in structured["items"]] == ["Explore the River"], q
+
+
+# ---- Test-report fixes, Dec 19: relevance, services, other sites, permits ----
+
+def _ttd(things, places, query, max_hours=None, park_name="Test Park", code="test"):
+    return format_things_to_do({"data": things, "places": places, "placesComplete": True},
+                               park_code=code, park_name=park_name, query=query, max_hours=max_hours, limit=10)
+
+
+def test_shuttle_stops_picnic_areas_and_faq_pages_are_left_out_unless_asked_for():
+    places = [{"title": "Lower Yosemite Fall Trailhead", "amenities": ["Trailhead"]},
+              {"title": "Valley Shuttle Stop 6: Lower Yosemite Fall", "amenities": ["Bus/Shuttle Stop"]},
+              {"title": "Lower Yosemite Fall Picnic Area", "amenities": ["Picnic Table"]},
+              {"title": "Frequently Asked Questions", "tags": ["cave tour"]}]
+    structured, text = _ttd([], places, "waterfalls")
+    assert [i["title"] for i in structured["items"]] == ["Lower Yosemite Fall Trailhead"]
+    assert "Left out 2 NPS places that are shuttle stop, picnic area or FAQ page." in text
+    structured, _ = _ttd([], places, "shuttle")
+    assert [i["title"] for i in structured["items"]] == ["Valley Shuttle Stop 6: Lower Yosemite Fall"]
+    structured, _ = _ttd([], places, "picnic")
+    assert [i["title"] for i in structured["items"]] == ["Lower Yosemite Fall Picnic Area"]
+
+
+def test_a_place_named_as_another_nps_site_is_left_out():
+    places = [{"title": "Fort Raleigh National Historic Site", "amenities": ["Trailhead"]},
+              {"title": "Buxton Woods Trail", "amenities": ["Trailhead"]},
+              {"title": "Cape Hatteras National Seashore", "amenities": ["Trailhead"]}]
+    structured, text = _ttd([], places, "hikes", park_name="Cape Hatteras National Seashore", code="caha")
+    assert [i["title"] for i in structured["items"]] == ["Buxton Woods Trail", "Cape Hatteras National Seashore"]
+    assert "Left out 1 NPS place named as a separate NPS site." in text
+
+
+def test_tag_only_matches_do_not_pad_the_list_when_names_match():
+    things = [{"title": "Cave Tours", "activities": [{"name": "Guided Tours"}]}]
+    places = [{"title": "Broadway", "tags": ["cave tour", "Self-guided Tour"]},
+              {"title": "Audubon Avenue", "tags": ["cave tour"]}]
+    structured, text = _ttd(things, places, "tours")
+    assert [i["title"] for i in structured["items"]] == ["Cave Tours"]
+    assert "Left out 2 more NPS places that only carry those words in an NPS tag" in text
+    # With no name match, the tagged places are still listed.
+    structured, _ = _ttd([], places, "tours")
+    assert {i["title"] for i in structured["items"]} == {"Broadway", "Audubon Avenue"}
+
+
+def test_reservation_or_permit_things_go_last_on_gentle_searches():
+    things = [{"title": "Angels Landing", "activities": [{"name": "Hiking"}], "duration": "1-2 Hours",
+               "isReservationRequired": "true", "reservationDescription": "A permit is required."},
+              {"title": "Riverside Walk", "activities": [{"name": "Hiking"}], "duration": "1-2 Hours",
+               "shortDescription": "Easy, flat and paved."},
+              {"title": "Long Walk", "activities": [{"name": "Hiking"}], "duration": "3-4 Hours"}]
+    structured, text = _ttd(things, [], "easy hikes")
+    assert [i["title"] for i in structured["items"]] == ["Riverside Walk", "Long Walk", "Angels Landing"]
+    assert "Things NPS says need a reservation or permit are listed after the rest." in text
+    # A plain search keeps NPS order.
+    structured, _ = _ttd(things, [], "hikes")
+    assert [i["title"] for i in structured["items"]][0] == "Angels Landing"
+
+
+def test_word_filter_only_on_gentle_or_timed_searches():
+    places = [{"title": "Chilnualna Falls Trailhead", "amenities": ["Trailhead"],
+               "listingDescription": "It is a strenuous hike, but well worth it."},
+              {"title": "Bridalveil Fall Trailhead", "amenities": ["Trailhead"],
+               "listingDescription": "A short walk to the base of the fall."}]
+    structured, text = _ttd([], places, "waterfalls for kids")
+    assert [i["title"] for i in structured["items"]] == ["Bridalveil Fall Trailhead"]
+    assert "Left out 1 entry whose NPS description says strenuous or steep" in text
+    structured, _ = _ttd([], places, "waterfalls", max_hours=2)
+    assert [i["title"] for i in structured["items"]] == ["Bridalveil Fall Trailhead"]
+    structured, text = _ttd([], places, "waterfalls")
+    assert len(structured["items"]) == 2 and "strenuous or steep" not in text.split("**")[0]
+
+
+def test_booking_header_shows_a_travel_month_given_without_dates():
+    from server.travel_tools import format_booking_links
+    resp = {"data": {"park": "Acadia National Park", "parkCode": "acad", "flights": [], "lodging": [],
+                     "rentalCars": [], "omitted": [], "tripDetailsUsed": {"dates": None, "month": 10}}}
+    _, text = format_booking_links(resp)
+    assert "travel in October (no exact dates, so the searches open without dates)" in text
+    assert "No dates, travelers or departure city were given" not in text
+
+
+def test_a_facility_carrying_this_parks_own_name_is_kept():
+    places = [{"title": "Olympic National Park Visitor Center", "tags": ["visitor center"]},
+              {"title": "Fort Raleigh National Historic Site", "tags": ["visitor center"]}]
+    structured, _ = _ttd([], places, "visitor center", park_name="Olympic National Park", code="olym")
+    assert [i["title"] for i in structured["items"]] == ["Olympic National Park Visitor Center"]
+
+
+def test_reservation_things_go_last_even_when_they_match_more_words():
+    things = [{"title": "Waterfall and Lake Walk", "activities": [{"name": "Hiking"}], "duration": "1 Hours",
+               "isReservationRequired": "true"},
+              {"title": "Lake Walk", "activities": [{"name": "Hiking"}], "duration": "1 Hours"}]
+    structured, _ = _ttd(things, [], "easy waterfall lake hikes")
+    assert [i["title"] for i in structured["items"]] == ["Lake Walk", "Waterfall and Lake Walk"]

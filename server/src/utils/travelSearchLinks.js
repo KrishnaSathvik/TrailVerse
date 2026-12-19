@@ -257,6 +257,9 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
     gatewaySource: gateway.source,
     tripDetailsUsed: {
       dates: trip.startDate ? { start: trip.startDate, end: trip.endDate } : null,
+      // A month the traveler gave without dates: shown so they know it was read.
+      // It picks seasonal airports; the searches themselves have no dates.
+      month: trip.startDate ? null : (trip.travelMonth || null),
       adults: trip.adults, children: trip.children,
       departureCity: trip.from,
     },
@@ -300,7 +303,10 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
         : gateway.rentalCar === false && trip.rentalCar !== true ? 'not_needed_for_this_park' : null;
     if (reason) result.omitted.push({ category: 'rental_car', reason });
     else {
-      for (const airport of airports.slice(0, 2)) {
+      // One car search for each airport offered for flights, so an airport
+      // suggested for one side of a park (Great Falls for Glacier's east side)
+      // has a car search too.
+      for (const airport of airports.slice(0, MAX_FLIGHT_AIRPORTS)) {
         result.rentalCars.push({ airportCode: airport.code, airportName: airport.name,
           searchUrl: carSearchUrl({ airport: airport.code, pickup: trip.startDate, dropoff: trip.endDate }) });
       }
