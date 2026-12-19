@@ -49,8 +49,12 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
         name_words = [w for w in re.split(r"[^a-z0-9]+", name) if w]
         primary = q_tokens[0]
         if not names_a_park:
+            # National parks first and trails or heritage areas last, as for
+            # trait queries; every other kind of site keeps relevance order, so
+            # monuments no longer outrank battlefields or historic sites.
             tier = _designation_tier(park)
-            return (9, tier, tier > 0 and _state_count(park) > 1, order[id(park)])
+            bucket = 0 if tier == 0 else 2 if tier == 3 else 1
+            return (9, bucket, tier > 0 and _state_count(park) > 1, order[id(park)])
 
         if name == q:
             return (0, -len(name), name)
