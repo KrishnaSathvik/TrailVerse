@@ -260,7 +260,7 @@ def test_shuttle_stops_picnic_areas_and_faq_pages_are_left_out_unless_asked_for(
               {"title": "Frequently Asked Questions", "tags": ["cave tour"]}]
     structured, text = _ttd([], places, "waterfalls")
     assert [i["title"] for i in structured["items"]] == ["Lower Yosemite Fall Trailhead"]
-    assert "Left out 2 NPS places that are shuttle stop, picnic area or FAQ page." in text
+    assert "Left out 2 NPS places that are shuttle stop, picnic area, parking area, EV charger or FAQ page." in text
     structured, _ = _ttd([], places, "shuttle")
     assert [i["title"] for i in structured["items"]] == ["Valley Shuttle Stop 6: Lower Yosemite Fall"]
     structured, _ = _ttd([], places, "picnic")
@@ -346,4 +346,21 @@ def test_a_trailhead_that_also_has_a_picnic_area_is_kept():
               {"title": "Lake Picnic Area", "amenities": ["Picnic Table"], "tags": ["picnic area"]}]
     structured, text = _ttd([], places, "lakes")
     assert [i["title"] for i in structured["items"]] == ["Sprague Lake", "Bowen Lake Trailhead"]
-    assert "Left out 1 NPS place that is a shuttle stop, picnic area or FAQ page." in text
+    assert "Left out 1 NPS place that is a shuttle stop, picnic area, parking area, EV charger or FAQ page." in text
+
+
+def test_parking_areas_and_ev_chargers_are_left_out_unless_asked_for():
+    places = [{"title": "Lower Yosemite Fall Trailhead", "amenities": ["Trailhead", "Parking - Auto"]},
+              {"title": "Yosemite Falls Parking", "amenities": ["Parking - Auto"]},
+              {"title": "Yosemite Falls Parking EV Charging Station", "amenities": ["Electric Car Charging Station"],
+               "tags": ["ev charging"]},
+              {"title": "Lower Falls River Lot", "amenities": ["Parking - Auto"], "tags": ["parking lot"]},
+              {"title": "Bridalveil Fall Viewing Area", "amenities": ["Parking - Auto"]}]
+    structured, text = _ttd([], places, "waterfalls")
+    # NPS's "Parking - Auto" amenity alone does not make a place a parking lot.
+    assert [i["title"] for i in structured["items"]] == ["Lower Yosemite Fall Trailhead", "Bridalveil Fall Viewing Area"]
+    assert "Left out 3 NPS places that are shuttle stop, picnic area, parking area, EV charger or FAQ page." in text
+    structured, _ = _ttd([], places, "parking near the falls")
+    assert "Yosemite Falls Parking" in [i["title"] for i in structured["items"]]
+    structured, _ = _ttd([], places, "ev charging")
+    assert "Yosemite Falls Parking EV Charging Station" in [i["title"] for i in structured["items"]]
