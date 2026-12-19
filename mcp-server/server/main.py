@@ -1727,13 +1727,23 @@ async def find_things_to_do(
     code = resolution.code
     try:
         async with TrailVerseClient() as client:
-            try:
-                resp = await client.get_park_things_to_do(code)
-            except TrailVerseAPIError as e:
-                # A backend without the per-park route (404) still has the cached list.
-                if getattr(e, "status", None) != 404:
-                    raise
-                resp = await client.get_park_activities(code)
+            async def _things():
+                try:
+                    return await client.get_park_things_to_do(code)
+                except TrailVerseAPIError as e:
+                    # A backend without the per-park route (404) still has the cached list.
+                    if getattr(e, "status", None) != 404:
+                        raise
+                    return await client.get_park_activities(code)
+
+            async def _alerts():
+                # Road closures in NPS alerts mark places that cannot be reached now.
+                try:
+                    return await client.get_park_alerts(code)
+                except TrailVerseAPIError:
+                    return None
+
+            resp, alerts_resp = await asyncio.gather(_things(), _alerts())
     except TrailVerseAPIError as e:
         if getattr(e, "status", None) in (400, 404):
             return _unknown_code_error(code, "park_code")
@@ -1743,6 +1753,7 @@ async def find_things_to_do(
     structured, text = format_things_to_do(
         resp, park_code=code, park_name=resolution.name, query=q,
         max_hours=float(max_duration_hours) if max_duration_hours is not None else None, limit=int(limit),
+        alerts=alert_titles(alerts_resp, limit=20, park_code=code),
     )
     if not structured.get("items"):
         note_outcome(NO_RESULTS)

@@ -440,13 +440,63 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
     return out
 
 
+# A things-to-do page about an activity in general ("Hiking in Yosemite",
+# "Snowshoeing in Rocky Mountain National Park") is an overview, not a place
+# to go: it is listed after the named trails and places.
+_GENERAL_PAGE_RE = re.compile(
+    r"^(?:(?:go|try|enjoy|learn about)\s+)?(?:day\s+)?(?:hiking|hikes|walking|walks|biking|bicycling|cycling|fishing|"
+    r"snowshoeing|cross-country skiing|skiing|stargazing|birding|bird watching|wildlife viewing|wildlife watching|"
+    r"picnicking|picnicing|camping|climbing|rock climbing|paddling|boating|scenic driving|winter driving|"
+    r"backpacking|horseback riding)\s+(?:in|at|around|with|for)\b",
+    re.I,
+)
+# NPS place text that limits when it can be reached ("Accessible only while
+# Tioga Road is open to vehicles, from late May or June").
+_SEASONAL_ACCESS_RE = re.compile(
+    r"\b(?:accessible|open|reachable|available)\s+only\s+(?:while|when|during|from|in)\b", re.I)
+_ROAD_IN_ALERT_RE = re.compile(r"^(.*?)\b(roads?)\b", re.I)
+
+
+def _is_general_page(cand: dict[str, Any]) -> bool:
+    return cand["source"] == "things_to_do" and bool(_GENERAL_PAGE_RE.search(cand["title"]))
+
+
+def _seasonal_access_sentence(text: str) -> str | None:
+    for sentence in re.split(r"(?<=[.!?])\s+", _strip_html(text or "")):
+        if _SEASONAL_ACCESS_RE.search(sentence):
+            clean = re.sub(r"^\s*hours\s*:\s*", "", sentence.strip(), flags=re.I)
+            return _smart_truncate(clean, 200)
+    return None
+
+
+def closed_roads(alerts: list[dict[str, Any]] | None) -> list[tuple[str, dict[str, Any]]]:
+    """Road names an NPS alert title says are closed, with the alert:
+    "Tioga and Glacier Point Roads are closed due to snow" -> Tioga Road,
+    Glacier Point Road. Titles that name no road before "Road" give none."""
+    out: list[tuple[str, dict[str, Any]]] = []
+    for alert in alerts or []:
+        title = str(alert.get("title") or "")
+        if not re.search(r"\bclos(?:ed|ure|ures|ing)\b", title, re.I):
+            continue
+        m = _ROAD_IN_ALERT_RE.search(title)
+        if not m or not m.group(1).strip():
+            continue
+        for part in re.split(r",\s*|\s+and\s+|\s*&\s*", m.group(1).strip()):
+            words = [w for w in part.split() if w[:1].isupper()][-3:]
+            if words:
+                out.append((" ".join(words) + " Road", alert))
+    return out
+
+
 def select_things_to_do(
     items: list[dict[str, Any]], *, query: str | None, max_hours: float | None, limit: int,
-    places: list[dict[str, Any]] | None = None,
+    places: list[dict[str, Any]] | None = None, alerts: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Matching entries, best first. Each returned entry is the candidate dict
-    (title, source, raw record, easy sentence, hours)."""
+    (title, source, raw record, easy sentence, hours). Overview pages and places
+    reached by a road an NPS alert calls closed come after the rest."""
     terms, short = _query_terms(query)
+    roads = closed_roads(alerts)
     scored = []
     passing = 0
     for index, cand in enumerate(_candidates(items, places or [])):
@@ -461,21 +511,26 @@ def select_things_to_do(
             continue
         easy = _easy_sentence(cand["easyText"]) if short else None
         hard = bool(short and not easy and _HARD_RE.search(cand["easyText"]))
-        cand = {**cand, "easySentence": easy}
-        scored.append((strong * 3 + weak, bool(easy), hours, index, cand, hard))
+        all_text = " ".join([cand["title"], cand["easyText"]])
+        road_alert = next(((name, a) for name, a in roads if re.search(rf"\b{re.escape(name)}\b", all_text, re.I)), None)
+        cand = {**cand, "easySentence": easy, "seasonalAccess": _seasonal_access_sentence(cand["easyText"]),
+                "closedRoad": road_alert, "generalPage": _is_general_page(cand)}
+        later = cand["generalPage"] or road_alert is not None
+        scored.append((strong * 3 + weak, bool(easy), hours, index, cand, hard, later))
     if short:
         # Entries NPS itself calls accessible, short or easy first, then any with a
         # listed duration (shortest first), then the rest in NPS order; entries NPS
         # calls strenuous or steep go last.
-        scored.sort(key=lambda r: (r[5], not r[1], r[2] is None, r[2] if r[2] is not None else 0, -r[0], r[3]))
+        scored.sort(key=lambda r: (r[6], r[5], not r[1], r[2] is None, r[2] if r[2] is not None else 0, -r[0], r[3]))
     else:
-        scored.sort(key=lambda r: (-r[0], r[3]))
+        scored.sort(key=lambda r: (r[6], -r[0], r[3]))
     chosen = [r[4] for r in scored[:limit]]
     applied = {
         "terms": terms, "shortFirst": short, "maxHours": max_hours,
         "passingMentionsLeftOut": passing,
         "withDuration": sum(1 for c in chosen if c["hours"] is not None),
         "withEasyWording": sum(1 for c in chosen if c.get("easySentence")),
+        "behindClosedRoad": sum(1 for c in chosen if c.get("closedRoad")),
     }
     return chosen, applied
 
@@ -488,6 +543,19 @@ def _park_name_from_records(items: list[Any], park_code: str) -> str | None:
             if isinstance(park, dict) and str(park.get("parkCode", "")).lower() == code and park.get("fullName"):
                 return str(park["fullName"]).strip()
     return None
+
+
+def _access_fields(cand: dict[str, Any]) -> dict[str, Any]:
+    road = cand.get("closedRoad")
+    alert = road[1] if road else None
+    return {
+        "generalPage": bool(cand.get("generalPage")),
+        "seasonalAccess": cand.get("seasonalAccess"),
+        "closedRoad": road[0] if road else None,
+        "closedRoadAlert": {"title": alert.get("title"), "url": alert.get("url"),
+                            "postedLabel": alert.get("postedLabel"), "staleCaveat": alert.get("staleCaveat")}
+        if alert else None,
+    }
 
 
 def _entry(cand: dict[str, Any]) -> dict[str, Any]:
@@ -507,6 +575,7 @@ def _entry(cand: dict[str, Any]) -> dict[str, Any]:
             "petsAllowed": None,
             "easyWording": cand.get("easySentence"),
             "npsStops": cand.get("stops", 1) if cand.get("stops", 1) > 1 else None,
+            **_access_fields(cand),
             "url": raw.get("url") or None,
         }
     acts = [a.get("name") for a in raw.get("activities") or [] if isinstance(a, dict) and a.get("name")]
@@ -527,13 +596,14 @@ def _entry(cand: dict[str, Any]) -> dict[str, Any]:
         "feesApply": str(raw.get("doFeesApply")).strip().lower() == "true",
         "petsAllowed": raw.get("arePetsPermitted"),
         "easyWording": cand.get("easySentence"),
+        **_access_fields(cand),
         "url": raw.get("url") or None,
     }
 
 
 def format_things_to_do(
     resp: dict[str, Any], *, park_code: str, park_name: str | None, query: str | None,
-    max_hours: float | None, limit: int,
+    max_hours: float | None, limit: int, alerts: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], str]:
     raw = _data(resp)
     items = raw if isinstance(raw, list) else []
@@ -541,7 +611,8 @@ def format_things_to_do(
     # The backend says whether it read the park's whole places list; when it could
     # not (slow or failed NPS read), an empty answer must not claim NPS has nothing.
     places_checked = isinstance(resp, dict) and resp.get("placesComplete") is True
-    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places)
+    chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places,
+                                          alerts=alerts)
     name = park_name or _park_name_from_records(items, park_code) or _park_name_from_records(places, park_code) \
         or park_code.upper()
     entries = [_entry(c) for c in chosen]
@@ -563,6 +634,9 @@ def format_things_to_do(
         else:
             lines.append("NPS gives no difficulty ratings or durations for these, so they are not ordered by length; "
                          "check each NPS page for distance and elevation.")
+    if applied.get("behindClosedRoad"):
+        lines.append("Places whose NPS text names a road that a current NPS alert calls closed come last, "
+                     "with the alert.")
     if timed:
         lines.append(f"NPS marks {len(timed)} of these as needing a reservation because of the park's timed-entry "
                      f"system, not a booking for the activity itself: \"{timed[0]['reservationNote']}\"")
@@ -581,6 +655,15 @@ def format_things_to_do(
             "fees apply" if e["feesApply"] else None,
         ) if f]
         lines.append(f"\n**{title}**" + (f" — {'; '.join(facts)}" if facts else ""))
+        if e["closedRoadAlert"]:
+            a = e["closedRoadAlert"]
+            alert_title = f"[{a['title']}]({a['url']})" if a.get("url") else a["title"]
+            when = f" ({a['staleCaveat']})" if a.get("staleCaveat") else (f" (posted {a['postedLabel']})" if a.get("postedLabel") else "")
+            lines.append(f"Its NPS text names {e['closedRoad']}; NPS alert: {alert_title}{when}")
+        if e["seasonalAccess"]:
+            lines.append(f"Access (NPS): \"{e['seasonalAccess']}\"")
+        if e["generalPage"]:
+            lines.append("An NPS overview page for this activity, not a single trail.")
         if e["easyWording"]:
             lines.append(f"NPS: \"{_smart_truncate(e['easyWording'], 220)}\"")
         if e["summary"]:
