@@ -1,14 +1,15 @@
 /**
  * Park-name oriented search — prefix typing ("grand te" → Grand Teton).
  */
-const { STOP_WORDS, singularForm } = require('./searchTokens');
+const { STOP_WORDS, singularForms } = require('./searchTokens');
 
 /** A name word matches a typed word, its prefix, or its singular ("caves" ↔ "Cave"). */
 function nameWordMatches(word, token) {
   if (word === token || word.startsWith(token)) return true;
   if (token.length < 4) return false;
-  const singular = singularForm(token);
-  return singular !== token && (word === singular || word.startsWith(singular));
+  return singularForms(token).some(
+    (singular) => singular !== token && (word === singular || word.startsWith(singular))
+  );
 }
 
 /**

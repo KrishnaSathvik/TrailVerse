@@ -2,7 +2,11 @@
  * Token-based park search for GET /api/parks/search?q=
  * Operates on CanonicalPark records (see catalog/canonicalPark.js).
  */
-const { buildSearchHaystack, buildIdentityHaystack } = require('../catalog/canonicalPark');
+const {
+  buildSearchHaystack,
+  buildIdentityHaystack,
+  buildSiteKindHaystack,
+} = require('../catalog/canonicalPark');
 const {
   STOP_WORDS,
   TOKEN_ALIASES,
@@ -20,6 +24,20 @@ const IDENTITY_BONUS = 0.5;
 // "volcanoes", "lighthouses", "presidents") counts most: NPS tagged the site
 // with exactly that subject.
 const TOPIC_PHRASE_BONUS = 2;
+// A query word in the site's own name or NPS designation counts more again:
+// among the many sites NPS tags "Volcanoes" or "Presidents", Capulin Volcano
+// and Lincoln Home are that thing, where Capitol Reef or Pinnacles only touch it.
+const SITE_KIND_BONUS = 1;
+// NPS names its battlefield parks National Battlefield, Battlefield Park,
+// Battlefield Site or National Military Park, so in a designation "military"
+// means a battlefield (Gettysburg, Chickamauga, Shiloh).
+const DESIGNATION_ALIASES = { battlefield: ['military'] };
+
+function siteKindMatchesToken(siteKind, token) {
+  if (haystackMatchesToken(siteKind, token)) return true;
+  return (DESIGNATION_ALIASES[singularForm(token)] || [])
+    .some((alias) => haystackMatchesToken(siteKind, alias));
+}
 
 function singularWords(text) {
   return String(text || '')
@@ -54,9 +72,12 @@ function topicPhraseMatches(park, queryTokens) {
 function scoreParkForTokens(park, queryTokens) {
   const haystack = buildSearchHaystack(park);
   const identity = buildIdentityHaystack(park);
+  const siteKind = buildSiteKindHaystack(park);
   const tokenScore = queryTokens.reduce((total, token) => {
     if (!parkHaystackMatchesWaterToken(park, haystack, token, haystackMatchesToken)) return total;
-    return total + 1 + (haystackMatchesToken(identity, token) ? IDENTITY_BONUS : 0);
+    return total + 1
+      + (haystackMatchesToken(identity, token) ? IDENTITY_BONUS : 0)
+      + (siteKindMatchesToken(siteKind, token) ? SITE_KIND_BONUS : 0);
   }, 0);
   return tokenScore + TOPIC_PHRASE_BONUS * topicPhraseMatches(park, queryTokens);
 }

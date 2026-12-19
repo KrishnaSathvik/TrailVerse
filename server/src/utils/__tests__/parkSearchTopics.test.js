@@ -122,3 +122,48 @@ test('editorial pins keep their place when results are sorted by score', () => {
   const byScore = [...out].sort((a, b) => b.searchScore - a.searchScore).map((p) => p.id);
   expect(byScore.slice(0, 2)).toEqual(['grte', 'wica']);
 });
+
+describe('a site that is the thing outranks one NPS only tags with it', () => {
+  const { npsRecordToCanonical } = require('../../adapters/npsParkAdapter');
+  const mk = (code, fullName, designation, description, topics) => npsRecordToCanonical({
+    parkCode: code, fullName, designation, description, states: 'US', activities: [],
+    topics: topics.map((name) => ({ name })) });
+  const parks = [
+    mk('care', 'Capitol Reef National Park', 'National Park', 'Old lava flows cap the reef.', ['Volcanoes', 'Geology']),
+    mk('chir', 'Chiricahua National Park', 'National Park', 'Rock spires from an old eruption.', ['Volcanoes']),
+    mk('cavo', 'Capulin Volcano National Monument', 'National Monument', 'A cinder cone volcano.', ['Volcanoes']),
+    mk('pinn', 'Pinnacles National Park', 'National Park', 'Home to condors.', ['Presidents', 'Birds']),
+    mk('liho', 'Lincoln Home National Historic Site', 'National Historic Site',
+      'The only home Lincoln ever owned.', ['Presidents']),
+    mk('arpo', 'Arkansas Post National Memorial', 'National Memorial',
+      'A trading post and the site of a Civil War battle.', ['Battlefields', 'Civil War']),
+    mk('guis', 'Gulf Islands National Seashore', 'National Seashore',
+      'Beaches and forts used in the Civil War.', ['Battlefields', 'Civil War', 'Beaches']),
+    mk('anti', 'Antietam National Battlefield', 'National Battlefield',
+      'The bloodiest one-day battle of the Civil War.', ['Battlefields', 'Civil War']),
+    mk('gett', 'Gettysburg National Military Park', 'National Military Park',
+      'The Battle of Gettysburg was a turning point in the Civil War.', ['Battlefields', 'Civil War']),
+  ];
+  const ids = (q) => filterParksBySearchQuery(parks.map((p) => ({ ...p })), q).map((p) => p.id);
+
+  test('"volcanoes" leads with the volcano, then the parks NPS tags with volcanoes', () => {
+    expect(ids('volcanoes')[0]).toBe('cavo');
+    expect(ids('volcanoes')).toEqual(expect.arrayContaining(['care', 'chir']));
+  });
+
+  test('"volcanoes" matches the word volcano, and "canoes" still matches canoe', () => {
+    expect(haystackMatchesToken('a cinder cone volcano', 'volcanoes')).toBe(true);
+    expect(haystackMatchesToken('rent a canoe', 'canoes')).toBe(true);
+  });
+
+  test('"presidents homes" puts a president\'s home ahead of a park tagged with presidents', () => {
+    const order = ids('presidents homes');
+    expect(order.indexOf('liho')).toBeLessThan(order.indexOf('pinn'));
+  });
+
+  test('"civil war battlefields" puts battlefield parks, military parks included, first', () => {
+    const order = ids('civil war battlefields');
+    expect(order.slice(0, 2).sort()).toEqual(['anti', 'gett']);
+    expect(order).toEqual(expect.arrayContaining(['arpo', 'guis']));
+  });
+});

@@ -98,6 +98,20 @@ function buildIdentityHaystack(park) {
 }
 
 /**
+ * What kind of site it is, in its own name and NPS designation only (no
+ * topics): Antietam National Battlefield, Wind Cave, Capulin Volcano.
+ * @param {CanonicalPark} park
+ * @returns {string}
+ */
+function buildSiteKindHaystack(park) {
+  return [park.name, park.category, park.sourceRecord?.designation]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/_/g, ' ')
+    .toLowerCase();
+}
+
+/**
  * @param {CanonicalPark} park
  * @param {string} stateCode - Two-letter code
  * @returns {boolean}
@@ -125,6 +139,7 @@ function canonicalParkMatchesActivity(park, activityQuery) {
 
 module.exports = {
   buildIdentityHaystack,
+  buildSiteKindHaystack,
   createCanonicalPark,
   normalizeCategory,
   buildSearchHaystack,
