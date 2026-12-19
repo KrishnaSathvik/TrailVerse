@@ -38,11 +38,23 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
         return resp
 
     order = {id(p): i for i, p in enumerate(parks)}
+    # Name boosts are for a query that names a park ("acadia", "wind cave").
+    # A topic query that no park's name fully carries ("civil war battlefields")
+    # keeps the backend's relevance order, so a name sharing only its first word
+    # (Birmingham Civil Rights) does not jump ahead of the battlefields.
+    names_a_park = any(_name_has_all_tokens(_park_name(p).lower(), q_tokens) for p in parks)
 
     def score(park: dict[str, Any]) -> tuple:
         name = _park_name(park).lower()
         name_words = [w for w in re.split(r"[^a-z0-9]+", name) if w]
         primary = q_tokens[0]
+        if not names_a_park:
+            # National parks first and trails or heritage areas last, as for
+            # trait queries; every other kind of site keeps relevance order, so
+            # monuments no longer outrank battlefields or historic sites.
+            tier = _designation_tier(park)
+            bucket = 0 if tier == 0 else 2 if tier == 3 else 1
+            return (9, bucket, tier > 0 and _state_count(park) > 1, order[id(park)])
 
         if name == q:
             return (0, -len(name), name)
@@ -70,6 +82,25 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
             return {**resp, "data": data}
         return data
     return {**resp, "data": ranked}
+
+
+def _singular(word: str) -> str:
+    if len(word) <= 3 or word.endswith(("ss", "us", "is")):
+        return word
+    if re.search(r"(ches|shes|xes|sses|zes)$", word):
+        return word[:-2]
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    return word[:-1] if word.endswith("s") else word
+
+
+def _name_has_all_tokens(name: str, tokens: list[str]) -> bool:
+    """Whether every query word is a park-name word or the start of one, plural or not."""
+    words = [w for w in re.split(r"[^a-z0-9]+", name) if w]
+    def hit(tok: str) -> bool:
+        forms = {tok, _singular(tok)}
+        return any(w.startswith(f) or _singular(w) == f for w in words for f in forms)
+    return bool(tokens) and all(hit(t) for t in tokens)
 
 
 def _is_false_substring_match(token: str, name: str) -> bool:
