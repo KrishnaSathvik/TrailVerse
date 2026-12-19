@@ -209,3 +209,19 @@ def test_page_titles_and_passages_show_plain_characters():
         {"topic": "parking", "title": "Traffic &amp; Travel Tips", "url": "https://www.nps.gov/x.htm",
          "observedAt": "2026-12-19T17:03:28Z", "excerpt": "Lots fill by 9 am &amp; stay full."}]}})
     assert "[Traffic & Travel Tips]" in text and "> Lots fill by 9 am & stay full." in text
+
+
+# ---------- 9. topic searches keep the backend's relevance order ----------
+
+def test_a_topic_query_is_not_reordered_by_a_name_sharing_its_first_word():
+    from server.search_ranking import rerank_search_results
+    parks = [{"fullName": "Gettysburg National Military Park", "designation": "National Military Park", "states": "PA"},
+             {"fullName": "Antietam National Battlefield", "designation": "National Battlefield", "states": "MD"},
+             {"fullName": "Birmingham Civil Rights National Monument", "designation": "National Monument", "states": "AL"}]
+    out = rerank_search_results({"data": parks}, "civil war battlefields")["data"]
+    assert out[-1]["fullName"].startswith("Birmingham")
+    # A query that names a park still puts that park first.
+    caves = [{"fullName": "Carlsbad Caverns National Park", "designation": "National Park", "states": "NM"},
+             {"fullName": "Mammoth Cave National Park", "designation": "National Park", "states": "KY"},
+             {"fullName": "Wind Cave National Park", "designation": "National Park", "states": "SD"}]
+    assert rerank_search_results({"data": caves}, "wind cave")["data"][0]["fullName"] == "Wind Cave National Park"
