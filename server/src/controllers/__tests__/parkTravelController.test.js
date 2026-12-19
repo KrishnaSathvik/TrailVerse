@@ -67,7 +67,7 @@ describe('getParkBookingLinks', () => {
   test('lodging towns named by an NPS entrance record get that side, others get none', async () => {
     const { body } = await run(getParkBookingLinks, { params: { parkCode: 'yose' }, query: { categories: 'lodging' } });
     const byTown = Object.fromEntries(body.data.lodging.map(l => [l.place, l.side]));
-    expect(byTown['El Portal, California']).toBe("Southwest side, by the park's Arch Rock Entrance");
+    expect(byTown['El Portal, California']).toBe("South side, by the park's Arch Rock Entrance");
     expect(byTown['Mariposa, California']).toBeUndefined();
   });
 

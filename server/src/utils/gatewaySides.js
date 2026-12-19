@@ -6,13 +6,15 @@
  *
  * A town gets a side only when an NPS entrance record names it (in the
  * entrance's title or text) and that entrance has coordinates. The side is the
- * compass direction from the park's center to that entrance. When no entrance
+ * compass direction (north, east, south or west) from the park's center to that entrance. When no entrance
  * names the town, when the entrances that name it point different ways, or when
  * an entrance sits too close to the park's center to give a direction, the town
  * gets no side. Nothing here is written by hand per park.
  */
 
-const COMPASS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+// Four directions only: "southwest" read oddly for towns visitors call west
+// (Grand Lake), and a park's sides are what a traveler compares.
+const COMPASS = ['north', 'east', 'south', 'west'];
 const MIN_DISTANCE_KM = 3;
 
 function num(value) {
@@ -31,7 +33,7 @@ function direction(from, to) {
   const dLon = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
   const km = Math.sqrt(dLat * dLat + dLon * dLon) * 111;
   const bearing = (Math.atan2(dLon, dLat) * 180 / Math.PI + 360) % 360;
-  return { side: COMPASS[Math.round(bearing / 45) % 8], km };
+  return { side: COMPASS[Math.round(bearing / 90) % 4], km };
 }
 
 /** NPS places that are park entrances, by NPS's own name for them. */

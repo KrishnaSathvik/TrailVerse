@@ -279,10 +279,10 @@ describe('which side of the park each lodging town is on', () => {
     const sides = deriveTownSides({ park: ROMO, towns: PARK_GATEWAYS.romo.towns, places: ENTRANCES });
     expect(sides['Estes Park, Colorado']).toEqual({ side: 'east', entrance: 'Beaver Meadows Entrance',
       note: "East side, by the park's Beaver Meadows Entrance" });
-    expect(sides['Grand Lake, Colorado'].side).toBe('southwest');
+    expect(sides['Grand Lake, Colorado'].side).toBe('west');
     const links = buildTravelSearchLinks({ park: ROMO, planningState: {}, categories: ['lodging'], townSides: sides });
     expect(links.lodging.map(l => l.side)).toEqual([
-      "East side, by the park's Beaver Meadows Entrance", "Southwest side, by the park's Grand Lake Entrance"]);
+      "East side, by the park's Beaver Meadows Entrance", "West side, by the park's Grand Lake Entrance"]);
   });
 
   test('no entrance naming the town, or entrances pointing different ways, gives no side', () => {
@@ -301,10 +301,11 @@ describe('which side of the park each lodging town is on', () => {
     expect(deriveTownSides({ park: { latitude: '' }, towns: ['Estes Park, Colorado'], places: ENTRANCES })).toEqual({});
   });
 
-  test('compass directions', () => {
+  test('compass directions round to north, east, south or west', () => {
     expect(direction({ lat: 40, lon: -105 }, { lat: 40.2, lon: -105 }).side).toBe('north');
     expect(direction({ lat: 40, lon: -105 }, { lat: 40, lon: -104.7 }).side).toBe('east');
-    expect(direction({ lat: 40, lon: -105 }, { lat: 39.8, lon: -105.25 }).side).toBe('southwest');
+    expect(direction({ lat: 40, lon: -105 }, { lat: 39.95, lon: -105.4 }).side).toBe('west');
+    expect(direction({ lat: 40, lon: -105 }, { lat: 39.8, lon: -105.1 }).side).toBe('south');
   });
 
   test('towns on a side not yet listed come before a second town on the same side', () => {
@@ -323,5 +324,22 @@ describe('which side of the park each lodging town is on', () => {
     const links = buildTravelSearchLinks({ park: ROMO, planningState: { lodging: { baseTown: 'Estes Park, Colorado' } },
       categories: ['lodging'], townSides: { 'Estes Park, Colorado': { side: 'east', note: 'East side' } } });
     expect(links.lodging[0].side).toBeUndefined();
+  });
+});
+
+describe('test report fixes, Dec 19', () => {
+  test('a travel month given without dates is reported back', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'acad' }, planningState: { dates: { travelMonth: 'October' } } });
+    expect(links.tripDetailsUsed.month).toBe(10);
+    expect(links.tripDetailsUsed.dates).toBeNull();
+    const dated = buildTravelSearchLinks({ park: { parkCode: 'acad' },
+      planningState: { dates: { startDate: '2027-10-05', endDate: '2027-10-08' } } });
+    expect(dated.tripDetailsUsed.month).toBeNull();
+  });
+
+  test('every airport offered for flights gets a car search, Great Falls for Glacier included', () => {
+    const links = buildTravelSearchLinks({ park: { parkCode: 'glac' }, planningState: {} });
+    expect(links.rentalCars.map(c => c.airportCode)).toEqual(links.flights.map(f => f.airportCode));
+    expect(links.rentalCars.map(c => c.airportCode)).toContain('GTF');
   });
 });
