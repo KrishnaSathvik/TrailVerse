@@ -56,6 +56,40 @@ def _permit_links(permits: Any) -> list[dict[str, Any]]:
     return out
 
 
+_SEASON_OF_MONTH = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
+                    6: "summer", 7: "summer", 8: "summer", 9: "fall", 10: "fall", 11: "fall"}
+_SEASON_WORD_RE = re.compile(r"\b(winter|spring|summer|fall|autumn)\b", re.I)
+# How many official listings of each kind are linked one by one; the rest are
+# counted, so a list is never cut off without saying so.
+_MAX_OFFICIAL_LISTED = 10
+
+
+def _trip_month(used: dict[str, Any]) -> int | None:
+    dates = used.get("dates") or {}
+    start = dates.get("start") if isinstance(dates, dict) else None
+    m = re.match(r"\d{4}-(\d{2})-\d{2}", str(start or ""))
+    if m:
+        return int(m.group(1))
+    try:
+        month = int(used.get("month"))
+    except (TypeError, ValueError):
+        return None
+    return month if 1 <= month <= 12 else None
+
+
+def _mark_permit_seasons(permits: list[dict[str, Any]], month: int | None) -> list[dict[str, Any]]:
+    """Permits whose Recreation.gov name says a season other than the trip's go last, marked.
+
+    Only the listing's own name is read; a permit that names no season is never marked."""
+    if month is None:
+        return permits
+    trip = _SEASON_OF_MONTH[month]
+    for p in permits:
+        named = {w.lower().replace("autumn", "fall") for w in _SEASON_WORD_RE.findall(p["name"])}
+        p["otherSeason"] = bool(named) and trip not in named
+    return sorted(permits, key=lambda p: p.get("otherSeason", False))
+
+
 def format_booking_links(
     links_resp: dict[str, Any],
     campgrounds: Any = None,
@@ -70,8 +104,10 @@ def format_booking_links(
     cars = data.get("rentalCars") or []
     omitted = data.get("omitted") or []
     used = data.get("tripDetailsUsed") or {}
-    camp = _campground_links(campgrounds)[:5]
-    permit = _permit_links(permits)[:5]
+    all_camp = _campground_links(campgrounds)
+    all_permit = _mark_permit_seasons(_permit_links(permits), _trip_month(used))
+    camp = all_camp[:_MAX_OFFICIAL_LISTED]
+    permit = all_permit[:_MAX_OFFICIAL_LISTED]
 
     structured = {
         "kind": "booking_links",
@@ -80,7 +116,9 @@ def format_booking_links(
         "flights": flights,
         "lodging": lodging,
         "rentalCars": cars,
-        "officialReservations": {"campgrounds": camp, "permits": permit},
+        "officialReservations": {"campgrounds": camp, "permits": permit,
+                                 "campgroundsNotListed": len(all_camp) - len(camp),
+                                 "permitsNotListed": len(all_permit) - len(permit)},
         "omitted": omitted,
         "tripDetailsUsed": used,
     }
@@ -114,10 +152,22 @@ def format_booking_links(
         lines.append("\n## Official reservations (Recreation.gov)")
         for c in camp:
             lines.append(f"- [{c['name']}]({c['url']})")
+        if len(all_camp) > len(camp):
+            n = len(all_camp) - len(camp)
+            lines.append(f"- {n} more {'campground' if n == 1 else 'campgrounds'} on Recreation.gov with fewer listed sites, "
+                         f"not listed here.")
         timed = any(p["type"].lower() in ("timed entry", "timed-entry") for p in permit)
         for p in permit:
-            label = "check whether it is needed for your dates" if p["type"].lower() in ("timed entry", "timed-entry") else "details"
+            if p.get("otherSeason"):
+                label = "its name gives a different season from your trip"
+            elif p["type"].lower() in ("timed entry", "timed-entry"):
+                label = "check whether it is needed for your dates"
+            else:
+                label = "details"
             lines.append(f"- [{p['name']}]({p['url']}) ({label})")
+        if len(all_permit) > len(permit):
+            n = len(all_permit) - len(permit)
+            lines.append(f"- {n} more permit {'listing' if n == 1 else 'listings'} on Recreation.gov not listed here.")
         if timed:
             lines.append("Recreation.gov listing a timed-entry system does not confirm it applies to your dates.")
 
@@ -205,7 +255,7 @@ def format_live_conditions(
             label = TOPIC_LABELS.get(f.get("topic"), "Conditions")
             title = f.get("title") or f.get("url")
             lines.append(f"\n**{label}** — [{_smart_truncate(_strip_html(title), 90)}]({f.get('url')}), read {f.get('observedAt')}")
-            lines.append(f"> {f.get('excerpt')}")
+            lines.append(f"> {_strip_html(str(f.get('excerpt') or ''))}")
     missing = [TOPIC_LABELS.get(t, t) for t in topics if not any(f.get("topic") == t for f in findings)]
     if not findings:
         lines.append(
@@ -326,9 +376,16 @@ _NPS_UNIT_RE = re.compile(
     r"\bNational (Park|Monument|Historic(al)? (Site|Park)|Seashore|Lakeshore|Memorial|Battlefield( Park| Site)?|"
     r"Military Park|Preserve|Recreation Area|Reserve|Scenic (River|Trail)|Historic Trail|Parkway)\b")
 # The one word filter, kept narrow on purpose: on easy, short, kids or timed
-# searches, an entry whose own NPS description says strenuous or steep is left
-# out, and the answer says how many were left out.
-_HARD_WORD_RE = re.compile(r"\b(strenuous|steep)\b", re.I)
+# searches, an entry whose own NPS description rates it harder than easy
+# (strenuous, steep, difficult, challenging, or moderate as a difficulty, not
+# moderate weather) is left out, and the answer says how many were left out.
+# NPS has no difficulty field, so its own wording is the only signal.
+_HARD_WORD_RE = re.compile(
+    r"(?<!not )(?<!n't )(?<!not too )(?<!not very )(?<!not overly )"
+    r"(?:\b(?:strenuous|steep|difficult|challenging)\b"
+    r"|\bmoderate(?:ly)?\b(?!\s+(?:temperatures?|weather|climate|winds?|rain(?:fall)?|snow(?:fall)?|"
+    r"crowds?|traffic|pace|prices?|fees?|amounts?|numbers?)))",
+    re.I)
 
 
 def duration_hours(value: str | None) -> float | None:
@@ -387,6 +444,19 @@ def _first_sentence(text: str, limit: int = 160) -> str:
     return _smart_truncate(m.group(1) if m else clean, limit)
 
 
+def _has_coordinates(record: dict[str, Any]) -> bool:
+    """Whether NPS gives the record a map position (latitude and longitude).
+
+    A record with none (a park-wide hiking guide, a webcam, a podcast, a video
+    tour) is not a place to go, so it is listed after the places that have one."""
+    try:
+        lat = float(str(record.get("latitude") or "").strip())
+        lon = float(str(record.get("longitude") or "").strip())
+    except ValueError:
+        return False
+    return not (lat == 0 and lon == 0)
+
+
 def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
     """Both NPS sources as one list. A place that a things-to-do record already
     names (Holzwarth Historic Site) is left out, and the stops NPS lists one by
@@ -406,6 +476,7 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
             "trailhead": False,
             "hours": duration_hours(item.get("duration")),
             "stops": 1,
+            "parkWide": not _has_coordinates(item),
         })
     prefixes: dict[str, int] = {}
     for place in places:
@@ -448,6 +519,7 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
             "accessible": "wheelchair accessible" in amen_low,
             "hours": None,
             "stops": 1,
+            "parkWide": not _has_coordinates(place),
         }
         if prefix and prefixes.get(prefix.lower(), 0) >= 2:
             grouped[prefix.lower()] = cand
@@ -566,10 +638,16 @@ def select_things_to_do(
             # Things NPS says need a reservation or permit go after the rest,
             # before anything else; then the traveler's words; then NPS durations, shortest first; then places NPS marks
             # wheelchair accessible; then trailheads; then NPS order.
-            return (cand["reservation"], -hits, cand["hours"] is None, cand["hours"] or 0,
+            return (cand["reservation"], cand["parkWide"], -hits, cand["hours"] is None, cand["hours"] or 0,
                     not cand["accessible"], not cand["trailhead"], index)
-        return (-hits, not (cand["trailhead"] or cand["hours"] is not None), index)
+        # Records NPS gives no map position (park-wide guides, webcams, videos)
+        # come after the places that have one.
+        return (cand["parkWide"], -hits, not (cand["trailhead"] or cand["hours"] is not None), index)
 
+    # With no entry carrying the words in its name or activity, the ones kept
+    # only carry them in a tag: the answer says so instead of passing them off
+    # as matches.
+    tag_only_matches = bool(q["terms"]) and bool(scored) and all(row[2] == 1 for row in scored)
     scored.sort(key=order)
     chosen = [row[0] for row in scored[:limit]]
     applied = {
@@ -579,6 +657,8 @@ def select_things_to_do(
         "accessibleListed": sum(1 for c in chosen if c["accessible"]),
         "reservationLast": gentle,
         "leftOut": left_out,
+        "tagOnlyMatches": tag_only_matches,
+        "asksForTours": any(t.startswith("tour") for t in q["terms"]),
     }
     return chosen, applied
 
@@ -601,6 +681,7 @@ def _entry(cand: dict[str, Any]) -> dict[str, Any]:
         "npsTrailhead": cand["trailhead"],
         "npsWheelchairAccessible": cand["accessible"],
         "npsStops": cand["stops"] if cand["stops"] > 1 else None,
+        "npsParkWide": cand.get("parkWide", False),
         "alert": {"title": alert.get("title"), "url": alert.get("url"), "postedLabel": alert.get("postedLabel"),
                   "staleCaveat": alert.get("staleCaveat")} if alert else None,
         "url": raw.get("url") or None,
@@ -666,11 +747,15 @@ def format_things_to_do(
                      f"listed duration are kept, so check their length on the NPS page.")
     if applied["reservationLast"] and any(c.get("reservation") for c in chosen):
         lines.append("Things NPS says need a reservation or permit are listed after the rest.")
+    if applied.get("tagOnlyMatches") and entries:
+        lines.append(f"No NPS place name or activity at this park mentions '{query}'; the entries below only carry "
+                     f"those words in an NPS tag, so they may be loose matches.")
     out = applied["leftOut"]
     if out["hardWords"]:
         n = out["hardWords"]
-        lines.append(f"Left out {n} {'entry' if n == 1 else 'entries'} whose NPS description says strenuous or "
-                     f"steep, because this search asked for short or gentle walks or gave a time limit.")
+        lines.append(f"Left out {n} {'entry' if n == 1 else 'entries'} whose NPS description calls "
+                     f"{'it' if n == 1 else 'them'} moderate, difficult, challenging, strenuous or steep, because "
+                     f"this search asked for short or gentle walks or gave a time limit.")
     if out["tagOnly"]:
         n = out["tagOnly"]
         lines.append(f"Left out {n} more NPS {'place' if n == 1 else 'places'} that only carry those words in an "
@@ -696,6 +781,7 @@ def format_things_to_do(
             ", ".join(e["activities"][:3]) if e["activities"] else None,
             ", ".join(e["amenities"]) if e["amenities"] else None,
             f"{e['npsStops']} stops listed by NPS" if e.get("npsStops") else None,
+            "park-wide, NPS gives no single location" if e.get("npsParkWide") else None,
             ("Season: " + ", ".join(e["season"])) if e["season"] else None,
             None if e.get("reservationNote") in repeated else (
                 f"reservation: {e['reservationNote']}" if e.get("reservationNote")
@@ -727,6 +813,9 @@ def format_things_to_do(
             lines.append("\nNPS lists no things-to-do records or places for this park.")
         else:
             lines.append("\nNPS lists no things-to-do records for this park.")
+    if applied.get("asksForTours") and (not entries or applied.get("tagOnlyMatches")):
+        lines.append("NPS lists most guided and ranger-led tours as scheduled events, not as things to do, so "
+                     "find_events may show them with dates.")
     lines.append(
         f"\n_From NPS things-to-do and places records via TrailVerse (cached; can be several days old). Whether a "
         f"trail or road is open today is not in these records: get_live_conditions checks the park's own pages._\n\n"

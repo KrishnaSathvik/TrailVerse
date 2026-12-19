@@ -398,6 +398,25 @@ async def _park_display_name(park_code: str) -> str:
         return ""
 
 
+async def _park_name_if_known(park_code: str) -> tuple[str, bool]:
+    """(NPS display name, whether the code is known) for a code that resolved bare.
+
+    Only the backend's own "park not found" answer marks a code unknown; any
+    other failure keeps the code, with no name."""
+    code = (park_code or "").strip().lower()
+    try:
+        async with TrailVerseClient() as client:
+            details = await client.get_park_details(code)
+    except TrailVerseAPIError as e:
+        return "", getattr(e, "status", None) not in (400, 404)
+    except Exception:
+        logger.warning("park name lookup failed for %s", code)
+        return "", True
+    outer = details.get("data") or details
+    park = outer.get("park") or outer
+    return (park.get("fullName") or park.get("name") or ""), True
+
+
 async def _resolve_park(name_or_code: str) -> ParkResolution:
     """Resolve a park name or code with confidence gating (see park_resolution)."""
     return await resolve_park(name_or_code, _search_for_resolution, _catalog_for_resolution)
@@ -485,6 +504,43 @@ def _markdown_images(image_data: list[dict[str, str | None]], limit: int = 3) ->
     return "\n\n".join(lines)
 
 
+# Ad and analytics tags that pages and shared links carry (Google, Meta,
+# Microsoft, Mailchimp, HubSpot and the like). They never change what a page
+# shows, and they tie the reader's click to someone's campaign, so every link a
+# tool returns is shown without them.
+_TRACKING_PARAM_RE = re.compile(
+    r"^(?:utm_[a-z_]+|_ga|_gl|gclid|gclsrc|dclid|gbraid|wbraid|fbclid|mibextid|igshid|"
+    r"msclkid|yclid|twclid|ttclid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|mkt_tok|oly_anon_id|oly_enc_id|vero_id)$",
+    re.IGNORECASE,
+)
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s<>\"')\]]+")
+
+
+def _strip_tracking_from_url(url: str) -> str:
+    if "?" not in url:
+        return url
+    head, _, rest = url.partition("?")
+    query, hash_mark, fragment = rest.partition("#")
+    kept = [p for p in query.split("&") if p and not _TRACKING_PARAM_RE.match(p.split("=", 1)[0])]
+    if len(kept) == len([p for p in query.split("&") if p]):
+        return url
+    out = head + ("?" + "&".join(kept) if kept else "")
+    return out + (hash_mark + fragment if hash_mark else "")
+
+
+def strip_tracking_params(value: Any) -> Any:
+    """Every link in a tool result, in text or structured data, without tracking tags."""
+    if isinstance(value, str):
+        if "http" not in value or "?" not in value:
+            return value
+        return _URL_IN_TEXT_RE.sub(lambda m: _strip_tracking_from_url(m.group(0)), value)
+    if isinstance(value, dict):
+        return {k: strip_tracking_params(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [strip_tracking_params(v) for v in value]
+    return value
+
+
 def _tool_result(
     structured: dict[str, Any],
     content: str | list[dict[str, str]],
@@ -500,11 +556,12 @@ def _tool_result(
     When machine_readable is True, always attach structuredContent even if HTML
     widgets are disabled — using a slim payload for plan_trip session continuity.
     """
+    structured = strip_tracking_params(structured)
     if isinstance(content, str):
-        blocks = [TextContent(type="text", text=content)]
+        blocks = [TextContent(type="text", text=strip_tracking_params(content))]
     else:
         blocks = [
-            TextContent(type="text", text=block.get("text", ""))
+            TextContent(type="text", text=strip_tracking_params(block.get("text", "")))
             for block in content
         ]
     kwargs: dict[str, Any] = {"content": blocks, "_meta": meta_extra}
@@ -1725,6 +1782,13 @@ async def find_things_to_do(
     if not resolution.ok:
         return _resolution_error(resolution, "park_code")
     code = resolution.code
+    park_name = resolution.name
+    if not park_name:
+        # A bare code is checked against NPS, as the other park tools do, so a
+        # wrong code is caught and the answer names the park, not its code.
+        park_name, known = await _park_name_if_known(code)
+        if not known:
+            return _unknown_code_error(code, "park_code")
     try:
         async with TrailVerseClient() as client:
             async def _things():
@@ -1751,7 +1815,7 @@ async def find_things_to_do(
         return upstream_error_result(e)
     q = query.strip() if isinstance(query, str) and query.strip() else None
     structured, text = format_things_to_do(
-        resp, park_code=code, park_name=resolution.name, query=q,
+        resp, park_code=code, park_name=park_name, query=q,
         max_hours=float(max_duration_hours) if max_duration_hours is not None else None, limit=int(limit),
         alerts=alert_titles(alerts_resp, limit=20, park_code=code),
     )
