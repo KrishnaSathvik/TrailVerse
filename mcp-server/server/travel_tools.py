@@ -310,11 +310,16 @@ _HIKE_TAGS = {"hiking", "hike", "hikes", "trail", "trails", "day hike", "day hik
 _HIKE_ACTIVITIES = {"hiking", "walking", "front-country hiking", "backcountry hiking"}
 _SHOWN_AMENITIES = {"trailhead", "wheelchair accessible"}
 # NPS places that are services, not things to do: an NPS "Bus/Shuttle Stop"
-# amenity, an NPS "picnic area" tag or "Picnic Area" name, an NPS FAQ page.
-# Left out unless the traveler's own words ask for them.
+# amenity; an NPS "picnic area", "parking lot" or "ev charging" tag; or a place
+# NPS names a picnic area, an FAQ page, a parking area or an EV charging station.
+# Left out unless the traveler's own words ask for them. A place NPS lists as a
+# hike is never one (see _is_service).
 _SERVICE_AMENITIES = {"bus/shuttle stop"}
-_SERVICE_NAME_RE = re.compile(r"\b(picnic area|frequently asked questions)\b", re.I)
-_SERVICE_ASK_WORDS = {"shuttle", "shuttles", "bus", "picnic", "picnics", "faq", "faqs", "questions"}
+_SERVICE_NAME_RE = re.compile(
+    r"(\b(picnic area|frequently asked questions|parking lot|ev charging|charging station)\b"
+    r"|\bparking( area| lot)?$)", re.I)
+_SERVICE_ASK_WORDS = {"shuttle", "shuttles", "bus", "picnic", "picnics", "faq", "faqs", "questions",
+                      "parking", "charging", "charger", "chargers", "ev", "electric"}
 # Another NPS site named as a place inside this one (Fort Raleigh National
 # Historic Site at Cape Hatteras): NPS's own unit designations.
 _NPS_UNIT_RE = re.compile(
@@ -673,7 +678,7 @@ def format_things_to_do(
     if out["services"]:
         n = out["services"]
         lines.append(f"Left out {n} NPS {'place' if n == 1 else 'places'} that {'is a' if n == 1 else 'are'} "
-                     f"shuttle stop, picnic area or FAQ page.")
+                     f"shuttle stop, picnic area, parking area, EV charger or FAQ page.")
     if out["otherSites"]:
         n = out["otherSites"]
         lines.append(f"Left out {n} NPS {'place' if n == 1 else 'places'} named as a separate NPS site.")
