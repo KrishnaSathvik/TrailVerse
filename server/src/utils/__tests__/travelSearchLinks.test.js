@@ -262,45 +262,66 @@ describe('no home city given', () => {
   });
 });
 
-describe('which side of the park each lodging town serves', () => {
+describe('which side of the park each lodging town is on', () => {
   const { lodgingTowns } = require('../travelSearchLinks');
+  const { deriveTownSides, direction } = require('../gatewaySides');
   const { PARK_GATEWAYS } = require('../../data/parkGateways');
+  const ROMO = { parkCode: 'romo', displayName: 'Rocky Mountain National Park', latitude: 40.3556924, longitude: -105.6972879 };
+  // NPS places records (coordinates as NPS lists them).
+  const ENTRANCES = [
+    { title: 'Beaver Meadows Entrance', latitude: '40.366', longitude: '-105.581',
+      bodyText: 'The main entrance for visitors coming from Estes Park.' },
+    { title: 'Grand Lake Entrance', latitude: '40.262', longitude: '-105.832', listingDescription: 'North of Grand Lake.' },
+    { title: 'Bear Lake', latitude: '40.312', longitude: '-105.645', bodyText: 'Shuttles from Estes Park.' },
+  ];
 
-  test('Rocky Mountain names the east and west gateway towns', () => {
-    const links = buildTravelSearchLinks({
-      park: { parkCode: 'romo', displayName: 'Rocky Mountain National Park', latitude: 40.36, longitude: -105.7 },
-      planningState: {}, categories: ['lodging'],
-    });
-    expect(links.lodging.map(l => [l.place, l.side])).toEqual([
-      ['Estes Park, Colorado', 'East side, near the Beaver Meadows and Fall River entrances'],
-      ['Grand Lake, Colorado', 'West side, near the Grand Lake entrance'],
-    ]);
+  test('a town gets the side of the NPS entrance that names it', () => {
+    const sides = deriveTownSides({ park: ROMO, towns: PARK_GATEWAYS.romo.towns, places: ENTRANCES });
+    expect(sides['Estes Park, Colorado']).toEqual({ side: 'east', entrance: 'Beaver Meadows Entrance',
+      note: "East side, by the park's Beaver Meadows Entrance" });
+    expect(sides['Grand Lake, Colorado'].side).toBe('southwest');
+    const links = buildTravelSearchLinks({ park: ROMO, planningState: {}, categories: ['lodging'], townSides: sides });
+    expect(links.lodging.map(l => l.side)).toEqual([
+      "East side, by the park's Beaver Meadows Entrance", "Southwest side, by the park's Grand Lake Entrance"]);
+  });
+
+  test('no entrance naming the town, or entrances pointing different ways, gives no side', () => {
+    expect(deriveTownSides({ park: ROMO, towns: ['Lyons, Colorado'], places: ENTRANCES })).toEqual({});
+    const split = [...ENTRANCES, { title: 'Wild Basin Entrance', latitude: '40.21', longitude: '-105.56',
+      bodyText: 'Also reached from Grand Lake by a long drive.' }];
+    expect(deriveTownSides({ park: ROMO, towns: ['Grand Lake, Colorado'], places: split })).toEqual({});
+  });
+
+  test('an entrance without coordinates, or at the park center, gives no side', () => {
+    expect(deriveTownSides({ park: ROMO, towns: ['Estes Park, Colorado'],
+      places: [{ title: 'Beaver Meadows Entrance', bodyText: 'From Estes Park.' }] })).toEqual({});
+    expect(deriveTownSides({ park: ROMO, towns: ['Estes Park, Colorado'],
+      places: [{ title: 'Center Entrance', latitude: '40.356', longitude: '-105.697', bodyText: 'From Estes Park.' }] }))
+      .toEqual({});
+    expect(deriveTownSides({ park: { latitude: '' }, towns: ['Estes Park, Colorado'], places: ENTRANCES })).toEqual({});
+  });
+
+  test('compass directions', () => {
+    expect(direction({ lat: 40, lon: -105 }, { lat: 40.2, lon: -105 }).side).toBe('north');
+    expect(direction({ lat: 40, lon: -105 }, { lat: 40, lon: -104.7 }).side).toBe('east');
+    expect(direction({ lat: 40, lon: -105 }, { lat: 39.8, lon: -105.25 }).side).toBe('southwest');
   });
 
   test('towns on a side not yet listed come before a second town on the same side', () => {
-    expect(lodgingTowns(PARK_GATEWAYS.glac)).toEqual(['West Glacier, Montana', 'Whitefish, Montana', 'St. Mary, Montana']);
-    expect(lodgingTowns(PARK_GATEWAYS.grsm)).toContain('Cherokee, North Carolina');
+    const sides = { 'St. Mary, Montana': { side: 'east' }, 'West Glacier, Montana': { side: 'west' },
+      'Whitefish, Montana': { side: 'west' } };
+    expect(lodgingTowns(PARK_GATEWAYS.glac, sides)).toEqual(['West Glacier, Montana', 'St. Mary, Montana', 'Whitefish, Montana']);
   });
 
-  test('a park without side notes keeps its first three towns', () => {
-    expect(lodgingTowns(PARK_GATEWAYS.acad)).toEqual(PARK_GATEWAYS.acad.towns.slice(0, 3));
+  test('without sides from NPS a park keeps its first three towns, and the catalog holds no side notes', () => {
+    expect(lodgingTowns(PARK_GATEWAYS.glac)).toEqual(PARK_GATEWAYS.glac.towns.slice(0, 3));
+    expect(lodgingTowns(PARK_GATEWAYS.glac)).toContain('St. Mary, Montana');
+    for (const gateway of Object.values(PARK_GATEWAYS)) expect(gateway.townSides).toBeUndefined();
   });
 
-  test('every side note names a town the park lists', () => {
-    for (const [code, gateway] of Object.entries(PARK_GATEWAYS)) {
-      for (const town of Object.keys(gateway.townSides || {})) {
-        expect([code, gateway.towns.includes(town)]).toEqual([code, true]);
-        expect(gateway.townSides[town].side).toMatch(/^[a-z_]+$/);
-        expect(gateway.townSides[town].note.length).toBeGreaterThan(5);
-      }
-    }
-  });
-
-  test('a base town the traveler chose carries no catalog side note', () => {
-    const links = buildTravelSearchLinks({
-      park: { parkCode: 'romo', displayName: 'Rocky Mountain National Park', latitude: 40.36, longitude: -105.7 },
-      planningState: { lodging: { baseTown: 'Estes Park, Colorado' } }, categories: ['lodging'],
-    });
+  test('a base town the traveler chose carries no side note', () => {
+    const links = buildTravelSearchLinks({ park: ROMO, planningState: { lodging: { baseTown: 'Estes Park, Colorado' } },
+      categories: ['lodging'], townSides: { 'Estes Park, Colorado': { side: 'east', note: 'East side' } } });
     expect(links.lodging[0].side).toBeUndefined();
   });
 });
