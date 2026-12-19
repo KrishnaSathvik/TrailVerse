@@ -323,3 +323,18 @@ def test_booking_header_shows_a_travel_month_given_without_dates():
     _, text = format_booking_links(resp)
     assert "travel in October (no exact dates, so the searches open without dates)" in text
     assert "No dates, travelers or departure city were given" not in text
+
+
+def test_a_facility_carrying_this_parks_own_name_is_kept():
+    places = [{"title": "Olympic National Park Visitor Center", "tags": ["visitor center"]},
+              {"title": "Fort Raleigh National Historic Site", "tags": ["visitor center"]}]
+    structured, _ = _ttd([], places, "visitor center", park_name="Olympic National Park", code="olym")
+    assert [i["title"] for i in structured["items"]] == ["Olympic National Park Visitor Center"]
+
+
+def test_reservation_things_go_last_even_when_they_match_more_words():
+    things = [{"title": "Waterfall and Lake Walk", "activities": [{"name": "Hiking"}], "duration": "1 Hours",
+               "isReservationRequired": "true"},
+              {"title": "Lake Walk", "activities": [{"name": "Hiking"}], "duration": "1 Hours"}]
+    structured, _ = _ttd(things, [], "easy waterfall lake hikes")
+    assert [i["title"] for i in structured["items"]] == ["Lake Walk", "Waterfall and Lake Walk"]

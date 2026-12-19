@@ -476,8 +476,10 @@ def _is_service(cand: dict[str, Any]) -> bool:
 def _other_nps_site(cand: dict[str, Any], park_name: str | None) -> bool:
     if cand["source"] != "places" or not _NPS_UNIT_RE.search(cand["title"]):
         return False
+    # A facility of this park that carries its name ("Olympic National Park
+    # Visitor Center") is this park's own place.
     own = (park_name or "").strip().lower()
-    return not own or cand["title"].strip().lower() != own
+    return not own or own not in cand["title"].strip().lower()
 
 
 def _shown_description(cand: dict[str, Any]) -> str:
@@ -553,10 +555,10 @@ def select_things_to_do(
     def order(row: tuple[dict[str, Any], int, int, int]) -> tuple:
         cand, hits, _strength, index = row
         if gentle:
-            # Things NPS says need a reservation or permit go after the rest;
-            # then NPS durations, shortest first; then places NPS marks
+            # Things NPS says need a reservation or permit go after the rest,
+            # before anything else; then the traveler's words; then NPS durations, shortest first; then places NPS marks
             # wheelchair accessible; then trailheads; then NPS order.
-            return (-hits, cand["reservation"], cand["hours"] is None, cand["hours"] or 0,
+            return (cand["reservation"], -hits, cand["hours"] is None, cand["hours"] or 0,
                     not cand["accessible"], not cand["trailhead"], index)
         return (-hits, not (cand["trailhead"] or cand["hours"] is not None), index)
 
