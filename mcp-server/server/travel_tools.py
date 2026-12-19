@@ -287,7 +287,7 @@ _FILLER = {"best", "good", "great", "things", "thing", "to", "do", "in", "at", "
 # Places that are services, not things to do (entrances, offices, transit stops).
 _FACILITY_RE = re.compile(
     r"\b(entrance(?: station)?|visitor cent(?:er|re)|information (?:office|station|center)|ranger station|"
-    r"wilderness office|headquarters|fee (?:booth|station)|restrooms?|park (?:&|and) ride|transit|shuttle stop|"
+    r"office|headquarters|fee (?:booth|station)|restrooms?|park (?:&|and) ride|transit|shuttle stop|"
     r"bus stop|post office|gas station|maintenance)\b",
     re.I,
 )
@@ -383,10 +383,27 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
                                   _strip_html(item.get("accessibilityInformation") or "")]),
             "hours": duration_hours(item.get("duration")),
         })
+    # NPS lists each stop of a self-guided walk as its own place ("Big Trees Loop -
+    # Anatomy of a Giant", "Big Trees Loop - Stages of Life", ...): one entry per walk.
+    prefixes: dict[str, int] = {}
+    for place in places:
+        if isinstance(place, dict) and " - " in str(place.get("title") or ""):
+            key = _strip_html(place["title"]).split(" - ", 1)[0].strip().lower()
+            prefixes[key] = prefixes.get(key, 0) + 1
+    grouped: dict[str, dict[str, Any]] = {}
     for place in places:
         if not isinstance(place, dict) or not place.get("title"):
             continue
         title = _strip_html(place["title"])
+        prefix = title.split(" - ", 1)[0].strip() if " - " in title else ""
+        if prefix and prefixes.get(prefix.lower(), 0) >= 2:
+            group = grouped.get(prefix.lower())
+            if group:
+                group["stops"] += 1
+                group["strong"] += " " + " ".join(str(t) for t in place.get("tags") or []).lower()
+                group["weak"] += " " + _strip_html(place.get("listingDescription") or "").lower()
+                continue
+            title = prefix
         tags = [str(t) for t in place.get("tags") or []]
         if _FACILITY_RE.search(title) or any("safety" in t.lower() for t in tags):
             continue
@@ -395,13 +412,17 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
             continue
         amenities = [str(a) for a in place.get("amenities") or []]
         body = " ".join([_strip_html(place.get("listingDescription") or ""), _strip_html(place.get("bodyText") or "")])
-        out.append({
+        cand = {
             "source": "places", "raw": place, "title": title,
             "strong": " ".join([title, *tags, *amenities]).lower(),
             "weak": body.lower(),
             "easyText": body,
             "hours": None,
-        })
+            "stops": 1,
+        }
+        if prefix and prefixes.get(prefix.lower(), 0) >= 2:
+            grouped[prefix.lower()] = cand
+        out.append(cand)
     return out
 
 
@@ -471,6 +492,7 @@ def _entry(cand: dict[str, Any]) -> dict[str, Any]:
             "feesApply": None,
             "petsAllowed": None,
             "easyWording": cand.get("easySentence"),
+            "npsStops": cand.get("stops", 1) if cand.get("stops", 1) > 1 else None,
             "url": raw.get("url") or None,
         }
     acts = [a.get("name") for a in raw.get("activities") or [] if isinstance(a, dict) and a.get("name")]
@@ -534,6 +556,7 @@ def format_things_to_do(
             e["duration"],
             ", ".join(e["activities"][:3]) if e["activities"] else None,
             ", ".join(e["amenities"][:3]) if e["amenities"] else None,
+            f"{e['npsStops']} stops listed by NPS" if e.get("npsStops") else None,
             ("Season: " + ", ".join(e["season"])) if e["season"] else None,
             None if e.get("reservationIsParkTimedEntry") else (
                 f"reservation: {e['reservationNote']}" if e["reservationRequired"] and e["reservationNote"]

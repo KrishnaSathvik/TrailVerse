@@ -169,3 +169,16 @@ def test_time_limit_keeps_entries_without_a_listed_duration():
     _, text = format_things_to_do(RESP, park_code="romo", park_name=None, query="scenic drives", max_hours=1, limit=10)
     assert "Trail Ridge" not in text  # 2 hours is over the limit
     assert "entries with no listed duration are kept" in text
+
+
+def test_stops_of_one_self_guided_walk_are_one_entry():
+    stops = [{"title": f"Big Trees Loop - {name}", "tags": ["hiking"], "url": f"https://www.nps.gov/places/{i}.htm",
+              "listingDescription": "A stop on the loop.", "bodyText": "An easy, flat walk through the grove."}
+             for i, name in enumerate(["Anatomy of a Giant", "Stages of Life", "Water and Wetlands"])]
+    places = stops + [{"title": "Cathedral Lakes Trailhead", "amenities": ["Trailhead"], "tags": [],
+                       "listingDescription": "Trailhead.", "bodyText": "A long climb."}]
+    structured, text = format_things_to_do({"data": [], "places": places}, park_code="yose", park_name="Yosemite",
+                                           query="hikes", max_hours=None, limit=10)
+    titles = [i["title"] for i in structured["items"]]
+    assert titles.count("Big Trees Loop") == 1 and len(titles) == 2
+    assert "3 stops listed by NPS" in text
