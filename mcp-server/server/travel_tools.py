@@ -281,6 +281,16 @@ _NAME_FORMS = {
     "biking": ("biking", "bicycl", "bike"),
     "kayak": ("paddl", "kayak", "canoe", "boating"),
     "paddling": ("paddl", "kayak", "canoe", "boating"),
+    "paddle": ("paddl", "kayak", "canoe", "boating"),
+    "kayaking": ("paddl", "kayak", "canoe", "boating"),
+    "canoe": ("paddl", "kayak", "canoe", "boating"),
+    "canoeing": ("paddl", "kayak", "canoe", "boating"),
+    "boating": ("paddl", "kayak", "canoe", "boating"),
+    "bicycling": ("biking", "bicycl", "bike"),
+    "cycling": ("biking", "bicycl", "bike", "cycling"),
+    "stars": ("astronomy", "stargazing", "night sky", "star"),
+    "astronomy": ("astronomy", "stargazing", "night sky", "star"),
+    "birds": ("birdwatching", "birding", "bird"),
     "bird": ("birdwatching", "birding", "bird"),
     "birding": ("birdwatching", "birding", "bird"),
     "snowshoe": ("snowshoe",),
@@ -354,14 +364,12 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
     names (Holzwarth Historic Site) is left out, and the stops NPS lists one by
     one along a self-guided walk ("Big Trees Loop - ...") are one entry."""
     out: list[dict[str, Any]] = []
-    thing_titles: list[str] = []
     for item in things:
         if not isinstance(item, dict) or not item.get("title"):
             continue
         title = _strip_html(item["title"])
         acts = _labels(item.get("activities"), "name")
         tags = _labels(item.get("tags"))
-        thing_titles.append(title.lower())
         out.append({
             "source": "things_to_do", "raw": item, "title": title,
             "activities": acts, "tags": tags, "amenities": [],
@@ -393,9 +401,17 @@ def _candidates(things: list[Any], places: list[Any]) -> list[dict[str, Any]]:
                 continue
             title = prefix
         low = title.lower()
-        if any(low == t or low in t for t in thing_titles):
-            continue
         amen_low = {a.lower() for a in amenities}
+        named_by = next((c for c in out if c["source"] == "things_to_do"
+                         and (low == c["title"].lower() or low in c["title"].lower())), None)
+        if named_by is not None:
+            # The things-to-do record stands for this place; keep what NPS's place
+            # record says about it (trailhead, wheelchair accessible, hiking tag).
+            named_by["trailhead"] = named_by["trailhead"] or "trailhead" in amen_low
+            named_by["accessible"] = named_by["accessible"] or "wheelchair accessible" in amen_low
+            named_by["hike"] = named_by["hike"] or "trailhead" in amen_low or any(t.lower() in _HIKE_TAGS for t in tags)
+            named_by["amenities"] = list(dict.fromkeys(named_by["amenities"] + amenities))
+            continue
         cand = {
             "source": "places", "raw": place, "title": title,
             "activities": [], "tags": tags, "amenities": amenities,

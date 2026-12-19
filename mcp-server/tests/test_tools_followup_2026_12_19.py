@@ -223,3 +223,22 @@ def test_an_alert_is_shown_only_when_it_names_the_place():
     assert by_title["Elizabeth Lake Trailhead"]["alert"] is None
     assert ("NPS alert naming it: [Mist Trail closed for rockfall repair]"
             "(https://www.nps.gov/yose/planyourvisit/mist.htm) (posted Dec 2)") in text
+
+
+
+def test_a_place_folded_into_its_things_to_do_record_keeps_its_nps_flags():
+    things = [{"title": "Visit the Holzwarth Historic Site", "activities": [{"name": "History"}]}]
+    places = [{"title": "Holzwarth Historic Site", "amenities": ["Trailhead", "Wheelchair Accessible"]}]
+    structured, _ = format_things_to_do({"data": things, "places": places, "placesComplete": True}, park_code="romo",
+                                        park_name="Rocky Mountain", query="wheelchair accessible hikes",
+                                        max_hours=None, limit=5)
+    assert [i["title"] for i in structured["items"]] == ["Visit the Holzwarth Historic Site"]
+    assert structured["items"][0]["npsWheelchairAccessible"] is True
+
+
+def test_paddling_words_find_nps_paddling_records():
+    things = [{"title": "Explore the River", "activities": [{"name": "Paddling"}]}]
+    for q in ("kayaking", "paddle", "kayak", "canoeing"):
+        structured, _ = format_things_to_do({"data": things, "places": [], "placesComplete": True}, park_code="voya",
+                                            park_name="Voyageurs", query=q, max_hours=None, limit=5)
+        assert [i["title"] for i in structured["items"]] == ["Explore the River"], q
