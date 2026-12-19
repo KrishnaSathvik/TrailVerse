@@ -64,10 +64,30 @@ function singularForm(word) {
   return word;
 }
 
+/**
+ * The singular forms a word may have. "Volcanoes" drops "es" (volcano) where
+ * "canoes" drops "s" (canoe), so a word ending in "oes" gets both.
+ */
+function singularForms(word) {
+  const forms = [singularForm(word)];
+  if (word && word.length > 5 && word.endsWith('oes')) forms.push(word.slice(0, -2));
+  return [...new Set(forms)];
+}
+
+function sameWord(a, b) {
+  const formsA = singularForms(a);
+  return singularForms(b).some((f) => formsA.includes(f));
+}
+
 function haystackMatchesToken(haystack, token) {
   if (!token) return false;
-  const singular = singularForm(token);
-  const needles = [...new Set([token, singular, ...(TOKEN_ALIASES[token] || []), ...(TOKEN_ALIASES[singular] || [])])];
+  const singulars = singularForms(token);
+  const needles = [...new Set([
+    token,
+    ...singulars,
+    ...(TOKEN_ALIASES[token] || []),
+    ...singulars.flatMap((s) => TOKEN_ALIASES[s] || []),
+  ])];
   const words = haystack.split(/[^a-z0-9]+/).filter(Boolean);
 
   return needles.some((needle) =>
@@ -75,7 +95,7 @@ function haystackMatchesToken(haystack, token) {
       if (word === needle) return true;
       // Long tokens (e.g. acadia) must match whole words — avoids "acadian" false positives —
       // but a plural and its singular are the same word.
-      if (needle.length >= 5) return singularForm(word) === singularForm(needle);
+      if (needle.length >= 5) return sameWord(word, needle);
       return word.startsWith(needle);
     })
   );
@@ -87,4 +107,5 @@ module.exports = {
   tokenizeParkSearchQuery,
   haystackMatchesToken,
   singularForm,
+  singularForms,
 };
