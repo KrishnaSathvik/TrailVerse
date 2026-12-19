@@ -65,11 +65,25 @@ function normalizeQuestion(value) {
   return typeof value === 'string' ? value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 300) : '';
 }
 
+// A road named with the word "trail" (Trail Ridge Road, Natchez Trace is fine)
+// asks about a road, not trails: the name is taken out before the trail trigger
+// is tested, so "Is Trail Ridge Road open?" reads roads only.
+const ROAD_NAMED_TRAIL = new RegExp(
+  '\\btrails?(?:\\s+(?!(?:to|the|a|near|by|along|off|from|on|at|beside|across|over|and|or)\\b)[a-z\'-]+){0,2}'
+  + '\\s+(?:road|rd|highway|hwy|parkway|pkwy|drive|pass)\\b', 'gi');
+
 function pickTopics(question, requested) {
   const fromRequest = (Array.isArray(requested) ? requested : [])
     .map(t => String(t || '').trim().toLowerCase()).filter(t => ALLOWED_TOPICS.has(t));
   if (fromRequest.length) return [...new Set(fromRequest)].slice(0, MAX_TOPICS);
-  const picked = TOPIC_TRIGGERS.filter(([, re]) => re.test(question || '')).map(([topic]) => topic);
+  const text = String(question || '');
+  const withoutRoadNames = text.replace(ROAD_NAMED_TRAIL, ' road ');
+  // Topics in the order the question raises them, so the asked-about topic leads.
+  const picked = TOPIC_TRIGGERS.map(([topic, re]) => {
+    const subject = topic === 'trail_conditions' ? withoutRoadNames : text;
+    const m = new RegExp(re.source, re.flags.replace('g', '')).exec(subject);
+    return m ? { topic, at: m.index } : null;
+  }).filter(Boolean).sort((a, b) => a.at - b.at).map(p => p.topic);
   return (picked.length ? [...new Set(picked)] : ['roads', 'parking']).slice(0, MAX_TOPICS);
 }
 
@@ -116,6 +130,19 @@ function cleanPageText(text) {
 // Abbreviations a sentence does not end on ("U.S. Hwy 34", "St. George").
 const NO_BREAK_AFTER = /(?:\bU\.S\.|\bSt\.|\bMt\.|\bHwy\.|\bNo\.|\bRd\.|\ba\.m\.|\bp\.m\.|\be\.g\.|\bi\.e\.|\bapprox\.)$/i;
 
+// A sentence that only points elsewhere ("See the latest trail conditions report
+// here!", "Learn about road conditions and updates") says nothing about current
+// conditions. Hub pages made of such pointers yield no passage.
+const POINTER_SENTENCE = [
+  /\b(?:see|view|check|read|find)\s+(?:the\s+)?(?:latest|current|most recent)\b[^.!?]*\b(?:here|below|page|report)\b/i,
+  /\blearn (?:more )?about [a-z ,]*(?:conditions|closures|status)(?: and updates)?\b/i,
+  /\bclick here\b/i,
+];
+
+function isPointerSentence(sentence) {
+  return POINTER_SENTENCE.some(re => re.test(sentence));
+}
+
 function splitSentences(text) {
   const parts = cleanPageText(text).split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/);
   const sentences = [];
@@ -123,7 +150,8 @@ function splitSentences(text) {
     if (sentences.length && NO_BREAK_AFTER.test(sentences[sentences.length - 1])) sentences[sentences.length - 1] += ` ${part}`;
     else sentences.push(part);
   }
-  return sentences.map(s => s.trim()).filter(s => s.length >= 25 && s.length <= 500 && !looksLikeMenu(s));
+  return sentences.map(s => s.trim())
+    .filter(s => s.length >= 25 && s.length <= 500 && !looksLikeMenu(s) && !isPointerSentence(s));
 }
 
 /** A run of capitalized link labels with almost no ordinary words is a menu, not a sentence. */
@@ -177,6 +205,47 @@ function defaultDeps() {
   };
 }
 
+/**
+ * One key per page however it was reached: NPS serves the same page from
+ * www.nps.gov and home.nps.gov, so the host is dropped for nps.gov and only
+ * "www." for other hosts. Query and fragment never name a different page here.
+ */
+function pageKey(url) {
+  try {
+    const u = url instanceof URL ? url : new URL(String(url));
+    const host = u.hostname.toLowerCase();
+    const site = host === 'nps.gov' || host.endsWith('.nps.gov') ? 'nps.gov' : host.replace(/^www\./, '');
+    return `${site}${u.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html?$/, '')}`;
+  } catch {
+    return String(url || '').toLowerCase();
+  }
+}
+
+/**
+ * How directly a passage answers the question: the question's own word pairs
+ * ("trail ridge", "ridge road") count most, then its single words. Used only to
+ * order findings and to drop ones that never mention what was asked about.
+ */
+function relevance(excerpt, terms) {
+  const text = String(excerpt || '');
+  const pairs = terms.slice(1).map((t, i) => `${terms[i]} ${t}`);
+  const pairHits = pairs.filter(p => wordRe(p).test(text)).length;
+  const termHits = terms.filter(t => wordRe(t).test(text)).length;
+  return { pairHits, termHits, score: pairHits * 3 + termHits };
+}
+
+function orderFindings(findings, { terms = [], topics = [] } = {}) {
+  const rated = findings.map((f, index) => ({ f, index, ...relevance(f.excerpt, terms),
+    topicRank: Math.max(0, topics.indexOf(f.topic)) }));
+  // When some passage names the thing asked about, passages that mention none of
+  // the question's words are other topics' boilerplate: leave them out.
+  const named = rated.some(r => r.pairHits > 0);
+  return rated
+    .filter(r => !named || r.termHits > 0)
+    .sort((a, b) => b.score - a.score || a.topicRank - b.topicRank || a.index - b.index)
+    .map(r => r.f);
+}
+
 function hostRank(url) {
   const host = url.hostname.toLowerCase();
   if (host === 'www.nps.gov' || host.endsWith('.nps.gov') || host === 'nps.gov') return 0;
@@ -197,7 +266,7 @@ async function discover({ reader, topic, entity, question, requestId, signal, ro
   const urls = [];
   for (const row of result?.evidence || []) {
     const url = officialFollowUrl(row?.source?.url || row?.claim?.normalizedValue?.url);
-    if (url && !urls.some(u => u.toString() === url.toString())) urls.push(url);
+    if (url && !urls.some(u => pageKey(u) === pageKey(url))) urls.push(url);
   }
   urls.sort((a, b) => hostRank(a) - hostRank(b));
   return { topic, provider, status: result?.status || 'unavailable', urls: urls.slice(0, MAX_PAGES_PER_TOPIC) };
@@ -263,10 +332,10 @@ async function getLiveConditions({ parkCode, question = '', topics = null, deps 
     for (const found of discovered) {
       searched.push({ topic: found.topic, provider: found.provider, status: found.status, officialPages: found.urls.length });
       for (const url of found.urls) {
-        const key = url.toString();
+        const key = pageKey(url);
         if (seenUrls.has(key) || reads.length >= MAX_PAGES) continue;
         seenUrls.add(key);
-        reads.push({ topic: found.topic, url: key });
+        reads.push({ topic: found.topic, url: url.toString() });
       }
     }
     const pages = await Promise.all(reads.map(async ({ topic, url }) => {
@@ -277,12 +346,19 @@ async function getLiveConditions({ parkCode, question = '', topics = null, deps 
         return null;
       }
     }));
+    const readKeys = new Set();
+    const raw = [];
     for (const page of pages.filter(Boolean)) {
+      // A redirect can land two searched URLs on one page.
+      const key = pageKey(page.url);
+      if (readKeys.has(key)) continue;
       const excerpt = extractPassages(page.text, { terms, topic: page.topic });
       if (!excerpt) continue;
-      findings.push({ topic: page.topic, title: page.title, url: page.url, authority: page.authority,
+      readKeys.add(key);
+      raw.push({ topic: page.topic, title: page.title, url: page.url, authority: page.authority,
         excerpt, observedAt: page.observedAt });
     }
+    findings.push(...orderFindings(raw, { terms, topics: chosen }));
   } finally {
     clearTimeout(timer);
   }
@@ -309,6 +385,9 @@ module.exports = {
   cleanPageText,
   extractPassages,
   getLiveConditions,
+  isPointerSentence,
+  orderFindings,
+  pageKey,
   pickTopics,
   questionTerms,
   resetLiveConditionsCacheForTests,

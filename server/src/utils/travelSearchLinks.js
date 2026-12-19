@@ -194,6 +194,27 @@ function inSeason(airport, month) {
 }
 
 /**
+ * Lodging towns to search, main gateway first. When the catalog says which side
+ * of the park each town serves, a town on a side not yet listed comes before a
+ * second town on the same side, so a park with gateways on opposite sides
+ * (Glacier, Yellowstone) never offers three towns on one side only.
+ */
+function lodgingTowns(gateway) {
+  const towns = Array.isArray(gateway?.towns) ? gateway.towns : [];
+  const sides = gateway?.townSides || {};
+  if (!Object.keys(sides).length) return towns.slice(0, MAX_LODGING_TOWNS);
+  const seen = new Set();
+  const first = [];
+  const rest = [];
+  for (const town of towns) {
+    const side = sides[town]?.side;
+    if (side && !seen.has(side)) { seen.add(side); first.push(town); } else rest.push(town);
+  }
+  const picked = new Set([...first, ...rest].slice(0, MAX_LODGING_TOWNS));
+  return towns.filter(town => picked.has(town)); // keep the catalog's order
+}
+
+/**
  * Gateway knowledge for a park. Curated entry first; any other national park
  * from the catalog falls back to the nearest large airports by straight-line
  * distance and a lodging search near the park.
@@ -257,7 +278,7 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
     if (trip.lodgingBooked) result.omitted.push({ category: 'lodging', reason: 'lodging_already_booked' });
     else if (/camp/.test(trip.lodgingType || '')) result.omitted.push({ category: 'lodging', reason: 'traveler_camping' });
     else {
-      const towns = trip.baseTown ? [trip.baseTown] : gateway.towns.slice(0, MAX_LODGING_TOWNS);
+      const towns = trip.baseTown ? [trip.baseTown] : lodgingTowns(gateway);
       const checkout = trip.startDate && trip.endDate && trip.endDate > trip.startDate ? trip.endDate : null;
       for (const town of towns) {
         const stay = { place: town, checkin: checkout ? trip.startDate : null, checkout,
@@ -265,7 +286,9 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
         const url = hotelSearchUrl(stay);
         // Same town, same filled-in details: a hotel search and a vacation-rental search.
         const airbnbUrl = airbnbSearchUrl(stay);
-        if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}), searchUrl: url,
+        const side = trip.baseTown ? null : gateway.townSides?.[town];
+        if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}),
+          ...(side?.note ? { side: side.note } : {}), searchUrl: url,
           ...(airbnbUrl ? { airbnbSearchUrl: airbnbUrl } : {}) });
       }
     }
@@ -286,4 +309,4 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
   return result;
 }
 
-module.exports = { CATEGORIES, buildTravelSearchLinks, gatewayFor, tripContext, flightSearchUrl, hotelSearchUrl, airbnbSearchUrl, carSearchUrl };
+module.exports = { CATEGORIES, buildTravelSearchLinks, gatewayFor, lodgingTowns, tripContext, flightSearchUrl, hotelSearchUrl, airbnbSearchUrl, carSearchUrl };

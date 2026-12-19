@@ -7,6 +7,8 @@
  * pages through the evidence broker (services/parkLiveConditionsService).
  */
 
+const NodeCache = require('node-cache');
+const { safeCacheSet } = require('../utils/safeCacheSet');
 const { getNpsService } = require('../services/npsService');
 const { buildTravelSearchLinks, CATEGORIES } = require('../utils/travelSearchLinks');
 const { getLiveConditions } = require('../services/parkLiveConditionsService');
@@ -115,15 +117,73 @@ exports.getParkLiveConditions = async (req, res, next) => {
 // @route GET /api/parks/:parkCode/things-to-do
 // Every NPS things-to-do record for the park, read per park (the bulk list
 // behind /activities can stop short for some parks). NPS data only.
+// With ?include=places the response also carries the park's NPS places
+// (named lakes, trailheads, viewpoints), which hold the named trails that the
+// things-to-do list often lacks. Places are slimmed to what a listing needs.
+const PLACES_DEADLINE_MS = 12000;
+const PLACE_BODY_LIMIT = 1500;
+
+function plainText(html, limit) {
+  const text = String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&#39;|&rsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/\s+/g, ' ').trim();
+  return limit && text.length > limit ? text.slice(0, limit) : text;
+}
+
+function slimPlace(place) {
+  if (!place || typeof place !== 'object' || !place.title) return null;
+  if (String(place.isOpenToPublic) === '0' || String(place.isOpenToPublic).toLowerCase() === 'false') return null;
+  return {
+    id: place.id || null,
+    title: plainText(place.title, 200),
+    url: typeof place.url === 'string' && place.url ? place.url : null,
+    listingDescription: plainText(place.listingDescription, 600),
+    bodyText: plainText(place.bodyText, PLACE_BODY_LIMIT),
+    tags: Array.isArray(place.tags) ? place.tags.slice(0, 20).map(t => String(t)) : [],
+    amenities: Array.isArray(place.amenities) ? place.amenities.slice(0, 20).map(a => String(a)) : [],
+    relatedParks: Array.isArray(place.relatedParks)
+      ? place.relatedParks.map(p => ({ parkCode: p?.parkCode, fullName: p?.fullName })) : [],
+  };
+}
+
+// Slimmed places per park, kept a day: NPS edits places rarely, and an MCP call
+// should not page through the NPS places API every time.
+const placesCache = new NodeCache({ stdTTL: 24 * 60 * 60, checkperiod: 600, maxKeys: 200, useClones: false });
+
+async function parkPlaces(code) {
+  const hit = placesCache.get(code);
+  if (hit) return hit;
+  let timer;
+  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve(null), PLACES_DEADLINE_MS); });
+  timer.unref?.();
+  try {
+    const evidence = await Promise.race([getNpsService().getParkPlacesEvidence(code), deadline]);
+    if (!evidence) return { places: [], placesComplete: false };
+    const raw = Array.isArray(evidence?.data?.places) ? evidence.data.places : [];
+    const result = { places: raw.map(slimPlace).filter(Boolean), placesComplete: evidence.isComplete === true };
+    // A full cache must never cost the caller the places just read.
+    if (result.placesComplete) safeCacheSet(placesCache, code, result);
+    return result;
+  } catch (error) {
+    console.warn(`⚠️ Places for ${code} failed (${error.message})`);
+    return { places: [], placesComplete: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 exports.getParkThingsToDo = async (req, res, next) => {
   try {
     const code = String(req.params.parkCode || '').toLowerCase();
     if (!CODE_RE.test(code)) return res.status(400).json({ success: false, error: 'Invalid park code' });
-    const data = await getNpsService().getParkThingsToDoComplete(code);
-    return res.status(200).json({ success: true, data: Array.isArray(data) ? data : [] });
+    const withPlaces = String(req.query?.include || '').split(',').map(v => v.trim()).includes('places');
+    const [data, places] = await Promise.all([
+      getNpsService().getParkThingsToDoComplete(code),
+      withPlaces ? parkPlaces(code) : null,
+    ]);
+    return res.status(200).json({ success: true, data: Array.isArray(data) ? data : [], ...(places || {}) });
   } catch (error) {
     return next(error);
   }
 };
 
-exports._test = { planningStateFromQuery, monthName };
+exports._test = { planningStateFromQuery, monthName, slimPlace, plainText, placesCache };

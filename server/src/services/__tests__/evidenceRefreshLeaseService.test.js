@@ -8,7 +8,12 @@ const {
   releaseEvidenceRefreshLease,
 } = require('../evidenceRefreshLeaseService');
 
-const T0 = new Date('2026-08-09T12:00:00.000Z');
+// The lease collection has a TTL index on expiresAt, and MongoDB's TTL monitor
+// deletes expired documents about once a minute. A fixed past T0 made every
+// lease here already expired, so a sweep landing mid-test removed one and the
+// release assertions failed at random. A T0 far in the future keeps the leases
+// out of the sweeper's reach; every assertion uses offsets from T0.
+const T0 = new Date('2099-08-09T12:00:00.000Z');
 const args = { LeaseModel, leaseKey: 'req:nps:yose:alerts', ownerId: 'worker:a', now: T0, leaseMs: 60000 };
 
 describe('WP3 distributed evidence refresh leases', () => {

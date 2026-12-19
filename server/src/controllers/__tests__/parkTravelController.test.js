@@ -8,6 +8,16 @@ jest.mock('../../services/npsService', () => {
   return { getNpsService: () => ({
     getParkByCode: async code => parks[code] || null,
     getParkThingsToDoComplete: async code => (code === 'romo' ? [{ id: 'a' }, { id: 'b' }] : []),
+    getParkPlacesEvidence: async () => ({
+      isComplete: true,
+      data: { places: [
+        { id: 'p1', title: 'Bear Lake', url: 'https://www.nps.gov/places/bear-lake.htm', isOpenToPublic: '1',
+          listingDescription: '<p>Bear Lake Road ends at the <b>Bear Lake</b> Trailhead.</p>',
+          bodyText: '<p>Take a short walk &amp; enjoy the view.</p>', tags: ['bear lake'], amenities: ['Trailhead'],
+          images: [{ url: 'big.jpg' }], relatedParks: [{ parkCode: 'romo', fullName: 'Rocky Mountain National Park' }] },
+        { id: 'p2', title: 'Closed Spot', isOpenToPublic: '0' },
+      ] },
+    }),
   }) };
 });
 
@@ -86,6 +96,23 @@ describe('getParkThingsToDo', () => {
     const { status, body } = await run(getParkThingsToDo, { params: { parkCode: 'ROMO' } });
     expect(status).toBe(200);
     expect(body.data).toHaveLength(2);
+  });
+
+  test('places are added only when asked for, slimmed to plain text', async () => {
+    const plain = await run(getParkThingsToDo, { params: { parkCode: 'romo' }, query: {} });
+    expect(plain.body.places).toBeUndefined();
+    _test.placesCache.flushAll();
+    const { status, body } = await run(getParkThingsToDo, { params: { parkCode: 'romo' }, query: { include: 'places' } });
+    expect(status).toBe(200);
+    expect(body.data).toHaveLength(2);
+    expect(body.placesComplete).toBe(true);
+    expect(body.places).toHaveLength(1); // the place closed to the public is left out
+    expect(body.places[0]).toMatchObject({
+      title: 'Bear Lake', amenities: ['Trailhead'],
+      listingDescription: 'Bear Lake Road ends at the Bear Lake Trailhead.',
+      bodyText: 'Take a short walk & enjoy the view.',
+    });
+    expect(body.places[0].images).toBeUndefined();
   });
 
   test('malformed codes are rejected', async () => {
