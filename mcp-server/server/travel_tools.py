@@ -466,7 +466,10 @@ def _term_hit(cand: dict[str, Any], term: str) -> int:
 
 
 def _is_service(cand: dict[str, Any]) -> bool:
-    if cand["source"] != "places":
+    # A place NPS lists with a trailhead or a hiking tag (Sprague Lake and the
+    # Colorado River Trailhead, both also tagged "picnic area") is a place to
+    # walk, so it is never left out as a service.
+    if cand["source"] != "places" or cand["hike"]:
         return False
     if any(a.lower() in _SERVICE_AMENITIES for a in cand["amenities"]):
         return True

@@ -338,3 +338,12 @@ def test_reservation_things_go_last_even_when_they_match_more_words():
               {"title": "Lake Walk", "activities": [{"name": "Hiking"}], "duration": "1 Hours"}]
     structured, _ = _ttd(things, [], "easy waterfall lake hikes")
     assert [i["title"] for i in structured["items"]] == ["Lake Walk", "Waterfall and Lake Walk"]
+
+
+def test_a_trailhead_that_also_has_a_picnic_area_is_kept():
+    places = [{"title": "Sprague Lake", "amenities": ["Trailhead", "Picnic Table"], "tags": ["picnic area", "hiking"]},
+              {"title": "Bowen Lake Trailhead", "amenities": ["Picnic Table"], "tags": ["hiking", "picnic area"]},
+              {"title": "Lake Picnic Area", "amenities": ["Picnic Table"], "tags": ["picnic area"]}]
+    structured, text = _ttd([], places, "lakes")
+    assert [i["title"] for i in structured["items"]] == ["Sprague Lake", "Bowen Lake Trailhead"]
+    assert "Left out 1 NPS place that is a shuttle stop, picnic area or FAQ page." in text
