@@ -236,3 +236,16 @@ def test_matches_past_the_limit_are_named_so_no_fitting_site_is_dropped():
     structured, text = format_search(resp, query="civil war battlefields")
     assert len(structured["parks"]) == 10
     assert "Also matching: Battlefield 10, Battlefield 11, Battlefield 12, Battlefield 13." in text
+
+
+def test_backend_relevance_score_outranks_site_type_and_only_ties_use_it():
+    from server.search_ranking import rerank_search_results
+    parks = [
+        {"fullName": "Harry S Truman National Historic Site", "designation": "National Historic Site", "states": "MO", "searchScore": 7.5},
+        {"fullName": "Pinnacles National Park", "designation": "National Park", "states": "CA", "searchScore": 3.5},
+        {"fullName": "Eisenhower National Historic Site", "designation": "National Historic Site", "states": "PA", "searchScore": 3.5},
+        {"fullName": "President William Jefferson Clinton Birthplace Home National Historic Site",
+         "designation": "National Historic Site", "states": "AR", "searchScore": 53},
+    ]
+    out = [p["fullName"].split(" National")[0] for p in rerank_search_results({"data": parks}, "presidents homes")["data"]]
+    assert out == ["President William Jefferson Clinton Birthplace Home", "Harry S Truman", "Pinnacles", "Eisenhower"]
