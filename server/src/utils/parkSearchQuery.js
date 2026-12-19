@@ -129,6 +129,12 @@ function applyPinnedParksToResults(rankedParks, catalog, pinnedCodes, q) {
   }
 
   const rest = rankedParks.filter((p) => !pinnedSet.has(p.id.toLowerCase()));
+  // Editorial pins outrank relevance on purpose: give them scores above every
+  // other result, in pin order, so a client that sorts by searchScore keeps them.
+  const top = rest.reduce((max, p) => Math.max(max, typeof p.searchScore === 'number' ? p.searchScore : 0), 0);
+  pinned.forEach((park, i) => {
+    park.searchScore = top + (pinned.length - i);
+  });
   return [...pinned, ...rest];
 }
 

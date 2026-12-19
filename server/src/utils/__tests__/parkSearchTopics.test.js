@@ -114,3 +114,11 @@ test('each ranked park carries its relevance score to the API', () => {
   expect(typeof first.searchScore).toBe('number');
   expect(canonicalToApiPark(first).searchScore).toBe(first.searchScore);
 });
+
+test('editorial pins keep their place when results are sorted by score', () => {
+  const { applyPinnedParksToResults } = require('../parkSearchQuery');
+  const ranked = filterParksBySearchQuery(catalog, 'caves');
+  const out = applyPinnedParksToResults(ranked, catalog, ['grte', 'wica'], 'caves');
+  const byScore = [...out].sort((a, b) => b.searchScore - a.searchScore).map((p) => p.id);
+  expect(byScore.slice(0, 2)).toEqual(['grte', 'wica']);
+});
