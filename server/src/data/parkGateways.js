@@ -127,7 +127,7 @@ const PARK_GATEWAYS = {
     { code: 'FCA', name: 'Glacier Park International (Kalispell)', role: 'primary', note: 'Closest airport, near West Glacier' },
     { code: 'MSO', name: 'Missoula', role: 'alternative', note: 'More flights; farther from the park' },
     { code: 'GTF', name: 'Great Falls', role: 'alternative', note: 'Option for the east side (St. Mary and Many Glacier)' },
-  ], towns: ['West Glacier, Montana', 'Whitefish, Montana', 'Columbia Falls, Montana', 'St. Mary, Montana', 'East Glacier Park, Montana'], access: 'drive', rentalCar: true },
+  ], towns: ['West Glacier, Montana', 'St. Mary, Montana', 'Whitefish, Montana', 'Columbia Falls, Montana', 'East Glacier Park, Montana'], access: 'drive', rentalCar: true },
   grca: { airports: [
     { code: 'FLG', name: 'Flagstaff', role: 'regional', note: 'Closest airport to the South Rim' },
     { code: 'PHX', name: 'Phoenix', role: 'primary', note: 'Most flight choices for the South Rim' },

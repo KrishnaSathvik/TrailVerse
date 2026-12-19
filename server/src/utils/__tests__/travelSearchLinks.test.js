@@ -310,11 +310,12 @@ describe('which side of the park each lodging town is on', () => {
   test('towns on a side not yet listed come before a second town on the same side', () => {
     const sides = { 'St. Mary, Montana': { side: 'east' }, 'West Glacier, Montana': { side: 'west' },
       'Whitefish, Montana': { side: 'west' } };
-    expect(lodgingTowns(PARK_GATEWAYS.glac, sides)).toEqual(['West Glacier, Montana', 'Whitefish, Montana', 'St. Mary, Montana']);
+    expect(lodgingTowns(PARK_GATEWAYS.glac, sides)).toEqual(['West Glacier, Montana', 'St. Mary, Montana', 'Whitefish, Montana']);
   });
 
   test('without sides from NPS a park keeps its first three towns, and the catalog holds no side notes', () => {
     expect(lodgingTowns(PARK_GATEWAYS.glac)).toEqual(PARK_GATEWAYS.glac.towns.slice(0, 3));
+    expect(lodgingTowns(PARK_GATEWAYS.glac)).toContain('St. Mary, Montana');
     for (const gateway of Object.values(PARK_GATEWAYS)) expect(gateway.townSides).toBeUndefined();
   });
 
