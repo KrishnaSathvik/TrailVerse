@@ -55,7 +55,7 @@ function haystackMentionsSaltwater(haystack) {
  * @returns {boolean}
  */
 function parkHaystackMatchesWaterToken(park, haystack, token, haystackMatchesToken) {
-  const isOceanIntentToken = token === 'ocean' || token === 'beach';
+  const isOceanIntentToken = ['ocean', 'oceans', 'beach', 'beaches'].includes(token);
   if (!isOceanIntentToken) {
     return haystackMatchesToken(haystack, token);
   }

@@ -225,3 +225,14 @@ def test_a_topic_query_is_not_reordered_by_a_name_sharing_its_first_word():
              {"fullName": "Mammoth Cave National Park", "designation": "National Park", "states": "KY"},
              {"fullName": "Wind Cave National Park", "designation": "National Park", "states": "SD"}]
     assert rerank_search_results({"data": caves}, "wind cave")["data"][0]["fullName"] == "Wind Cave National Park"
+
+
+def test_matches_past_the_limit_are_named_so_no_fitting_site_is_dropped():
+    from server.formatters import format_search
+    from server.search_ranking import rerank_search_results
+    parks = [{"parkCode": f"p{i}", "fullName": f"Battlefield {i:02d}", "designation": "National Battlefield",
+              "states": "VA", "description": "A Civil War battlefield."} for i in range(14)]
+    resp = rerank_search_results({"data": parks, "count": 14}, "civil war battlefields", limit=10)
+    structured, text = format_search(resp, query="civil war battlefields")
+    assert len(structured["parks"]) == 10
+    assert "Also matching: Battlefield 10, Battlefield 11, Battlefield 12, Battlefield 13." in text

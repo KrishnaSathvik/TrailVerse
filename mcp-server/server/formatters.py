@@ -1940,6 +1940,22 @@ def format_search(
             text_lines.append(line)
         text_lines.append("")
 
+    more = [m for m in (resp.get("moreMatches") or []) if isinstance(m, str) and m.strip()]
+    shown = {p.get("name") for p in parks}
+    more = [m for m in dict.fromkeys(more) if m not in shown]
+    try:
+        total = int(resp.get("count"))
+    except (TypeError, ValueError):
+        total = 0
+    if more:
+        listed = more[:30]
+        beyond = max(total - len(parks) - len(listed), len(more) - len(listed), 0)
+        line = "Also matching: " + ", ".join(listed)
+        line += f", and {beyond} more." if beyond else "."
+        text_lines.append(line)
+        text_lines.append("")
+        structured["moreMatches"] = listed
+
     footer = [f"[Explore all parks]({WEB_BASE}/explore)"]
     footer.extend(_search_vibe_guide_links(query))
     footer.append(f"[Planning guides]({WEB_BASE}/guides)")

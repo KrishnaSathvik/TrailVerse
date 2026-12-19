@@ -2,25 +2,63 @@
  * Token-based park search for GET /api/parks/search?q=
  * Operates on CanonicalPark records (see catalog/canonicalPark.js).
  */
-const { buildSearchHaystack } = require('../catalog/canonicalPark');
+const { buildSearchHaystack, buildIdentityHaystack } = require('../catalog/canonicalPark');
 const {
   STOP_WORDS,
   TOKEN_ALIASES,
   tokenizeParkSearchQuery,
   haystackMatchesToken,
+  singularForm,
 } = require('../catalog/searchTokens');
 const { parkHaystackMatchesWaterToken } = require('../catalog/coastGeography');
 
+// A word found in what the site is (name, NPS designation, NPS topic) counts
+// more than one its description only mentions, so the Civil War battlefields
+// NPS tags "Battlefields" outrank a birthplace whose text mentions the war.
+const IDENTITY_BONUS = 0.5;
+// A whole NPS topic named in the query ("civil war", "battlefields",
+// "volcanoes", "lighthouses", "presidents") counts most: NPS tagged the site
+// with exactly that subject.
+const TOPIC_PHRASE_BONUS = 2;
+
+function singularWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !STOP_WORDS.has(w))
+    .map(singularForm);
+}
+
+/** NPS topic names as word sequences; "Caves, Caverns and Karst" is three. */
+function topicPhrases(park) {
+  return (park.topics || [])
+    .flatMap((topic) => String(topic).split(/,|\band\b/i))
+    .map(singularWords)
+    .filter((words) => words.length > 0);
+}
+
+function containsSequence(words, phrase) {
+  for (let i = 0; i + phrase.length <= words.length; i += 1) {
+    if (phrase.every((w, j) => words[i + j] === w)) return true;
+  }
+  return false;
+}
+
+/** How many whole NPS topics of the park the query names. */
+function topicPhraseMatches(park, queryTokens) {
+  const words = queryTokens.map(singularForm);
+  if (!words.length) return 0;
+  return topicPhrases(park).filter((phrase) => containsSequence(words, phrase)).length;
+}
+
 function scoreParkForTokens(park, queryTokens) {
   const haystack = buildSearchHaystack(park);
-  return queryTokens.reduce(
-    (total, token) =>
-      total +
-      (parkHaystackMatchesWaterToken(park, haystack, token, haystackMatchesToken)
-        ? 1
-        : 0),
-    0
-  );
+  const identity = buildIdentityHaystack(park);
+  const tokenScore = queryTokens.reduce((total, token) => {
+    if (!parkHaystackMatchesWaterToken(park, haystack, token, haystackMatchesToken)) return total;
+    return total + 1 + (haystackMatchesToken(identity, token) ? IDENTITY_BONUS : 0);
+  }, 0);
+  return tokenScore + TOPIC_PHRASE_BONUS * topicPhraseMatches(park, queryTokens);
 }
 
 const KEYWORD_WEIGHT = 1;
@@ -102,7 +140,17 @@ function rankParksByHybridSearch(parks, traitIntent, queryTokens, query) {
     const keywordScore = scoreParkForTokens(park, queryTokens);
     const traitScore = scoreTraitIntent(park, traitIntent);
     const namePrefixScore = scoreParkNamePrefix(park, nameTokens);
-    return { park, keywordScore, traitScore, namePrefixScore };
+    const identity = queryTokens.length > 0 ? buildIdentityHaystack(park) : '';
+    const haystack = queryTokens.length > 0 ? buildSearchHaystack(park) : '';
+    // NPS's own record says what the query asks for: every query word is in its
+    // text, and at least one is in what the site is (its name, designation or
+    // NPS topics), as with Yellowstone (topic "Volcanoes") for "volcanoes" or
+    // Truman's home (topic "Presidents") for "presidents homes".
+    const topicMatch = queryTokens.length > 0 && (
+      topicPhraseMatches(park, queryTokens) > 0
+      || (queryTokens.every((token) => haystackMatchesToken(haystack, token))
+        && queryTokens.some((token) => haystackMatchesToken(identity, token))));
+    return { park, keywordScore, traitScore, namePrefixScore, topicMatch };
   });
   // A query that is a park name ("grand te") lists the parks so named. A topic
   // query no park name fully matches ("civil war battlefields") also lists the
@@ -121,8 +169,8 @@ function rankParksByHybridSearch(parks, traitIntent, queryTokens, query) {
       total = applyIntentAdjustments(total, row.park, traitIntent, query);
       return { ...row, total };
     })
-    .filter(({ keywordScore, traitScore, namePrefixScore }) => {
-      if (namePrefixScore > 0) return true;
+    .filter(({ keywordScore, traitScore, namePrefixScore, topicMatch }) => {
+      if (namePrefixScore > 0 || topicMatch) return true;
       if (hasTraitIntent) {
         return keywordScore > 0 || traitScore >= MIN_TRAIT_ONLY_SCORE;
       }

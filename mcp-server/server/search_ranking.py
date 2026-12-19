@@ -74,14 +74,18 @@ def rerank_search_results(resp: dict[str, Any], query: str | None, limit: int | 
         return (9, tier, tier > 0 and _state_count(park) > 1, order[id(park)])
 
     ranked = sorted(parks, key=score)
+    more: list[str] = []
     if limit:
+        # The matches past the limit are kept by name, so an answer can say
+        # which other sites fit (the 11th Civil War battlefield is still one).
+        more = [n for n in (_park_name(p) for p in ranked[limit:]) if n]
         ranked = ranked[:limit]
     if isinstance(data, dict):
         data = {**data, "parks": ranked}
         if "data" in resp:
-            return {**resp, "data": data}
-        return data
-    return {**resp, "data": ranked}
+            return {**resp, "data": data, "moreMatches": more}
+        return {**data, "moreMatches": more}
+    return {**resp, "data": ranked, "moreMatches": more}
 
 
 def _singular(word: str) -> str:
