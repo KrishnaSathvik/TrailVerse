@@ -209,3 +209,33 @@ def test_unread_places_are_never_reported_as_nothing_found():
     _, empty = format_things_to_do({"data": [], "places": [], "placesComplete": False}, park_code="romo",
                                    park_name="Rocky Mountain", query=None, max_hours=None, limit=5)
     assert "NPS lists no things-to-do records for this park." in empty and "or places" not in empty
+
+
+def test_easy_wording_is_about_the_walk_not_roads_parking_or_access_hours():
+    """Live results on 2026-12-19 quoted these as easy; none says the walk is easy."""
+    from server.travel_tools import _easy_sentence
+    for sentence in (
+        "Bear Lake Road is a paved road that is 9.2-miles.",
+        "There are picnic tables and restrooms near the paved parking area.",
+        "Hours :Accessible only while Tioga Road is open to vehicles, from late May or June.",
+        "This tour begins at the Grizzly Giant Accessible Parking area.",
+        "Although this trail is short, it begins at nearly 10,000 feet above sea level.",
+        "Creek crossing: Water level changes seasonally.",
+        "The Bowen-Baker Trailhead provides easy access to meadow areas in the valley.",
+    ):
+        assert _easy_sentence(sentence) is None, sentence
+    for sentence in (
+        "The Riverside Walk is a relatively flat and paved trail in the northern end of Zion Canyon.",
+        "This short, easy walk offers stunning views of Yosemite Falls.",
+        "The trail to the Alluvial Fan was designed to be fully accessible.",
+        "The Grotto Trail is an easy, 1.0 mi round trip hike.",
+    ):
+        assert _easy_sentence(sentence) == sentence, sentence
+
+
+def test_shuttle_routes_are_not_things_to_do():
+    places = [{"title": "RMNP Shuttle Routes", "amenities": ["Parking - Auto"], "tags": ["hiking"],
+               "listingDescription": "Shuttles to trailheads.", "bodyText": "Hikers ride to the trailheads."}]
+    structured, _ = format_things_to_do({"data": [], "places": places, "placesComplete": True}, park_code="romo",
+                                        park_name="Rocky Mountain", query="hikes", max_hours=None, limit=5)
+    assert structured["items"] == []

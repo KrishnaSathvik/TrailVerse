@@ -287,14 +287,19 @@ _FILLER = {"best", "good", "great", "things", "thing", "to", "do", "in", "at", "
 # Places that are services, not things to do (entrances, offices, transit stops).
 _FACILITY_RE = re.compile(
     r"\b(entrance(?: station)?|visitor cent(?:er|re)|information (?:office|station|center)|ranger station|"
-    r"office|headquarters|fee (?:booth|station)|restrooms?|park (?:&|and) ride|transit|shuttle stop|"
+    r"office|headquarters|fee (?:booth|station)|restrooms?|park (?:&|and) ride|transit|shuttles?(?: stops?| routes?)?|"
     r"bus stop|post office|gas station|maintenance)\b",
     re.I,
 )
 # NPS wording that says a walk is short, gentle or open to everyone. Quoted, never inferred.
+# Words that describe the walk itself. "Accessible", "level" and "paved" count
+# only next to a trail word: NPS also writes "accessible only while the road is
+# open", "accessible parking", "above sea level", "water level" and "paved road".
+_TRAIL_NOUN = r"(?:trail|trails|path|paths|walk|walkway|loop|route|boardwalk)"
 _EASY_RE = re.compile(
-    r"\b(fully accessible|wheelchair[- ]accessible|accessible|stroller|easy|easiest|short walk|short hike|"
-    r"short trail|flat|level|gentle|all abilities|family[- ]friendly|paved)\b",
+    r"\b(fully accessible|wheelchair[- ]accessible|accessible " + _TRAIL_NOUN + r"|stroller|easy(?! access)|"
+    r"short walk|short hike|short trail|flat|level " + _TRAIL_NOUN + r"|gentle|all abilities|"
+    r"family[- ]friendly|paved " + _TRAIL_NOUN + r")\b",
     re.I,
 )
 _HARD_RE = re.compile(r"\b(strenuous|difficult|very steep|steep|challenging|technical|scrambl\w*)\b", re.I)
