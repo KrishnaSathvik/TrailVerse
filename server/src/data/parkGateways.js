@@ -16,9 +16,6 @@
  *              times: those are measured, never estimated here).
  *              months: commercial service is seasonal; listed months only.
  *   towns      lodging search places ("Town, State"), main gateway first.
-  townSides  optional, per town: side (a short key, so towns on different sides
-             can be offered together) and note (which side of the park or which
-             entrance the town serves). Stable access knowledge only.
  *   access     drive | boat | fly_in | island | urban
  *   rentalCar  whether a rental car from the arrival airport is normally useful.
  *   note       one line on how people actually get in, when it is not by road.
@@ -61,8 +58,7 @@ const PARK_GATEWAYS = {
   cany: { airports: [
     { code: 'GJT', name: 'Grand Junction', role: 'primary', note: 'Nearest airport with regular service' },
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub; often cheaper, a longer drive' },
-  ], towns: ['Moab, Utah', 'Monticello, Utah'],
-    townSides: { 'Moab, Utah': { side: 'north', note: 'Island in the Sky district' }, 'Monticello, Utah': { side: 'south', note: 'Needles district' } }, access: 'drive', rentalCar: true,
+  ], towns: ['Moab, Utah', 'Monticello, Utah'], access: 'drive', rentalCar: true,
   note: 'Island in the Sky is reached from Moab and the Needles from Monticello; the districts are not connected by a road inside the park.' },
   care: { airports: [
     { code: 'SLC', name: 'Salt Lake City', role: 'primary', note: 'Major hub; the park has no nearby airport with regular service' },
@@ -99,8 +95,7 @@ const PARK_GATEWAYS = {
   deva: { airports: [
     { code: 'LAS', name: 'Las Vegas', role: 'primary', note: 'Most practical airport for most visits' },
     { code: 'LAX', name: 'Los Angeles', role: 'alternative', note: 'Works for the west side of the park; a long drive' },
-  ], towns: ['Beatty, Nevada', 'Pahrump, Nevada', 'Lone Pine, California'],
-    townSides: { 'Beatty, Nevada': { side: 'east', note: 'East side, in Nevada' }, 'Pahrump, Nevada': { side: 'southeast', note: 'Southeast, in Nevada' }, 'Lone Pine, California': { side: 'west', note: 'West side, in California' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Beatty, Nevada', 'Pahrump, Nevada', 'Lone Pine, California'], access: 'drive', rentalCar: true },
   dena: { airports: [
     { code: 'ANC', name: 'Anchorage', role: 'primary', note: 'Main gateway; drive north or take the Alaska Railroad' },
     { code: 'FAI', name: 'Fairbanks', role: 'alternative', note: 'Closer to the park entrance with fewer flights' },
@@ -115,8 +110,7 @@ const PARK_GATEWAYS = {
     { code: 'MIA', name: 'Miami', role: 'primary', note: 'Nearest major airport for the Homestead entrance' },
     { code: 'FLL', name: 'Fort Lauderdale', role: 'alternative', note: 'Alternative South Florida airport' },
     { code: 'RSW', name: 'Fort Myers', role: 'alternative', note: 'Best for the Gulf Coast side near Everglades City' },
-  ], towns: ['Homestead, Florida', 'Florida City, Florida', 'Everglades City, Florida'],
-    townSides: { 'Homestead, Florida': { side: 'east', note: 'East side, near the main entrance' }, 'Florida City, Florida': { side: 'east', note: 'East side, near the main entrance' }, 'Everglades City, Florida': { side: 'gulf', note: 'Gulf Coast side' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Homestead, Florida', 'Florida City, Florida', 'Everglades City, Florida'], access: 'drive', rentalCar: true },
   gaar: { airports: [
     { code: 'FAI', name: 'Fairbanks', role: 'primary', note: 'Hub for air taxis to Bettles and the park' },
   ], towns: ['Fairbanks, Alaska'], access: 'fly_in', rentalCar: false,
@@ -133,15 +127,13 @@ const PARK_GATEWAYS = {
     { code: 'FCA', name: 'Glacier Park International (Kalispell)', role: 'primary', note: 'Closest airport, near West Glacier' },
     { code: 'MSO', name: 'Missoula', role: 'alternative', note: 'More flights; farther from the park' },
     { code: 'GTF', name: 'Great Falls', role: 'alternative', note: 'Option for the east side (St. Mary and Many Glacier)' },
-  ], towns: ['West Glacier, Montana', 'Whitefish, Montana', 'Columbia Falls, Montana', 'St. Mary, Montana', 'East Glacier Park, Montana'],
-    townSides: { 'West Glacier, Montana': { side: 'west', note: 'West side, at the West entrance' }, 'Whitefish, Montana': { side: 'west', note: 'West side' }, 'Columbia Falls, Montana': { side: 'west', note: 'West side' }, 'St. Mary, Montana': { side: 'east', note: 'East side, at the St. Mary entrance' }, 'East Glacier Park, Montana': { side: 'east', note: 'East side, near Two Medicine' } }, access: 'drive', rentalCar: true },
+  ], towns: ['West Glacier, Montana', 'Whitefish, Montana', 'Columbia Falls, Montana', 'St. Mary, Montana', 'East Glacier Park, Montana'], access: 'drive', rentalCar: true },
   grca: { airports: [
     { code: 'FLG', name: 'Flagstaff', role: 'regional', note: 'Closest airport to the South Rim' },
     { code: 'PHX', name: 'Phoenix', role: 'primary', note: 'Most flight choices for the South Rim' },
     { code: 'LAS', name: 'Las Vegas', role: 'alternative', note: 'Works for the South or North Rim, and for trips with Zion' },
     { code: 'SGU', name: 'St. George', role: 'regional', note: 'Closest airport to the North Rim, which opens only in summer and fall' },
-  ], towns: ['Tusayan, Arizona', 'Williams, Arizona', 'Flagstaff, Arizona', 'Kanab, Utah'],
-    townSides: { 'Tusayan, Arizona': { side: 'south', note: 'South Rim' }, 'Williams, Arizona': { side: 'south', note: 'South Rim side' }, 'Flagstaff, Arizona': { side: 'south', note: 'South Rim side' }, 'Kanab, Utah': { side: 'north', note: 'North Rim side' } }, access: 'drive', rentalCar: true,
+  ], towns: ['Tusayan, Arizona', 'Williams, Arizona', 'Flagstaff, Arizona', 'Kanab, Utah'], access: 'drive', rentalCar: true,
   note: 'The South Rim is open all year; the North Rim is seasonal and far from the South Rim by road.' },
   grte: { airports: [
     { code: 'JAC', name: 'Jackson Hole', role: 'primary', note: 'Inside the park; often pricier' },
@@ -160,8 +152,7 @@ const PARK_GATEWAYS = {
   grsm: { airports: [
     { code: 'TYS', name: 'Knoxville', role: 'primary', note: 'Best for the Tennessee side (Gatlinburg, Cades Cove)' },
     { code: 'AVL', name: 'Asheville', role: 'alternative', note: 'Best for the North Carolina side (Cherokee)' },
-  ], towns: ['Gatlinburg, Tennessee', 'Pigeon Forge, Tennessee', 'Townsend, Tennessee', 'Cherokee, North Carolina', 'Bryson City, North Carolina'],
-    townSides: { 'Gatlinburg, Tennessee': { side: 'tennessee', note: 'Tennessee side' }, 'Pigeon Forge, Tennessee': { side: 'tennessee', note: 'Tennessee side' }, 'Townsend, Tennessee': { side: 'tennessee', note: 'Tennessee side, near Cades Cove' }, 'Cherokee, North Carolina': { side: 'north_carolina', note: 'North Carolina side' }, 'Bryson City, North Carolina': { side: 'north_carolina', note: 'North Carolina side' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Gatlinburg, Tennessee', 'Pigeon Forge, Tennessee', 'Townsend, Tennessee', 'Cherokee, North Carolina', 'Bryson City, North Carolina'], access: 'drive', rentalCar: true },
   gumo: { airports: [
     { code: 'ELP', name: 'El Paso', role: 'primary', note: 'Nearest major airport' },
     { code: 'MAF', name: 'Midland', role: 'alternative', note: 'Alternative regional airport' },
@@ -169,8 +160,7 @@ const PARK_GATEWAYS = {
   note: 'There is no lodging inside the park beyond campgrounds.' },
   hale: { airports: [
     { code: 'OGG', name: 'Kahului (Maui)', role: 'primary', note: "Maui's main airport" },
-  ], towns: ['Kula, Hawaii', 'Paia, Hawaii', 'Kahului, Hawaii', 'Hana, Hawaii'],
-    townSides: { 'Kula, Hawaii': { side: 'summit', note: 'Summit District side' }, 'Paia, Hawaii': { side: 'summit', note: 'Summit District side' }, 'Kahului, Hawaii': { side: 'summit', note: 'Summit District side' }, 'Hana, Hawaii': { side: 'coast', note: 'Kipahulu District side' } }, access: 'island', rentalCar: true,
+  ], towns: ['Kula, Hawaii', 'Paia, Hawaii', 'Kahului, Hawaii', 'Hana, Hawaii'], access: 'island', rentalCar: true,
   note: 'The summit and the coastal Kipahulu district are reached by separate roads; there is no road between them inside the park.' },
   havo: { airports: [
     { code: 'ITO', name: 'Hilo', role: 'primary', note: 'Closest airport to the park' },
@@ -229,8 +219,7 @@ const PARK_GATEWAYS = {
   mora: { airports: [
     { code: 'SEA', name: 'Seattle-Tacoma', role: 'primary', note: 'Nearest major airport' },
     { code: 'PDX', name: 'Portland', role: 'alternative', note: 'Works for the south side of the park' },
-  ], towns: ['Ashford, Washington', 'Packwood, Washington', 'Enumclaw, Washington'],
-    townSides: { 'Ashford, Washington': { side: 'southwest', note: 'Southwest, at the Nisqually entrance to Paradise' }, 'Packwood, Washington': { side: 'southeast', note: 'Southeast, near the Stevens Canyon entrance' }, 'Enumclaw, Washington': { side: 'northeast', note: 'Northeast, toward Sunrise and White River' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Ashford, Washington', 'Packwood, Washington', 'Enumclaw, Washington'], access: 'drive', rentalCar: true },
   npsa: { airports: [
     { code: 'PPG', name: 'Pago Pago', role: 'primary', note: 'Reached by limited flights, mainly from Honolulu' },
   ], towns: ['Pago Pago, American Samoa'], access: 'island', rentalCar: false,
@@ -243,13 +232,11 @@ const PARK_GATEWAYS = {
   noca: { airports: [
     { code: 'SEA', name: 'Seattle-Tacoma', role: 'primary', note: 'Most flights' },
     { code: 'BLI', name: 'Bellingham', role: 'alternative', note: 'Closer to the west side of the park' },
-  ], towns: ['Marblemount, Washington', 'Concrete, Washington', 'Winthrop, Washington', 'Mazama, Washington'],
-    townSides: { 'Marblemount, Washington': { side: 'west', note: 'West side, on Highway 20' }, 'Concrete, Washington': { side: 'west', note: 'West side, on Highway 20' }, 'Winthrop, Washington': { side: 'east', note: 'East side, on Highway 20' }, 'Mazama, Washington': { side: 'east', note: 'East side, on Highway 20' } }, access: 'drive', rentalCar: true,
+  ], towns: ['Marblemount, Washington', 'Concrete, Washington', 'Winthrop, Washington', 'Mazama, Washington'], access: 'drive', rentalCar: true,
   note: 'The North Cascades Highway closes in winter; Stehekin is reached only by boat, floatplane or trail.' },
   olym: { airports: [
     { code: 'SEA', name: 'Seattle-Tacoma', role: 'primary', note: 'Nearest major airport; some routes use a Puget Sound ferry' },
-  ], towns: ['Port Angeles, Washington', 'Forks, Washington', 'Sequim, Washington', 'Quinault, Washington'],
-    townSides: { 'Port Angeles, Washington': { side: 'north', note: 'North side, near Hurricane Ridge' }, 'Forks, Washington': { side: 'west', note: 'West side, near the Hoh and the coast' }, 'Sequim, Washington': { side: 'north', note: 'North side, east of Port Angeles' }, 'Quinault, Washington': { side: 'southwest', note: 'Southwest, at the Quinault Rain Forest' } }, access: 'drive', rentalCar: true,
+  ], towns: ['Port Angeles, Washington', 'Forks, Washington', 'Sequim, Washington', 'Quinault, Washington'], access: 'drive', rentalCar: true,
   note: 'The park has no road through its center; the coast, rainforests and Hurricane Ridge are reached separately.' },
   pefo: { airports: [
     { code: 'FLG', name: 'Flagstaff', role: 'regional', note: 'Closest airport' },
@@ -266,12 +253,10 @@ const PARK_GATEWAYS = {
     { code: 'ACV', name: 'California Redwood Coast-Humboldt County', role: 'primary', note: 'Closest airport with regular service' },
     { code: 'CEC', name: 'Crescent City', role: 'regional', note: 'Very close to the park with limited service' },
     { code: 'MFR', name: 'Medford', role: 'alternative', note: 'Alternative airport in Oregon' },
-  ], towns: ['Crescent City, California', 'Orick, California', 'Klamath, California', 'Arcata, California'],
-    townSides: { 'Crescent City, California': { side: 'north', note: 'North end' }, 'Klamath, California': { side: 'middle', note: 'Middle of the parks' }, 'Orick, California': { side: 'south', note: 'South end' }, 'Arcata, California': { side: 'south', note: 'South, farther from the parks' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Crescent City, California', 'Orick, California', 'Klamath, California', 'Arcata, California'], access: 'drive', rentalCar: true },
   romo: { airports: [
     { code: 'DEN', name: 'Denver', role: 'primary', note: 'Nearest major airport' },
-  ], towns: ['Estes Park, Colorado', 'Grand Lake, Colorado'],
-    townSides: { 'Estes Park, Colorado': { side: 'east', note: 'East side, near the Beaver Meadows and Fall River entrances' }, 'Grand Lake, Colorado': { side: 'west', note: 'West side, near the Grand Lake entrance' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Estes Park, Colorado', 'Grand Lake, Colorado'], access: 'drive', rentalCar: true },
   sagu: { airports: [
     { code: 'TUS', name: 'Tucson', role: 'primary', note: 'Close to both park districts' },
     { code: 'PHX', name: 'Phoenix', role: 'alternative', note: 'Major hub to the north' },
@@ -279,14 +264,12 @@ const PARK_GATEWAYS = {
   seki: { airports: [
     { code: 'FAT', name: 'Fresno Yosemite', role: 'primary', note: 'Nearest airport with regular service' },
     { code: 'LAX', name: 'Los Angeles', role: 'alternative', note: 'Most flights; a long drive' },
-  ], towns: ['Three Rivers, California', 'Visalia, California', 'Fresno, California'],
-    townSides: { 'Three Rivers, California': { side: 'sequoia', note: 'Sequoia side, on Highway 198' }, 'Visalia, California': { side: 'sequoia', note: 'Sequoia side, on Highway 198' }, 'Fresno, California': { side: 'kings', note: 'Kings Canyon side, on Highway 180' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Three Rivers, California', 'Visalia, California', 'Fresno, California'], access: 'drive', rentalCar: true },
   shen: { airports: [
     { code: 'IAD', name: 'Washington Dulles', role: 'primary', note: 'Best for the north end near Front Royal' },
     { code: 'CHO', name: 'Charlottesville', role: 'regional', note: 'Best for the south end' },
     { code: 'DCA', name: 'Washington Reagan', role: 'alternative', note: 'Alternative Washington airport' },
-  ], towns: ['Luray, Virginia', 'Front Royal, Virginia', 'Waynesboro, Virginia', 'Charlottesville, Virginia'],
-    townSides: { 'Front Royal, Virginia': { side: 'north', note: 'North end' }, 'Luray, Virginia': { side: 'central', note: 'Central section' }, 'Waynesboro, Virginia': { side: 'south', note: 'South end' }, 'Charlottesville, Virginia': { side: 'south', note: 'Near the south end' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Luray, Virginia', 'Front Royal, Virginia', 'Waynesboro, Virginia', 'Charlottesville, Virginia'], access: 'drive', rentalCar: true },
   thro: { airports: [
     { code: 'BIS', name: 'Bismarck', role: 'primary', note: 'Most practical airport' },
     { code: 'DIK', name: 'Dickinson', role: 'regional', note: 'Close to the South Unit with limited service' },
@@ -320,23 +303,20 @@ const PARK_GATEWAYS = {
     { code: 'WYS', name: 'Yellowstone (West Yellowstone)', role: 'regional', note: 'At the west entrance; summer service only', months: [6, 7, 8, 9] },
     { code: 'COD', name: 'Cody', role: 'regional', note: 'Best for the east entrance' },
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub; often cheaper, a long drive' },
-  ], towns: ['West Yellowstone, Montana', 'Gardiner, Montana', 'Cody, Wyoming', 'Jackson, Wyoming'],
-    townSides: { 'West Yellowstone, Montana': { side: 'west', note: 'At the West entrance' }, 'Gardiner, Montana': { side: 'north', note: 'At the North entrance' }, 'Cody, Wyoming': { side: 'east', note: 'East, on the road to the East entrance' }, 'Jackson, Wyoming': { side: 'south', note: 'South, through Grand Teton to the South entrance' } }, access: 'drive', rentalCar: true,
+  ], towns: ['West Yellowstone, Montana', 'Gardiner, Montana', 'Cody, Wyoming', 'Jackson, Wyoming'], access: 'drive', rentalCar: true,
   note: 'Most park roads close to cars from early November to spring; in winter only the north road to Cooke City stays open.' },
   yose: { airports: [
     { code: 'FAT', name: 'Fresno Yosemite', role: 'primary', note: 'Nearest airport with regular service; best for the south entrance' },
     { code: 'SFO', name: 'San Francisco', role: 'alternative', note: 'Most flights; a longer drive from the west' },
     { code: 'SMF', name: 'Sacramento', role: 'alternative', note: 'Alternative Northern California airport' },
     { code: 'RNO', name: 'Reno', role: 'alternative', note: 'East side via Tioga Road, which opens only in summer and fall' },
-  ], towns: ['Mariposa, California', 'Oakhurst, California', 'El Portal, California', 'Groveland, California'],
-    townSides: { 'Mariposa, California': { side: 'west', note: 'West side, on Highway 140 to the Arch Rock entrance' }, 'Oakhurst, California': { side: 'south', note: 'South side, on Highway 41 to the South entrance' }, 'El Portal, California': { side: 'west', note: 'Just outside the Arch Rock entrance on Highway 140' }, 'Groveland, California': { side: 'northwest', note: 'Northwest, on Highway 120 to the Big Oak Flat entrance' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Mariposa, California', 'Oakhurst, California', 'El Portal, California', 'Groveland, California'], access: 'drive', rentalCar: true },
   zion: { airports: [
     { code: 'LAS', name: 'Las Vegas', role: 'primary', note: 'Most flight choices' },
     { code: 'SGU', name: 'St. George', role: 'regional', note: 'Closest airport with regular service' },
     { code: 'CDC', name: 'Cedar City', role: 'regional', note: 'Small airport north of the park' },
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub; a long drive' },
-  ], towns: ['Springdale, Utah', 'Hurricane, Utah', 'Kanab, Utah'],
-    townSides: { 'Springdale, Utah': { side: 'south', note: 'At the south entrance and Zion Canyon' }, 'Hurricane, Utah': { side: 'southwest', note: 'Southwest, on the road in to the south entrance' }, 'Kanab, Utah': { side: 'southeast', note: 'Southeast, toward the east entrance' } }, access: 'drive', rentalCar: true },
+  ], towns: ['Springdale, Utah', 'Hurricane, Utah', 'Kanab, Utah'], access: 'drive', rentalCar: true },
 };
 
 module.exports = { PARK_GATEWAYS };

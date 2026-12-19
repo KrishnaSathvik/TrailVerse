@@ -194,14 +194,14 @@ function inSeason(airport, month) {
 }
 
 /**
- * Lodging towns to search, main gateway first. When the catalog says which side
- * of the park each town serves, a town on a side not yet listed comes before a
+ * Lodging towns to search, main gateway first. When NPS entrance data says which
+ * side of the park a town is on (utils/gatewaySides), a town on a side not yet listed comes before a
  * second town on the same side, so a park with gateways on opposite sides
  * (Glacier, Yellowstone) never offers three towns on one side only.
  */
-function lodgingTowns(gateway) {
+function lodgingTowns(gateway, townSides = {}) {
   const towns = Array.isArray(gateway?.towns) ? gateway.towns : [];
-  const sides = gateway?.townSides || {};
+  const sides = townSides || {};
   if (!Object.keys(sides).length) return towns.slice(0, MAX_LODGING_TOWNS);
   const seen = new Set();
   const first = [];
@@ -237,7 +237,8 @@ function gatewayFor({ parkCode, displayName, latitude, longitude }) {
  * rental car for travelers driving their own vehicle, no hotel search when lodging
  * is already booked or the traveler is camping).
  */
-function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES, request = {} }) {
+function buildTravelSearchLinks({ park, planningState = {}, requestedDates = null, categories = CATEGORIES, request = {},
+  townSides = {} }) {
   const gateway = park ? gatewayFor(park) : null;
   if (!gateway) return null;
   const trip = tripContext(planningState, requestedDates, request);
@@ -278,7 +279,7 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
     if (trip.lodgingBooked) result.omitted.push({ category: 'lodging', reason: 'lodging_already_booked' });
     else if (/camp/.test(trip.lodgingType || '')) result.omitted.push({ category: 'lodging', reason: 'traveler_camping' });
     else {
-      const towns = trip.baseTown ? [trip.baseTown] : lodgingTowns(gateway);
+      const towns = trip.baseTown ? [trip.baseTown] : lodgingTowns(gateway, townSides);
       const checkout = trip.startDate && trip.endDate && trip.endDate > trip.startDate ? trip.endDate : null;
       for (const town of towns) {
         const stay = { place: town, checkin: checkout ? trip.startDate : null, checkout,
@@ -286,7 +287,7 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
         const url = hotelSearchUrl(stay);
         // Same town, same filled-in details: a hotel search and a vacation-rental search.
         const airbnbUrl = airbnbSearchUrl(stay);
-        const side = trip.baseTown ? null : gateway.townSides?.[town];
+        const side = trip.baseTown ? null : townSides?.[town];
         if (url) result.lodging.push({ place: town, ...(trip.baseTown ? { travelerChoice: true } : {}),
           ...(side?.note ? { side: side.note } : {}), searchUrl: url,
           ...(airbnbUrl ? { airbnbSearchUrl: airbnbUrl } : {}) });

@@ -3,14 +3,18 @@
 jest.mock('../../services/npsService', () => {
   const parks = {
     zion: { parkCode: 'zion', fullName: 'Zion National Park', latitude: '37.29839254', longitude: '-113.0265138' },
+    yose: { parkCode: 'yose', fullName: 'Yosemite National Park', latitude: '37.84883288', longitude: '-119.5571873' },
     jeff: { parkCode: 'jeff', fullName: 'Gateway Arch National Park', latitude: '38.6247', longitude: '-90.1848' },
   };
   return { getNpsService: () => ({
     getParkByCode: async code => parks[code] || null,
     getParkThingsToDoComplete: async code => (code === 'romo' ? [{ id: 'a' }, { id: 'b' }] : []),
-    getParkPlacesEvidence: async () => ({
+    getParkPlacesEvidence: async code => ({
       isComplete: true,
-      data: { places: [
+      data: { places: code === 'yose' ? [
+        { id: 'e1', title: 'Arch Rock Entrance', latitude: '37.6860748235', longitude: '-119.730975148',
+          bodyText: '<p>Highway 140 from El Portal reaches the park here.</p>' },
+      ] : [
         { id: 'p1', title: 'Bear Lake', url: 'https://www.nps.gov/places/bear-lake.htm', isOpenToPublic: '1',
           listingDescription: '<p>Bear Lake Road ends at the <b>Bear Lake</b> Trailhead.</p>',
           bodyText: '<p>Take a short walk &amp; enjoy the view.</p>', tags: ['bear lake'], amenities: ['Trailhead'],
@@ -58,6 +62,13 @@ describe('getParkBookingLinks', () => {
     expect(drive.body.data.flights).toEqual([]);
     expect(drive.body.data.rentalCars).toEqual([]);
     expect(drive.body.data.omitted.map(o => o.category)).toEqual(expect.arrayContaining(['flights', 'rental_car']));
+  });
+
+  test('lodging towns named by an NPS entrance record get that side, others get none', async () => {
+    const { body } = await run(getParkBookingLinks, { params: { parkCode: 'yose' }, query: { categories: 'lodging' } });
+    const byTown = Object.fromEntries(body.data.lodging.map(l => [l.place, l.side]));
+    expect(byTown['El Portal, California']).toBe("Southwest side, by the park's Arch Rock Entrance");
+    expect(byTown['Mariposa, California']).toBeUndefined();
   });
 
   test('camping travelers get no hotel search', async () => {
@@ -113,6 +124,12 @@ describe('getParkThingsToDo', () => {
       bodyText: 'Take a short walk & enjoy the view.',
     });
     expect(body.places[0].images).toBeUndefined();
+  });
+
+  test('places keep their NPS coordinates as numbers', () => {
+    expect(_test.slimPlace({ title: 'Beaver Meadows Entrance', latitude: '40.366', longitude: '-105.581' }))
+      .toMatchObject({ latitude: 40.366, longitude: -105.581 });
+    expect(_test.slimPlace({ title: 'No coords', latitude: '', longitude: null })).toMatchObject({ latitude: null, longitude: null });
   });
 
   test('malformed codes are rejected', async () => {

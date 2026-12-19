@@ -10,7 +10,8 @@
 const NodeCache = require('node-cache');
 const { safeCacheSet } = require('../utils/safeCacheSet');
 const { getNpsService } = require('../services/npsService');
-const { buildTravelSearchLinks, CATEGORIES } = require('../utils/travelSearchLinks');
+const { buildTravelSearchLinks, gatewayFor, CATEGORIES } = require('../utils/travelSearchLinks');
+const { deriveTownSides } = require('../utils/gatewaySides');
 const { getLiveConditions } = require('../services/parkLiveConditionsService');
 
 const CODE_RE = /^[a-z0-9]{2,10}$/;
@@ -76,15 +77,28 @@ exports.getParkBookingLinks = async (req, res, next) => {
     const park = await getNpsService().getParkByCode(code);
     if (!park) return res.status(404).json({ success: false, error: 'Unknown park code' });
     const requested = String(req.query.categories || '').split(',').map(c => c.trim()).filter(c => CATEGORIES.includes(c));
+    const categories = requested.length ? requested : CATEGORIES;
+    const parkInfo = {
+      parkCode: code,
+      displayName: park.fullName || park.name,
+      latitude: park.latitude === '' || park.latitude == null ? null : Number(park.latitude),
+      longitude: park.longitude === '' || park.longitude == null ? null : Number(park.longitude),
+    };
+    // Which side of the park each lodging town is on, from NPS entrance records
+    // that name the town (utils/gatewaySides). Towns no entrance names get none.
+    let townSides = {};
+    if (categories.includes('lodging')) {
+      const gateway = gatewayFor(parkInfo);
+      if (gateway?.towns?.length) {
+        const { places } = await parkPlaces(code);
+        townSides = deriveTownSides({ park: parkInfo, towns: gateway.towns, places });
+      }
+    }
     const links = buildTravelSearchLinks({
-      park: {
-        parkCode: code,
-        displayName: park.fullName || park.name,
-        latitude: park.latitude === '' || park.latitude == null ? null : Number(park.latitude),
-        longitude: park.longitude === '' || park.longitude == null ? null : Number(park.longitude),
-      },
+      park: parkInfo,
       planningState: planningStateFromQuery(req.query),
-      categories: requested.length ? requested : CATEGORIES,
+      categories,
+      townSides,
     });
     if (!links) return res.status(404).json({ success: false, error: 'No gateway airports or towns are known for this park' });
     return res.status(200).json({ success: true, data: { parkCode: code, ...links } });
@@ -140,6 +154,10 @@ function slimPlace(place) {
     bodyText: plainText(place.bodyText, PLACE_BODY_LIMIT),
     tags: Array.isArray(place.tags) ? place.tags.slice(0, 20).map(t => String(t)) : [],
     amenities: Array.isArray(place.amenities) ? place.amenities.slice(0, 20).map(a => String(a)) : [],
+    latitude: place.latitude === '' || place.latitude == null || !Number.isFinite(Number(place.latitude))
+      ? null : Number(place.latitude),
+    longitude: place.longitude === '' || place.longitude == null || !Number.isFinite(Number(place.longitude))
+      ? null : Number(place.longitude),
     relatedParks: Array.isArray(place.relatedParks)
       ? place.relatedParks.map(p => ({ parkCode: p?.parkCode, fullName: p?.fullName })) : [],
   };
