@@ -8,6 +8,7 @@
  */
 
 const NodeCache = require('node-cache');
+const { safeCacheSet } = require('../utils/safeCacheSet');
 const { getNpsService } = require('../services/npsService');
 const { buildTravelSearchLinks, CATEGORIES } = require('../utils/travelSearchLinks');
 const { getLiveConditions } = require('../services/parkLiveConditionsService');
@@ -159,7 +160,8 @@ async function parkPlaces(code) {
     if (!evidence) return { places: [], placesComplete: false };
     const raw = Array.isArray(evidence?.data?.places) ? evidence.data.places : [];
     const result = { places: raw.map(slimPlace).filter(Boolean), placesComplete: evidence.isComplete === true };
-    if (result.placesComplete) placesCache.set(code, result);
+    // A full cache must never cost the caller the places just read.
+    if (result.placesComplete) safeCacheSet(placesCache, code, result);
     return result;
   } catch (error) {
     console.warn(`⚠️ Places for ${code} failed (${error.message})`);

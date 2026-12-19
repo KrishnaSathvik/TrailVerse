@@ -355,10 +355,19 @@ def _first_sentence(text: str, limit: int = 160) -> str:
     return _smart_truncate(m.group(1) if m else clean, limit)
 
 
+# "not wheelchair accessible", "isn't easy", "inaccessible": wording that denies
+# the easy word is not evidence for it.
+_NEGATION_RE = re.compile(r"\b(?:not|no|isn't|aren't|never|neither|nor|without)\b(?:\s+[\w-]+){0,3}\s*$", re.I)
+
+
 def _easy_sentence(text: str) -> str | None:
     """The NPS sentence that calls a walk accessible, short or easy, as written."""
     for sentence in re.split(r"(?<=[.!?])\s+", _strip_html(text or "")):
-        if _EASY_RE.search(sentence) and 20 <= len(sentence) <= 300:
+        if not 20 <= len(sentence) <= 300:
+            continue
+        for m in _EASY_RE.finditer(sentence):
+            if _NEGATION_RE.search(sentence[: m.start()]):
+                continue
             return sentence.strip()
     return None
 
@@ -524,6 +533,9 @@ def format_things_to_do(
     raw = _data(resp)
     items = raw if isinstance(raw, list) else []
     places = resp.get("places") if isinstance(resp, dict) and isinstance(resp.get("places"), list) else []
+    # The backend says whether it read the park's whole places list; when it could
+    # not (slow or failed NPS read), an empty answer must not claim NPS has nothing.
+    places_checked = isinstance(resp, dict) and resp.get("placesComplete") is True
     chosen, applied = select_things_to_do(items, query=query, max_hours=max_hours, limit=limit, places=places)
     name = park_name or _park_name_from_records(items, park_code) or _park_name_from_records(places, park_code) \
         or park_code.upper()
@@ -569,23 +581,34 @@ def format_things_to_do(
         if e["summary"]:
             lines.append(e["summary"])
 
+    unchecked = (
+        "NPS places (named trails, lakes and viewpoints) could not be read just now, so named trails "
+        "may be missing here; asking again later may find them."
+    )
+    if not places_checked and (query or not entries):
+        lines.append(f"\n{unchecked}")
     if not entries:
         what = f"'{query}'" if query else "that"
         if query and (items or places):
-            lines.append(f"\nNothing in the NPS records for this park is listed as {what}.")
+            lead = "Nothing in the NPS records read for this park" if not places_checked else \
+                "Nothing in the NPS records for this park"
+            lines.append(f"\n{lead} is listed as {what}.")
             if applied["passingMentionsLeftOut"]:
                 n = applied["passingMentionsLeftOut"]
                 lines.append(f"{n} record{'s' if n != 1 else ''} only mention{'s' if n == 1 else ''} it in passing, so "
                              f"{'it was' if n == 1 else 'they were'} left out. Ask without a filter to see the full list.")
         elif items or places:
             lines.append("\nNo NPS record for this park fits that time limit.")
-        else:
+        elif places_checked:
             lines.append("\nNPS lists no things-to-do records or places for this park.")
+        else:
+            lines.append("\nNPS lists no things-to-do records for this park.")
     lines.append(
         f"\n_From NPS things-to-do and places records via TrailVerse (cached; can be several days old). "
         f"Whether a trail is open today is not in these records: get_live_conditions checks the park's own pages._\n\n"
         f"More on [TrailVerse]({WEB_BASE}/parks/{park_code})"
     )
     structured = {"kind": "things_to_do", "parkCode": park_code, "park": name, "query": query,
-                  "applied": applied, "totalListed": len(items), "placesListed": len(places), "items": entries}
+                  "applied": applied, "totalListed": len(items), "placesListed": len(places),
+                  "placesChecked": places_checked, "items": entries}
     return structured, "\n".join(lines)

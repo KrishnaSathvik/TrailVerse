@@ -52,7 +52,7 @@ PLACES = [
     {"title": "Holzwarth Historic Site", "amenities": ["Trailhead"], "tags": ["history"],
      "listingDescription": "A historic ranch.", "bodyText": "A short walk to the ranch."},
 ]
-RESP = {"data": THINGS, "places": PLACES}
+RESP = {"data": THINGS, "places": PLACES, "placesComplete": True}
 
 
 # ---------- get_booking_links ----------
@@ -177,8 +177,35 @@ def test_stops_of_one_self_guided_walk_are_one_entry():
              for i, name in enumerate(["Anatomy of a Giant", "Stages of Life", "Water and Wetlands"])]
     places = stops + [{"title": "Cathedral Lakes Trailhead", "amenities": ["Trailhead"], "tags": [],
                        "listingDescription": "Trailhead.", "bodyText": "A long climb."}]
-    structured, text = format_things_to_do({"data": [], "places": places}, park_code="yose", park_name="Yosemite",
+    structured, text = format_things_to_do({"data": [], "places": places, "placesComplete": True}, park_code="yose", park_name="Yosemite",
                                            query="hikes", max_hours=None, limit=10)
     titles = [i["title"] for i in structured["items"]]
     assert titles.count("Big Trees Loop") == 1 and len(titles) == 2
     assert "3 stops listed by NPS" in text
+
+
+def test_negated_easy_wording_is_not_evidence():
+    from server.travel_tools import _easy_sentence
+    assert _easy_sentence("This strenuous trail is not wheelchair accessible.") is None
+    assert _easy_sentence("The route isn't easy in winter.") is None
+    assert _easy_sentence("No part of it is flat, but the paved overlook is accessible to all.") is not None
+    places = [{"title": "Steep Trail", "amenities": ["Trailhead"], "listingDescription": "Hike.",
+               "bodyText": "This strenuous trail is not wheelchair accessible."},
+              {"title": "River Walk", "amenities": ["Trailhead"], "listingDescription": "Walk.",
+               "bodyText": "A short, paved walk along the river."}]
+    structured, _ = format_things_to_do({"data": [], "places": places, "placesComplete": True}, park_code="zion",
+                                        park_name="Zion", query="easy hikes", max_hours=None, limit=5)
+    assert [i["title"] for i in structured["items"]] == ["River Walk", "Steep Trail"]
+    assert structured["items"][1]["easyWording"] is None
+
+
+def test_unread_places_are_never_reported_as_nothing_found():
+    resp = {"data": [{"title": "Fishing", "activities": [{"name": "Fishing"}]}], "places": [], "placesComplete": False}
+    structured, text = format_things_to_do(resp, park_code="romo", park_name="Rocky Mountain", query="easy hikes",
+                                           max_hours=None, limit=5)
+    assert structured["placesChecked"] is False and structured["items"] == []
+    assert "NPS places (named trails, lakes and viewpoints) could not be read just now" in text
+    assert "Nothing in the NPS records read for this park is listed as 'easy hikes'." in text
+    _, empty = format_things_to_do({"data": [], "places": [], "placesComplete": False}, park_code="romo",
+                                   park_name="Rocky Mountain", query=None, max_hours=None, limit=5)
+    assert "NPS lists no things-to-do records for this park." in empty and "or places" not in empty
