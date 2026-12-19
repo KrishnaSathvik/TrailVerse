@@ -118,7 +118,9 @@ def test_easy_hikes_come_from_nps_places_with_named_trails():
     titles = [i["title"] for i in structured["items"]]
     # Entries NPS calls short or accessible come first, quoted; NPS's strenuous trail goes last.
     assert set(titles[:2]) == {"Bear Lake", "Alluvial Fan"}
-    assert titles[-1] == "Sky Pond Trailhead"
+    # The general "Hiking with Traction Devices" page comes after named places.
+    assert titles[-1] == "Hiking with Traction Devices"
+    assert titles[-2] == "Sky Pond Trailhead"
     assert 'NPS: "From the parking area, take a short walk on a marked path to reach Bear Lake."' in text
     # Services and a place already named by a things-to-do record are not listed.
     assert "Beaver Meadows Entrance" not in titles
@@ -209,3 +211,77 @@ def test_unread_places_are_never_reported_as_nothing_found():
     _, empty = format_things_to_do({"data": [], "places": [], "placesComplete": False}, park_code="romo",
                                    park_name="Rocky Mountain", query=None, max_hours=None, limit=5)
     assert "NPS lists no things-to-do records for this park." in empty and "or places" not in empty
+
+
+def test_easy_wording_is_about_the_walk_not_roads_parking_or_access_hours():
+    """Live results on 2026-12-19 quoted these as easy; none says the walk is easy."""
+    from server.travel_tools import _easy_sentence
+    for sentence in (
+        "Bear Lake Road is a paved road that is 9.2-miles.",
+        "There are picnic tables and restrooms near the paved parking area.",
+        "Hours :Accessible only while Tioga Road is open to vehicles, from late May or June.",
+        "This tour begins at the Grizzly Giant Accessible Parking area.",
+        "Although this trail is short, it begins at nearly 10,000 feet above sea level.",
+        "Creek crossing: Water level changes seasonally.",
+        "The Bowen-Baker Trailhead provides easy access to meadow areas in the valley.",
+    ):
+        assert _easy_sentence(sentence) is None, sentence
+    for sentence in (
+        "The Riverside Walk is a relatively flat and paved trail in the northern end of Zion Canyon.",
+        "This short, easy walk offers stunning views of Yosemite Falls.",
+        "The trail to the Alluvial Fan was designed to be fully accessible.",
+        "The Grotto Trail is an easy, 1.0 mi round trip hike.",
+    ):
+        assert _easy_sentence(sentence) == sentence, sentence
+
+
+def test_shuttle_routes_are_not_things_to_do():
+    places = [{"title": "RMNP Shuttle Routes", "amenities": ["Parking - Auto"], "tags": ["hiking"],
+               "listingDescription": "Shuttles to trailheads.", "bodyText": "Hikers ride to the trailheads."}]
+    structured, _ = format_things_to_do({"data": [], "places": places, "placesComplete": True}, park_code="romo",
+                                        park_name="Rocky Mountain", query="hikes", max_hours=None, limit=5)
+    assert structured["items"] == []
+
+
+
+YOSE_ALERTS = [{"title": "Tioga and Glacier Point Roads are closed due to snow", "postedLabel": "Dec 17",
+                "url": "https://www.nps.gov/yose/planyourvisit/wroads.htm", "staleCaveat": None},
+               {"title": "Tire chains may be required", "postedLabel": "Nov 24", "staleCaveat": None}]
+
+
+def test_closed_roads_are_read_from_alert_titles():
+    from server.travel_tools import closed_roads
+    names = [n for n, _ in closed_roads(YOSE_ALERTS)]
+    assert names == ["Tioga Road", "Glacier Point Road"]
+    assert [n for n, _ in closed_roads([{"title": "Trail Ridge Road closed to through travel"}])] == ["Trail Ridge Road"]
+    assert closed_roads([{"title": "Road to Lava Point and West Rim Trailhead closed"}]) == []
+    assert closed_roads([{"title": "Glacier Point Road open"}]) == []
+
+
+def test_general_pages_and_closed_road_places_come_last_with_the_reason():
+    things = [{"title": "Hiking in Yosemite", "activities": [{"name": "Hiking"}],
+               "shortDescription": "From a short walk to the base of a waterfall to a multi-day hike."}]
+    places = [
+        {"title": "Elizabeth Lake Trailhead", "amenities": ["Trailhead"], "listingDescription": "A lake hike.",
+         "bodyText": "Hours :Accessible only while Tioga Road is open to vehicles, from late May or June. The trail climbs."},
+        {"title": "Lower Yosemite Fall Trailhead", "amenities": ["Trailhead", "Wheelchair Accessible"],
+         "listingDescription": "Waterfall.", "bodyText": "This short, easy walk rewards visitors with views."},
+        {"title": "Gaylor Lakes Trailhead", "amenities": ["Trailhead"], "listingDescription": "High lakes.",
+         "bodyText": "This hike offers some of the most spectacular views off of Tioga Road."},
+    ]
+    structured, text = format_things_to_do({"data": things, "places": places, "placesComplete": True},
+                                           park_code="yose", park_name="Yosemite", query="easy hikes",
+                                           max_hours=None, limit=10, alerts=YOSE_ALERTS)
+    titles = [i["title"] for i in structured["items"]]
+    assert titles[0] == "Lower Yosemite Fall Trailhead"
+    # The overview page and both trailheads off closed Tioga Road come after the open trail.
+    assert set(titles[1:]) == {"Hiking in Yosemite", "Elizabeth Lake Trailhead", "Gaylor Lakes Trailhead"}
+    eliz = next(i for i in structured["items"] if i["title"] == "Elizabeth Lake Trailhead")
+    assert eliz["closedRoad"] == "Tioga Road"
+    assert eliz["seasonalAccess"] == "Accessible only while Tioga Road is open to vehicles, from late May or June."
+    assert eliz["easyWording"] is None
+    assert ("Its NPS text names Tioga Road; NPS alert: [Tioga and Glacier Point Roads are closed due to snow]"
+            "(https://www.nps.gov/yose/planyourvisit/wroads.htm) (posted Dec 17)") in text
+    assert 'Access (NPS): "Accessible only while Tioga Road is open to vehicles, from late May or June."' in text
+    assert "An NPS overview page for this activity, not a single trail." in text
+    assert structured["applied"]["behindClosedRoad"] == 2

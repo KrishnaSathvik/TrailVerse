@@ -349,6 +349,9 @@ def test_find_things_to_do_reads_the_per_park_list_and_falls_back_on_404():
             self.calls.append("activities")
             return {"data": [record]}
 
+        async def get_park_alerts(self, code):
+            return {"data": []}
+
     for has_route, expected in ((True, ["things-to-do"]), (False, ["things-to-do", "activities"])):
         backend = Backend(has_route)
         with patch.object(main, "TrailVerseClient", lambda: backend), \
