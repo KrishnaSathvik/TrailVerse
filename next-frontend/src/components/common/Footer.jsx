@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { reportHref } from '@/lib/reportLinks';
 import { Mail, Instagram, Facebook, Map } from '@components/icons';
 import { useAuth } from '../../context/AuthContext';
@@ -53,9 +52,7 @@ function FooterLink({ href, children, external = false }) {
 }
 
 const Footer = () => {
-  const pathname = usePathname();
   const { isAuthenticated } = useAuth();
-  const reportFrom = pathname || '/';
   const { canInstall, canInstallDesktop, isIOS, install, deferredPrompt } = usePWAInstall();
   const [showInstallLink, setShowInstallLink] = useState(false);
   const [showInstallInstructions, setShowInstallInstructions] = useState(false);
@@ -158,7 +155,7 @@ const Footer = () => {
             <FooterLink href="/guides">Planning Guides</FooterLink>
             <li>
               <a
-                href={reportHref('/reports/national-parks-2025.html', { from: reportFrom })}
+                href={reportHref('/reports/national-parks-2025.html')}
                 className={linkClass}
                 style={linkStyle}
               >
@@ -167,7 +164,7 @@ const Footer = () => {
             </li>
             <li>
               <a
-                href={reportHref('/reports/when-to-go.html', { from: reportFrom })}
+                href={reportHref('/reports/when-to-go.html')}
                 className={linkClass}
                 style={linkStyle}
               >

@@ -12,7 +12,10 @@ export default function LandingFeaturedParks({ parks }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
       {parks.map((park, index) => {
         const parkSlug = parkToSlug(park.fullName);
-        const parkUrl = parkDetailHref(parkSlug, LANDING_RETURN_PATH);
+        // Clean URL in the HTML; ?from=/ only matched the park page's default
+        // back link. Analytics keeps the old destination string.
+        const parkUrl = parkDetailHref(parkSlug);
+        const analyticsDestination = parkDetailHref(parkSlug, LANDING_RETURN_PATH);
 
         return (
           <article
@@ -36,7 +39,7 @@ export default function LandingFeaturedParks({ parks }) {
                 ctaId: 'landing_featured_park',
                 label: park.fullName,
                 surface: 'landing_featured',
-                destination: parkUrl,
+                destination: analyticsDestination,
                 parkCode: park.parkCode,
               })}
             />

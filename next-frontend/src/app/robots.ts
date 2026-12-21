@@ -10,6 +10,12 @@ export default function robots(): MetadataRoute.Robots {
         // Block JSON data routes only — allow /_next/static/ so Googlebot can render pages
         // and read X-Robots-Tag: noindex on chunk URLs (robots.txt block prevents that).
         '/_next/data/',
+        // React Server Component payloads (?_rsc=) are fetched when header and
+        // footer links prefetch. They are not pages and every page's HTML
+        // already carries its own payload, so Googlebot needs none of them to
+        // render; Search Console showed ~46% of crawl requests going to them.
+        '/*?_rsc=',
+        '/*&_rsc=',
         '/login',
         '/signup',
         '/forgot-password',

@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   CheckCircle,
   ChevronDown,
@@ -15,7 +15,8 @@ import GuideCard from '@/components/guides/GuideCard';
 import IntentTopMatches from '@/components/intent/IntentTopMatches';
 import { getIntentLandingByPath } from '@/data/intentLandings';
 import { parkToSlug } from '@/utils/parkSlug';
-import { hrefWithFrom, sanitizeFromPath } from '@/lib/returnNavigation';
+import { rememberReturnPath, sanitizeFromPath } from '@/lib/returnNavigation';
+import { useRecalledReturnPath } from '@/hooks/useReturnNavigation';
 import {
   ARTICLE_BODY,
   ARTICLE_CALLOUT,
@@ -88,7 +89,13 @@ export default function IntentLandingClient(props) {
 
 function IntentLandingWithNavigation(props) {
   const searchParams = useSearchParams();
-  return <IntentLandingContent {...props} returnFrom={sanitizeFromPath(searchParams.get('from'))} />;
+  const recalled = useRecalledReturnPath(usePathname());
+  return (
+    <IntentLandingContent
+      {...props}
+      returnFrom={sanitizeFromPath(searchParams.get('from')) || recalled}
+    />
+  );
 }
 
 function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
@@ -199,7 +206,8 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
                   />
                   <span>
                     <Link
-                      href={hrefWithFrom(`/parks/${parkToSlug(item.fullName)}`, returnFrom)}
+                      href={`/parks/${parkToSlug(item.fullName)}`}
+                      onClick={() => rememberReturnPath(`/parks/${parkToSlug(item.fullName)}`, returnFrom)}
                       className="font-semibold hover:underline"
                       style={{ color: 'var(--text-primary)' }}
                     >

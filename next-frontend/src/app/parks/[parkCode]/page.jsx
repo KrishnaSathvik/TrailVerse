@@ -17,6 +17,7 @@ import {
 } from '@/lib/parkPlanningContent';
 import ParkDetailClient from './ParkDetailClient';
 import { canonicalPageMetadata } from '@/lib/seo';
+import { buildParkBreadcrumbList } from '@/lib/breadcrumbs';
 
 /** Segment config must be a build-time literal (not imported). Sync with PARK_PAGE_REVALIDATE_SECONDS. */
 export const revalidate = 604800;
@@ -143,9 +144,12 @@ export default async function ParkPage({ params }) {
     sameAs: park.url,
   };
 
+  // Home > state hub > park, so results can show the site hierarchy.
+  const breadcrumbNode = buildParkBreadcrumbList({ parkName: park.fullName, parkSlug, stateHubSlug });
+
   const structuredData = {
     '@context': 'https://schema.org',
-    '@graph': [placeNode],
+    '@graph': [placeNode, breadcrumbNode],
   };
 
   // Related parks for "You Might Also Like" — slim payload (~2 KB vs 3.66 MB all-parks)

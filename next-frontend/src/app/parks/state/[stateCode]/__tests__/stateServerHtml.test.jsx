@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { render, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { recallReturnPath } from '@/lib/returnNavigation';
 import StateParkPageClient from '../StateParkPageClient';
 
 const serverHtml = (element) => renderToString(element).replace(/<!-- -->/g, '');
@@ -45,20 +46,23 @@ describe('state hub server HTML', () => {
     expect(html).toContain('2 National Park Service sites in Utah offer trails');
     expect(html).toContain('All parks (2)');
     expect(html).toContain('Zion National Park');
-    expect(html).toContain('href="/parks/zion-national-park?from=%2Fparks%2Fstate%2Futah"');
-    expect(html).toContain('href="/parks/arches-national-park?from=%2Fparks%2Fstate%2Futah"');
+    // Clean park URLs in the HTML: one address per park for crawlers.
+    expect(html).toContain('href="/parks/zion-national-park"');
+    expect(html).toContain('href="/parks/arches-national-park"');
+    expect(html).not.toContain('?from=');
   });
 
-  it('adds the live query string to ?from= after hydration', async () => {
+  it('remembers the hub with its live query string when a park is clicked', async () => {
+    window.sessionStorage.clear();
     nav.search = 'sort=name&from=%2Fexplore';
     const { container } = render(<StateParkPageClient {...props} />);
+    await waitFor(() => expect(nav.searchParamsCalls).toBeGreaterThan(0));
+    const link = container.querySelector('a[href="/parks/zion-national-park"]');
+    expect(link).not.toBeNull();
     await waitFor(() => {
-      const link = container.querySelector('a[href^="/parks/zion-national-park"]');
-      expect(link.getAttribute('href')).toBe(
-        '/parks/zion-national-park?from=%2Fparks%2Fstate%2Futah%3Fsort%3Dname'
-      );
+      fireEvent.click(link);
+      expect(recallReturnPath('/parks/zion-national-park')).toBe('/parks/state/utah?sort=name');
     });
-    expect(nav.searchParamsCalls).toBeGreaterThan(0);
   });
 
   it('shows the empty-state copy when a state has no parks', () => {

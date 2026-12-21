@@ -8,7 +8,7 @@ import { htmlToPlainText } from '../../utils/htmlUtils';
 import { parkToSlug } from '../../utils/parkSlug';
 import { getParkSearchSession, saveParkSearchSession } from '../../lib/parkSearchSession';
 import { logParkCardClick } from '../../utils/analytics';
-import { parkDetailHref } from '@/lib/returnNavigation';
+import { parkDetailHref, rememberReturnPath } from '@/lib/returnNavigation';
 
 const DEFAULT_PARK_IMAGE = '/og-image-trailverse.jpg';
 
@@ -164,7 +164,12 @@ const ParkCard = memo(({
   const { data: parkRatings } = useParkRatings();
   const parkRating = ratingProp ?? parkRatings?.[park.parkCode];
   const hasReviews = (parkRating?.totalReviews || 0) > 0;
-  const detailHref = parkDetailHref(parkToSlug(park.fullName), fromPath);
+  // Clean URL in the HTML (one address per park for crawlers); the caller page
+  // is remembered on click for the park page's back link.
+  const detailHref = parkDetailHref(parkToSlug(park.fullName));
+  const rememberReturn = useCallback(() => {
+    rememberReturnPath(detailHref, fromPath);
+  }, [detailHref, fromPath]);
 
   const handleSaveClick = useCallback(
     (e) => {
@@ -175,6 +180,7 @@ const ParkCard = memo(({
   );
 
   const handleNavigate = useCallback(() => {
+    rememberReturn();
     if (analyticsSurface) {
       logParkCardClick({
         parkCode: park.parkCode,
@@ -199,7 +205,7 @@ const ParkCard = memo(({
       surface: session.surface || 'explore',
       position: index + 1,
     });
-  }, [park, index, analyticsSurface, intentSlug]);
+  }, [park, index, analyticsSurface, intentSlug, rememberReturn]);
 
   if (viewMode === 'list') {
     return (
@@ -227,6 +233,7 @@ const ParkCard = memo(({
   return (
     <Link
       href={detailHref}
+      onClick={rememberReturn}
       className="group rounded-2xl overflow-hidden transition-colors duration-200 block"
       style={{
         backgroundColor: 'var(--bg-secondary)',

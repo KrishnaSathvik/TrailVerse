@@ -341,7 +341,7 @@ const BlogContent = ({ initialData }) => {
           )}
 
           <a
-            href={reportHref('/reports/national-parks-2025.html', { from: BLOG_PATH })}
+            href={reportHref('/reports/national-parks-2025.html')}
             className="block mt-12 border-t py-6 transition group"
             style={{
               borderColor: 'var(--border)',
@@ -372,7 +372,7 @@ const BlogContent = ({ initialData }) => {
           </a>
 
           <a
-            href={reportHref('/reports/when-to-go.html', { from: BLOG_PATH })}
+            href={reportHref('/reports/when-to-go.html')}
             className="block mt-4 border-t py-6 transition group"
             style={{
               borderColor: 'var(--border)',
