@@ -1,14 +1,16 @@
 module.exports = {
   testEnvironment: 'node',
   // css-what 8.1 (patched for GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and
-  // GHSA-9j36-46c5-8qff) is ESM-only. Node 24 loads it with require() in
-  // production; Jest 29's module runtime cannot, so tests transpile just that
-  // package to CommonJS.
+  // GHSA-9j36-46c5-8qff) and parse5 8.1.1 with its cheerio adapters (patched
+  // for GHSA-wp8c-jm64-5g84; their nested entities, domhandler and
+  // domelementtype copies included) are ESM-only. Node 24 loads them with
+  // require() in production; Jest 29's module runtime cannot, so tests
+  // transpile just those packages to CommonJS.
   transform: {
-    '[\\/]node_modules[\\/]css-what[\\/].+\\.js$': ['babel-jest', { babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-modules-commonjs'] }],
+    '[\\/]node_modules[\\/](css-what|parse5|parse5-htmlparser2-tree-adapter|parse5-parser-stream)[\\/].+\\.js$': ['babel-jest', { babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-export-namespace-from', '@babel/plugin-transform-modules-commonjs'] }],
     '\\.[jt]sx?$': 'babel-jest',
   },
-  transformIgnorePatterns: ['[\\/]node_modules[\\/](?!css-what[\\/])'],
+  transformIgnorePatterns: ['^(?!.*[\\/]node_modules[\\/](css-what|parse5|parse5-htmlparser2-tree-adapter|parse5-parser-stream)[\\/]).*[\\/]node_modules[\\/]'],
   globalSetup: '<rootDir>/tests/globalSetup.js',
   globalTeardown: '<rootDir>/tests/globalTeardown.js',
   setupFiles: ['<rootDir>/tests/providerDisabledBootstrap.js', '<rootDir>/tests/capturedFixturesBootstrap.js', '<rootDir>/tests/mongodbRuntimeAdaptersBootstrap.js'],
