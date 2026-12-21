@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { blogContentPreviewText } = require('../utils/blogWidgetMarkers');
 const handlebars = require('handlebars');
 const fs = require('fs').promises;
 const path = require('path');
@@ -159,7 +160,7 @@ class SimpleEmailService {
         firstName: user.firstName || user.name,
         email: user.email,
         postTitle: post.title,
-        postExcerpt: post.excerpt || post.content?.substring(0, 200) + '...',
+        postExcerpt: post.excerpt || `${blogContentPreviewText(post.content, 200)}...`,
         postUrl: `${process.env.CLIENT_URL || 'https://www.nationalparksexplorerusa.com'}/blog/${post.slug}`,
         trackingPixel: generateTrackingPixel(trackingId),
         trackingId

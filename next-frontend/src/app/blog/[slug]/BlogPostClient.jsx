@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
@@ -22,7 +22,7 @@ import {
   ARTICLE_TITLE,
 } from '@/lib/articleLayout';
 import { injectHeadingIdsIntoHtml, parseBlogHeadingsFromHtml } from '@/utils/blogHeadings';
-import { enhanceBlogTablesInHtml } from '@/utils/blogTables';
+import BlogContentRenderer from '@/components/blog/widgets/BlogContentRenderer';
 import { linkifyParkNamesHtml, linkifyUrlsHtml } from '@/utils/parkLinkifier';
 import { Calendar, Clock, ArrowLeft, BookOpen } from '@components/icons';
 import '@/styles/blog-prose.css';
@@ -81,7 +81,12 @@ const BlogPostNotFound = () => (
   </div>
 );
 
-const BlogPostClient = ({ slug, initialPost = null }) => {
+/**
+ * previewMode: renders initialPost as given, for the non-production widget
+ * preview page. It fetches nothing for the post and records no views, reads,
+ * link clicks, likes or comments.
+ */
+const BlogPostClient = ({ slug, initialPost = null, previewMode = false }) => {
   const articleRef = useRef(null);
   const viewTrackedRef = useRef(false);
   const [post, setPost] = useState(initialPost);
@@ -90,7 +95,7 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
 
   // Always refetch fresh post data — ISR snapshot may lack featuredImage if hero was added after publish.
   useEffect(() => {
-    if (!slug) return;
+    if (!slug || previewMode) return;
 
     let cancelled = false;
     blogService.clearBlogCache();
@@ -111,10 +116,10 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, previewMode]);
 
   useEffect(() => {
-    if (!post?.slug || viewTrackedRef.current) {
+    if (previewMode || !post?.slug || viewTrackedRef.current) {
       return;
     }
 
@@ -147,19 +152,13 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
         });
       })
       .catch(() => {});
-  }, [post?.slug, post?._id, post?.title, post?.category]);
+  }, [previewMode, post?.slug, post?._id, post?.title, post?.category]);
 
   const headings = useMemo(() => parseBlogHeadingsFromHtml(post?.content || ''), [post?.content]);
   const contentWithHeadingIds = useMemo(
     () => linkifyParkNamesHtml(linkifyUrlsHtml(injectHeadingIdsIntoHtml(post?.content || '', headings)), slug),
     [headings, post?.content, slug]
   );
-
-  const [renderedContent, setRenderedContent] = useState('');
-
-  useLayoutEffect(() => {
-    setRenderedContent(enhanceBlogTablesInHtml(contentWithHeadingIds));
-  }, [contentWithHeadingIds]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -185,7 +184,7 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
   useEffect(() => {
     const postSlug = post?.slug;
     const article = articleRef.current;
-    if (!postSlug || !article) return undefined;
+    if (previewMode || !postSlug || !article) return undefined;
 
     const handleReadScroll = () => {
       if (readTrackedSlugRef.current === postSlug || !articleRef.current) return;
@@ -210,7 +209,7 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
       window.removeEventListener('scroll', handleReadScroll);
       article.removeEventListener('click', handleLinkClick);
     };
-  }, [post?.slug, post?.category, loading]);
+  }, [previewMode, post?.slug, post?.category, loading]);
 
   const formatDate = (date) => {
     const parsed = new Date(date);
@@ -314,15 +313,18 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
 
         <div className={ARTICLE_CONTENT}>
           <div className={ARTICLE_BODY}>
-            <div
+            <BlogContentRenderer
+              html={contentWithHeadingIds}
               className="blog-prose w-full"
               style={{ color: 'var(--text-primary)' }}
-              dangerouslySetInnerHTML={{ __html: renderedContent || contentWithHeadingIds }}
             />
 
-            <BlogPostEngagement post={post} onPostUpdate={setPost} />
-
-            <RelatedPosts currentPostId={post._id} category={post.category} tags={post.tags || []} />
+            {previewMode ? null : (
+              <>
+                <BlogPostEngagement post={post} onPostUpdate={setPost} />
+                <RelatedPosts currentPostId={post._id} category={post.category} tags={post.tags || []} />
+              </>
+            )}
           </div>
         </div>
       </article>

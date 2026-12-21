@@ -1,4 +1,5 @@
 const express = require('express');
+const { blogContentPreviewText } = require('../utils/blogWidgetMarkers');
 const router = express.Router();
 const BlogPost = require('../models/BlogPost');
 const { blogDateModified } = require('../utils/blogDates');
@@ -70,7 +71,7 @@ const getMetaTags = async (req, res, next) => {
             
             metaTags = {
               title: `${post.title} | TrailVerse`,
-              description: post.excerpt || post.content?.substring(0, 200) || metaTags.description,
+              description: post.excerpt || blogContentPreviewText(post.content, 200) || metaTags.description,
               image: imageUrl,
               url: url,
               type: 'article',
@@ -81,7 +82,7 @@ const getMetaTags = async (req, res, next) => {
                 type: 'article',
                 url: url,
                 title: `${post.title} | TrailVerse`,
-                description: post.excerpt || post.content?.substring(0, 200) || metaTags.description,
+                description: post.excerpt || blogContentPreviewText(post.content, 200) || metaTags.description,
                 image: imageUrl,
                 site_name: 'TrailVerse',
                 published_time: post.publishedAt?.toISOString(),
@@ -93,7 +94,7 @@ const getMetaTags = async (req, res, next) => {
                 card: 'summary_large_image',
                 url: url,
                 title: `${post.title} | TrailVerse`,
-                description: post.excerpt || post.content?.substring(0, 200) || metaTags.description,
+                description: post.excerpt || blogContentPreviewText(post.content, 200) || metaTags.description,
                 image: imageUrl,
                 site: '@TrailVerse'
               }

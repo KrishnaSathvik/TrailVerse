@@ -1,4 +1,5 @@
 const express = require('express');
+const { blogContentPreviewText } = require('../utils/blogWidgetMarkers');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs').promises;
@@ -46,7 +47,7 @@ const generatePrerenderedHTML = async (req, res, next) => {
             
             metaTags = {
               title: `${post.title} | TrailVerse`,
-              description: post.excerpt || post.content?.substring(0, 200) || metaTags.description,
+              description: post.excerpt || blogContentPreviewText(post.content, 200) || metaTags.description,
               image: imageUrl,
               url: `https://www.nationalparksexplorerusa.com/blog/${post.slug}`,
               type: 'article',

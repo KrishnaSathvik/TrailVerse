@@ -522,3 +522,26 @@
     color: #666;
   }
 }
+
+/* Posts with live widgets ({{tv:...}} markers) are split into HTML pieces.
+   Only the first piece opens with the larger lead paragraph. */
+.blog-prose .blog-prose-segment--cont > p:first-of-type {
+  font-size: inherit;
+  color: var(--text-primary);
+  line-height: 1.85;
+}
+
+.blog-prose > .blog-prose-segment:first-child > *:first-child {
+  margin-top: 0;
+}
+
+.blog-prose > .blog-prose-segment:last-child > *:last-child {
+  margin-bottom: 0;
+}
+
+/* The widget's own table keeps the post table look; its header buttons inherit it. */
+.blog-prose .tv-trail-table th button:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

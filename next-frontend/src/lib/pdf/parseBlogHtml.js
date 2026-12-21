@@ -1,4 +1,5 @@
 import { blogCategoryLabel } from '../blogCategories';
+import { stripBlogWidgetMarkers } from '../blogWidgetMarkers';
 import { sanitizePdfText, sanitizeInlinePdfText, stripHtml, stripInlineHtml, toAbsoluteAssetUrl } from './pdfUtils';
 
 function normalizePdfHref(href = '') {
@@ -267,7 +268,9 @@ function mergeParagraphBlocks(blocks) {
   return merged;
 }
 
-export function parseBlogHtml(html = '') {
+export function parseBlogHtml(rawHtml = '') {
+  // Live widgets ({{tv:...}} markers) have no PDF form; drop the markers.
+  const html = stripBlogWidgetMarkers(rawHtml);
   if (!html) return [];
 
   if (typeof window !== 'undefined' && typeof DOMParser !== 'undefined') {
