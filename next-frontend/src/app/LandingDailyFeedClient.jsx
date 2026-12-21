@@ -37,7 +37,12 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
     return null;
   }
 
+  // Clean URL in the HTML; ?from=/ only matched the park page's default back
+  // link. Analytics keeps the old destination string.
   const parkOfDayHref = feed?.parkOfDay?.name
+    ? parkDetailHref(parkToSlug(feed.parkOfDay.name))
+    : null;
+  const parkOfDayAnalyticsDestination = feed?.parkOfDay?.name
     ? parkDetailHref(parkToSlug(feed.parkOfDay.name), LANDING_RETURN_PATH)
     : null;
 
@@ -74,7 +79,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
                 ctaId: 'park_of_day',
                 label: feed.parkOfDay.name,
                 surface: 'landing_daily_feed',
-                destination: parkOfDayHref,
+                destination: parkOfDayAnalyticsDestination,
                 parkCode: feed.parkOfDay.parkCode || null,
               })}
             >

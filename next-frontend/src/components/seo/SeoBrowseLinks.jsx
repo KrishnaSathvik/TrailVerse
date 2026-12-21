@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {
   SEO_ACTIVITY_LINKS,
   SEO_FEATURED_PARKS,
@@ -7,7 +6,7 @@ import {
   SEO_TYPE_LINKS,
   seoParkHref,
 } from '@/lib/seoBrowseHub';
-import { hrefWithFrom } from '@/lib/returnNavigation';
+import ReturnLink from '@/components/common/ReturnLink';
 
 function LinkGroup({ title, links, fromPath, mobileFeaturedLimit }) {
   if (!links?.length) return null;
@@ -30,13 +29,14 @@ function LinkGroup({ title, links, fromPath, mobileFeaturedLimit }) {
                 : 'min-w-0'
             }
           >
-            <Link
-              href={fromPath ? hrefWithFrom(link.href, fromPath) : link.href}
+            <ReturnLink
+              href={link.href}
+              fromPath={fromPath}
               className="inline-flex min-h-11 items-center py-1.5 hover:underline break-words sm:min-h-0 sm:py-0 sm:inline"
               style={{ color: 'var(--accent-green)' }}
             >
               {link.label}
-            </Link>
+            </ReturnLink>
           </li>
         ))}
       </ul>
@@ -68,13 +68,14 @@ export default function SeoBrowseLinks({
         <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {(limit == null ? parkLinks : parkLinks.slice(0, limit)).map((link) => (
             <li key={link.href}>
-              <Link
-                href={fromPath ? hrefWithFrom(link.href, fromPath) : link.href}
+              <ReturnLink
+                href={link.href}
+                fromPath={fromPath}
                 className="hover:underline"
                 style={{ color: 'var(--accent-green)' }}
               >
                 {link.label}
-              </Link>
+              </ReturnLink>
             </li>
           ))}
         </ul>

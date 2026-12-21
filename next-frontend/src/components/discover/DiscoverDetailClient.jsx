@@ -11,7 +11,7 @@ import DiscoverPagination from './DiscoverPagination';
 import { recordDiscoverVisit } from './RecentChips';
 import { useDiscoverDetail, useDiscoverParksPage } from '@/hooks/useDiscoverCatalog';
 import { parkToSlug } from '@/utils/parkSlug';
-import { parkDetailHref } from '@/lib/returnNavigation';
+import { parkDetailHref, rememberReturnPath } from '@/lib/returnNavigation';
 import { useReturnPath } from '@/hooks/useReturnPath';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import EventCard from '@/components/events/EventCard';
@@ -121,7 +121,8 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
               {detail.featured.parks.map((park) => (
                 <Link
                   key={park.parkCode}
-                  href={parkDetailHref(parkToSlug(park.fullName), returnPath)}
+                  href={parkDetailHref(parkToSlug(park.fullName))}
+                  onClick={() => rememberReturnPath(parkDetailHref(parkToSlug(park.fullName)), returnPath)}
                   className="shrink-0 w-64 snap-start rounded-2xl overflow-hidden group lg:w-auto lg:min-w-[11rem] lg:flex-1 lg:basis-0"
                   style={{
                     borderWidth: '1px',
@@ -160,8 +161,11 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
               {detail.programs.map((program) => {
                 const park = programParkSlug(program.parkCode);
                 const parkHref = park
-                  ? parkDetailHref(parkToSlug(park.fullName), returnPath, { tab: 'activities' })
+                  ? parkDetailHref(parkToSlug(park.fullName), null, { tab: 'activities' })
                   : program.url;
+                const rememberParkReturn = park
+                  ? () => rememberReturnPath(parkHref, returnPath)
+                  : undefined;
                 const programText =
                   program.description ||
                   (program.shortDescription ? htmlToPlainText(program.shortDescription) : null);
@@ -181,6 +185,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                     {programImage && (
                       <Link
                         href={parkHref || '#'}
+                        onClick={rememberParkReturn}
                         target={program.url && !park ? '_blank' : undefined}
                         rel={program.url && !park ? 'noopener noreferrer' : undefined}
                         className="block shrink-0"
@@ -197,6 +202,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                     <div className="flex flex-1 flex-col p-4">
                       <Link
                         href={parkHref || '#'}
+                        onClick={rememberParkReturn}
                         target={program.url && !park ? '_blank' : undefined}
                         rel={program.url && !park ? 'noopener noreferrer' : undefined}
                         className="block"
@@ -219,6 +225,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                       )}
                       <Link
                         href={parkHref || program.url || '#'}
+                        onClick={rememberParkReturn}
                         target={program.url && !park ? '_blank' : undefined}
                         rel={program.url && !park ? 'noopener noreferrer' : undefined}
                         className="inline-flex items-center gap-1 text-xs font-medium mt-auto pt-3"

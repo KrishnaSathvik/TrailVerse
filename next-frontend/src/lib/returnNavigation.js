@@ -37,6 +37,98 @@ export function hrefWithFrom(href, fromPath) {
   return qs ? `${path}?${qs}` : path;
 }
 
+/**
+ * Click-time return memory.
+ *
+ * Crawlable links (park cards, hub links) point at clean URLs so Google sees
+ * one address per page instead of a ?from= variant per caller. The caller path
+ * is remembered per destination on click, and the destination's back link
+ * reads it when the URL has no ?from=. ?from= in the URL still wins, so links
+ * that keep it (map pushes, shared links) behave as before.
+ *
+ * A click on any other same-site link to a destination forgets that
+ * destination's entry, so a later plain link (e.g. "You might also like")
+ * shows the default back link exactly as it did when it had no ?from=.
+ */
+const RETURN_MEMORY_KEY = 'tv:return-nav';
+const RETURN_MEMORY_MAX = 50;
+let forgetListenerInstalled = false;
+
+function pathOnly(href) {
+  if (!href || typeof href !== 'string') return null;
+  return href.split(/[?#]/)[0] || null;
+}
+
+function readReturnMemory() {
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(RETURN_MEMORY_KEY) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeReturnMemory(memory) {
+  try {
+    const keys = Object.keys(memory);
+    if (keys.length > RETURN_MEMORY_MAX) {
+      keys.slice(0, keys.length - RETURN_MEMORY_MAX).forEach((key) => delete memory[key]);
+    }
+    window.sessionStorage.setItem(RETURN_MEMORY_KEY, JSON.stringify(memory));
+  } catch {
+    // Storage blocked (private mode, quota): back link falls back to defaults.
+  }
+}
+
+/**
+ * Capture-phase listener: runs before React's onClick, so a plain link clears
+ * the destination's entry and a remembering link sets it again right after.
+ */
+function installForgetListener() {
+  if (forgetListenerInstalled || typeof document === 'undefined') return;
+  forgetListenerInstalled = true;
+  document.addEventListener(
+    'click',
+    (event) => {
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!anchor) return;
+      let url;
+      try {
+        url = new URL(anchor.getAttribute('href'), window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      const memory = readReturnMemory();
+      if (memory[url.pathname] === undefined) return;
+      delete memory[url.pathname];
+      writeReturnMemory(memory);
+    },
+    true
+  );
+}
+
+/** Remember that a click to `href` came from `fromPath` (session only). */
+export function rememberReturnPath(href, fromPath) {
+  if (typeof window === 'undefined') return;
+  installForgetListener();
+  const to = pathOnly(href);
+  const from = sanitizeFromPath(fromPath);
+  if (!to || !from) return;
+  const memory = readReturnMemory();
+  delete memory[to];
+  memory[to] = from;
+  writeReturnMemory(memory);
+}
+
+/** The caller remembered for `pathname`, or null. */
+export function recallReturnPath(pathname) {
+  if (typeof window === 'undefined' || !pathname) return null;
+  installForgetListener();
+  const to = pathOnly(pathname);
+  return sanitizeFromPath(readReturnMemory()[to]);
+}
+
 /** Sanitize ?from= paths — mirrors public/reports/report-back-nav.js */
 export function sanitizeFromPath(from) {
   if (!from || typeof from !== 'string') return null;

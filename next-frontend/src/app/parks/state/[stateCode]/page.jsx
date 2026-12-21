@@ -5,6 +5,7 @@ import Footer from '@/components/common/Footer';
 import StateParkPageClient from './StateParkPageClient';
 import { fetchNpsGuide } from '@/lib/discoverApi';
 import { canonicalPageMetadata } from '@/lib/seo';
+import { buildStateBreadcrumbList } from '@/lib/breadcrumbs';
 import { fetchParksForState, getStateHub } from '@/lib/stateHubs';
 import { pickStateParkImage, shareImageFields } from '@/lib/shareParkImage';
 
@@ -104,11 +105,20 @@ export default async function StateParkPage({ params }) {
     })),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    ...buildStateBreadcrumbList({ stateName: state.name, stateSlug: stateCode }),
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <Header />

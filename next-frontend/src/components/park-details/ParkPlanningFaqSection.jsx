@@ -6,6 +6,7 @@ import { ChevronDown } from '@components/icons';
 import { logCtaClick } from '@/utils/analytics';
 import { buildFaqIntroCopy } from '@/lib/planningFaqTabs';
 import { parseParkTabHref } from '@/lib/parkTabNavigation';
+import { hrefWithFrom, rememberReturnPath } from '@/lib/returnNavigation';
 
 export default function ParkPlanningFaqSection({
   faqItems = [],
@@ -144,13 +145,17 @@ export default function ParkPlanningFaqSection({
                       return (
                         <Link
                           href={item.href}
-                          onClick={() => logCtaClick({
-                            ctaId: 'park_faq_link',
-                            label: item.q,
-                            surface: 'park_planning_faq',
-                            destination: item.href,
-                            parkCode,
-                          })}
+                          onClick={() => {
+                            if (item.returnFrom) rememberReturnPath(item.href, item.returnFrom);
+                            logCtaClick({
+                              ctaId: 'park_faq_link',
+                              label: item.q,
+                              surface: 'park_planning_faq',
+                              // Same destination string as before the clean link.
+                              destination: item.returnFrom ? hrefWithFrom(item.href, item.returnFrom) : item.href,
+                              parkCode,
+                            });
+                          }}
                           className="inline-block mt-3 text-sm font-semibold hover:underline"
                           style={{ color: 'var(--accent-green)' }}
                         >

@@ -13,4 +13,12 @@ describe('robots.txt', () => {
     expect(general.disallow).toContain('/plan-ai/guest/');
     expect(general.disallow).toContain('/api/');
   });
+
+  it('keeps React Server Component payloads out of crawls without blocking pages or static files', () => {
+    expect(general.disallow).toContain('/*?_rsc=');
+    expect(general.disallow).toContain('/*&_rsc=');
+    expect(general.disallow).not.toContain('/_next/static/');
+    expect(general.disallow).not.toContain('/_next/');
+    expect(general.allow).toBe('/');
+  });
 });

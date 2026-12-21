@@ -42,7 +42,7 @@ import ShareButtons from '@/components/common/ShareButtons';
 import PhotoLightbox from '@/components/common/PhotoLightbox';
 import Button from '@/components/common/Button';
 import { getParkPlanVisitCta } from '@/lib/planAiWelcomeCopy';
-import { hrefWithFrom, LANDING_RETURN_PATH, resolveReturnNavigation } from '@/lib/returnNavigation';
+import { LANDING_RETURN_PATH, recallReturnPath, rememberReturnPath, resolveReturnNavigation } from '@/lib/returnNavigation';
 import ParkSearchParamsBridge from './ParkSearchParamsBridge';
 import ParkAlertsSummary from './ParkAlertsSummary';
 import { hasCrowdCalendar } from '@/lib/crowdCalendar';
@@ -115,7 +115,12 @@ const ParkDetailInner = ({
   const requestedTab = urlSynced
     ? (searchParams.get('tab') || 'overview')
     : initialTab;
-  const fromParam = searchParams.get('from');
+  // ?from= wins; otherwise the caller remembered on click (clean links).
+  const [recalledFrom, setRecalledFrom] = useState(null);
+  useEffect(() => {
+    setRecalledFrom(recallReturnPath(pathname));
+  }, [pathname]);
+  const fromParam = searchParams.get('from') || recalledFrom;
   const { backHref, backLabel } = useMemo(
     () => resolveReturnNavigation(fromParam, {
       defaultHref: LANDING_RETURN_PATH,
@@ -550,17 +555,17 @@ const ParkDetailInner = ({
     return visiblePlanningFaqItems.map((item) => {
       if (!item.href || /^https?:\/\//i.test(item.href)) return item;
       if (item.href.startsWith(`/parks/${parkSlug}`)) return item;
-      return { ...item, href: hrefWithFrom(item.href, returnPath) };
+      return { ...item, returnFrom: returnPath };
     });
   }, [visiblePlanningFaqItems, parkSlug, returnPath]);
 
-  const relatedParksViewAllHref = useMemo(() => {
+  const relatedParksViewAll = useMemo(() => {
     const qs = searchParams.toString();
     const returnPath = qs ? `${pathname}?${qs}` : pathname;
     const base = stateHubSlug
       ? `/parks/state/${stateHubSlug}`
       : `/explore?state=${encodeURIComponent(park.states?.split(',')[0]?.trim() || '')}`;
-    return hrefWithFrom(base, returnPath);
+    return { href: base, returnPath };
   }, [pathname, searchParams, stateHubSlug, park.states]);
 
   const showCrowdCalendar = hasCrowdCalendar(park);
@@ -3364,7 +3369,6 @@ const ParkDetailInner = ({
                 <a
                   href={reportHref('/reports/when-to-go.html', {
                     park: park.parkCode?.toUpperCase(),
-                    from: pathname,
                   })}
                   className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
                   style={{
@@ -3390,14 +3394,17 @@ const ParkDetailInner = ({
 
                 {/* Planning guides hub */}
                 <Link
-                  href={hrefWithFrom('/guides', returnPath)}
-                  onClick={() => logCtaClick({
-                    ctaId: 'park_sidebar_planning_guides',
-                    label: 'Planning guides',
-                    surface: 'park_sidebar_guides',
-                    destination: '/guides',
-                    parkCode: npsParkCode,
-                  })}
+                  href="/guides"
+                  onClick={() => {
+                    rememberReturnPath('/guides', returnPath);
+                    logCtaClick({
+                      ctaId: 'park_sidebar_planning_guides',
+                      label: 'Planning guides',
+                      surface: 'park_sidebar_guides',
+                      destination: '/guides',
+                      parkCode: npsParkCode,
+                    });
+                  }}
                   className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
                   style={{
                     backgroundColor: 'var(--surface)',
@@ -3512,7 +3519,8 @@ const ParkDetailInner = ({
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>You Might Also Like</h2>
               </div>
               <Link
-                href={relatedParksViewAllHref}
+                href={relatedParksViewAll.href}
+                onClick={() => rememberReturnPath(relatedParksViewAll.href, relatedParksViewAll.returnPath)}
                 className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline"
                 style={{ color: 'var(--accent-green)' }}
               >
@@ -3553,7 +3561,8 @@ const ParkDetailInner = ({
 
             <div className="mt-6 sm:hidden">
               <Link
-                href={relatedParksViewAllHref}
+                href={relatedParksViewAll.href}
+                onClick={() => rememberReturnPath(relatedParksViewAll.href, relatedParksViewAll.returnPath)}
                 className="public-action public-action-secondary w-full px-6 text-sm font-semibold"
               >
                 View All Parks in {park.states?.split(',')[0]?.trim()}
