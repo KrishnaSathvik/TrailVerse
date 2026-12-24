@@ -30,7 +30,7 @@ export default function PublicItinerary({ sample }) {
           </figure>
           <Link href={planSimilarHref(sample)} prefetch={false} rel="nofollow" onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
             className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-green)] underline underline-offset-[3px]">
-            Ask Trailie to plan your own version of this trip →
+            Ask Trailie to plan your own version of this trip&nbsp;→
           </Link>
         </div>
         {hero && <figure>

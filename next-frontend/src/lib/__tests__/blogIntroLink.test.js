@@ -14,7 +14,7 @@ describe('insertIntroLink', () => {
     const out = insertIntroLink(html, ask);
     expect(before(html)).toBe(`${long('One')}${long('Two')}`);
     expect(out.split(LINK)).toHaveLength(2);
-    expect(out).toContain('<a href="/plan-ai?entry=new-trip&amp;ask=Plan%20a%203-day%20Denali%20trip." rel="nofollow" data-placement="intro">Ask Trailie to plan a 3-day Denali trip →</a>');
+    expect(out).toContain('<a href="/plan-ai?entry=new-trip&amp;ask=Plan%20a%203-day%20Denali%20trip." rel="nofollow" data-placement="intro">Ask Trailie to plan a 3-day Denali trip&nbsp;→</a>');
     expect(out.replace(/<div class="blog-intro-link">.*?<\/div>/, '')).toBe(html);
   });
 
