@@ -43,6 +43,15 @@ describe('public itinerary library', () => {
     expect(screen.getByRole('link', { name: /Browse more sample/ })).toHaveAttribute('href', '/itineraries');
     expect(JSON.stringify(sample)).toBe(before);
   });
+  it('offers one Trailie link under the question, with the trip typed in', () => {
+    render(<PublicItinerary sample={sample} />);
+    const link = screen.getByRole('link', { name: /Ask Trailie/ });
+    expect(link).toHaveAttribute('rel', 'nofollow');
+    const url = new URL(link.getAttribute('href'), 'https://example.com');
+    expect(url.pathname).toBe('/plan-ai');
+    expect(url.searchParams.get('entry')).toBe('new-trip');
+    expect(url.searchParams.get('ask')).toContain(sample.prompt);
+  });
   it('keeps the captured answer available without replacing the itinerary', () => {
     render(<PublicItinerary sample={{ ...sample, response: 'Arrival travel is outside these two days.', plan: { ...sample.plan, generatedAt: '2026-10-15T12:00:00Z' } }} />);
     const answer = screen.getByText('Trailie’s original answer').closest('details');

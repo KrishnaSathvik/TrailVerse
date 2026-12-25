@@ -230,10 +230,12 @@ describe('analytics', () => {
     it('blog link clicks are split into park and CTA events', () => {
       logBlogLinkClick({ slug: 'geminids', kind: 'park', destination: '/parks/jotr' });
       logBlogLinkClick({ slug: 'geminids', kind: 'cta', destination: '/plan-ai' });
+      logBlogLinkClick({ slug: 'geminids', kind: 'cta', destination: '/plan-ai', placement: 'intro' });
       logBlogLinkClick({ slug: 'geminids', kind: 'external', destination: '/x' });
       expect(capture.mock.calls).toEqual([
         ['blog_park_clicked', { slug: 'geminids', destination: '/parks/jotr' }],
         ['blog_cta_clicked', { slug: 'geminids', destination: '/plan-ai' }],
+        ['blog_cta_clicked', { slug: 'geminids', destination: '/plan-ai', placement: 'intro' }],
       ]);
     });
 

@@ -38,7 +38,8 @@ Code: `next-frontend/src/lib/posthogClient.js` (SDK setup, scrubbing, replay),
 | Blog | `$pageview` with `page_category = blog`, `content_key = slug` | unchanged | a post is opened (this is the blog view count; no second open event) |
 | Blog | `blog_viewed` | **new** | the reader scrolled halfway through the article (an engaged read), once per post per page load. `slug`, `content_type` (category) |
 | Blog | `blog_park_clicked` | **new** | a link inside the article to `/parks/...` (`slug`, `destination` path) |
-| Blog | `blog_cta_clicked` | **new** | a link inside the article to any other TrailVerse page, e.g. `/plan-ai`, `/compare` (`slug`, `destination` path). External links are not tracked. |
+| Blog | `blog_cta_clicked` | **new** | a link inside the article to any other TrailVerse page, e.g. `/plan-ai`, `/compare` (`slug`, `destination` path). External links are not tracked. Since the intro Trailie links (Dec 2026): `placement = intro` marks the Trailie link under a post's intro; other links have no `placement`. |
+| Itinerary | `navigation_clicked` with `placement = itinerary_intro` | **new (Dec 2026)** | the Trailie link near the top of a sample itinerary (`$pathname` says which) |
 | Errors | `$exception` | **new** | unhandled errors and rejections, scrubbed |
 | Accounts | `signup_completed`, `login_completed`, `email_verified` | unchanged | `signup_started` / `signup_failed` are not in this PR |
 

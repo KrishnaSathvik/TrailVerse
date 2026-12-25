@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import TripWorkspaceView from '@/components/itinerary/TripWorkspaceView';
 import TrailieMarkdown from '@/components/trailie-response/TrailieMarkdown';
+import { planSimilarHref } from '@/data/publicItineraries';
+import { captureNavigation } from '@/utils/analytics';
 
 export default function PublicItinerary({ sample }) {
   const [view, setView] = useState('itinerary');
@@ -26,6 +28,10 @@ export default function PublicItinerary({ sample }) {
             <figcaption className="py-3 font-semibold">What we asked Trailie</figcaption>
             <blockquote className="border-l-2 border-[var(--border)] pl-4 leading-6">“{sample.prompt}”</blockquote>
           </figure>
+          <Link href={planSimilarHref(sample)} prefetch={false} rel="nofollow" onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
+            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-green)] underline underline-offset-[3px]">
+            Ask Trailie to plan your own version of this trip&nbsp;→
+          </Link>
         </div>
         {hero && <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}

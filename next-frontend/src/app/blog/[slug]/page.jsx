@@ -7,6 +7,7 @@ import BlogPostClient from './BlogPostClient';
 import { blogMetaDescription, blogRobots } from '@/lib/blogSeo';
 import { blogDateModifiedIso } from '@/lib/blogDates';
 import { blogCategoryLabel } from '@/lib/blogCategories';
+import { trailieAskForPost } from '@/lib/trailieAsk';
 
 const SITE_URL = 'https://www.nationalparksexplorerusa.com';
 
@@ -157,7 +158,7 @@ export default async function BlogPostPage({ params }) {
           dangerouslySetInnerHTML={{ __html: post.seoSchema }}
         />
       )}
-      <BlogPostClient slug={slug} initialPost={post} />
+      <BlogPostClient slug={slug} initialPost={post} trailieAsk={trailieAskForPost(post)} />
     </>
   );
 }

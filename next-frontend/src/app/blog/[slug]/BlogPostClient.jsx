@@ -24,6 +24,7 @@ import {
 import { injectHeadingIdsIntoHtml, parseBlogHeadingsFromHtml } from '@/utils/blogHeadings';
 import { enhanceBlogTablesInHtml } from '@/utils/blogTables';
 import { linkifyParkNamesHtml, linkifyUrlsHtml } from '@/utils/parkLinkifier';
+import { insertIntroLink } from '@/lib/blogIntroLink';
 import { Calendar, Clock, ArrowLeft, BookOpen } from '@components/icons';
 import '@/styles/blog-prose.css';
 
@@ -81,7 +82,7 @@ const BlogPostNotFound = () => (
   </div>
 );
 
-const BlogPostClient = ({ slug, initialPost = null }) => {
+const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
   const articleRef = useRef(null);
   const viewTrackedRef = useRef(false);
   const [post, setPost] = useState(initialPost);
@@ -151,8 +152,11 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
 
   const headings = useMemo(() => parseBlogHeadingsFromHtml(post?.content || ''), [post?.content]);
   const contentWithHeadingIds = useMemo(
-    () => linkifyParkNamesHtml(linkifyUrlsHtml(injectHeadingIdsIntoHtml(post?.content || '', headings)), slug),
-    [headings, post?.content, slug]
+    () => insertIntroLink(
+      linkifyParkNamesHtml(linkifyUrlsHtml(injectHeadingIdsIntoHtml(post?.content || '', headings)), slug),
+      trailieAsk
+    ),
+    [headings, post?.content, slug, trailieAsk]
   );
 
   const [renderedContent, setRenderedContent] = useState('');
@@ -200,7 +204,7 @@ const BlogPostClient = ({ slug, initialPost = null }) => {
       if (!link || !article.contains(link)) return;
       const classified = classifyBlogLink(link.getAttribute('href'), window.location.origin);
       if (!classified) return;
-      logBlogLinkClick({ slug: postSlug, ...classified });
+      logBlogLinkClick({ slug: postSlug, ...classified, placement: link.dataset.placement });
     };
 
     window.addEventListener('scroll', handleReadScroll, { passive: true });

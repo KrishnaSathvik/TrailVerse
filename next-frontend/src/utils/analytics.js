@@ -470,11 +470,14 @@ export const logBlogRead = ({ slug, category = null } = {}) => {
   capture('blog_viewed', { slug, content_type: category ? String(category).slice(0, 32) : null });
 };
 
-/** A link inside a blog post was clicked: to a park page, or to another TrailVerse page. */
-export const logBlogLinkClick = ({ slug, kind, destination } = {}) => {
+/**
+ * A link inside a blog post was clicked: to a park page, or to another TrailVerse page.
+ * placement 'intro' marks the Trailie link under the intro; other links have none.
+ */
+export const logBlogLinkClick = ({ slug, kind, destination, placement } = {}) => {
   if (!slug || !destination) return;
   if (kind === 'park') capture('blog_park_clicked', { slug, destination });
-  if (kind === 'cta') capture('blog_cta_clicked', { slug, destination });
+  if (kind === 'cta') capture('blog_cta_clicked', { slug, destination, placement });
 };
 
 export const logParkTabView = () => {};
