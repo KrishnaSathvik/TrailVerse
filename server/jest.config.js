@@ -1,16 +1,14 @@
 module.exports = {
   testEnvironment: 'node',
-  // css-what 8.1 (patched for GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and
-  // GHSA-9j36-46c5-8qff) and parse5 8.1.1 with its cheerio adapters (patched
-  // for GHSA-wp8c-jm64-5g84; their nested entities, domhandler and
-  // domelementtype copies included) are ESM-only. Node 24 loads them with
-  // require() in production; Jest 29's module runtime cannot, so tests
-  // transpile just those packages to CommonJS.
+  // The HTML packages behind src/utils/htmlQuery.js (parse5, css-select and
+  // domutils, with what they load) are ESM-only in their patched versions.
+  // Node 24 loads them with require() in production; Jest 29's module runtime
+  // cannot, so tests transpile just those packages to CommonJS.
   transform: {
-    '[\\/]node_modules[\\/](css-what|parse5|parse5-htmlparser2-tree-adapter|parse5-parser-stream)[\\/].+\\.js$': ['babel-jest', { babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-export-namespace-from', '@babel/plugin-transform-modules-commonjs'] }],
+    '[\\/]node_modules[\\/](boolbase|css-select|css-what|dom-serializer|domelementtype|domhandler|domutils|entities|nth-check|parse5|parse5-htmlparser2-tree-adapter)[\\/].+\\.js$': ['babel-jest', { babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-export-namespace-from', '@babel/plugin-transform-modules-commonjs'] }],
     '\\.[jt]sx?$': 'babel-jest',
   },
-  transformIgnorePatterns: ['^(?!.*[\\/]node_modules[\\/](css-what|parse5|parse5-htmlparser2-tree-adapter|parse5-parser-stream)[\\/]).*[\\/]node_modules[\\/]'],
+  transformIgnorePatterns: ['^(?!.*[\\/]node_modules[\\/](boolbase|css-select|css-what|dom-serializer|domelementtype|domhandler|domutils|entities|nth-check|parse5|parse5-htmlparser2-tree-adapter)[\\/]).*[\\/]node_modules[\\/]'],
   globalSetup: '<rootDir>/tests/globalSetup.js',
   globalTeardown: '<rootDir>/tests/globalTeardown.js',
   setupFiles: ['<rootDir>/tests/providerDisabledBootstrap.js', '<rootDir>/tests/capturedFixturesBootstrap.js', '<rootDir>/tests/mongodbRuntimeAdaptersBootstrap.js'],
