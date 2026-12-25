@@ -500,7 +500,7 @@ exports.getParkBrochures = async (req, res, next) => {
       return res.status(200).json({ success: true, data: cached.data, cached: true });
     }
 
-    const cheerio = require('cheerio');
+    const { load } = require('../utils/htmlQuery');
 
     // Try multiple known URL patterns for brochure pages
     const pagePaths = [
@@ -530,7 +530,7 @@ exports.getParkBrochures = async (req, res, next) => {
         if (!response.ok) continue;
 
         const html = await response.text();
-        const $ = cheerio.load(html);
+        const $ = load(html);
 
         // Find all PDF links on the page
         $('a[href*=".pdf"]').each((_, el) => {
