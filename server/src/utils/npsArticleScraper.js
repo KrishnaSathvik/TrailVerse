@@ -1,5 +1,5 @@
 const axios = require('axios');
-const cheerio = require('cheerio');
+const { load } = require('./htmlQuery');
 
 const USER_AGENT = 'TrailVerse/1.0 (National Parks Explorer; +https://www.nationalparksexplorerusa.com)';
 
@@ -43,7 +43,7 @@ function mapVideoSource($, el) {
 }
 
 function extractArticleVideo(html) {
-  const $ = cheerio.load(html);
+  const $ = load(html);
   const videoEl = $('video').first();
   if (!videoEl.length) return null;
 
@@ -77,7 +77,7 @@ function extractArticleVideo(html) {
 }
 
 function extractArticleSections(html) {
-  const $ = cheerio.load(html);
+  const $ = load(html);
   const contentRoot = $('.Article__Content').first();
   const textGroups = $('.ArticleTextGroup');
   const root =

@@ -1,4 +1,4 @@
-const cheerio = require('cheerio');
+const { load } = require('../utils/htmlQuery');
 const { buildScheduleDateFields, formatMonthDayLabel } = require('./gtfsFeedService');
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -495,7 +495,7 @@ class NpsTransitPageService {
       if (!response.ok) throw new Error(`NPS page HTTP ${response.status}`);
 
       const html = await response.text();
-      const $ = cheerio.load(html);
+      const $ = load(html);
       const bodyText = stripHtmlText($('#main').html() || $.root().html() || html);
       const snippets = extractScheduleSnippets(bodyText);
       const value = buildOperatingFromNps({

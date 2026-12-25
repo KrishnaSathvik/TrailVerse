@@ -2,7 +2,7 @@
  * Official NPS road/conditions — alerts API + conditions.htm excerpt.
  * Used for GTSR-style questions before/alongside web search.
  */
-const cheerio = require('cheerio');
+const { load } = require('../utils/htmlQuery');
 const { classifyQueryRegex } = require('./webSearchClassifier');
 const {
   isRoadRelatedAlert,
@@ -73,7 +73,7 @@ async function fetchConditionsPageRoadExcerpt(parkCode) {
       return null;
     }
     const html = await res.text();
-    const $ = cheerio.load(html);
+    const $ = load(html);
 
     const lines = [];
     $('h2').each((_, el) => {
