@@ -196,6 +196,10 @@ const nextConfig = {
     ];
   },
   images: {
+    // 31 days. The default is 4 hours, after which Vercel converts and bills the
+    // same photo again. A photo replaced at the same URL can look old until then;
+    // our uploads get a new name each time and public/ files are keyed by content.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: 'http',
