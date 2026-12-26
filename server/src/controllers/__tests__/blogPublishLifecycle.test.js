@@ -277,6 +277,19 @@ describe('admin blog publish lifecycle', () => {
     expect(stored.scheduledAt).toBeNull();
   });
 
+  test('editing an old post that has no notification date emails nobody', async () => {
+    const post = await seedLivePost({ notificationSentAt: null });
+
+    await request(app).put(`/api/blogs/${post._id}`).send({ content: '<p>One corrected line.</p>' }).expect(200);
+    await request(app).put(`/api/blogs/${post._id}`).send({ ...formPayload(), status: 'published' }).expect(200);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const stored = await reload(post._id);
+    expect(stored.status).toBe('published');
+    expect(stored.notificationSentAt).toBeNull();
+    expect(notificationClaims(updateOneSpy)).toBe(0);
+  });
+
   test('first publish of a never-notified post claims the notification exactly once', async () => {
     const draft = await BlogPost.create({ ...formPayload(), status: 'draft' });
 

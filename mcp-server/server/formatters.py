@@ -1323,9 +1323,25 @@ def _pick_activities(park: dict[str, Any]) -> list[str]:
 
 # ---------- compare_parks ----------
 
-# TrailVerse's crowd level is an estimate from the park's type, the season, the
-# weekday and holidays, not a visitor count, so it is always labeled as one.
+# For the 64 national parks the crowd level is the usual one for the month, from
+# visitor counts. Elsewhere it is an estimate from the park's type, the season, the
+# weekday and holidays. Neither is live, so it always says which one it is.
+CROWD_COUNT_NOTE = "usual for this month, from National Park Service visitor counts for 2021 to 2025, not live"
 CROWD_ESTIMATE_NOTE = "TrailVerse estimate from season, weekday and holidays, not a visitor count"
+
+
+def _crowd_note(parks: list[dict[str, Any]], counted: set[str]) -> str:
+    """Where the crowd levels in the table come from. ``counted``: names of parks with visitor counts."""
+    names = [p["name"] for p in parks if p.get("crowdLevel")]
+    from_counts = [n for n in names if n in counted]
+    if len(from_counts) == len(names):
+        return CROWD_COUNT_NOTE
+    if not from_counts:
+        return CROWD_ESTIMATE_NOTE
+    others = [n for n in names if n not in counted]
+    return f"{_join_names(from_counts)}: {CROWD_COUNT_NOTE}. {_join_names(others)}: {CROWD_ESTIMATE_NOTE}"
+
+
 _CROWD_ORDER = {"very low": 1, "low": 2, "moderate": 3, "high": 4, "very high": 5}
 
 
@@ -1536,12 +1552,15 @@ def format_compare(
 
     parks: list[dict[str, Any]] = []
     strength_ctx: list[dict[str, Any]] = []
+    counted: set[str] = set()
     for p in parks_raw if isinstance(parks_raw, list) else []:
         code = p.get("parkCode") or p.get("code")
 
         # crowdLevel: nested object → string
         crowd = p.get("crowdLevel")
         if isinstance(crowd, dict):
+            if crowd.get("source") == "visitor_counts":
+                counted.add(p.get("fullName") or p.get("name"))
             crowd = crowd.get("level") or crowd.get("crowdLevel") or "Unknown"
 
         # rating: nested in reviews object
@@ -1701,7 +1720,7 @@ def format_compare(
         p.get("states") or "—" for p in parks
     ) + " |")
     if any(p.get("crowdLevel") for p in parks):
-        text_lines.append(f"\n_Estimated crowds: {CROWD_ESTIMATE_NOTE}._")
+        text_lines.append(f"\n_Estimated crowds: {_crowd_note(parks, counted)}._")
 
     apart = straight_line_gaps(parks)
     structured["straightLineMiles"] = apart

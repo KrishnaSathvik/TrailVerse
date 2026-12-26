@@ -24,6 +24,7 @@ PARK_DATA = ROOT / "public/reports/park_data.js"
 SLUGS = ROOT / "src/data/park-slugs.json"
 PHOTOS = ROOT / "scripts/when-to-go-photos.json"
 # The park pages and Compare read these (site and server), so they name the same months as the calendar
+CROWD_SCORES = ROOT.parent / "server/src/data/parkCrowdScores.json"
 CROWD_FACTS = [ROOT / "src/data/parkCrowdFacts.json", ROOT.parent / "server/src/data/parkCrowdFacts.json"]
 MONTH_NAMES = "January February March April May June July August September October November December".split()
 IRMA_URL = "https://irmaservices.nps.gov/v3/rest/stats/visitation"
@@ -700,18 +701,43 @@ def write_crowd_facts(parks: dict) -> None:
     rows = [f"  {json.dumps(code)}: {json.dumps(facts[code], ensure_ascii=False)}" for code in sorted(facts)]
     for path in CROWD_FACTS:
         path.write_text("{\n" + ",\n".join(rows) + "\n}\n")
+    write_crowd_scores(parks)
+
+
+def whole_scores(p: dict) -> list[int]:
+    """0 only when nobody is counted that month: a quiet month that still has visitors is at least 1."""
+    return [0 if visits == 0 else max(1, round(score)) for visits, score in zip(p["raw"], p["scores"])]
+
+
+def write_crowd_scores(parks: dict) -> None:
+    """What Trailie and the park comparison read: the same months as the calendar, as numbers (January = 0)."""
+    rows = {}
+    for code, p in parks.items():
+        rows[code.lower()] = {"name": p["name"], "scores": whole_scores(p), "bestMonths": best_months(code, p)}
+    raw, best = shared_months(parks)
+    rows["seki"] = {
+        "name": "Sequoia & Kings Canyon",
+        "scores": whole_scores({"raw": raw, "scores": score_from_raw(raw)}),
+        "bestMonths": best,
+    }
+    lines = [f"  {json.dumps(code)}: {json.dumps(rows[code], ensure_ascii=False)}" for code in sorted(rows)]
+    CROWD_SCORES.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+
+
+def shared_months(parks: dict) -> tuple[list[int], list[int]]:
+    """Visits per month and best months for Sequoia and Kings Canyon together."""
+    raw = [sum(visits) for visits in zip(parks["SEQU"]["raw"], parks["KICA"]["raw"])]
+    return raw, [m for m in best_months("SEQU", parks["SEQU"]) if m in best_months("KICA", parks["KICA"])]
 
 
 def shared_facts(parks: dict) -> dict:
     """The page that Sequoia and Kings Canyon share: the months that suit both, and the visits of both together."""
-    both = [parks["SEQU"], parks["KICA"]]
-    raw = [sum(visits) for visits in zip(*(p["raw"] for p in both))]
+    raw, best = shared_months(parks)
     total = {"raw": raw, "scores": score_from_raw(raw)}
-    best = [m for m in best_months("SEQU", parks["SEQU"]) if m in best_months("KICA", parks["KICA"])]
     return {
         "bestTime": month_ranges(best),
         "peakMonth": MONTH_NAMES[raw.index(max(raw))],
-        "visits2025": sum(p["visits2025"] for p in both),
+        "visits2025": parks["SEQU"]["visits2025"] + parks["KICA"]["visits2025"],
         "monthCrowds": month_words(total),
         "reservations": parks["SEQU"]["permitSystem"].replace("the park ", "the parks ", 1),
         "goodToKnow": SHARED_PAGE_NOTE,

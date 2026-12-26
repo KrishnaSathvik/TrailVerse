@@ -2,7 +2,7 @@
 
 const CALENDAR_METADATA = Object.freeze({
   2026: Object.freeze({ version: 'nps-2026-v1', status: 'verified', authorityClass: 'official_owner' }),
-  2027: Object.freeze({ version: 'trailverse-projected-2027-v1', status: 'projected', authorityClass: 'trusted_specialist' }),
+  2027: Object.freeze({ version: 'nps-2027-v1', status: 'verified', authorityClass: 'official_owner' }),
 });
 
 function targetYear(requirement) {
@@ -22,21 +22,21 @@ function defaultCalendarSource() {
   };
 }
 
-function createFeeFreeDatesEvidenceProvider({ calendarSource = null, now = () => new Date() } = {}) {
+function createFeeFreeDatesEvidenceProvider({ calendarSource = null, calendarMetadata = CALENDAR_METADATA, now = () => new Date() } = {}) {
   const source = () => calendarSource || defaultCalendarSource();
   const calendarFor = (year) => source().getCalendar(year);
   return {
     id: 'fee_free_calendar',
     supports(requirement) {
       const year = targetYear(requirement);
-      return requirement?.topic === 'fee_free_dates' && Boolean(year && CALENDAR_METADATA[year]);
+      return requirement?.topic === 'fee_free_dates' && Boolean(year && calendarMetadata[year]);
     },
     estimateCost() {
       return { costStatus: 'known', costUsd: 0, providerAttemptLimit: 1 };
     },
     buildRequest(requirement) {
       const year = targetYear(requirement);
-      const metadata = year && CALENDAR_METADATA[year];
+      const metadata = year && calendarMetadata[year];
       if (requirement?.topic !== 'fee_free_dates' || !metadata) throw new TypeError('Unsupported fee-free calendar requirement');
       const parameters = {
         entityId: requirement.entity?.entityId,

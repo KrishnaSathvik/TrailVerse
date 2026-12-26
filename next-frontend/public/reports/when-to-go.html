@@ -170,8 +170,6 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
 
 /* Reservations: the park's own rule */
 .rule-text { max-width: 47rem; margin-top: 10px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
-.rule-check { margin-top: 8px; color: var(--muted); font-size: 0.9375rem; }
-:is(.rule-check, .changes-source) a { color: var(--link); text-underline-offset: 4px; }
 .park-cta {
   display: inline-flex;
   align-items: center;
@@ -190,7 +188,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
 .park-cta svg { flex: none; box-sizing: content-box; width: 18px; height: 18px; padding: 10px; border-radius: 50%; background: rgb(255 255 255 / 0.16); }
 
 /* What changed in 2026 */
-.changes { width: 100%; max-width: var(--public-shell-width); margin: var(--public-section-space) auto 0; padding-inline: var(--public-gutter); }
+.changes { width: 100%; max-width: var(--public-shell-width); margin: var(--public-section-space) auto 0; padding: 0 var(--public-gutter) var(--public-section-space); }
 .changes > h2 { padding-top: var(--public-section-space); border-top: 1px solid var(--border); font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -0.04em; }
 .changes > p { max-width: 47rem; margin-top: 14px; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
 .changes-lists { display: grid; gap: 32px 48px; margin-top: 32px; }
@@ -200,10 +198,9 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
 .rp-park-link { display: block; width: 100%; min-height: 40px; border: 0; background: none; color: var(--link); font-weight: 500; text-align: left; cursor: pointer; }
 .rp-park-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .changes-lists span { display: block; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
-.changes > .changes-source { margin-top: 20px; color: var(--muted); font-size: 0.9375rem; }
 @media (min-width: 761px) { .changes-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-:is(.hero-sub, .part-sub, .rule-text, .rule-check, .answer p, .changes p, .changes span, .month-more p) { text-wrap: pretty; }
+:is(.hero-sub, .part-sub, .rule-text, .answer p, .changes p, .changes span, .month-more p) { text-wrap: pretty; }
 </style>
 </head>
 <body data-public-report="crowd">
@@ -287,7 +284,6 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
   <section class="part" aria-labelledby="rule-title">
     <h3 id="rule-title">Reservations</h3>
     <p class="rule-text" id="rule-text"></p>
-    <p class="rule-check">Rules change, so check <a id="rule-link" href="https://www.nps.gov" target="_blank" rel="noopener">the park’s website</a> before you go.</p>
     <a class="park-cta" id="park-cta" href="/explore"><span id="cta-park-name">See the park page</span><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg></a>
   </section>
 </div>
@@ -319,12 +315,8 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
       </ul>
     </div>
   </div>
-  <p class="changes-source">Sources: <a href="https://www.nps.gov/orgs/1207/national-park-service-expands-access-for-summer-2026-while-maintaining-safety-at-high-visitation-parks.htm" target="_blank" rel="noopener">NPS Summer 2026 access announcement</a> and <a href="https://www.nps.gov/mora/learn/news/mount-rainier-national-park-will-not-require-timed-entry-reservations-in-2026.htm" target="_blank" rel="noopener">Mount Rainier news release</a>.</p>
 </section>
 
-<div class="source-line">
-  Data: <a href="https://irma.nps.gov/Stats/" target="_blank" rel="noopener">NPS Visitor Use Statistics (IRMA)</a>, monthly recreation visits averaged over 2021 to 2025. The 2025 totals match our <a href="/reports/national-parks-2025.html">2025 park report</a>. Reservation, weather and closure notes checked December 26, 2026.
-</div>
 </main>
 
 <!-- Site footer: the same links as components/common/Footer.jsx (kept in step by a test) -->
@@ -596,7 +588,6 @@ function renderPark(code) {
   renderMonths(code, park);
 
   $('rule-text').textContent = park.permitSystem;
-  $('rule-link').href = `https://www.nps.gov/${code === 'SEQU' || code === 'KICA' ? 'seki' : code.toLowerCase()}/`;
   $('cta-park-name').textContent = `See the ${park.name} page`;
   $('park-cta').href = `/parks/${park.slug}`;
 

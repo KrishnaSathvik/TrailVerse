@@ -2,7 +2,7 @@
  * NPS Fee-Free Entrance Days Service
  *
  * Year-keyed list of fee-free entrance days. Update annually when NPS publishes
- * the next year's schedule (typically January).
+ * the next year's schedule (2027 came out in December 2026).
  *
  * Source: https://www.nps.gov/planyourvisit/fee-free-parks.htm
  */
@@ -20,16 +20,11 @@ const FEE_FREE_DAYS_2026 = [
   { date: '2026-11-11', label: 'Veterans Day' },
 ];
 
-// Projected 2027 schedule — verify against nps.gov when published (review by Jan 2027)
+// Five days, published in December 2026. Unlike 2026, there is no Memorial Day, July 4 or Constitution Day.
 const FEE_FREE_DAYS_2027 = [
   { date: '2027-02-15', label: "Presidents' Day" },
-  { date: '2027-05-31', label: 'Memorial Day' },
   { date: '2027-06-14', label: 'Flag Day' },
-  { date: '2027-07-03', label: 'Independence Day weekend' },
-  { date: '2027-07-04', label: 'Independence Day weekend' },
-  { date: '2027-07-05', label: 'Independence Day weekend' },
   { date: '2027-08-25', label: 'NPS Birthday' },
-  { date: '2027-09-17', label: 'Constitution Day' },
   { date: '2027-10-27', label: "Theodore Roosevelt's Birthday" },
   { date: '2027-11-11', label: 'Veterans Day' },
 ];
@@ -236,11 +231,11 @@ function formatFeeFreeBlock(feeFreeInfo) {
 
   const policyYear = new Date(feeFreeInfo.days[0].date + 'T12:00:00').getFullYear();
 
-  const dayLines = feeFreeInfo.days.map(d => {
-    const date = new Date(d.date + 'T12:00:00');
-    const formatted = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    return `- ${formatted} (${d.label}) — no entrance fee at any NPS site`;
-  }).join('\n');
+  const formatDay = (d) =>
+    new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const dayLines = feeFreeInfo.days
+    .map((d) => `- ${formatDay(d)} (${d.label}) — no entrance fee at any NPS site`)
+    .join('\n');
 
   let block = `\n--- FEE-FREE ENTRANCE DAYS ---\n`;
   if (feeFreeInfo.hasOverlap) {
@@ -249,7 +244,7 @@ function formatFeeFreeBlock(feeFreeInfo) {
     block += `NPS fee-free entrance days for reference:\n`;
   }
   block += dayLines;
-  block += `\nCRITICAL: Your response MUST include a sentence about the fee-free day(s) in the first paragraph. Example: "Heads up — July 3-5 are fee-free entrance days, so you won't pay an entrance fee at any NPS site that weekend." This is required. Do not skip it.`;
+  block += `\nCRITICAL: Your response MUST include a sentence about the fee-free day(s) in the first paragraph. Example: "Heads up — ${formatDay(feeFreeInfo.days[0])} is a fee-free entrance day, so U.S. residents won't pay an entrance fee at any NPS site." This is required. Do not skip it.`;
   block += `\nFee-free days apply at all NPS sites that normally charge entrance fees (~100 of 400+ sites).`;
   block += `\nEligibility (${policyYear} policy — verify at nps.gov if user asks about international travel):`;
   block += `\n- US citizens and permanent residents: free entry on fee-free days`;

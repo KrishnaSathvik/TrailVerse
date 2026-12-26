@@ -1,4 +1,4 @@
-const { getFeeFreeInfo } = require('../feeFreeDaysService');
+const { getFeeFreeInfo, formatFeeFreeBlock } = require('../feeFreeDaysService');
 
 describe('getFeeFreeInfo', () => {
   const octItinerary =
@@ -38,6 +38,14 @@ describe('getFeeFreeInfo', () => {
       expect(result?.hasOverlap).toBe(true);
       expect(result?.days.length).toBeGreaterThan(0);
       expect(result.days.every((d) => d.date >= '2026-06-01')).toBe(true);
+    });
+
+    test('in 2027, July 4 is not free and the example names a day that is', () => {
+      jest.useFakeTimers({ now: new Date('2027-01-05T12:00:00') });
+      expect(getFeeFreeInfo('Yellowstone trip', { startDate: '2027-07-03', endDate: '2027-07-05' })).toBeNull();
+      const block = formatFeeFreeBlock(getFeeFreeInfo('Which days are fee-free this year?'));
+      expect(block).toContain('February 15, 2027');
+      expect(block).not.toMatch(/July|Memorial|Constitution/);
     });
 
     test('after the last fee-free day of the year, the calendar is returned without claiming one is upcoming', () => {

@@ -165,12 +165,16 @@ describe('WP5C deterministic public evidence through the frozen broker', () => {
 
   test('verified fee-free evidence is reusable while projected dates cannot meet owner authority', async () => {
     const calendarSource = { getCalendar: jest.fn((year) => ({
-      year, version: year === 2026 ? 'nps-2026-v1' : 'trailverse-projected-2027-v1',
+      year, version: year === 2026 ? 'nps-2026-v1' : 'trailverse-projected-2028-v1',
       status: year === 2026 ? 'verified' : 'projected',
       authorityClass: year === 2026 ? 'official_owner' : 'trusted_specialist',
       days: [{ date: `${year}-11-11`, label: 'Veterans Day' }],
     })) };
-    const provider = createFeeFreeDatesEvidenceProvider({ calendarSource, now: () => NOW });
+    const calendarMetadata = {
+      2026: { version: 'nps-2026-v1', status: 'verified', authorityClass: 'official_owner' },
+      2028: { version: 'trailverse-projected-2028-v1', status: 'projected', authorityClass: 'trusted_specialist' },
+    };
+    const provider = createFeeFreeDatesEvidenceProvider({ calendarSource, calendarMetadata, now: () => NOW });
     const request = provider.buildRequest(feeRequirement(2026));
     const fetched = await provider.fetch(request);
     const verified = provider.normalize(fetched.raw, request, fetched.metadata)[0];
@@ -181,7 +185,7 @@ describe('WP5C deterministic public evidence through the frozen broker', () => {
     expect(calendarSource.getCalendar).not.toHaveBeenCalled();
 
     const projected = harness({ providers: [provider] });
-    const miss = await projected.broker.resolveEvidence({ requirements: [feeRequirement(2027)], requestId: 'fee-projected' });
+    const miss = await projected.broker.resolveEvidence({ requirements: [feeRequirement(2028)], requestId: 'fee-projected' });
     expect(miss.resolutions[0]).toMatchObject({ status: 'missing' });
     expect(miss.resolutions[0].reasonCodes).toContain('candidate_insufficient_authority');
   });
