@@ -18,25 +18,21 @@ const PARK_NAME_BY_CODE = Object.freeze(
 );
 
 /**
- * Resolve a short park display name from a verified NPS code.
+ * The park's name without its "National Park", from a verified NPS code.
  * Returns null for missing/invalid codes — never invent a name.
  */
 export function parkDisplayName(code) {
   if (!code || typeof code !== 'string') return null;
   const key = code.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toLowerCase();
   if (!key || key.length < 3) return null;
-  const full = PARK_NAME_BY_CODE[key];
-  if (!full) return null;
-  // Prefer short familiar names for speech UI (Zion, Yosemite, …)
-  const short = full.split(/\s+/)[0];
-  return short || full;
+  return PARK_NAME_BY_CODE[key] || null;
 }
 
 /**
  * Contextual tool status — only call when a real tool execution is active.
  */
 export function getContextualToolLabel(toolName, args = {}, { slow = false } = {}) {
-  if (slow) return 'Still checking park information';
+  if (slow) return toolName === 'web_search' ? 'Still searching the web' : 'Still checking park information';
 
   switch (toolName) {
     case 'get_park_details': {
@@ -51,6 +47,16 @@ export function getContextualToolLabel(toolName, args = {}, { slow = false } = {
       const name = parkDisplayName(args?.park_code);
       return name ? `Checking events at ${name}` : 'Checking park events';
     }
+    case 'get_live_conditions': {
+      const name = parkDisplayName(args?.park_code);
+      return name ? `Checking roads and trails at ${name}` : 'Checking roads and trails';
+    }
+    case 'find_things_to_do': {
+      const name = parkDisplayName(args?.park_code);
+      return name ? `Finding things to do at ${name}` : 'Finding things to do';
+    }
+    case 'web_search':
+      return 'Searching the web';
     default:
       return 'Checking park information';
   }

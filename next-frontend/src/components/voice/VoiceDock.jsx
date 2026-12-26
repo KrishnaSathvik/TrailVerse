@@ -3,36 +3,33 @@
 import { useEffect, useRef } from 'react';
 import { Maximize } from '@components/icons';
 import { useVoiceSession } from '@/context/VoiceSessionContext';
+import useStickToBottom from '@/hooks/useStickToBottom';
 import useVoiceActivity from '@/hooks/useVoiceActivity';
 import { getVoiceErrorText } from '@/lib/voiceStatusCopy';
 import VoiceAuthGate from './VoiceAuthGate';
 import { VoiceControls, VoiceIdle, VoiceStopped, VoiceWho } from './VoiceParts';
+import VoiceWords from './VoiceWords';
 
 /** The call beside the page: a card on tablets and desktop, a sheet at the bottom on phones. */
 export default function VoiceDock() {
   const session = useVoiceSession();
   const {
-    status, transcript, isToolCalling, responsePending, error, authRequired, permissionDenied,
+    status, transcript, error, authRequired, permissionDenied,
     userMuted, audioLevel, parkCode, pagePath, endCall, retry, expand, toggleMute,
   } = session;
   const activity = useVoiceActivity(session);
 
   const panelRef = useRef(null);
-  const replyRef = useRef(null);
-  const stickRef = useRef(true);
 
   useEffect(() => {
     panelRef.current?.querySelector('button')?.focus?.();
   }, []);
 
-  const lastAssistant = [...transcript].reverse().find((m) => m.role === 'assistant');
-  const latestReply = lastAssistant?.text || '';
-
-  useEffect(() => {
-    const el = replyRef.current;
-    if (!el || !stickRef.current) return;
-    el.scrollTop = el.scrollHeight;
-  }, [latestReply, lastAssistant?.streaming]);
+  // The latest question stays on top; what Trailie has said to it scrolls under it.
+  const asked = transcript.findLastIndex((m) => m.role === 'user');
+  const question = transcript[asked];
+  const said = transcript.slice(asked + 1);
+  const { ref: replyRef, onScroll } = useStickToBottom(transcript);
 
   if (authRequired) {
     return (
@@ -43,7 +40,6 @@ export default function VoiceDock() {
   }
 
   const stopped = permissionDenied || status === 'error';
-  const waiting = responsePending || isToolCalling;
 
   return (
     <div ref={panelRef} className="trailie-voice-dock" role="region" aria-label="Talk to Trailie">
@@ -54,23 +50,22 @@ export default function VoiceDock() {
         </button>
       </div>
 
-      {latestReply ? (
-        <div
-          ref={replyRef}
-          className="trailie-voice-reply"
-          data-waiting={waiting || undefined}
-          onScroll={() => {
-            const el = replyRef.current;
-            if (!el) return;
-            stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-          }}
-        >
-          <p>
-            {latestReply}
-            {lastAssistant?.streaming ? <span className="trailie-voice-caret" /> : null}
-          </p>
+      {question ? (
+        <p className="trailie-voice-ask">
+          <span className="sr-only">You: </span>
+          <span>{question.text}</span>
+        </p>
+      ) : null}
+
+      {said.length ? (
+        <div ref={replyRef} className="trailie-voice-reply" onScroll={onScroll}>
+          {said.map((msg, i) => (
+            <div key={msg.id || i} className="trailie-voice-said">
+              <VoiceWords text={msg.text} sources={msg.sources} />
+            </div>
+          ))}
         </div>
-      ) : stopped ? null : (
+      ) : question || stopped ? null : (
         <VoiceIdle parkCode={parkCode} pagePath={pagePath} />
       )}
 

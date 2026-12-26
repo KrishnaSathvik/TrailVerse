@@ -61,12 +61,12 @@ Filenames still say `simple` / `modelFirst` for historical reasons — those mod
 ### Voice (`components/voice/` + `VoiceSessionProvider`)
 
 - Compact **Talk to Trailie** launcher via `Providers` → `VoiceSessionProvider` → `VoiceButton`
-- UI modes: docked card / minimized pill / optional immersive (`VoiceDock`, `VoiceMinimizedPill`, `VoiceImmersive`)
-- Model: `gpt-realtime-2.1` + voice `marin` (`server/src/config/voiceConfig.js`)
-- `POST /api/ai/realtime-session` returns ephemeral key + `toolToken`
+- UI modes: docked card / full screen (`VoiceDock`, `VoiceImmersive`)
+- Two engines, picked by `VOICE_ENGINE` (`server/src/config/voiceConfig.js`): GPT-Live, and Realtime as the backup. See `docs/voice-chat-feature.md`
+- `POST /api/ai/voice-session` takes the browser's WebRTC offer and starts the call on either engine
 - `POST /api/ai/voice-tool` requires valid `toolToken` (Bearer / header / body)
 - Limits: anonymous 3 free sessions / 24h then sign-in; **10 sessions / hour** for everyone
-- Optional barge-in: `VOICE_BARGE_IN=true` (default off)
+- Failed weather or alerts checks are said as failed, never as an estimate or "no alerts"
 
 ## Chat history
 

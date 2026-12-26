@@ -33,7 +33,7 @@ function appendOrMergeUser(prev, text, id) {
   return [...prev, { role: 'user', text: trimmed }];
 }
 
-function appendAssistantDelta(prev, delta, id) {
+function appendAssistantDelta(prev, delta, id, now, responseId) {
   if (!delta) return prev;
 
   if (id) {
@@ -41,10 +41,10 @@ function appendAssistantDelta(prev, delta, id) {
     if (idx !== -1) {
       const cur = prev[idx];
       const next = prev.slice();
-      next[idx] = { ...cur, text: `${cur.text || ''}${delta}`, streaming: true };
+      next[idx] = { ...cur, text: `${cur.text || ''}${delta}`, streaming: true, updatedAt: now };
       return next;
     }
-    return [...prev, { id, role: 'assistant', text: delta, streaming: true }];
+    return [...prev, { id, role: 'assistant', text: delta, streaming: true, updatedAt: now, responseId }];
   }
 
   const last = prev[prev.length - 1];
@@ -103,11 +103,19 @@ function markIncompleteStreaming(prev) {
  * @param {Array<{id?: string, role: string, text: string, streaming?: boolean, incomplete?: boolean}>} prev
  * @param {object} event Realtime server event
  */
-export function applyVoiceTranscriptEvent(prev, event) {
+export function applyVoiceTranscriptEvent(prev, event, now = Date.now()) {
   if (!event || !event.type) return prev;
   const list = Array.isArray(prev) ? prev : [];
 
   switch (event.type) {
+    // The words of a question can arrive after the answer has started, so its place is
+    // kept from the moment it was asked. It has no text yet and must not be drawn.
+    case 'input_audio_buffer.committed': {
+      const id = event.item_id;
+      if (!id || list.some((m) => m.id === id)) return list;
+      return [...list, { id, role: 'user', text: '', streaming: true }];
+    }
+
     case 'conversation.item.input_audio_transcription.delta': {
       const delta = event.delta;
       if (!delta) return list;
@@ -157,7 +165,7 @@ export function applyVoiceTranscriptEvent(prev, event) {
 
     case 'response.output_audio_transcript.delta':
     case 'response.output_text.delta': {
-      return appendAssistantDelta(list, event.delta, event.item_id || null);
+      return appendAssistantDelta(list, event.delta, event.item_id || null, now, event.response_id || null);
     }
 
     case 'response.output_audio_transcript.done':

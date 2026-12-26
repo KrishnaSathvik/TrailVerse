@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { VoiceSessionContext } from '@/context/VoiceSessionContext';
 import VoiceDock from '@/components/voice/VoiceDock';
 import VoiceImmersive from '@/components/voice/VoiceImmersive';
 import VoiceButton from '@/components/voice/VoiceButton';
+import { createCaptionPacer, estimatedMarks } from '@/lib/voiceCaptions';
 
 /**
  * Local visual QA harness — no OpenAI calls.
@@ -17,6 +18,37 @@ const LONG_REPLY = [
   'Tell me your dates, how far you will drive, and whether you prefer city sightseeing or quieter trails.',
 ].join(' ');
 
+const ROADS_REPLY = 'Zion Canyon Scenic Drive is open to private cars today, and the shuttle is off for the winter. The park warns of ice on the upper part of Angels Landing. Bring traction for your shoes, and start after ten when the sun reaches the trail.';
+const ROADS_SOURCES = [
+  { site: 'nps.gov', url: 'https://www.nps.gov/zion/planyourvisit/conditions.htm' },
+  { site: 'udottraffic.utah.gov', url: 'https://www.udottraffic.utah.gov/' },
+];
+
+/** Plays the sample answer at speaking pace, the way a call shows it. */
+function usePlayback(playing) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const pacer = createCaptionPacer();
+    const start = Date.now();
+    const marks = estimatedMarks(ROADS_REPLY);
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const heard = now - start;
+      setShown(pacer.step({
+        now,
+        audible: heard > 800 && heard < 800 + marks[0].endMs,
+        turn: { id: 'sample', text: ROADS_REPLY, marks, updatedAt: start, done: true, ownClock: true },
+      }));
+    }, 50);
+    return () => {
+      clearInterval(timer);
+      setShown(0);
+    };
+  }, [playing]);
+  return ROADS_REPLY.slice(0, shown);
+}
+
 const SCENES = [
   { id: 'launcher', label: 'Idle launcher' },
   { id: 'connecting', label: 'Connecting' },
@@ -26,6 +58,10 @@ const SCENES = [
   { id: 'thinking', label: 'Thinking' },
   { id: 'checking', label: 'Checking park' },
   { id: 'speaking', label: 'Speaking' },
+  { id: 'playback', label: 'Words in step (sample)' },
+  { id: 'full-playback', label: 'Full screen, words in step' },
+  { id: 'sources', label: 'Answer from the web' },
+  { id: 'searching', label: 'Searching the web' },
   { id: 'muted', label: 'Muted' },
   { id: 'immersive', label: 'Immersive' },
   { id: 'history', label: 'Long conversation' },
@@ -37,7 +73,7 @@ const SCENES = [
   { id: 'full-ended', label: 'Full screen, ended' },
 ];
 
-function buildScene(scene, setScene) {
+function buildScene(scene, setScene, playback) {
   const noop = () => {};
   const base = {
     transcript: [],
@@ -160,6 +196,31 @@ function buildScene(scene, setScene) {
           },
         ],
       };
+    case 'playback':
+    case 'full-playback':
+    case 'sources':
+      return {
+        ...base,
+        status: 'speaking',
+        uiMode: scene === 'full-playback' ? 'immersive' : 'docked',
+        isTrailieSpeaking: true,
+        audioLevel: 0.5,
+        transcript: [
+          { id: 'u1', role: 'user', text: 'Is Angels Landing open today?' },
+          { id: 'a1', role: 'assistant', text: scene === 'sources' ? ROADS_REPLY : playback, sources: scene === 'sources' ? ROADS_SOURCES : [] },
+        ].filter((turn) => turn.text),
+      };
+    case 'searching':
+      return {
+        ...base,
+        status: 'connected',
+        uiMode: 'docked',
+        isToolCalling: true,
+        toolName: 'web_search',
+        toolStartedAt: Date.now() - 1200,
+        audioLevel: 0,
+        transcript: [{ id: 'u1', role: 'user', text: 'Is Angels Landing open today?' }],
+      };
     case 'muted':
       return {
         ...base,
@@ -230,7 +291,8 @@ function buildScene(scene, setScene) {
 
 export default function VoiceUiQaPage() {
   const [scene, setScene] = useState('listening');
-  const value = useMemo(() => buildScene(scene, setScene), [scene]);
+  const playback = usePlayback(scene === 'playback' || scene === 'full-playback');
+  const value = useMemo(() => buildScene(scene, setScene, playback), [scene, playback]);
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
