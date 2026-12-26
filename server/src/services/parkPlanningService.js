@@ -290,11 +290,8 @@ function buildBestTimeLabel(bestTime, crowdScores, parkCode) {
   return 'Spring and fall shoulder seasons';
 }
 
-function getPeakMonth(parkCode, crowdScores) {
-  if (crowdScores) {
-    const max = Math.max(...crowdScores);
-    return MONTHS[crowdScores.indexOf(max)];
-  }
+// Same busiest month as the crowd calendar: both come from build-when-to-go-data.py
+function getPeakMonth(parkCode) {
   return parkCrowdFacts[parkCode]?.peakMonth || null;
 }
 
@@ -359,8 +356,8 @@ function spreadFaqLink(link) {
   };
 }
 
-function buildPeakCrowdAnswer(shortName, park, parkCode, crowdScores, bestTime, alertCount) {
-  const peakMonth = getPeakMonth(parkCode, crowdScores);
+function buildPeakCrowdAnswer(shortName, park, parkCode, bestTime, alertCount) {
+  const peakMonth = getPeakMonth(parkCode);
   const visitsLine = formatVisitsLine(parkCode);
   const timingFollowUp = getTimingFollowUp(park, parkCode, alertCount);
 
@@ -406,7 +403,7 @@ function buildLodgingAnswer(shortName, states) {
   return `In-park lodges and campgrounds at ${shortName} often book months ahead. Around This Park on this page lists gateway hotels, food, and services in ${states} — reserve early for peak season.`;
 }
 
-function buildFaqItems(park, permits, activities, crowdScores, bestTime, alerts = []) {
+function buildFaqItems(park, permits, activities, bestTime, alerts = []) {
   const name = park.fullName || 'this park';
   const short = shortParkName(name);
   const code = (park.parkCode || '').toLowerCase();
@@ -425,7 +422,7 @@ function buildFaqItems(park, permits, activities, crowdScores, bestTime, alerts 
     },
     {
       q: `When is ${short} busiest?`,
-      a: buildPeakCrowdAnswer(short, park, code, crowdScores, bestTime, alertCount),
+      a: buildPeakCrowdAnswer(short, park, code, bestTime, alertCount),
       ...spreadFaqLink(timingFollowUp.link),
     },
     {
@@ -482,7 +479,7 @@ async function buildParkPlanningContent(park) {
     baseTown: getBaseTown(park),
   };
 
-  const faqItems = buildFaqItems(park, permits, activities, crowdScores, bestTime, alerts);
+  const faqItems = buildFaqItems(park, permits, activities, bestTime, alerts);
 
   return {
     snapshot,

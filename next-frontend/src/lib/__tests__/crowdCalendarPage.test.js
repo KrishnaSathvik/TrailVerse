@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { slugToParkCode } from '@/utils/parkSlug';
 
 const read = (file) => fs.readFileSync(path.join(process.cwd(), 'public/reports', file), 'utf8');
@@ -52,32 +53,49 @@ describe('crowd calendar page', () => {
     }
   });
 
-  it('never picks a month the park warns about for heat, and says so', () => {
-    const hot = Object.entries(page.PARKS).filter(([, park]) => park.heatMonths);
-    expect(hot.map(([code]) => code)).toEqual([
-      'ARCH', 'BIBE', 'CANY', 'CARE', 'CONG', 'DEVA', 'EVER', 'GRSA', 'GUMO', 'JOTR', 'PINN', 'SAGU', 'WHSA',
+  it('never picks a month left out for heat or storms, and says why', () => {
+    const skipped = Object.entries(page.PARKS).filter(([, park]) => park.skipMonths);
+    expect(skipped.map(([code]) => code)).toEqual([
+      'ARCH', 'BIBE', 'BISC', 'CANY', 'CARE', 'CONG', 'DEVA', 'DRTO', 'EVER', 'GRSA', 'GUMO', 'HAVO', 'JOTR',
+      'NPSA', 'PINN', 'SAGU', 'VIIS', 'WHSA',
     ]);
-    for (const [code, park] of hot) {
-      const { picks, heat } = page.answerFor(park);
-      expect(park.heatMonths, code).toHaveLength(12);
-      expect(picks.length, code).toBeGreaterThanOrEqual(2);
-      expect(heat, code).toContain(park.heatWhy);
-      park.heatMonths.forEach((isHot, month) => {
-        if (isHot) expect(picks, code).not.toContain(month);
+    for (const [code, park] of skipped) {
+      const { picks, skipped: line } = page.answerFor(park);
+      expect(park.skipMonths, code).toHaveLength(12);
+      expect(picks.length, code).toBeGreaterThan(0);
+      expect(line, code).toContain(`because of ${park.skipFor}. ${park.skipWhy}`);
+      park.skipMonths.forEach((skip, month) => {
+        if (skip) expect(picks, code).not.toContain(month);
         const detail = page.monthDetail(park, month);
-        expect(detail.includes('because of the heat'), `${code} ${month}`).toBe(isHot === 1);
-        if (isHot) expect(detail, code).not.toContain('best months');
+        expect(detail.includes('We leave this month out'), `${code} ${month}`).toBe(skip === 1);
+        expect(/best months? for fewer people/.test(detail), `${code} ${month}`).toBe(picks.includes(month));
       });
     }
   });
 
-  it('gives Death Valley cool months, and clears the heat line for the next park', () => {
+  it('gives Death Valley cool months, and clears the line for the next park', () => {
     page.renderPark('DEVA');
     expect(document.querySelector('#answer-line').textContent).toBe('Best months for fewer people: January, November and December');
-    expect(document.querySelector('#answer-heat').textContent).toMatch(/^We leave out April to October because of the heat\./);
+    expect(document.querySelector('#answer-skipped').textContent).toMatch(/^We leave out April to October because of the heat\./);
     page.renderPark('ZION');
-    expect(document.querySelector('#answer-heat').hidden).toBe(true);
-    expect(document.querySelector('#answer-heat').textContent).toBe('');
+    expect(document.querySelector('#answer-skipped').hidden).toBe(true);
+    expect(document.querySelector('#answer-skipped').textContent).toBe('');
+  });
+
+  it('picks the quietest month outside hurricane season when nothing else is left', () => {
+    page.renderPark('VIIS');
+    expect(document.querySelector('#answer-line').textContent).toBe('Best month for fewer people: May');
+    expect(document.querySelector('#answer-skipped').textContent).toMatch(/^We leave out June to November because of hurricane season\./);
+  });
+
+  it('names the same busiest month as the park pages, on the site and on the server', () => {
+    const server = JSON.parse(fs.readFileSync(path.join(process.cwd(), '../server/src/data/parkCrowdFacts.json'), 'utf8'));
+    expect(server).toEqual(parkCrowdFacts);
+    for (const [code, park] of Object.entries(page.PARKS)) {
+      const { peakMonth, visits2025 } = parkCrowdFacts[code.toLowerCase()];
+      expect(page.answerFor(park).text, code).toMatch(new RegExp(`^${peakMonth} is the busiest month`));
+      expect(visits2025, code).toBe(park.visits2025);
+    }
   });
 
   it('does not promise simple entry where you need a boat or a plane', () => {

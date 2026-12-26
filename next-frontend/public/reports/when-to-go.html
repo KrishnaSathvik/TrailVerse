@@ -272,7 +272,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
   <section class="answer" aria-labelledby="answer-line">
     <h3 id="answer-line"></h3>
     <p id="answer-text"></p>
-    <p id="answer-heat" hidden></p>
+    <p id="answer-skipped" hidden></p>
     <p class="answer-note" id="answer-note"></p>
   </section>
 
@@ -322,7 +322,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
 </section>
 
 <div class="source-line">
-  Data: <a href="https://irma.nps.gov/Stats/" target="_blank" rel="noopener">NPS Visitor Use Statistics (IRMA)</a>, monthly recreation visits averaged over 2021 to 2025. The 2025 totals match our <a href="/reports/national-parks-2025.html">2025 park report</a>. Reservation and heat notes checked December 26, 2026.
+  Data: <a href="https://irma.nps.gov/Stats/" target="_blank" rel="noopener">NPS Visitor Use Statistics (IRMA)</a>, monthly recreation visits averaged over 2021 to 2025. The 2025 totals match our <a href="/reports/national-parks-2025.html">2025 park report</a>. Reservation, heat and storm notes checked December 26, 2026.
 </div>
 </main>
 
@@ -403,14 +403,14 @@ const LEVELS = ['Almost empty', 'Very quiet', 'Quiet', 'Moderate', 'Busy', 'Very
 // Only one month is the busiest, also where a second one rounds to the same score
 const levelIn = (park, i) => (park.scores[i] === 10 && i !== getPeakMonth(park) ? 5 : level(park.scores[i]));
 
-// Months the park itself warns about for heat
-const isHot = (park, i) => park.heatMonths?.[i] === 1;
-const hotMonths = park => park.heatMonths.flatMap((hot, i) => (hot ? [i] : []));
+// Months left out for heat or storms
+const isSkipped = (park, i) => park.skipMonths?.[i] === 1;
+const skippedMonths = park => park.skipMonths.flatMap((skip, i) => (skip ? [i] : []));
 
-// Shoulder months: open, meaningful visitation, below peak (scores 3–8 and not the busiest month), and not too hot
+// Shoulder months: open, meaningful visitation, below peak (scores 3–8 and not the busiest month), and not left out for heat or storms
 function getShoulderMonths(park) {
   const peak = Math.max(...park.scores.filter(s => s > 0));
-  return park.scores.map((s, i) => ({ s, i })).filter(x => x.s >= 3 && x.s <= 8 && x.s < peak && !isHot(park, x.i)).map(x => x.i);
+  return park.scores.map((s, i) => ({ s, i })).filter(x => x.s >= 3 && x.s <= 8 && x.s < peak && !isSkipped(park, x.i)).map(x => x.i);
 }
 // Best months: the lowest crowd scores within the shoulder window, shown in calendar order
 function getBestShoulderMonths(park, limit = 3) {
@@ -453,32 +453,35 @@ function answerFor(park) {
   const peak = getPeakMonth(park);
   const quiet = getQuietMonth(park);
   const best = getBestShoulderMonths(park);
-  const picks = best.length ? best : [quiet];
+  // Nothing in between: the quietest month that is not left out
+  const open = park.raw.filter((v, i) => v > 0 && !isSkipped(park, i));
+  const picks = best.length ? best : [park.raw.indexOf(Math.min(...open))];
   const empty = park.raw.map((v, i) => (v === 0 ? i : -1)).filter(i => i >= 0);
   let text = `${MONTHS_FULL[peak]} is the busiest month, with about ${fmt(park.raw[peak])} visits. `;
   text += empty.length
     ? `No visits are recorded ${monthRuns(empty)}.`
     : `${MONTHS_FULL[quiet]} is the quietest, with about ${fmt(park.raw[quiet])}${park.raw[quiet] < 1000 ? ' visits' : ''}.`;
-  const heat = park.heatMonths ? `We leave out ${monthRuns(hotMonths(park)).replace(/^(from|in) /, '')} because of the heat. ${park.heatWhy}` : '';
+  const skipped = park.skipMonths ? `We leave out ${monthRuns(skippedMonths(park)).replace(/^(from|in) /, '')} because of ${park.skipFor}. ${park.skipWhy}` : '';
   // The emptiest months are left out too, unless the park has none or one of them is the answer
-  const skipsEmpty = park.scores.some((s, i) => s < 3 && !isHot(park, i)) && !picks.includes(quiet);
-  const note = (skipsEmpty ? `We ${heat ? 'also ' : ''}leave out the emptiest months, when more of a park can be closed. ` : '')
-    + (heat ? 'Check the weather and what is open before you go.' : 'This goes by visitor numbers only, so check the weather and what is open.');
-  return { picks, peak, text, heat, note };
+  const skipsEmpty = park.scores.some((s, i) => s < 3 && !isSkipped(park, i)) && !picks.includes(quiet);
+  const note = (skipsEmpty ? `We ${skipped ? 'also ' : ''}leave out the emptiest months, when more of a park can be closed. ` : '')
+    + (skipped ? 'Check the weather and what is open before you go.' : 'This goes by visitor numbers only, so check the weather and what is open.');
+  return { picks, peak, text, skipped, note };
 }
 
 function monthDetail(park, i) {
   const score = park.scores[i];
   const raw = park.raw[i];
   const booking = bookingNote(park, i);
+  const { picks } = answerFor(park);
   let text;
   if (raw === 0) text = 'No visits are recorded this month. Check the park’s website before you plan a trip.';
+  else if (picks.includes(i)) text = picks.length > 1 ? 'One of the best months for fewer people.' : 'The best month for fewer people.';
   else if (score <= 3) text = 'One of the quieter months. Some roads and services may be closed, so check before you go.';
   else if (i === getPeakMonth(park)) text = 'The busiest month of the year. Arrive before 7 am or after 4 pm to miss the worst of it.';
   else if (score > 8) text = 'Close to the peak. Popular trails and parking fill up, so start early.';
-  else if (answerFor(park).picks.includes(i)) text = 'One of the best months for fewer people.';
   else text = `Quieter than ${MONTHS_FULL[getPeakMonth(park)]}, but you will still have company.`;
-  if (isHot(park, i)) text += ` We leave this month out because of the heat. ${park.heatWhy}`;
+  if (isSkipped(park, i)) text += ` We leave this month out because of ${park.skipFor}. ${park.skipWhy}`;
   const facts = raw === 0 ? '' : `About ${raw.toLocaleString('en-US')} visits, a crowd score of ${score.toFixed(1)} out of 10. `;
   return facts + text + (booking ? ` ${booking}.` : '');
 }
@@ -592,8 +595,8 @@ function renderPark(code) {
   months.textContent = listMonths(answer.picks);
   $('answer-line').replaceChildren(answer.picks.length > 1 ? 'Best months for fewer people: ' : 'Best month for fewer people: ', months);
   $('answer-text').textContent = answer.text;
-  $('answer-heat').hidden = !answer.heat;
-  $('answer-heat').textContent = answer.heat;
+  $('answer-skipped').hidden = !answer.skipped;
+  $('answer-skipped').textContent = answer.skipped;
   $('answer-note').textContent = answer.note;
 
   renderMonths(code, park);

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Regenerate public/reports/park_data.js from NPS IRMA monthly recreation visits.
+Regenerate public/reports/park_data.js from NPS IRMA monthly recreation visits, and the busiest month
+on the park pages (parkCrowdFacts.json, site and server) from the same numbers.
 
 Rolling average: 2021–2025 (2020 excluded). Also stores calendar-year 2025 totals
 (same source as reports/national-parks-2025.html).
 
 Run: python3 next-frontend/scripts/build-when-to-go-data.py
-Skip IRMA fetch (reservation notes, heat notes, photos and slugs only): python3 ... --no-fetch
+Skip IRMA fetch (reservation notes, heat and storm notes, photos and slugs only): python3 ... --no-fetch
 """
 from __future__ import annotations
 
@@ -22,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PARK_DATA = ROOT / "public/reports/park_data.js"
 SLUGS = ROOT / "src/data/park-slugs.json"
 PHOTOS = ROOT / "scripts/when-to-go-photos.json"
+# The park pages read these (site and server), so they name the same busiest month as the calendar
+CROWD_FACTS = [ROOT / "src/data/parkCrowdFacts.json", ROOT.parent / "server/src/data/parkCrowdFacts.json"]
+MONTH_NAMES = "January February March April May June July August September October November December".split()
 IRMA_URL = "https://irmaservices.nps.gov/v3/rest/stats/visitation"
 ROLLING_YEARS = [2021, 2022, 2023, 2024, 2025]
 BATCH_SIZE = 12
@@ -34,7 +38,7 @@ LINE_RE = re.compile(
     r"(?:,visits2025:(?P<v2025>\d+))?"
     r'(?:,slug:"(?P<slug>[^"]*)")?'
     r'(?:,photo:"[^"]*",photoAlt:"[^"]*")?'
-    r'(?:,heatMonths:\[[^\]]*\],heatWhy:"[^"]*")?\},?'
+    r'(?:,(?:heatMonths|skipMonths):\[[^\]]*\](?:,skipFor:"[^"]*")?,(?:heatWhy|skipWhy):"[^"]*")?\},?'
 )
 
 
@@ -331,42 +335,64 @@ RESERVATION_NOTES = {
 }
 
 
-# Months the park itself warns about for heat. The page never picks them as best months, and says why.
-# Only parks where a hot month would otherwise be picked. Read on nps.gov on December 26, 2026.
+# Months the page never picks as best months, because of heat or storms, and why.
+# Only parks where such a month would otherwise be picked. Read on nps.gov on December 26, 2026.
 # "Named" = the park's site gives the months. "Summer" = it warns about summer without naming months,
 # so the months come from the temperatures or dates on the same site.
-HEAT_NOTES = {
+HEAT = "the heat"
+HURRICANES = "hurricane season"
+SKIP_NOTES = {
     # Summer: nps.gov/arch/planyourvisit/safety.htm (hottest July and August, often over 100),
     # weather.htm (average highs 93 in June, 100 in July, 97 in August)
-    "ARCH": (months(6, 8), "Summer days often top 100°F, and there is little shade."),
+    "ARCH": (months(6, 8), HEAT, "Summer days often top 100°F, and there is little shade."),
     # Named: nps.gov/bibe/planyourvisit/weather.htm ("May through August are the hottest months")
-    "BIBE": (months(5, 8), "The park says these are its hottest months, and days by the river pass 100°F."),
+    "BIBE": (months(5, 8), HEAT, "The park says these are its hottest months, and days by the river pass 100°F."),
     # Summer: nps.gov/cany/planyourvisit/safety.htm, weather.htm (same averages as Arches)
-    "CANY": (months(6, 8), "Summer days often top 100°F, and there is little shade."),
+    "CANY": (months(6, 8), HEAT, "Summer days often top 100°F, and there is little shade."),
     # Summer: nps.gov/care/planyourvisit/safety.htm, weather.htm (average highs 87, 91 and 88)
-    "CARE": (months(6, 8), "Summer days often reach the 90s, and some pass 100°F."),
+    "CARE": (months(6, 8), HEAT, "Summer days often reach the 90s, and some pass 100°F."),
     # Named: nps.gov/cong/planyourvisit/weather.htm (June to August, often over 100)
-    "CONG": (months(6, 8), "Days often pass 100°F, and the damp air makes it feel hotter."),
+    "CONG": (months(6, 8), HEAT, "Days often pass 100°F, and the damp air makes it feel hotter."),
     # Named: nps.gov/deva/planyourvisit/hiking.htm (best time to hike is November through March), summer.htm
-    "DEVA": (months(4, 10), "Summer heat here can be deadly. The park says November to March is the best time to hike."),
-    # Named: nps.gov/ever/planyourvisit/wetseason.htm (hot and humid May through November, heat index over 100).
-    # November stays in, because dryseason.htm counts it as the start of the cooler season.
-    "EVER": (months(5, 10), "The damp heat can feel like more than 100°F, with storms most afternoons."),
+    "DEVA": (months(4, 10), HEAT, "Summer heat here can be deadly. The park says November to March is the best time to hike."),
     # Named: nps.gov/grsa/planyourvisit/conditions-to-expect.htm
-    "GRSA": (months(6, 8), "The sand can reach 150°F, hot enough to burn your feet."),
+    "GRSA": (months(6, 8), HEAT, "The sand can reach 150°F, hot enough to burn your feet."),
     # Named: nps.gov/gumo/planyourvisit/weather.htm ("June-August are the hottest months")
-    "GUMO": (months(6, 8), "The park says these are its hottest months, and the low desert is hotter still."),
+    "GUMO": (months(6, 8), HEAT, "The park says these are its hottest months, and the low desert is hotter still."),
     # Named: nps.gov/jotr/planyourvisit/summer-seasonal-closures-and-restrictions.htm (49 Palms closed for heat
     # June 1 to September 30), hours.htm (summers over 100)
-    "JOTR": (months(6, 9), "Summer days pass 100°F, and the park closes the 49 Palms Oasis trail to keep hikers safe."),
+    "JOTR": (months(6, 9), HEAT, "Summer days pass 100°F, and the park closes the 49 Palms Oasis trail to keep hikers safe."),
     # Summer: nps.gov/pinn/planyourvisit/safety.htm (summer and early fall well above 100), weather.htm (July, August)
-    "PINN": (months(6, 9), "Days can go well above 100°F, and there is no water on the trails."),
+    "PINN": (months(6, 9), HEAT, "Days can go well above 100°F, and there is no water on the trails."),
     # Summer: nps.gov/sagu/planyourvisit/weather.htm (late spring and summer), conditions.htm (mid-90s to low 110s;
     # summer hours June 1 to September 30)
-    "SAGU": (months(5, 9), "Summer days run from the mid-90s to the low 110s. The park says to go outside only before 10 am or after 4 pm."),
+    "SAGU": (months(5, 9), HEAT, "Summer days run from the mid-90s to the low 110s. The park says to go outside only before 10 am or after 4 pm."),
     # Named: nps.gov/whsa/planyourvisit/hiking-safety-tips.htm (May through August, and no hike at 85 or above).
     # September is in too: weather.htm gives it an average high of 89, over the park's own limit.
-    "WHSA": (months(5, 9), "Days can pass 100°F. The park says not to start a hike at 85°F or hotter."),
+    "WHSA": (months(5, 9), HEAT, "Days can pass 100°F. The park says not to start a hike at 85°F or hotter."),
+    # Named, storms from here on: nps.gov/bisc/planyourvisit/weather.htm (June 1 to November 30)
+    "BISC": (months(6, 11), HURRICANES, "Summer is also hot, with storms in the afternoon."),
+    # Named: nps.gov/drto/planyourvisit/drytortugasweather.htm (June 1 to November 30); "Top 10 tips" (short notice)
+    "DRTO": (months(6, 11), HURRICANES, "The park can close on short notice when a storm comes."),
+    # Named: nps.gov/ever/planyourvisit/wetseason.htm (May through November, heat index over 100, daily storms),
+    # weather.htm (hurricane season June 1 to November 30)
+    "EVER": (
+        months(5, 11),
+        "the heat and storms",
+        "The damp heat can feel like more than 100°F, and hurricane season runs from June to November.",
+    ),
+    # Not on the park's own site. nps.gov/kala/planyourvisit/safety.htm gives June to November for Hawaii, and
+    # nps.gov/havo/learn/news/20260817-nr-most-of-hvnp-remains-closed.htm the 2026 closure
+    "HAVO": (months(6, 11), HURRICANES, "Hurricane Lala closed the park in August 2026."),
+    # Named: nps.gov/npsa/planyourvisit/weather.htm (tropical storms more common November to May)
+    "NPSA": (
+        [1 if m >= 11 or m <= 5 else 0 for m in range(1, 13)],
+        "storm season",
+        "The park says tropical storms are more common then.",
+    ),
+    # The park names summer only (learn/nature/weather.htm). nps.gov/buis/planyourvisit/weather.htm, for the next
+    # island, gives June 1 to November 30. 2017: nps.gov/viis/learn/viis-hurricane-recovery.htm
+    "VIIS": (months(6, 11), HURRICANES, "Hurricanes Irma and Maria both hit in September 2017."),
 }
 
 
@@ -376,7 +402,7 @@ def write_parks(parks: dict) -> None:
         "// Monthly recreation visit averages: 2021–2025 (2020 excluded). Scores 0–10 per park.",
         "// visits2025 = NPS IRMA calendar-year recreation visits (released March 2026).",
         "// Reservation notes were read on nps.gov on December 26, 2026.",
-        "// heatMonths = months left out of the best months because the park warns about heat, and why.",
+        "// skipMonths = months left out of the best months because of heat or storms, and why.",
         "// photo = the picture at the top of the park's own page, under nps.gov/common/uploads/structured_data/.",
         "const PARKS = {",
     ]
@@ -387,10 +413,10 @@ def write_parks(parks: dict) -> None:
         ps = p["permitSystem"].replace("\\", "\\\\").replace('"', '\\"')
         v25 = p.get("visits2025") or 0
         v25_part = f",visits2025:{v25}" if v25 > 0 else ""
-        heat_part = ""
-        if code in HEAT_NOTES:
-            hot, why = HEAT_NOTES[code]
-            heat_part = f',heatMonths:[{", ".join(str(x) for x in hot)}],heatWhy:"{why}"'
+        skip_part = ""
+        if code in SKIP_NOTES:
+            skip, reason, why = SKIP_NOTES[code]
+            skip_part = f',skipMonths:[{", ".join(str(x) for x in skip)}],skipFor:"{reason}",skipWhy:"{why}"'
         lines.append(
             f'  "{code}":{{name:"{p["name"]}",state:"{p["state"]}",'
             f'scores:[{", ".join(str(s) for s in p["scores"])}],'
@@ -401,11 +427,21 @@ def write_parks(parks: dict) -> None:
             f"{v25_part},"
             f'slug:"{p["slug"]}",'
             f'photo:"{photo["file"]}",photoAlt:"{photo["alt"]}"'
-            f"{heat_part}}},"
+            f"{skip_part}}},"
         )
     lines.append("};")
     lines.append("")
     PARK_DATA.write_text("\n".join(lines))
+
+
+def write_crowd_facts(parks: dict) -> None:
+    """Busiest month (by visits, not by rounded scores) and 2025 visits for the park pages."""
+    for path in CROWD_FACTS:
+        facts = json.loads(path.read_text())
+        for code, p in parks.items():
+            facts[code.lower()]["peakMonth"] = MONTH_NAMES[p["raw"].index(max(p["raw"]))]
+            facts[code.lower()]["visits2025"] = p["visits2025"]
+        path.write_text(json.dumps(facts, indent=2, ensure_ascii=False) + "\n")
 
 
 # NPS keeps Sequoia and Kings Canyon in one record, so both open the same park page.
@@ -428,7 +464,7 @@ def main() -> None:
     parser.add_argument(
         "--no-fetch",
         action="store_true",
-        help="Keep existing raw/scores; only refresh reservation notes, heat notes, photos and slugs",
+        help="Keep existing raw/scores; only refresh reservation notes, heat and storm notes, photos and slugs",
     )
     args = parser.parse_args()
 
@@ -471,6 +507,7 @@ def main() -> None:
 
     apply_slugs(parks)
     write_parks(parks)
+    write_crowd_facts(parks)
     with_2025 = sum(1 for p in parks.values() if p.get("visits2025", 0) > 0)
     print(f"Wrote {len(parks)} parks to {PARK_DATA} ({with_2025} with 2025 annual totals)")
 
