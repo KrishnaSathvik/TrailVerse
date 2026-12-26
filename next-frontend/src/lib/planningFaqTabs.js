@@ -81,7 +81,6 @@ function formatVisitsLine(parkCode) {
  *   parkCode?: string;
  *   park?: { parkCode?: string };
  *   alertCount?: number;
- *   bestTimeMonths?: string[];
  * }} input
  */
 export function buildPeakCrowdFaqAnswer({
@@ -89,7 +88,6 @@ export function buildPeakCrowdFaqAnswer({
   parkCode,
   park,
   alertCount = 0,
-  bestTimeMonths,
 }) {
   const code = (parkCode || park?.parkCode || '').toLowerCase();
   const crowd = parkCrowdFacts[code];
@@ -99,13 +97,7 @@ export function buildPeakCrowdFaqAnswer({
 
   let body;
   if (peakMonth) {
-    body = `${peakMonth} is usually the busiest month at ${shortName}.`;
-    const quieter = (bestTimeMonths || []).filter((m) => m !== peakMonth).slice(0, 2);
-    if (quieter.length) {
-      body += ` ${quieter.join(' and ')} often feel quieter.`;
-    } else {
-      body += ' Spring and fall are often quieter alternatives.';
-    }
+    body = `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${crowd.bestTime}.`;
   } else {
     body = `Crowds at ${shortName} vary by season and day of week.`;
   }

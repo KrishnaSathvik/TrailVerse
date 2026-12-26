@@ -70,7 +70,7 @@ The page is `next-frontend/public/reports/when-to-go.html`. Its data, `park_data
 
 Best months are the lowest crowd scores between 3 and 8, without the months to avoid for heat or storms. Those months are in `SKIP_NOTES` in the same script, each with its nps.gov page. The page says which months are left out and why, under the answer and in the tapped month. If no month is left between 3 and 8, the answer is the quietest month that is not left out. Snow and smoke are not counted.
 
-The script also writes the busiest month and the 2025 visits to `parkCrowdFacts.json` (site and server), so the "When is it busiest?" answer on a park page matches the calendar. A test checks this. The scores in `server/src/utils/constraintEngine.js` are 2024 only and are used by Trailie and the "Best time" line.
+The script works out the best months once, for every place that shows them: the calendar (`bestMonths` in `park_data.js`), the "Best time" line and the "When is it busiest?" answer on park pages, and Compare (`bestTime` in `parkCrowdFacts.json`, site and server). It writes the busiest month and the 2025 visits there too. Tests check that they match. Park pages keep the server's answer for a week, across deploys: after a server change to it, raise `v` in the planning request in `parks/[parkCode]/page.jsx` and clear the `park-planning` tag on Vercel. The scores in `server/src/utils/constraintEngine.js` are 2024 only and are used only by Trailie.
 
 ---
 

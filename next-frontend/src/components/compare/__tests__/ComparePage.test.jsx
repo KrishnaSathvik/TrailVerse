@@ -90,7 +90,7 @@ describe('Compare page', () => {
     expect(page).not.toMatch(/lodging|food services|wheelchair|confidence|summer|winter|best overall/i);
     expect(page).toContain('In common: Hiking.');
     expect(within(row('Best time to visit')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual([
-      'November to March', 'March to April, October to November',
+      'March, November to December', 'March to April, October',
     ]);
   });
 

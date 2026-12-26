@@ -1,8 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import PARK_CROWD_SCORES from '@/data/parkCrowdScores.json';
-import { bestMonths, buildCompareRows, compareParkName, isSameRow, monthRanges } from '../compareFacts';
+import { buildCompareRows, compareParkName, isSameRow } from '../compareFacts';
 
 const zion = {
   parkCode: 'zion',
@@ -68,21 +65,10 @@ describe('compare facts', () => {
     ['crowds', 'facilities', 'parking'].forEach((key) => expect(rows[key].cells[0].status).toBe('failed'));
   });
 
-  it('takes best months from monthly visits, like park pages, and says so when a park has none', () => {
+  it('takes best months from the crowd calendar, like park pages, and says so when a park has none', () => {
     const elsewhere = { ...zion, parkCode: 'xxxx', bestTimeToVisit: { months: ['March'] } };
-    const { bestMonths: row } = rowsFor([zion, elsewhere]);
-    expect(row.cells.map((cell) => cell.value)).toEqual(['November to March', 'Not listed']);
-    expect(bestMonths('ever')).toContain('May');
-  });
-
-  it('keeps the monthly crowd scores in step with the server', () => {
-    const file = resolve(process.cwd(), '../server/src/utils/constraintEngine.js');
-    if (!existsSync(file)) return;
-    const body = readFileSync(file, 'utf8').split('const CROWD_SCORES = {')[1].split('};')[0];
-    const server = Object.fromEntries(
-      [...body.matchAll(/^\s*(\w+):\s*(\[[^\]]+\])/gm)].map(([, code, scores]) => [code, JSON.parse(scores)])
-    );
-    expect(PARK_CROWD_SCORES).toEqual(server);
+    const { bestMonths: row } = rowsFor([zion, { ...zion, parkCode: 'deva' }, elsewhere]);
+    expect(row.cells.map((cell) => cell.value)).toEqual(['March, November to December', 'November to January', 'Not listed']);
   });
 
   it('marks a row as the same only when every loaded value matches', () => {

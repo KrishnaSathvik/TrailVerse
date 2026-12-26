@@ -167,8 +167,9 @@ export default async function ParkPage({ params }) {
   let planningFaqItems = getParkPlanningFaq(park, parkSlug, planningSnapshot, alertCount, { permitCount });
 
   try {
-    const planningRes = await fetch(`${getApiBaseUrl()}/parks/${park.parkCode}/planning`, {
-      next: { revalidate: PARK_PAGE_REVALIDATE_SECONDS },
+    // This answer is kept for a week, across deploys too. After a server change to it, raise v and clear the tag.
+    const planningRes = await fetch(`${getApiBaseUrl()}/parks/${park.parkCode}/planning?v=2`, {
+      next: { revalidate: PARK_PAGE_REVALIDATE_SECONDS, tags: ['park-planning'] },
     });
     if (planningRes.ok) {
       const planningJson = await planningRes.json();

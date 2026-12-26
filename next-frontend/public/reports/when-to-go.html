@@ -407,15 +407,6 @@ const levelIn = (park, i) => (park.scores[i] === 10 && i !== getPeakMonth(park) 
 const isSkipped = (park, i) => park.skipMonths?.[i] === 1;
 const skippedMonths = park => park.skipMonths.flatMap((skip, i) => (skip ? [i] : []));
 
-// Shoulder months: open, meaningful visitation, below peak (scores 3–8 and not the busiest month), and not left out for heat or storms
-function getShoulderMonths(park) {
-  const peak = Math.max(...park.scores.filter(s => s > 0));
-  return park.scores.map((s, i) => ({ s, i })).filter(x => x.s >= 3 && x.s <= 8 && x.s < peak && !isSkipped(park, x.i)).map(x => x.i);
-}
-// Best months: the lowest crowd scores within the shoulder window, shown in calendar order
-function getBestShoulderMonths(park, limit = 3) {
-  return getShoulderMonths(park).sort((a, b) => park.scores[a] - park.scores[b]).slice(0, limit).sort((a, b) => a - b);
-}
 // Busiest and quietest go by the visits, because scores are rounded and can tie
 const getPeakMonth = park => park.raw.indexOf(Math.max(...park.raw));
 const getQuietMonth = park => park.raw.indexOf(Math.min(...park.raw.filter(v => v > 0)));
@@ -452,10 +443,7 @@ function bookingNote(park, month) {
 function answerFor(park) {
   const peak = getPeakMonth(park);
   const quiet = getQuietMonth(park);
-  const best = getBestShoulderMonths(park);
-  // Nothing in between: the quietest month that is not left out
-  const open = park.raw.filter((v, i) => v > 0 && !isSkipped(park, i));
-  const picks = best.length ? best : [park.raw.indexOf(Math.min(...open))];
+  const picks = park.bestMonths;
   const empty = park.raw.map((v, i) => (v === 0 ? i : -1)).filter(i => i >= 0);
   let text = `${MONTHS_FULL[peak]} is the busiest month, with about ${fmt(park.raw[peak])} visits. `;
   text += empty.length

@@ -3,384 +3,448 @@
     "permitSystem": "Cadillac Summit vehicle reservation May 20–Oct 25",
     "peakMonth": "August",
     "visits2025": 4079318,
-    "state": "Maine"
+    "state": "Maine",
+    "bestTime": "May to June, October"
   },
   "arch": {
     "permitSystem": "No park-wide timed entry in 2026 (Devils Garden campground & Fiery Furnace permits still apply)",
     "peakMonth": "May",
     "visits2025": 1511740,
-    "state": "Utah"
+    "state": "Utah",
+    "bestTime": "March, October to November"
   },
   "badl": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 1139361,
-    "state": "South Dakota"
+    "state": "South Dakota",
+    "bestTime": "May, September"
   },
   "bibe": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 568104,
-    "state": "Texas"
+    "state": "Texas",
+    "bestTime": "January to February, October"
   },
   "bisc": {
     "permitSystem": "None required",
     "peakMonth": "May",
     "visits2025": 486567,
-    "state": "Florida"
+    "state": "Florida",
+    "bestTime": "December to January"
   },
   "blca": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 250086,
-    "state": "Colorado"
+    "state": "Colorado",
+    "bestTime": "May, October"
   },
   "brca": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 1967367,
-    "state": "Utah"
+    "state": "Utah",
+    "bestTime": "March to April, October"
   },
   "cany": {
     "permitSystem": "None required",
     "peakMonth": "May",
     "visits2025": 796057,
-    "state": "Utah"
+    "state": "Utah",
+    "bestTime": "March, October to November"
   },
   "care": {
     "permitSystem": "None required",
     "peakMonth": "May",
     "visits2025": 1388476,
-    "state": "Utah"
+    "state": "Utah",
+    "bestTime": "March to April, November"
   },
   "cave": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 410778,
-    "state": "New Mexico"
+    "state": "New Mexico",
+    "bestTime": "January to February, September"
   },
   "chir": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 70406,
-    "state": "Arizona"
+    "state": "Arizona",
+    "bestTime": "January, October to November"
   },
   "chis": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 227186,
-    "state": "California"
+    "state": "California",
+    "bestTime": "December to February"
   },
   "cong": {
     "permitSystem": "None required",
     "peakMonth": "May",
     "visits2025": 287833,
-    "state": "South Carolina"
+    "state": "South Carolina",
+    "bestTime": "January to February, September"
   },
   "crla": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 632242,
-    "state": "Oregon"
+    "state": "Oregon",
+    "bestTime": "June, August to September"
   },
   "cuva": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 3025325,
-    "state": "Ohio"
+    "state": "Ohio",
+    "bestTime": "March, November to December"
   },
   "dena": {
     "permitSystem": "None required for general entry (bus permits for park road)",
     "peakMonth": "August",
     "visits2025": 543300,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "September"
   },
   "deva": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 1320134,
-    "state": "California / Nevada"
+    "state": "California / Nevada",
+    "bestTime": "November to January"
   },
   "drto": {
     "permitSystem": "None required",
     "peakMonth": "May",
     "visits2025": 89355,
-    "state": "Florida"
+    "state": "Florida",
+    "bestTime": "February"
   },
   "ever": {
     "permitSystem": "None required",
     "peakMonth": "February",
     "visits2025": 778198,
-    "state": "Florida"
+    "state": "Florida",
+    "bestTime": "December"
   },
   "gaar": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 14923,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "June, September"
   },
   "glac": {
     "permitSystem": "No vehicle reservation in 2026; Logan Pass shuttle ticket Jul–Labor Day for some alpine hikes",
     "peakMonth": "July",
     "visits2025": 3136557,
-    "state": "Montana"
+    "state": "Montana",
+    "bestTime": "June, September"
   },
   "glba": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 740044,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "May, September to October"
   },
   "grba": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 161210,
-    "state": "Nevada"
+    "state": "Nevada",
+    "bestTime": "April to May, October"
   },
   "grca": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 4430653,
-    "state": "Arizona"
+    "state": "Arizona",
+    "bestTime": "December to February"
   },
   "grsa": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 432498,
-    "state": "Colorado"
+    "state": "Colorado",
+    "bestTime": "May, September to October"
   },
   "grsm": {
     "permitSystem": "None required",
     "peakMonth": "October",
     "visits2025": 11527939,
-    "state": "Tennessee / North Carolina"
+    "state": "Tennessee / North Carolina",
+    "bestTime": "February to March, December"
   },
   "grte": {
     "permitSystem": "No timed entry in 2026 — popular lots fill by mid-morning in summer",
     "peakMonth": "July",
     "visits2025": 3800648,
-    "state": "Wyoming"
+    "state": "Wyoming",
+    "bestTime": "May, September to October"
   },
   "gumo": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 206423,
-    "state": "Texas"
+    "state": "Texas",
+    "bestTime": "January to February, September"
   },
   "hale": {
     "permitSystem": "Sunrise timed-entry required year-round",
     "peakMonth": "July",
     "visits2025": 853711,
-    "state": "Hawaii"
+    "state": "Hawaii",
+    "bestTime": "January to February"
   },
   "havo": {
     "permitSystem": "None required",
     "peakMonth": "December",
     "visits2025": 1877854,
-    "state": "Hawaii"
+    "state": "Hawaii",
+    "bestTime": "March to May"
   },
   "hosp": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 2494611,
-    "state": "Arkansas"
+    "state": "Arkansas",
+    "bestTime": "September, December to January"
   },
   "indu": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 2629497,
-    "state": "Indiana"
+    "state": "Indiana",
+    "bestTime": "April, September to October"
   },
   "isro": {
     "permitSystem": "None required",
     "peakMonth": "August",
     "visits2025": 29091,
-    "state": "Michigan"
+    "state": "Michigan",
+    "bestTime": "June, September"
   },
   "jeff": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 2209028,
-    "state": "Missouri"
+    "state": "Missouri",
+    "bestTime": "March to May"
   },
   "jotr": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 2932644,
-    "state": "California"
+    "state": "California",
+    "bestTime": "January, May, October"
   },
   "katm": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 34479,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "June, August to September"
   },
   "kefj": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 425369,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "June, September"
   },
   "kica": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 779791,
-    "state": "California"
+    "state": "California",
+    "bestTime": "April, September to October"
   },
   "kova": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 7786,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "February, April to May"
   },
   "lacl": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 19778,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "June, September"
   },
   "lavo": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 504777,
-    "state": "California"
+    "state": "California",
+    "bestTime": "May, September to October"
   },
   "maca": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 660734,
-    "state": "Kentucky"
+    "state": "Kentucky",
+    "bestTime": "September to November"
   },
   "meve": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 463130,
-    "state": "Colorado"
+    "state": "Colorado",
+    "bestTime": "April to May, October"
   },
   "mora": {
     "permitSystem": "No timed entry in 2026 — parking management only",
     "peakMonth": "July",
     "visits2025": 1635342,
-    "state": "Washington"
+    "state": "Washington",
+    "bestTime": "June, September to October"
   },
   "neri": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 1958440,
-    "state": "West Virginia"
+    "state": "West Virginia",
+    "bestTime": "March to April, November"
   },
   "noca": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 46925,
-    "state": "Washington"
+    "state": "Washington",
+    "bestTime": "September"
   },
   "npsa": {
     "permitSystem": "None required",
     "peakMonth": "April",
     "visits2025": 43258,
-    "state": "American Samoa"
+    "state": "American Samoa",
+    "bestTime": "July, September to October"
   },
   "olym": {
     "permitSystem": "None required",
     "peakMonth": "August",
     "visits2025": 3584187,
-    "state": "Washington"
+    "state": "Washington",
+    "bestTime": "May to June, October"
   },
   "pefo": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 315951,
-    "state": "Arizona"
+    "state": "Arizona",
+    "bestTime": "January to February, November"
   },
   "pinn": {
     "permitSystem": "None required",
     "peakMonth": "April",
     "visits2025": 343208,
-    "state": "California"
+    "state": "California",
+    "bestTime": "October, December to January"
   },
   "redw": {
     "permitSystem": "None required",
     "peakMonth": "June",
     "visits2025": 1202480,
-    "state": "California"
+    "state": "California",
+    "bestTime": "March to April, November"
   },
   "romo": {
     "permitSystem": "Timed entry May 22–mid-Oct (certain hours; Bear Lake corridor rules differ)",
     "peakMonth": "July",
     "visits2025": 4171431,
-    "state": "Colorado"
+    "state": "Colorado",
+    "bestTime": "May, September to October"
   },
   "sagu": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 847749,
-    "state": "Arizona"
+    "state": "Arizona",
+    "bestTime": "October to December"
   },
   "sequ": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 1378337,
-    "state": "California"
+    "state": "California",
+    "bestTime": "April, October to November"
   },
   "shen": {
     "permitSystem": "Old Rag day-use ticket Mar–Nov (Old Rag trails only; not whole park)",
     "peakMonth": "October",
     "visits2025": 1682152,
-    "state": "Virginia"
+    "state": "Virginia",
+    "bestTime": "April, September, November"
   },
   "thro": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 729893,
-    "state": "North Dakota"
+    "state": "North Dakota",
+    "bestTime": "May, September to October"
   },
   "viis": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 471074,
-    "state": "U.S. Virgin Islands"
+    "state": "U.S. Virgin Islands",
+    "bestTime": "May"
   },
   "voya": {
     "permitSystem": "None required",
     "peakMonth": "August",
     "visits2025": 206326,
-    "state": "Minnesota"
+    "state": "Minnesota",
+    "bestTime": "May, September"
   },
   "whsa": {
     "permitSystem": "None required",
     "peakMonth": "March",
     "visits2025": 659742,
-    "state": "New Mexico"
+    "state": "New Mexico",
+    "bestTime": "January to February, November"
   },
   "wica": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 606258,
-    "state": "South Dakota"
+    "state": "South Dakota",
+    "bestTime": "April to May, September"
   },
   "wrst": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 108840,
-    "state": "Alaska"
+    "state": "Alaska",
+    "bestTime": "June, August"
   },
   "yell": {
     "permitSystem": "None required",
     "peakMonth": "July",
     "visits2025": 4762988,
-    "state": "Wyoming / Montana / Idaho"
+    "state": "Wyoming / Montana / Idaho",
+    "bestTime": "May, October"
   },
   "yose": {
     "permitSystem": "No park-wide timed entry in 2026 — arrive early for parking",
     "peakMonth": "August",
     "visits2025": 4278413,
-    "state": "California"
+    "state": "California",
+    "bestTime": "April to May, November"
   },
   "zion": {
     "permitSystem": "Canyon shuttle Mar–Nov (no ticket); Angels Landing permit required year-round",
     "peakMonth": "June",
     "visits2025": 4984525,
-    "state": "Utah"
+    "state": "Utah",
+    "bestTime": "March, November to December"
   }
 }

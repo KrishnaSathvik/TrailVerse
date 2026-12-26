@@ -130,13 +130,8 @@ export function getParkPlanningSnapshot(park, parkSlug) {
   const crowd = parkCrowdFacts[code];
   const short = shortParkName(park?.fullName);
 
-  let bestTime = 'Spring and fall shoulder seasons';
-  if (crowd?.peakMonth) {
-    bestTime = `Shoulder seasons outside ${crowd.peakMonth} peak`;
-  }
-
   return {
-    bestTime,
+    bestTime: crowd?.bestTime || 'Spring and fall shoulder seasons',
     tripLength: inferTripLengthClient(park),
     dontMiss: `${short} highlights — see Things to Do for current listings`,
     baseTown: getBaseTownClient(park),

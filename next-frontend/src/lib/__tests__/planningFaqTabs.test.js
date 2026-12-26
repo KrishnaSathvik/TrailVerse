@@ -41,6 +41,7 @@ describe('planningFaqTabs', () => {
       alertCount: 0,
     });
     expect(answer).toMatch(/July is usually the busiest month/);
+    expect(answer).toContain('The best time for fewer people is January to February, September.');
     expect(answer).not.toMatch(/Typical crowd level/i);
     expect(answer).toMatch(/crowd calendar/i);
   });

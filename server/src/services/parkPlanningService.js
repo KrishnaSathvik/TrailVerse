@@ -2,7 +2,6 @@ const { getNpsService } = require('./npsService');
 const enhancedParkService = require('./enhancedParkService');
 const ridbService = require('./ridbService');
 const { buildPermitFaqAnswer } = require('../lib/permitFaqCopy');
-const { CROWD_SCORES } = require('../utils/constraintEngine');
 const parkCrowdFacts = require('../data/parkCrowdFacts.json');
 
 const MONTHS = [
@@ -263,34 +262,15 @@ function pickDontMiss(park, activities) {
   return `Main ${short} highlights — see Things to Do for current listings`;
 }
 
-function buildBestTimeLabel(bestTime, crowdScores, parkCode) {
-  if (crowdScores) {
-    const peak = Math.max(...crowdScores);
-    const shoulder = [];
-    for (let i = 0; i < 12; i++) {
-      const score = crowdScores[i];
-      if (score >= 2 && score <= 7 && score < peak) {
-        shoulder.push(MONTHS[i]);
-      }
-    }
-    const compressed = compressMonthNames(shoulder);
-    if (compressed) return compressed;
-  }
+// Best and busiest months are the crowd calendar's own: both come from build-when-to-go-data.py
+function buildBestTimeLabel(bestTime, parkCode) {
+  const calendarMonths = parkCrowdFacts[parkCode]?.bestTime;
+  if (calendarMonths) return calendarMonths;
 
-  if (bestTime?.months?.length) {
-    const compressed = compressMonthNames(bestTime.months);
-    if (compressed) return compressed;
-  }
-
-  const peakMonth = parkCrowdFacts[parkCode]?.peakMonth;
-  if (peakMonth) {
-    return `Outside ${peakMonth} peak crowds`;
-  }
-
-  return 'Spring and fall shoulder seasons';
+  // Parks without a calendar
+  return compressMonthNames(bestTime?.months || []) || 'Spring and fall shoulder seasons';
 }
 
-// Same busiest month as the crowd calendar: both come from build-when-to-go-data.py
 function getPeakMonth(parkCode) {
   return parkCrowdFacts[parkCode]?.peakMonth || null;
 }
@@ -362,11 +342,7 @@ function buildPeakCrowdAnswer(shortName, park, parkCode, bestTime, alertCount) {
   const timingFollowUp = getTimingFollowUp(park, parkCode, alertCount);
 
   if (peakMonth) {
-    const quieter = (bestTime?.months || []).filter((m) => m !== peakMonth).slice(0, 2);
-    const quieterPhrase = quieter.length
-      ? ` ${quieter.join(' and ')} often feel quieter.`
-      : ' Spring and fall are often quieter alternatives.';
-    return `${peakMonth} is usually the busiest month at ${shortName}.${quieterPhrase}${visitsLine}${timingFollowUp.suffix}`;
+    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${parkCrowdFacts[parkCode].bestTime}.${visitsLine}${timingFollowUp.suffix}`;
   }
 
   const reasons = bestTime?.reasons?.slice(0, 2).join('; ');
@@ -458,7 +434,6 @@ async function buildParkPlanningContent(park) {
   }
 
   const code = park.parkCode.toLowerCase();
-  const crowdScores = CROWD_SCORES[code] || null;
 
   const [bestTimeResult, activitiesResult, permitsResult, alertsResult] = await Promise.allSettled([
     enhancedParkService.getBestTimeToVisit(park),
@@ -473,7 +448,7 @@ async function buildParkPlanningContent(park) {
   const alerts = alertsResult.status === 'fulfilled' ? alertsResult.value : [];
 
   const snapshot = {
-    bestTime: buildBestTimeLabel(bestTime, crowdScores, code),
+    bestTime: buildBestTimeLabel(bestTime, code),
     tripLength: inferTripLength(park, activities),
     dontMiss: pickDontMiss(park, activities),
     baseTown: getBaseTown(park),
@@ -488,8 +463,8 @@ async function buildParkPlanningContent(park) {
       activityCount: activities.length,
       permitCount: permits.length,
       alertCount: alerts.length,
-      hasCrowdScores: !!crowdScores,
-      bestTimeSource: bestTime?.source || 'computed',
+      hasCrowdScores: hasCrowdCalendarData(code),
+      bestTimeSource: hasCrowdCalendarData(code) ? 'crowd_calendar' : bestTime?.source || 'computed',
     },
   };
 }

@@ -2,9 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
+import { getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { slugToParkCode } from '@/utils/parkSlug';
 
 const read = (file) => fs.readFileSync(path.join(process.cwd(), 'public/reports', file), 'utf8');
+
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+
+/** "November to January" → [0, 10, 11] */
+const monthsIn = (text) => text.split(', ').flatMap((run) => {
+  const [first, last = first] = run.split(' to ').map((month) => MONTHS.indexOf(month));
+  return Array.from({ length: ((last - first + 12) % 12) + 1 }, (_, i) => (first + i) % 12);
+}).sort((a, b) => a - b);
 
 /** The crowd calendar is a plain HTML page, so it is checked the way a browser runs it. */
 describe('crowd calendar page', () => {
@@ -88,14 +97,23 @@ describe('crowd calendar page', () => {
     expect(document.querySelector('#answer-skipped').textContent).toMatch(/^We leave out June to November because of hurricane season\./);
   });
 
-  it('names the same busiest month as the park pages, on the site and on the server', () => {
+  it('names the same best and busiest months as the park pages, on the site and on the server', () => {
     const server = JSON.parse(fs.readFileSync(path.join(process.cwd(), '../server/src/data/parkCrowdFacts.json'), 'utf8'));
     expect(server).toEqual(parkCrowdFacts);
     for (const [code, park] of Object.entries(page.PARKS)) {
-      const { peakMonth, visits2025 } = parkCrowdFacts[code.toLowerCase()];
+      const { bestTime, peakMonth, visits2025 } = parkCrowdFacts[code.toLowerCase()];
+      expect(monthsIn(bestTime), code).toEqual(page.answerFor(park).picks);
       expect(page.answerFor(park).text, code).toMatch(new RegExp(`^${peakMonth} is the busiest month`));
       expect(visits2025, code).toBe(park.visits2025);
     }
+  });
+
+  it('gives park pages and Compare the calendar months in words, over the new year too', () => {
+    const bestTime = (code) => getParkPlanningSnapshot({ parkCode: code, fullName: 'Test National Park' }).bestTime;
+    expect(bestTime('deva')).toBe('November to January');
+    expect(bestTime('jotr')).toBe('January, May, October');
+    expect(bestTime('drto')).toBe('February');
+    expect(bestTime('xxxx')).toBe('Spring and fall shoulder seasons');
   });
 
   it('does not promise simple entry where you need a boat or a plane', () => {
