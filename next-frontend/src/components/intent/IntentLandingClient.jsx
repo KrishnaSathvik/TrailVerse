@@ -141,7 +141,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
             </section>
           ) : null}
 
-          <section id="ranked-parks" className="info-chapter tv-read tv-read--wide">
+          <section id="ranked-parks" className="info-chapter tv-read">
             <h2 className="info-h2">Top matches</h2>
             <p className="info-lead">
               Sorted by how well each park fits this trip type — scenic views, pace, season, terrain, and

@@ -36,6 +36,12 @@ describe('enhanceBlogTablesInHtml', () => {
     expect(root.querySelector('.blog-table-header-row')).toBeTruthy();
   });
 
+  it('marks columns of only short entries, so "Day 1" stays on one line', () => {
+    const row = (tag, cells) => `<tr>${cells.map((cell) => `<${tag}>${cell}</${tag}>`).join('')}</tr>`;
+    const root = enhance(`<table><tbody>${row('th', ['Day', 'Plan', 'Time'])}${row('td', ['Day 1', 'Hidden Valley, Barker Dam', '1.5–2.5 hr'])}</tbody></table>`);
+    expect([...root.querySelectorAll('td')].map((cell) => cell.hasAttribute('data-short'))).toEqual([true, false, true]);
+  });
+
   it('uses plain scroll for two-column tables', () => {
     const root = enhance(buildTable({ columnCount: 2 }));
     expect(root.querySelector('table').classList.contains('blog-table-scroll')).toBe(true);

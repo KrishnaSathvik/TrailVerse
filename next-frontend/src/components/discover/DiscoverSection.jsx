@@ -6,7 +6,7 @@ import { ArrowRight } from '@components/icons';
 /** One way to browse: its name, then its links. */
 export default function DiscoverSection({ title, seeAllHref, children }) {
   return (
-    <section className="tv-section tv-read tv-read--wide">
+    <section className="tv-section tv-read">
       <div className="mb-4 flex items-end justify-between gap-6">
         <h2 className="tv-h2">{title}</h2>
         {seeAllHref && (

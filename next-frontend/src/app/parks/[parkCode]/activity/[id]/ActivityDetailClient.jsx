@@ -106,7 +106,7 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
         </div>
         </div>
 
-        <div className="tv-pic park-photo tv-read tv-read--wide">
+        <div className="tv-pic park-photo tv-read">
           <OptimizedImage
             src={hasImages ? activityImages[selectedImageIndex]?.url : '/background1.png'}
             alt={activity.title}

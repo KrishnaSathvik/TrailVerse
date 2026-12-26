@@ -198,13 +198,11 @@
 .browse-five .tv-h3 .tv-soft { display: block; font-size: 0.9375rem; }
 @media (max-width: 640px) { .browse-five > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 641px) { .browse-five { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; } }
-@media (min-width: 1000px) { .browse-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 20px; } }
 
 /* Related stories: small cards, two across on phones */
 .browse-related { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
 .browse-related .tv-h3 { font-size: 1.0625rem; }
 @media (min-width: 641px) { .browse-related { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; } }
-@media (min-width: 1000px) { .browse-related { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ---------- Pages ---------- */
 .browse-pager { display: grid; gap: 14px; margin-top: 44px; }
@@ -343,7 +341,7 @@ details.browse-index nav { gap: 14px; padding-block: 4px 16px; }
 
 .event-grid { display: grid; gap: 16px; }
 @media (min-width: 641px) { .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .event-grid { gap: 20px; } .event-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .event-grid { gap: 20px; } }
 .event-card { display: flex; height: 100%; flex-direction: column; }
 @media (min-width: 761px) { .event-card { padding: 26px; } }
 .event-date { color: var(--text-primary); font-size: 1.75rem; font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
@@ -374,4 +372,4 @@ details.browse-index nav { gap: 14px; padding-block: 4px 16px; }
 }
 
 /* Topic and state pages: text and park grids share one centered column */
-.browse-page--read > .public-shell > * { max-width: var(--read-wide, 62rem); margin-inline: auto; }
+.browse-page--read > .public-shell > * { max-width: var(--read); margin-inline: auto; }

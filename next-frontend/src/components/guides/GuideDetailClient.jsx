@@ -25,7 +25,7 @@ function GuideTable({ table }) {
   const stacks = table.headers.length > 2;
 
   return (
-    <div className={`blog-table-wrap ${table.headers.length > 3 ? 'blog-table-wide' : ''}`.trim()}>
+    <div className="blog-table-wrap">
       <table className={stacks ? 'blog-table-stack' : 'blog-table-scroll'}>
         <thead>
           <tr>
@@ -158,11 +158,11 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
       </div>
 
       {relatedGuides.length > 0 && (
-        <section className="tv-section">
+        <section className="tv-section tv-read">
           <div className="tv-head">
             <h2 className="tv-h2">Related <span className="tv-soft">guides</span></h2>
           </div>
-          <div className={`tv-grid ${relatedGuides.length === 4 ? 'tv-grid--4' : 'tv-grid--3'}`}>
+          <div className="tv-grid">
             {relatedGuides.map((related) => (
               <GuideCard key={related.slug} guide={related} />
             ))}

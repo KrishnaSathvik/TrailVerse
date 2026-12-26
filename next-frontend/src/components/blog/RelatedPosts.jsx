@@ -7,7 +7,7 @@ import BlogCard from '@/components/blog/BlogCard';
 import blogService from '@/services/blogService';
 
 function RelatedPostsSkeleton() {
-  return Array.from({ length: 3 }).map((_, index) => (
+  return Array.from({ length: 4 }).map((_, index) => (
     <div key={index} className="animate-pulse" aria-hidden="true">
       <div className="tv-pic mb-4" style={{ aspectRatio: '16 / 9' }} />
       <div className="h-6 w-3/4 rounded-full" style={{ backgroundColor: 'var(--skeleton)' }} />
@@ -53,7 +53,7 @@ export default function RelatedPosts({
   }
 
   return (
-    <section className="tv-section" aria-labelledby="related-posts-heading">
+    <section className="tv-section tv-read" aria-labelledby="related-posts-heading">
       <div className="tv-head">
         <div>
           <h2 id="related-posts-heading" className="tv-h2">
@@ -68,7 +68,7 @@ export default function RelatedPosts({
           </Link>
         )}
       </div>
-      <div className="tv-grid tv-grid--3">
+      <div className="tv-grid">
         {loading ? <RelatedPostsSkeleton /> : relatedPosts.map((post) => <BlogCard key={post._id} post={post} />)}
       </div>
     </section>

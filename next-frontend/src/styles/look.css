@@ -78,9 +78,10 @@
 @media (min-width: 1000px) { .tv-section { padding-block: 62px; } }
 
 /* ---------- Pages people read: one centered column ----------
-   Titles, text and lists share --read; photos, park cards and big tables get --read-wide. */
-.tv-read { width: 100%; max-width: var(--read, 47rem); margin-inline: auto; }
-.tv-read--wide { max-width: var(--read-wide, 62rem); }
+   Titles, text, photos, tables and cards all share its left and right edges. */
+:root { --read: 47rem; }
+.tv-read { width: 100%; max-width: var(--read); margin-inline: auto; }
+.tv-read .tv-lead { max-width: none; }
 .tv-top.tv-read { grid-template-columns: minmax(0, 1fr); }
 .tv-read .tv-h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); }
 

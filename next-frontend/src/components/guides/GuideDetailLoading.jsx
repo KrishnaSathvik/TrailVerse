@@ -7,9 +7,9 @@ export default function GuideDetailLoading() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
       <main className="public-shell py-12">
-        <div className="animate-pulse" aria-hidden="true">
-          <div className="article-bone h-14 max-w-3xl" />
-          <div className="article-bone mt-4 h-14 max-w-xl" />
+        <div className="tv-read animate-pulse" aria-hidden="true">
+          <div className="article-bone h-14" />
+          <div className="article-bone mt-4 h-14 max-w-md" />
         </div>
         <div className="py-20">
           <LoadingSpinner size="lg" text="Loading guide…" />

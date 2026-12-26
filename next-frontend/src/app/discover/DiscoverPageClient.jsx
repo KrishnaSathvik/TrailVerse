@@ -41,7 +41,6 @@ export default function DiscoverPageClient({ initialCatalog }) {
     <div className="browse-page">
       <PageTop
         read
-        className="tv-read--wide"
         title={BROWSE_HUB_HEADLINE}
         soft="kind of park"
         description={BROWSE_HUB_DESCRIPTION}

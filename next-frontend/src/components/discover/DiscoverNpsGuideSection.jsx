@@ -29,7 +29,6 @@ export default function DiscoverNpsGuideSection({ guide }) {
     <>
       {hasMainContent && (
         <section className="tv-section">
-          <div className="max-w-[47rem]">
           <div>
             {videoSrc ? (
               <video controls preload="metadata" poster={videoPoster || undefined} className="mb-4 h-auto w-full rounded-[20px]">
@@ -72,7 +71,6 @@ export default function DiscoverNpsGuideSection({ guide }) {
               View on NPS.gov
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
-          </div>
           </div>
         </section>
       )}

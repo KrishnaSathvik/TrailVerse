@@ -109,7 +109,7 @@ export default function PublicItinerary({ sample }) {
       </header>
 
       {hero && (
-        <figure className="trip-photo trip-hero tv-read tv-read--wide">
+        <figure className="trip-photo trip-hero tv-read">
           <div className="tv-pic article-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={hero.url} alt={hero.alt} />

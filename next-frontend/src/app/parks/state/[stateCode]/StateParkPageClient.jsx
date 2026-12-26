@@ -45,7 +45,7 @@ export default function StateParkPageClient({ stateName, parks, intro, npsGuide,
               No National Park Service sites are listed for {stateName} right now.
             </p>
           ) : (
-            <div className="tv-grid tv-grid--3">
+            <div className="tv-grid">
               {parks.map((park) => (
                 <ParkCard key={park.parkCode} park={park} showReviews={false} fromPath={returnPath} />
               ))}

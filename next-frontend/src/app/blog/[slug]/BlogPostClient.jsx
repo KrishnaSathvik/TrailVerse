@@ -41,7 +41,7 @@ const BlogPostSkeleton = () => (
         <div className="article-bone h-14" />
         <div className="article-bone mt-4 h-14 max-w-md" />
       </div>
-      <div className="tv-pic article-cover tv-read tv-read--wide mt-10" />
+      <div className="tv-pic article-cover tv-read mt-10" />
       <div className="tv-read space-y-4">
         {Array.from({ length: 7 }).map((_, index) => (
           <div key={index} className="article-bone h-6" />
@@ -283,7 +283,7 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
         </header>
 
         {post.featuredImage && (
-          <div className="tv-pic article-cover tv-read tv-read--wide">
+          <div className="tv-pic article-cover tv-read">
             <OptimizedImage src={post.featuredImage} alt={post.title} />
           </div>
         )}

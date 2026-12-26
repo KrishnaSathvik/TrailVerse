@@ -109,7 +109,7 @@
 .trip-hero .article-cover { margin-bottom: 0; }
 
 /* Day buttons and the map: stay under the header while the days scroll */
-.trip-bar { position: sticky; top: var(--site-header-height); z-index: 20; display: flex; width: 100%; max-width: 47rem; gap: 8px; margin: 0 auto 28px; padding-block: 8px; background: var(--bg-primary); }
+.trip-bar { position: sticky; top: var(--site-header-height); z-index: 20; display: flex; width: 100%; max-width: var(--read); gap: 8px; margin: 0 auto 28px; padding-block: 8px; background: var(--bg-primary); }
 .trip-bar__days { display: flex; min-width: 0; flex: 1; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .trip-bar__days::-webkit-scrollbar { display: none; }
 .trip-bar__days > * { flex: none; }

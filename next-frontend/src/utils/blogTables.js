@@ -4,7 +4,7 @@
  *
  * Tables with 3+ columns: each row becomes a short entry on phones, so every cell
  * carries its column name (data-label) and how many of six tracks it needs (data-span).
- * Four or more columns may be wider than the text (blog-table-wide).
+ * Columns of only short entries are marked (data-short) so they don't break over two lines.
  * Anything else keeps its shape and scrolls inside its own wrapper if it must.
  */
 
@@ -13,6 +13,7 @@ const ROW = /(<tr\b[^>]*>)([\s\S]*?)(<\/tr>)/gi;
 const CELL = /<(td|th)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
 const MERGED = /\b(?:col|row)span\s*=\s*["']?(?!["']?1\b)\d/i;
 
+const SHORT = 10;
 const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const longestWord = (text) => Math.max(0, ...text.split(' ').map((word) => word.length));
 
@@ -65,6 +66,7 @@ function enhanceTable(html, attrs, inner) {
 
   const labels = header.map((cell) => cell.text);
   const spans = columnSpans(labels, body);
+  const short = labels.map((_, column) => rows.every((row) => row[column].text.length <= SHORT));
   let rowIndex = -1;
   const content = inner.replace(ROW, (row, open, cells, close) => {
     rowIndex += 1;
@@ -73,10 +75,10 @@ function enhanceTable(html, attrs, inner) {
     return open + cells.replace(CELL, (cell, tag, cellAttrs, cellInner) => {
       column += 1;
       const label = labels[column].replace(/"/g, '&quot;');
-      return `<${tag}${cellAttrs} data-label="${label}" data-span="${spans[column]}">${cellInner}</${tag}>`;
+      return `<${tag}${cellAttrs} data-label="${label}" data-span="${spans[column]}"${short[column] ? ' data-short' : ''}>${cellInner}</${tag}>`;
     }) + close;
   });
-  return `<div class="blog-table-wrap${header.length > 3 ? ' blog-table-wide' : ''}"><table${addClass(attrs, 'blog-table-stack')}>${content}</table></div>`;
+  return `<div class="blog-table-wrap"><table${addClass(attrs, 'blog-table-stack')}>${content}</table></div>`;
 }
 
 export function enhanceBlogTablesInHtml(html = '') {

@@ -22,7 +22,7 @@ export default function DiscoverAboutSection({ about }) {
 
   return (
     <section className="tv-section">
-      <div className="max-w-[47rem]">
+      <div>
         <h2 className="tv-h2 mb-4">{about.title}</h2>
         {hasSummary && (
           <ExpandableDescription
@@ -34,7 +34,7 @@ export default function DiscoverAboutSection({ about }) {
       </div>
 
       {hasSnippets && (
-        <div className="tv-grid tv-grid--3 mt-8 min-[1000px]:mt-10">
+        <div className="tv-grid mt-8 min-[1000px]:mt-10">
           {snippets.map((snippet) => (
             <DiscoverMediaCard
               key={`${snippet.title}-${snippet.parkCode}`}

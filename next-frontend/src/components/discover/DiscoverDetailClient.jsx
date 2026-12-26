@@ -143,7 +143,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
             <div className="tv-head">
               <h2 className="tv-h2">Programs & experiences</h2>
             </div>
-            <div className="tv-grid tv-grid--3">
+            <div className="tv-grid">
               {detail.programs.map((program) => {
                 const park = programParkSlug(program.parkCode);
                 const parkHref = park
@@ -201,7 +201,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
             <div className="tv-head">
               <h2 className="tv-h2">Guides from TrailVerse</h2>
             </div>
-            <div className="tv-grid tv-grid--3">
+            <div className="tv-grid">
               {detail.relatedContent.blogPosts.map((post) => (
                 <DiscoverMediaCard key={post.slug} href={`/blog/${post.slug}`} image={post.image} title={post.title}>
                   {post.excerpt && (
@@ -238,7 +238,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="event-grid event-grid--3">
+            <div className="event-grid">
               {detail.events.map((event) => (
                 <EventCard
                   key={event.id || `${event.title}-${event.parkCode}`}
@@ -274,7 +274,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
             <p className="tv-lead">No parks match this filter.</p>
           ) : (
             <>
-              <div className={`tv-grid tv-grid--3 transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
+              <div className={`tv-grid transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
                 {parks.map((park) => (
                   <ParkCard key={park.parkCode} park={park} showReviews={false} fromPath={returnPath} />
                 ))}

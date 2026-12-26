@@ -128,9 +128,11 @@
 .blog-prose :is(thead, .blog-table-header-row, tr:first-child:has(> th + th)) th { background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9375rem; font-weight: 500; vertical-align: bottom; }
 .blog-prose .blog-table-scroll :is(th, td):first-child:nth-last-child(2) { width: 34%; }
 .blog-prose .blog-table-wrap + .blog-stop { margin-top: 36px; }
-@media (min-width: 1000px) {
-  /* Four or more columns: as wide as the photos, still centered on the text */
-  :is(.blog-prose, .blog-prose .blog-stop) > .blog-table-wide { width: var(--read-wide, 62rem); max-width: none; margin-inline: calc((100% - var(--read-wide, 62rem)) / 2); }
+@media (min-width: 761px) {
+  /* Short entries like "Day 1" stay on one line; five or more columns sit closer together */
+  .blog-prose .blog-table-stack [data-short] { white-space: nowrap; }
+  .blog-prose table:has(tr > :nth-child(5)) { font-size: 0.9375rem; }
+  .blog-prose tr:has(> :nth-child(5)) > * { padding: 12px; }
 }
 
 /* Smaller marks that older posts use */
