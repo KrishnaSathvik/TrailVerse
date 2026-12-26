@@ -207,7 +207,7 @@ const AdminUsersPage = () => {
           type="button"
           onClick={fetchUsers}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium disabled:opacity-60"
           style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -233,7 +233,7 @@ const AdminUsersPage = () => {
             <button
               type="button"
               onClick={() => handleBulkAction('verify')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
               style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
             >
               <UserCheck className="h-4 w-4" />
@@ -242,7 +242,7 @@ const AdminUsersPage = () => {
             <button
               type="button"
               onClick={() => handleBulkAction('delete')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
               style={{ backgroundColor: 'var(--error-red)', color: 'white' }}
             >
               <Trash2 className="h-4 w-4" />
@@ -336,10 +336,10 @@ const AdminUsersPage = () => {
                         className="rounded border-gray-300"
                       />
                     </th>
-                    <th className="text-left py-3 px-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>User</th>
-                    <th className="text-left py-3 px-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Status</th>
-                    <th className="hidden lg:table-cell text-left py-3 px-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Joined</th>
-                    <th className="text-right py-3 px-2 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Actions</th>
+                    <th className="text-left py-3 px-3 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>User</th>
+                    <th className="text-left py-3 px-3 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                    <th className="hidden lg:table-cell text-left py-3 px-3 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Joined</th>
+                    <th className="text-right py-3 px-2 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>

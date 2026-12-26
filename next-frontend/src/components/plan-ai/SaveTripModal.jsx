@@ -204,9 +204,9 @@ export default function SaveTripModal({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div
-                className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                className="inline-flex items-center gap-3 text-sm font-semibold"
                 style={{
-                  color: 'var(--accent-green)'
+                  color: 'var(--link)'
                 }}
               >
                 <TrailieAvatar className="!h-10 !w-10" />
@@ -278,7 +278,7 @@ export default function SaveTripModal({
                 border: '1px solid rgba(34, 197, 94, 0.25)',
               }}
             >
-              <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--accent-green)' }} />
+              <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--link)' }} />
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   Check your email!
@@ -289,7 +289,7 @@ export default function SaveTripModal({
                 <button
                   onClick={switchToLogin}
                   className="text-xs font-semibold mt-2 transition hover:opacity-80"
-                  style={{ color: 'var(--accent-green)' }}
+                  style={{ color: 'var(--link)' }}
                 >
                   Sign in now &rarr;
                 </button>
@@ -301,7 +301,7 @@ export default function SaveTripModal({
             <form onSubmit={handleSignup} className="space-y-5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="trip-signup-first-name" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">First name</label>
+                  <label htmlFor="trip-signup-first-name" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">First name</label>
                   <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                     <input
@@ -322,7 +322,7 @@ export default function SaveTripModal({
                   {errors.firstName && <p className="mt-1 text-xs text-red-400">{errors.firstName}</p>}
                 </div>
                 <div>
-                  <label htmlFor="trip-signup-last-name" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Last name</label>
+                  <label htmlFor="trip-signup-last-name" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Last name</label>
                   <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                     <input
@@ -345,7 +345,7 @@ export default function SaveTripModal({
               </div>
 
               <div>
-                <label htmlFor="trip-signup-email" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Email address</label>
+                <label htmlFor="trip-signup-email" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Email address</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                   <input
@@ -367,7 +367,7 @@ export default function SaveTripModal({
               </div>
 
               <div>
-                <label htmlFor="trip-signup-password" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Password</label>
+                <label htmlFor="trip-signup-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                   <input
@@ -398,7 +398,7 @@ export default function SaveTripModal({
               </div>
 
               <div>
-                <label htmlFor="trip-signup-confirm-password" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Confirm password</label>
+                <label htmlFor="trip-signup-confirm-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Confirm password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                   <input
@@ -442,9 +442,9 @@ export default function SaveTripModal({
                 </div>
                 <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   I agree to the{' '}
-                  <Link href="/terms" target="_blank" className="font-medium" style={{ color: 'var(--accent-green)' }}>Terms</Link>
+                  <Link href="/terms" target="_blank" className="font-medium" style={{ color: 'var(--link)' }}>Terms</Link>
                   {' '}and{' '}
-                  <Link href="/privacy" target="_blank" className="font-medium" style={{ color: 'var(--accent-green)' }}>Privacy Policy</Link>
+                  <Link href="/privacy" target="_blank" className="font-medium" style={{ color: 'var(--link)' }}>Privacy Policy</Link>
                 </span>
               </label>
 
@@ -461,7 +461,7 @@ export default function SaveTripModal({
 
               <p className="text-center text-xs" style={{ color: 'var(--text-tertiary)' }}>
                 Already have an account?{' '}
-                <button type="button" onClick={switchToLogin} className="font-semibold" style={{ color: 'var(--accent-green)' }}>
+                <button type="button" onClick={switchToLogin} className="font-semibold" style={{ color: 'var(--link)' }}>
                   Sign in
                 </button>
               </p>
@@ -469,7 +469,7 @@ export default function SaveTripModal({
           ) : mode === 'login' || signupSuccess ? (
             <form onSubmit={handleLogin} className="space-y-5">
               <div>
-                <label htmlFor="trip-login-email" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Email address</label>
+                <label htmlFor="trip-login-email" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Email address</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                   <input
@@ -492,7 +492,7 @@ export default function SaveTripModal({
               </div>
 
               <div>
-                <label htmlFor="trip-login-password" className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Password</label>
+                <label htmlFor="trip-login-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
                   <input
@@ -534,7 +534,7 @@ export default function SaveTripModal({
               </Button>
 
               <div className="flex items-center justify-between text-xs">
-                <button type="button" onClick={switchToSignup} className="font-semibold" style={{ color: 'var(--accent-green)' }}>
+                <button type="button" onClick={switchToSignup} className="font-semibold" style={{ color: 'var(--link)' }}>
                   Create account
                 </button>
                 <Link href="/forgot-password" target="_blank" style={{ color: 'var(--text-tertiary)' }}>

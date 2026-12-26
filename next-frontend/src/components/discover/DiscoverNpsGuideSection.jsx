@@ -41,7 +41,7 @@ export default function DiscoverNpsGuideSection({ guide }) {
       <div className="p-6">
         {hasMainContent && (
           <>
-            <p className="text-xs font-medium uppercase tracking-wide mb-4" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-sm font-medium mb-4" style={{ color: 'var(--text-tertiary)' }}>
               From NPS.gov
             </p>
             {videoSrc && (
@@ -89,7 +89,7 @@ export default function DiscoverNpsGuideSection({ guide }) {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm font-medium mt-6"
-              style={{ color: 'var(--accent-green)' }}
+              style={{ color: 'var(--link)' }}
             >
               View on NPS.gov
               <ExternalLink className="h-4 w-4" />
@@ -112,7 +112,7 @@ export default function DiscoverNpsGuideSection({ guide }) {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block rounded-xl overflow-hidden transition hover:-translate-y-0.5"
+                  className="group block rounded-xl overflow-hidden transition"
                   style={{
                     borderWidth: '1px',
                     borderColor: 'var(--border)',
@@ -124,7 +124,7 @@ export default function DiscoverNpsGuideSection({ guide }) {
                       <OptimizedImage
                         src={item.image}
                         alt={item.imageAlt || item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover transition-transform duration-500"
                       />
                     </div>
                   )}

@@ -21,7 +21,7 @@ const BlogCard = memo(({ post }) => {
         <OptimizedImage
           src={post.imageUrl || post.featuredImage}
           alt={post.title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          className="w-full h-full object-cover transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
       </div>
@@ -32,7 +32,7 @@ const BlogCard = memo(({ post }) => {
         <div className="flex items-center gap-2 mb-3">
           <Tag className="h-3 w-3" style={{ color: 'var(--text-tertiary)' }} />
           <span 
-            className="text-xs font-medium uppercase tracking-wider"
+            className="text-sm font-medium"
             style={{ color: 'var(--accent-blue)' }}
           >
             {blogCategoryLabel(post.category)}

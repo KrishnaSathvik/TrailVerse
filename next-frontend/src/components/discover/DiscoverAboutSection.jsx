@@ -93,7 +93,7 @@ export default function DiscoverAboutSection({ about }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-medium mt-auto pt-3 shrink-0"
-                        style={{ color: 'var(--accent-green)' }}
+                        style={{ color: 'var(--link)' }}
                       >
                         View on NPS.gov
                         <ExternalLink className="h-3 w-3" />

@@ -13,7 +13,7 @@ export default function DiscoverSection({ title, seeAllHref, children }) {
           <Link
             href={seeAllHref}
             className="text-sm font-semibold"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             See all
           </Link>

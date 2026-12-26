@@ -126,12 +126,12 @@ export default async function LandingPage() {
               <div>
                 <div className="public-eyebrow" >
                   <IconGlyph name="Mountain" className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} />
-                  <span className="text-sm font-medium uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>Popular Destinations</span>
+                  <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Popular Destinations</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Start exploring</h2>
                 <p className="text-base sm:text-lg mt-2 max-w-2xl text-pretty" style={{ color: 'var(--text-secondary)' }}>Iconic destinations loved by millions — click any park to dive in</p>
               </div>
-              <Link href="/explore" className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline flex-shrink-0 whitespace-nowrap" style={{ color: 'var(--accent-green)' }}>
+              <Link href="/explore" className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline flex-shrink-0 whitespace-nowrap" style={{ color: 'var(--link)' }}>
                 View All Parks
                 <IconGlyph name="ArrowRight" className="h-4 w-4" />
               </Link>
@@ -163,7 +163,7 @@ export default async function LandingPage() {
           <Link
             href="/testimonials"
             className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             Read all traveler stories
             <IconGlyph name="ArrowRight" className="h-4 w-4" />

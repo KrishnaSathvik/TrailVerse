@@ -180,7 +180,7 @@ const SignupPage = () => {
           <div className="mb-7">
             <h2 className="text-2xl font-semibold tracking-tight lg:text-4xl text-[var(--text-primary)]">Create your account</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Save your trips, favorites, and Trailie conversations.</p>
-            <p className="mt-3 text-sm text-[var(--text-secondary)]">Already have an account? <Link href="/login" className="font-medium text-[var(--accent-green)] hover:opacity-80">Sign in</Link></p>
+            <p className="mt-3 text-sm text-[var(--text-secondary)]">Already have an account? <Link href="/login" className="font-medium text-[var(--link)] hover:opacity-80">Sign in</Link></p>
           </div>
           {/* Form */}
           <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
@@ -188,7 +188,7 @@ const SignupPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* First Name */}
               <div>
-                <label htmlFor="signup-firstName" className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label htmlFor="signup-firstName" className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   First Name
@@ -238,7 +238,7 @@ const SignupPage = () => {
 
               {/* Last Name */}
               <div>
-                <label htmlFor="signup-lastName" className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label htmlFor="signup-lastName" className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Last Name
@@ -289,7 +289,7 @@ const SignupPage = () => {
 
             {/* Email */}
             <div>
-              <label htmlFor="signup-email" className="block text-xs font-medium mb-2 uppercase tracking-wider"
+              <label htmlFor="signup-email" className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Email Address
@@ -339,7 +339,7 @@ const SignupPage = () => {
 
             {/* Password */}
             <div>
-              <label htmlFor="signup-password" className="block text-xs font-medium mb-2 uppercase tracking-wider"
+              <label htmlFor="signup-password" className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Password
@@ -421,7 +421,7 @@ const SignupPage = () => {
 
             {/* Confirm Password */}
             <div>
-              <label htmlFor="signup-confirmPassword" className="block text-xs font-medium mb-2 uppercase tracking-wider"
+              <label htmlFor="signup-confirmPassword" className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Confirm Password
@@ -507,11 +507,11 @@ const SignupPage = () => {
                 </div>
                 <span className="text-sm flex-1" style={{ color: 'var(--text-secondary)' }}>
                   I agree to the{' '}
-                  <Link href="/terms" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+                  <Link href="/terms" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
                     Terms of Service
                   </Link>
                   {' '}and{' '}
-                  <Link href="/privacy" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+                  <Link href="/privacy" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
                     Privacy Policy
                   </Link>
                 </span>

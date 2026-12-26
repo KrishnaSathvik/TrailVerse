@@ -4027,8 +4027,8 @@ ${[
                       <button
                         type="button"
                         onClick={onOpenQuickFill}
-                        className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                        style={{ color: 'var(--accent-green)', '--tw-ring-color': 'var(--accent-green)' }}
+                        className="inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                        style={{ color: 'var(--link)', '--tw-ring-color': 'var(--accent-green)' }}
                       >
                         {hasUsedQuickFill ? <Edit2 className="h-3.5 w-3.5" /> : <CalendarDays className="h-3.5 w-3.5" />}
                         {hasUsedQuickFill ? 'Edit trip details' : 'Add trip details'}
@@ -4083,7 +4083,7 @@ ${[
               <button
                 type="button"
                 onClick={scrollChatToBottom}
-                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium shadow-lg transition-all duration-200 hover:scale-105"
+                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium shadow-lg transition-all duration-200"
                 style={{
                   backgroundColor: 'var(--surface)',
                   color: 'var(--text-secondary)',
@@ -4108,7 +4108,7 @@ ${[
                   Not validated or saved
                 </p>
                 <button type="button" disabled={!draftPreview.days.length}
-                  className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-[var(--accent-green)] disabled:opacity-40"
+                  className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-[var(--link)] disabled:opacity-40"
                   onClick={() => {
                     const day = draftPreviewRef.current?.querySelector('article');
                     if (!day) return;
@@ -4300,7 +4300,7 @@ ${[
                 <div className="flex items-center gap-3">
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--accent-green)' }}
+                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--link)' }}
                   >
                     <MapPin className="h-5 w-5" />
                   </div>
@@ -4343,7 +4343,7 @@ ${[
                   className="w-full px-4 py-3 rounded-xl border text-sm"
                   style={{
                     backgroundColor: 'var(--surface-hover)',
-                    borderColor: 'var(--border)',
+                    borderColor: 'transparent',
                     color: 'var(--text-primary)'
                   }}
                   onKeyPress={(e) => {
@@ -4411,7 +4411,7 @@ ${[
                 <div className="flex items-center gap-3">
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--accent-green)' }}
+                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--link)' }}
                   >
                     <Share2 className="h-5 w-5" />
                   </div>
@@ -4451,7 +4451,7 @@ ${[
               {/* Social copy */}
               <button
                 onClick={handleCopyForSocial}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition mb-4"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition mb-4"
                 style={{
                   backgroundColor: 'var(--surface)',
                   border: '1px solid var(--border)',

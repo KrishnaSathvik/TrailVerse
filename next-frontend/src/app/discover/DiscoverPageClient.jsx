@@ -49,7 +49,7 @@ export default function DiscoverPageClient({ initialCatalog }) {
           >
             <Compass className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
             <span
-              className="text-xs font-medium uppercase tracking-wider"
+              className="text-sm font-medium"
               style={{ color: 'var(--text-secondary)' }}
             >
               {BROWSE_HUB_NAV_LABEL}

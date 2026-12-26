@@ -34,11 +34,11 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
   const prompt = versionPrompt({ title, days, outline }, selection);
   return (
     <section aria-label="Make this trip yours" data-version-state={prompt ? 'customized' : 'empty'}
-      className={`w-full max-w-[52rem] rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-5 sm:p-7 ${className}`}>
+      className={`w-full max-w-[52rem] rounded-2xl border border-transparent bg-[var(--bg-secondary)] p-5 sm:p-7 ${className}`}>
       <div className="flex items-start gap-4">
         <TrailieAvatar className="!h-11 !w-11 sm:!h-12 sm:!w-12 shrink-0" />
         <div>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-green)]">Trailie</p>
+          <p className="mb-2 text-sm font-semibold text-[var(--link)]">Trailie</p>
           <h3 className="text-xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Make this trip yours</h3>
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
                       if (checked) delete next[choice.key]; else next[choice.key] = value;
                       return next;
                     })} />
-                  {checked && <span aria-hidden="true" className="mr-1.5 text-[var(--accent-green)]">✓</span>}{label}
+                  {checked && <span aria-hidden="true" className="mr-1.5 text-[var(--link)]">✓</span>}{label}
                 </label>;
               })}
             </div>
@@ -70,7 +70,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
       <div aria-live="polite" className="mt-6">
         {prompt
           ? <figure className="border-l-2 border-[var(--accent-green)] pl-4">
-            <figcaption className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">I’ll ask Trailie</figcaption>
+            <figcaption className="text-sm font-semibold text-[var(--text-tertiary)]">I’ll ask Trailie</figcaption>
             <blockquote className="mt-1 text-[15px] leading-6 text-[var(--text-primary)]">“{prompt.split(SAMPLE)[0]}”</blockquote>
           </figure>
           : <p className="text-sm text-[var(--text-tertiary)]">Choose at least one preference to start your version.</p>}
@@ -85,7 +85,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
             className="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-full bg-[var(--accent-green)] px-6 text-[15px] font-semibold text-white opacity-40">
             Plan my version <span aria-hidden="true" className="ml-2">→</span>
           </button>}
-        {onExplore && <button type="button" onClick={onExplore} className="inline-flex min-h-12 items-center justify-center rounded-full px-4 text-[15px] font-semibold text-[var(--accent-green)] hover:underline">
+        {onExplore && <button type="button" onClick={onExplore} className="inline-flex min-h-12 items-center justify-center rounded-full px-4 text-[15px] font-semibold text-[var(--link)] hover:underline">
           {exploreLabel}
         </button>}
       </div>

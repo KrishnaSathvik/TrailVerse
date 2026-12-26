@@ -83,7 +83,7 @@ export default function AddPlaceInput({
     <div className="space-y-3">
       <div
         className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2"
-        style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+        style={{ borderColor: 'transparent', background: 'var(--surface)' }}
       >
         <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--text-tertiary)' }} />
         <input
@@ -136,7 +136,7 @@ export default function AddPlaceInput({
       {choices && (
         <div
           className="rounded-xl border p-3"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          style={{ borderColor: 'transparent', background: 'var(--surface)' }}
           role="listbox"
           aria-label="Which place did you mean?"
         >
@@ -164,7 +164,7 @@ export default function AddPlaceInput({
                   className="flex w-full min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:opacity-90"
                   style={{ background: 'var(--surface-hover)', color: 'var(--text-primary)' }}
                 >
-                  <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-green)' }} />
+                  <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--link)' }} />
                   <span>
                     <span className="font-medium">{choice.name}</span>
                     {choice.subtitle && (

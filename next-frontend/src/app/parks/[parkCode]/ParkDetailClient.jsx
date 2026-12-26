@@ -853,7 +853,7 @@ const ParkDetailInner = ({
                   }}
                 >
                   <MapPin className="h-3 w-3 text-white flex-shrink-0" />
-                  <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                  <span className="text-sm font-semibold text-white">
                     {park.states}
                   </span>
                 </div>
@@ -890,7 +890,7 @@ const ParkDetailInner = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8 sm:items-stretch">
                 {/* Hours */}
                 <div
-                  className="rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5 transition-transform flex flex-col h-full"
+                  className="rounded-2xl p-4 sm:p-5 transition-transform flex flex-col h-full"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderWidth: '1px',
@@ -905,7 +905,7 @@ const ParkDetailInner = ({
                       <Clock className="h-5 w-5" style={{ color: 'var(--icon-travel)' }} />
                     </div>
                     <h3
-                      className="font-semibold text-sm uppercase tracking-wider"
+                      className="font-semibold text-sm"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Hours
@@ -933,7 +933,7 @@ const ParkDetailInner = ({
 
                 {/* Entrance Fee */}
                 <div
-                  className="rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5 transition-transform flex flex-col h-full"
+                  className="rounded-2xl p-4 sm:p-5 transition-transform flex flex-col h-full"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderWidth: '1px',
@@ -948,7 +948,7 @@ const ParkDetailInner = ({
                       <DollarSign className="h-5 w-5" style={{ color: 'var(--icon-event)' }} />
                     </div>
                     <h3
-                      className="font-semibold text-sm uppercase tracking-wider"
+                      className="font-semibold text-sm"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Entrance Fee
@@ -968,7 +968,7 @@ const ParkDetailInner = ({
 
                 {/* Contact */}
                 <div
-                  className="rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5 transition-transform flex flex-col h-full"
+                  className="rounded-2xl p-4 sm:p-5 transition-transform flex flex-col h-full"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderWidth: '1px',
@@ -983,7 +983,7 @@ const ParkDetailInner = ({
                       <Phone className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} />
                     </div>
                     <h3
-                      className="font-semibold text-sm uppercase tracking-wider"
+                      className="font-semibold text-sm"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Contact
@@ -1010,7 +1010,7 @@ const ParkDetailInner = ({
                         href={park.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-green)] hover:text-[var(--accent-green-dark)] hover:underline transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:text-[var(--link)] hover:underline transition-colors"
                       >
                         <Globe className="h-3 w-3" />
                         <span>Official Website</span>
@@ -1114,7 +1114,7 @@ const ParkDetailInner = ({
 
                             const CardInner = (
                               <div
-                                className="rounded-xl overflow-hidden transition hover:-translate-y-0.5 group"
+                                className="rounded-xl overflow-hidden transition group"
                                 style={{
                                   backgroundColor: 'var(--surface-hover)',
                                   borderWidth: '1px',
@@ -2351,7 +2351,7 @@ const ParkDetailInner = ({
                                   <div className="flex flex-wrap gap-1.5">
                                     {tour.activities.map((a, i) => (
                                       <span key={i} className="text-[11px] px-2 py-0.5 rounded-full"
-                                        style={{ backgroundColor: 'rgba(34,197,94,0.1)', color: 'var(--accent-green)' }}>
+                                        style={{ backgroundColor: 'rgba(34,197,94,0.1)', color: 'var(--link)' }}>
                                         {a.name}
                                       </span>
                                     ))}
@@ -2360,7 +2360,7 @@ const ParkDetailInner = ({
                               </div>
                               {tour.stops && tour.stops.length > 0 && (
                                 <div className="mt-4">
-                                  <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider"
+                                  <h4 className="text-sm font-semibold mb-3"
                                     style={{ color: 'var(--text-tertiary)' }}
                                   >
                                     Stops ({tour.stops.length})
@@ -2513,7 +2513,7 @@ const ParkDetailInner = ({
                                         className="text-xs px-2 py-0.5 rounded-full font-medium"
                                         style={{
                                           backgroundColor: 'var(--accent-green-light)',
-                                          color: 'var(--accent-green)',
+                                          color: 'var(--link)',
                                         }}
                                       >
                                         {accessibility.numberofAdaSpaces} ADA
@@ -2653,7 +2653,7 @@ const ParkDetailInner = ({
                               status.tone === 'active'
                                 ? {
                                     backgroundColor: 'var(--accent-green-light)',
-                                    color: 'var(--accent-green)',
+                                    color: 'var(--link)',
                                   }
                                 : status.tone === 'inactive'
                                   ? {
@@ -2722,7 +2722,7 @@ const ParkDetailInner = ({
                                     )}
                                     {cam.isStreaming && status.isActive && (
                                       <span
-                                        className="text-xs px-2.5 py-1 rounded-full font-semibold uppercase tracking-wide"
+                                        className="text-sm px-2.5 py-1 rounded-full font-semibold"
                                         style={{
                                           backgroundColor: 'rgba(59, 130, 246, 0.12)',
                                           color: 'var(--accent-blue, #3b82f6)',
@@ -2836,7 +2836,7 @@ const ParkDetailInner = ({
                                   href={brochure.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition hover:opacity-80"
+                                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold transition hover:opacity-80"
                                   style={{
                                     backgroundColor: 'var(--surface)',
                                     borderWidth: '1px',
@@ -2850,7 +2850,7 @@ const ParkDetailInner = ({
                                 <a
                                   href={brochure.url}
                                   download
-                                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition hover:opacity-80"
+                                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold transition hover:opacity-80"
                                   style={{
                                     backgroundColor: 'var(--surface)',
                                     borderWidth: '1px',
@@ -3003,7 +3003,7 @@ const ParkDetailInner = ({
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="mt-2 inline-flex items-center gap-2 text-xs font-semibold hover:underline"
-                                          style={{ color: 'var(--accent-green)' }}
+                                          style={{ color: 'var(--link)' }}
                                         >
                                           <ExternalLink className="h-3.5 w-3.5" />
                                           Official NPS transit page
@@ -3015,7 +3015,7 @@ const ParkDetailInner = ({
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="mt-2 ml-0 inline-flex items-center gap-2 text-xs font-semibold hover:underline"
-                                          style={{ color: 'var(--accent-green)' }}
+                                          style={{ color: 'var(--link)' }}
                                         >
                                           <ExternalLink className="h-3.5 w-3.5" />
                                           {operating.operatorLink.label || 'Ferry operator'}
@@ -3241,7 +3241,7 @@ const ParkDetailInner = ({
                     <button
                       type="button"
                       onClick={() => router.push(`/map?park=${encodeURIComponent(park.parkCode)}`)}
-                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition hover:scale-105"
+                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition"
                       style={{
                         backgroundColor: 'var(--surface-hover)',
                         color: 'var(--text-primary)',
@@ -3259,7 +3259,7 @@ const ParkDetailInner = ({
                       href={createParkGoogleMapsLink()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition hover:scale-105"
+                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition"
                       style={{
                         backgroundColor: 'var(--surface-hover)',
                         color: 'var(--text-primary)',
@@ -3277,7 +3277,7 @@ const ParkDetailInner = ({
                       href={createParkGoogleMapsDirectionsLink()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition hover:scale-105"
+                      className="flex w-full items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition"
                       style={{
                         backgroundColor: 'var(--surface-hover)',
                         color: 'var(--text-primary)',
@@ -3328,7 +3328,7 @@ const ParkDetailInner = ({
                         href={createNearbySearchLink(section.query)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 rounded-xl p-3 transition hover:-translate-y-0.5"
+                        className="flex items-center gap-3 rounded-xl p-3 transition"
                         style={{
                           backgroundColor: 'var(--surface-hover)',
                           borderWidth: '1px',
@@ -3350,7 +3350,7 @@ const ParkDetailInner = ({
                           </p>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
-                          <span className="text-[11px] font-medium uppercase tracking-wider"
+                          <span className="text-sm font-medium"
                             style={{ color: 'var(--text-tertiary)' }}
                           >
                             Open
@@ -3370,14 +3370,14 @@ const ParkDetailInner = ({
                   href={reportHref('/reports/when-to-go.html', {
                     park: park.parkCode?.toUpperCase(),
                   })}
-                  className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
+                  className="block rounded-2xl p-4 sm:p-5 transition group"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderWidth: '1px',
                     borderColor: 'var(--border)'
                   }}
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-blue)' }}>
+                  <span className="text-sm font-semibold" style={{ color: 'var(--accent-blue)' }}>
                     Crowd Calendar
                   </span>
                   <h4 className="text-base font-semibold mt-1 mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -3405,14 +3405,14 @@ const ParkDetailInner = ({
                       parkCode: npsParkCode,
                     });
                   }}
-                  className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
+                  className="block rounded-2xl p-4 sm:p-5 transition group"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderWidth: '1px',
                     borderColor: 'var(--border)',
                   }}
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-blue)' }}>
+                  <span className="text-sm font-semibold" style={{ color: 'var(--accent-blue)' }}>
                     Planning Guides
                   </span>
                   <h4 className="text-base font-semibold mt-1 mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -3430,14 +3430,14 @@ const ParkDetailInner = ({
                 {parkGuides.guide && (
                   <a
                     href={`/blog/${parkGuides.guide.slug}`}
-                    className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
+                    className="block rounded-2xl p-4 sm:p-5 transition group"
                     style={{
                       backgroundColor: 'var(--surface)',
                       borderWidth: '1px',
                       borderColor: 'var(--border)'
                     }}
                   >
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-blue)' }}>
+                    <span className="text-sm font-semibold" style={{ color: 'var(--accent-blue)' }}>
                       Complete Guide
                     </span>
                     <h4 className="text-base font-semibold mt-1 mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -3456,14 +3456,14 @@ const ParkDetailInner = ({
                 {parkGuides.astro && (
                   <a
                     href={`/blog/${parkGuides.astro.slug}`}
-                    className="block rounded-2xl p-4 sm:p-5 transition hover:shadow-lg group"
+                    className="block rounded-2xl p-4 sm:p-5 transition group"
                     style={{
                       backgroundColor: 'var(--surface)',
                       borderWidth: '1px',
                       borderColor: 'var(--border)'
                     }}
                   >
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-blue)' }}>
+                    <span className="text-sm font-semibold" style={{ color: 'var(--accent-blue)' }}>
                       Astrophotography
                     </span>
                     <h4 className="text-base font-semibold mt-1 mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -3514,7 +3514,7 @@ const ParkDetailInner = ({
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-3 ring-1" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                   <Mountain className="h-4 w-4" style={{ color: 'var(--text-primary)' }} />
-                  <span className="text-sm font-medium uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>More in {park.states}</span>
+                  <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>More in {park.states}</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>You Might Also Like</h2>
               </div>
@@ -3522,7 +3522,7 @@ const ParkDetailInner = ({
                 href={relatedParksViewAll.href}
                 onClick={() => rememberReturnPath(relatedParksViewAll.href, relatedParksViewAll.returnPath)}
                 className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 View All
                 <ChevronRight className="h-4 w-4" />
@@ -3536,7 +3536,7 @@ const ParkDetailInner = ({
                   <Link
                     key={rp.parkCode}
                     href={`/parks/${slug}`}
-                    className="group block relative rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
+                    className="group block relative rounded-2xl overflow-hidden transition-all duration-300"
                     style={{ aspectRatio: '4/3', boxShadow: 'var(--shadow-lg)' }}
                   >
                     <Image
@@ -3550,7 +3550,7 @@ const ParkDetailInner = ({
                     <div className="absolute bottom-0 left-0 right-0 p-4">
                       <div className="flex items-center gap-1.5 mb-1">
                         <MapPin className="h-3 w-3 text-white/70" />
-                        <span className="text-xs font-medium text-white/70 uppercase tracking-wider">{rp.states}</span>
+                        <span className="text-sm font-medium text-white/70">{rp.states}</span>
                       </div>
                       <h3 className="text-base font-semibold text-white leading-tight">{rp.fullName}</h3>
                     </div>

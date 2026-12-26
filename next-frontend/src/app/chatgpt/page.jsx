@@ -150,7 +150,7 @@ export default function ChatGPTPage() {
                       label="TrailVerse app on ChatGPT"
                       href={CHATGPT_APP_URL}
                       className="font-semibold underline underline-offset-2"
-                      style={{ color: 'var(--accent-green)' }}
+                      style={{ color: 'var(--link)' }}
                     >
                       TrailVerse app on ChatGPT
                     </TrackedOutboundLink>{' '}

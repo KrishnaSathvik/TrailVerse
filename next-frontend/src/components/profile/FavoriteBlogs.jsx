@@ -157,7 +157,7 @@ const FavoriteBlogs = ({ onCountChange }) => {
       {(blogs || []).map((blog) => (
         <div
           key={blog._id}
-          className="group rounded-2xl overflow-hidden backdrop-blur hover:shadow-lg transition-all duration-200"
+          className="group rounded-2xl overflow-hidden backdrop-blur transition-all duration-200"
           style={{
             backgroundColor: 'var(--surface)',
             borderWidth: '1px',
@@ -174,7 +174,7 @@ const FavoriteBlogs = ({ onCountChange }) => {
                     alt={blog.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 224px"
-                    className="object-cover rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl transition-transform duration-300"
                   />
                 </Link>
               </div>
@@ -206,7 +206,7 @@ const FavoriteBlogs = ({ onCountChange }) => {
                 {/* Remove button */}
                 <button
                   onClick={() => handleRemoveFavorite(blog._id)}
-                  className="flex-shrink-0 p-2 rounded-full bg-red-500/90 hover:bg-red-600 text-white transition-all duration-200 hover:scale-105"
+                  className="flex-shrink-0 p-2 rounded-full bg-red-500/90 hover:bg-red-600 text-white transition-all duration-200"
                   title="Remove from favorites"
                 >
                   <Heart className="h-4 w-4" weight="fill" />

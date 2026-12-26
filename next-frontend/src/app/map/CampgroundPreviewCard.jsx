@@ -82,7 +82,7 @@ export default function CampgroundPreviewCard({
           <button
             type="button"
             onClick={() => onViewPark(campground)}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition active:bg-emerald-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition active:bg-emerald-700"
           >
             Park Camping Info
             <ArrowRight className="h-4 w-4" />
@@ -94,8 +94,8 @@ export default function CampgroundPreviewCard({
               rel="noopener noreferrer"
               className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition active:opacity-80"
               style={{
-                color: 'var(--accent-green)',
-                borderColor: 'var(--border)',
+                color: 'var(--link)',
+                borderColor: 'transparent',
                 backgroundColor: 'var(--bg-tertiary)',
               }}
             >
@@ -111,7 +111,7 @@ export default function CampgroundPreviewCard({
     <div
       className={`overflow-hidden rounded-2xl border shadow-[0_30px_90px_-30px_rgba(15,23,42,0.7)] ${className}`}
       style={{
-        borderColor: 'var(--border)',
+        borderColor: 'transparent',
         backgroundColor: 'var(--bg-secondary)',
         color: 'var(--text-primary)',
       }}
@@ -121,7 +121,7 @@ export default function CampgroundPreviewCard({
         style={{ backgroundColor: 'var(--surface)' }}
       >
         <div
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+          className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
           style={{ backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#d97706' }}
         >
           <Tent className="h-3.5 w-3.5" />
@@ -198,7 +198,7 @@ export default function CampgroundPreviewCard({
         <button
           type="button"
           onClick={() => onViewPark(campground)}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
         >
           View Camping on Park Page
           <ArrowRight className="h-4 w-4" />
@@ -209,9 +209,9 @@ export default function CampgroundPreviewCard({
             href={cg.reservationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold transition"
             style={{
-              color: 'var(--accent-green)',
+              color: 'var(--link)',
               borderColor: 'color-mix(in srgb, var(--accent-green) 40%, var(--border) 60%)',
               backgroundColor: 'transparent',
             }}

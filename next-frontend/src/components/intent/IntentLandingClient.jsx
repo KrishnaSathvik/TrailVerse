@@ -47,7 +47,7 @@ function IntentFaqAccordion({ items }) {
             className="rounded-2xl overflow-hidden border backdrop-blur"
             style={{
               backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
+              borderColor: 'transparent',
             }}
           >
             <button
@@ -158,7 +158,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
             className={ARTICLE_CALLOUT}
             style={{ borderColor: 'var(--accent-green)' }}
           >
-            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--accent-green)' }}>
+            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--link)' }}>
               Quick answer
             </p>
             <p
@@ -201,7 +201,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
                 >
                   <CheckCircle
                     className="h-5 w-5 flex-shrink-0 mt-1"
-                    style={{ color: 'var(--accent-green)' }}
+                    style={{ color: 'var(--link)' }}
                     weight="fill"
                   />
                   <span>

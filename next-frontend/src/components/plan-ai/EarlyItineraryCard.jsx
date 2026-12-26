@@ -46,7 +46,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
     >
       <div className="mb-4 flex items-center justify-between gap-3 border-b pb-3" style={{ borderColor: 'var(--border)' }}>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--text-tertiary)' }}>Trip plan</p>
+          <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Trip plan</p>
           <p className="mt-1 truncate text-base font-semibold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
             {canonicalDestinationDisplay(plan.parkName) || 'Your trip plan'}
           </p>
@@ -57,7 +57,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
         <button
           type="button"
           onClick={() => setShowDays((v) => !v)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2"
           style={{ color: 'var(--text-secondary)' }}
         >
           {showDays ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}

@@ -380,7 +380,7 @@ const ShareButtons = ({
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="px-3 py-2 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--text-tertiary)' }}>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>
                     {menuLabel}
                   </p>
                 </div>

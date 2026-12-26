@@ -793,8 +793,8 @@ const ProfilePage = () => {
 
     if (strength <= 2) return { strength, label: 'Weak', color: 'var(--error)' };
     if (strength <= 3) return { strength, label: 'Fair', color: 'var(--warning)' };
-    if (strength <= 4) return { strength, label: 'Good', color: 'var(--accent-green)' };
-    return { strength, label: 'Strong', color: 'var(--accent-green)' };
+    if (strength <= 4) return { strength, label: 'Good', color: 'var(--link)' };
+    return { strength, label: 'Strong', color: 'var(--link)' };
   };
 
   // Privacy & Security functions
@@ -1208,7 +1208,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Account details
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1261,7 +1261,7 @@ const ProfilePage = () => {
                       <div className="space-y-6">
                         <div className="flex items-center gap-3 mb-6">
                         <div className="flex h-11 w-11 items-center justify-center rounded-full" style={getSectionIconShellStyle('var(--accent-green)')}>
-                          <PhUserCircle size={22} weight="duotone" style={{ color: 'var(--accent-green)' }} />
+                          <PhUserCircle size={22} weight="duotone" style={{ color: 'var(--link)' }} />
                         </div>
                         <h4 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
                           Personal Information
@@ -1466,7 +1466,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Saved collection
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1555,7 +1555,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Park memories
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1604,7 +1604,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Community voice
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1642,7 +1642,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Share the story
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1685,7 +1685,7 @@ const ProfilePage = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
+                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold" style={sectionBadgeStyle}>
                         Preferences
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold mb-2"
@@ -1749,7 +1749,7 @@ const ProfilePage = () => {
                         className="mb-4 p-3 rounded-lg border"
                         style={{
                           backgroundColor: 'var(--surface)',
-                          color: 'var(--accent-green)',
+                          color: 'var(--link)',
                           borderColor: 'var(--accent-green)'
                         }}
                       >
@@ -1762,7 +1762,7 @@ const ProfilePage = () => {
                         style={{
                           backgroundColor: 'var(--surface)',
                           color: 'var(--text-primary)',
-                          borderColor: 'var(--border)'
+                          borderColor: 'transparent'
                         }}
                       >
                         <div className="text-sm font-medium flex items-center gap-2">
@@ -1885,7 +1885,7 @@ const ProfilePage = () => {
                         className="mb-4 p-3 rounded-lg border"
                         style={{
                           backgroundColor: 'var(--surface)',
-                          color: 'var(--accent-green)',
+                          color: 'var(--link)',
                           borderColor: 'var(--accent-green)'
                         }}
                       >
@@ -1898,7 +1898,7 @@ const ProfilePage = () => {
                         style={{
                           backgroundColor: 'var(--surface)',
                           color: 'var(--text-primary)',
-                          borderColor: 'var(--border)'
+                          borderColor: 'transparent'
                         }}
                       >
                         <div className="text-sm font-medium flex items-center gap-2">
@@ -1985,10 +1985,10 @@ const ProfilePage = () => {
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div
-                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
                     style={{
                       backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                      color: 'var(--accent-green)'
+                      color: 'var(--link)'
                     }}
                   >
                     <Lock className="h-3.5 w-3.5" />
@@ -2035,7 +2035,7 @@ const ProfilePage = () => {
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Current Password
@@ -2072,7 +2072,7 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   New Password
@@ -2139,7 +2139,7 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Confirm New Password
@@ -2174,7 +2174,7 @@ const ProfilePage = () => {
                   </p>
                 )}
                 {!passwordErrors.confirmPassword && passwordForm.confirmPassword && passwordForm.newPassword === passwordForm.confirmPassword && (
-                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--accent-green)' }}>
+                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--link)' }}>
                     <CheckCircle className="h-3 w-3" />
                     Passwords match
                   </p>
@@ -2223,7 +2223,7 @@ const ProfilePage = () => {
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div
-                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
                     style={{
                       backgroundColor: 'rgba(220, 38, 38, 0.12)',
                       color: 'var(--error-red)'
@@ -2285,7 +2285,7 @@ const ProfilePage = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider"
+                <label className="mb-2 block text-sm font-medium"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Enter your password to confirm
@@ -2301,7 +2301,7 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider"
+                <label className="mb-2 block text-sm font-medium"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Type &quot;DELETE&quot; to confirm

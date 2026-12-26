@@ -56,7 +56,7 @@ const FeaturedLeadCard = ({ post, badge = 'Featured Story' }) => (
       borderColor: 'var(--border)'
     }}
   >
-    <OptimizedImage src={post.featuredImage} alt={post.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+    <OptimizedImage src={post.featuredImage} alt={post.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500" />
     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
     <div className="relative h-full flex flex-col justify-end p-6 sm:p-8">
       <span className="inline-flex w-fit px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-white mb-4">
@@ -180,7 +180,7 @@ const BlogContent = ({ initialData }) => {
               className="public-eyebrow"
             >
               <BookOpen className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} />
-              <span className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
                 Stories & Guides
               </span>
             </div>
@@ -226,7 +226,7 @@ const BlogContent = ({ initialData }) => {
               {!showArchive && popularPosts.length > 0 && (
                 <div className="mb-14">
                   <div className="flex items-center gap-2 mb-2">
-                    <Eye className="h-5 w-5" style={{ color: 'var(--accent-green)' }} />
+                    <Eye className="h-5 w-5" style={{ color: 'var(--link)' }} />
                     <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
                       Popular Posts
                     </h2>
@@ -255,7 +255,7 @@ const BlogContent = ({ initialData }) => {
                   >
                     #{selectedTag}
                   </span>
-                  <Button shape="rounded"
+                  <Button
                     onClick={() => {
                       shouldScrollToResultsRef.current = true;
                       clearTagFilter();
@@ -277,7 +277,7 @@ const BlogContent = ({ initialData }) => {
                     </div>
                     <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Something went wrong</h3>
                     <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
-                    <Button shape="rounded" onClick={() => window.location.reload()} variant="secondary" size="md">Try Again</Button>
+                    <Button onClick={() => window.location.reload()} variant="secondary" size="md">Try Again</Button>
                   </div>
                 ) : posts.length > 0 ? (
                   <>
@@ -289,7 +289,7 @@ const BlogContent = ({ initialData }) => {
 
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-2">
-                        <Button shape="rounded"
+                        <Button
                           onClick={() => setCurrentPage((previous) => previous - 1)}
                           disabled={currentPage === 1}
                           variant="secondary"
@@ -318,7 +318,7 @@ const BlogContent = ({ initialData }) => {
                           </button>
                         ))}
 
-                        <Button shape="rounded"
+                        <Button
                           onClick={() => setCurrentPage((previous) => previous + 1)}
                           disabled={currentPage === totalPages}
                           variant="secondary"
@@ -350,7 +350,7 @@ const BlogContent = ({ initialData }) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex-1">
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider mb-2"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold mb-2"
                   style={{ color: 'var(--accent-blue)' }}
                 >
                   Data Investigation
@@ -381,7 +381,7 @@ const BlogContent = ({ initialData }) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex-1">
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider mb-2"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold mb-2"
                   style={{ color: 'var(--accent-blue)' }}
                 >
                   Interactive Tool

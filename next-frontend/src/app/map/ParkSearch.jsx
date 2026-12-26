@@ -67,7 +67,7 @@ export default function ParkSearch({
                   className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{
                     backgroundColor: 'var(--accent-green-light)',
-                    color: 'var(--accent-green)',
+                    color: 'var(--link)',
                   }}
                 >
                   <MapPin className="h-4 w-4" />

@@ -45,7 +45,7 @@ function ParkPhotoGrid({ photos, onOpenLightbox, showViewAllCount }) {
           type="button"
           onClick={() => onOpenLightbox(0)}
           className="mt-2 text-xs font-medium transition-colors"
-          style={{ color: 'var(--accent-green)' }}
+          style={{ color: 'var(--link)' }}
         >
           View all {usablePhotos.length} photos
         </button>

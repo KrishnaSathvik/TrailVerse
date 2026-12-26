@@ -22,7 +22,7 @@ const EventListItem = memo(({ event, categories, onSaveEvent, onUnsaveEvent, isS
   }, [isSaved, event, onSaveEvent, onUnsaveEvent]);
 
   return (
-    <div className="rounded-xl p-5 backdrop-blur hover:-translate-y-0.5 transition-all duration-300"
+    <div className="rounded-xl p-5 backdrop-blur transition-all duration-300"
       style={{
         backgroundColor: 'var(--surface)',
         borderWidth: '1px',
@@ -32,7 +32,7 @@ const EventListItem = memo(({ event, categories, onSaveEvent, onUnsaveEvent, isS
       <div className="flex items-start gap-4">
         {/* Date - compact calendar badge */}
         <div className="h-16 flex-shrink-0 flex items-center justify-center rounded-xl bg-white px-4 text-center shadow-lg">
-          <span className="text-sm font-bold uppercase tracking-[0.14em] text-gray-900 leading-none whitespace-nowrap">
+          <span className="text-sm font-bold text-gray-900 leading-none whitespace-nowrap">
             {eventDate.toLocaleDateString('en-US', { month: 'short' })} {eventDate.getDate()}
           </span>
         </div>

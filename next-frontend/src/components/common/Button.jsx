@@ -7,8 +7,6 @@ const Button = ({
   children,
   variant = 'secondary',
   size = 'md',
-  // 'pill' (default) or 'rounded' — the 12px-radius public CTA shape (.public-action).
-  shape = 'pill',
   disabled = false,
   loading = false,
   icon: Icon,
@@ -31,10 +29,11 @@ const Button = ({
     minHeight: 'var(--public-control-height, 44px)',
     gap: '0.5rem',
     fontFamily: 'inherit',
-    fontWeight: '600',
+    fontWeight: 500,
+    letterSpacing: '-0.01em',
     textDecoration: 'none',
     border: 'none',
-    borderRadius: shape === 'rounded' ? '0.75rem' : '9999px',
+    borderRadius: '9999px',
     cursor: disabled || loading ? 'not-allowed' : 'pointer',
     transition: 'all 0.2s ease-in-out',
     boxShadow: 'none',
@@ -57,17 +56,17 @@ const Button = ({
       gap: '0.25rem'
     },
     sm: {
-      padding: '0.5rem 1rem',
-      fontSize: '0.875rem',
+      padding: '0.5rem 1.125rem',
+      fontSize: '0.9375rem',
       gap: '0.375rem'
     },
     md: {
-      padding: '0.625rem 1.25rem',
-      fontSize: '0.875rem',
+      padding: '0.625rem 1.375rem',
+      fontSize: '0.9375rem',
       gap: '0.5rem'
     },
     lg: {
-      padding: '0.75rem 1.5rem',
+      padding: '0.875rem 1.625rem',
       fontSize: '1rem',
       gap: '0.5rem'
     },
@@ -78,56 +77,38 @@ const Button = ({
     }
   };
 
-  // Color variants - Proper distinction between all variants
+  // Flat pills: green for the one main action, tan for everything else
   const variantStyles = {
     primary: {
       backgroundColor: 'var(--button-filled-bg)',
       color: 'var(--text-primary)',
-      borderColor: 'var(--border)',
       hoverBackgroundColor: 'var(--button-filled-hover)',
-      hoverBorderColor: 'var(--border-hover)',
-      hoverShadow: 'var(--shadow-lg)'
     },
     secondary: {
       backgroundColor: 'var(--button-filled-bg)',
       color: 'var(--text-primary)',
-      borderColor: 'var(--border)',
       hoverBackgroundColor: 'var(--button-filled-hover)',
-      hoverBorderColor: 'var(--border-hover)',
-      hoverShadow: 'var(--shadow-lg)'
     },
     outline: {
       backgroundColor: 'transparent',
-      color: 'var(--accent-green)',
-      borderColor: 'var(--accent-green)',
-      hoverBackgroundColor: 'var(--accent-green)',
-      hoverColor: '#ffffff',
-      hoverBorderColor: 'var(--accent-green)',
-      hoverShadow: 'var(--shadow-lg)'
+      color: 'var(--link)',
+      borderColor: 'var(--border-hover)',
+      hoverBackgroundColor: 'var(--surface)',
     },
     ghost: {
       backgroundColor: 'transparent',
       color: 'var(--text-primary)',
-      borderColor: 'transparent',
       hoverBackgroundColor: 'var(--surface-hover)',
-      hoverBorderColor: 'var(--border)',
-      hoverShadow: 'var(--shadow-lg)'
     },
     danger: {
       backgroundColor: 'var(--error-red)',
       color: '#ffffff',
-      borderColor: 'var(--error-red)',
-      hoverBackgroundColor: '#dc2626',
-      hoverBorderColor: '#dc2626',
-      hoverShadow: 'var(--shadow-lg)'
+      hoverBackgroundColor: '#b91c1c',
     },
     success: {
       backgroundColor: 'var(--accent-green)',
       color: '#ffffff',
-      borderColor: 'var(--accent-green)',
       hoverBackgroundColor: 'var(--accent-green-dark)',
-      hoverBorderColor: 'var(--accent-green-dark)',
-      hoverShadow: 'var(--shadow-lg)'
     }
   };
 
@@ -141,43 +122,19 @@ const Button = ({
     color: currentVariant.color,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: currentVariant.borderColor,
+    borderColor: currentVariant.borderColor || 'transparent',
     // Ensure text is always visible and inherited by children
     textShadow: 'none'
   };
 
   const handleMouseEnter = (e) => {
     if (disabled || loading) return;
-    const el = e.currentTarget;
-    el.style.backgroundColor = currentVariant.hoverBackgroundColor;
-    el.style.borderColor = currentVariant.hoverBorderColor;
-    el.style.boxShadow = currentVariant.hoverShadow;
-    if (currentVariant.hoverColor) {
-      el.style.color = currentVariant.hoverColor;
-    }
+    e.currentTarget.style.backgroundColor = currentVariant.hoverBackgroundColor;
   };
 
   const handleMouseLeave = (e) => {
     if (disabled || loading) return;
-    const el = e.currentTarget;
-    el.style.backgroundColor = currentVariant.backgroundColor;
-    el.style.borderColor = currentVariant.borderColor;
-    el.style.boxShadow = baseStyles.boxShadow;
-    el.style.color = currentVariant.color;
-  };
-
-  const handleMouseDown = (e) => {
-    if (disabled || loading) return;
-    // Add pressed state
-    e.currentTarget.style.transform = 'scale(0.98)';
-    e.currentTarget.style.boxShadow = 'inset 0 2px 4px rgba(0, 0, 0, 0.1)';
-  };
-
-  const handleMouseUp = (e) => {
-    if (disabled || loading) return;
-    // Reset pressed state
-    e.currentTarget.style.transform = 'scale(1)';
-    e.currentTarget.style.boxShadow = currentVariant.hoverShadow || baseStyles.boxShadow;
+    e.currentTarget.style.backgroundColor = currentVariant.backgroundColor;
   };
 
   const iconSizePx =
@@ -236,8 +193,6 @@ const Button = ({
         style={buttonStyles}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        onMouseDown={handleMouseDown}
-        onMouseUp={handleMouseUp}
         onClick={disabled || loading ? (e) => e.preventDefault() : onClick}
         data-button-component="true"
         unselectable="on"
@@ -259,8 +214,6 @@ const Button = ({
       onClick={onClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
       data-button-component="true"
       unselectable="on"
       draggable="false"

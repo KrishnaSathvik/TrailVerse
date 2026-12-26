@@ -11,16 +11,15 @@ import SyncStatus from './SyncStatus';
 import { captureNavigation } from '@/utils/analytics';
 import { HELLO_EMAIL } from '@/lib/publicEmails';
 
-const linkClass = 'transition hover:opacity-80';
-const linkStyle = { color: 'var(--text-secondary)' };
+const linkClass = 'footer-link';
 
 function FooterSection({ title, children }) {
   return (
     <div className="min-w-0">
-      <h3 className="font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
+      <h3 className="mb-2.5 text-base font-medium" style={{ color: 'var(--text-primary)' }}>
         {title}
       </h3>
-      <ul className="space-y-2 text-base sm:text-sm">{children}</ul>
+      <ul className="text-[0.9375rem]">{children}</ul>
     </div>
   );
 }
@@ -34,7 +33,6 @@ function FooterLink({ href, children, external = false }) {
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}
-          style={linkStyle}
         >
           {children}
         </a>
@@ -44,7 +42,7 @@ function FooterLink({ href, children, external = false }) {
 
   return (
     <li>
-      <Link href={href} className={linkClass} style={linkStyle} onClick={() => captureNavigation('footer', href)}>
+      <Link href={href} className={linkClass} onClick={() => captureNavigation('footer', href)}>
         {children}
       </Link>
     </li>
@@ -74,36 +72,35 @@ const Footer = () => {
 
   return (
     <footer
-      className="public-footer border-t"
+      className="public-footer mt-10 border-t"
       style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
     >
-      <div className="public-shell py-12">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
+      <div className="public-shell pb-24 pt-11 lg:pb-28 lg:pt-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.7fr_repeat(4,minmax(0,1fr))] lg:gap-8">
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="mb-3 flex items-center gap-2.5">
               <img
                 src="/brand/trailverse-logo-40.a8f681720be9.webp"
                 srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
-                width={32}
-                height={32}
+                width={40}
+                height={40}
                 alt="TrailVerse Logo"
-                className="w-8 h-8 rounded-lg object-contain"
+                className="h-10 w-10 rounded-xl object-contain"
               />
-              <span className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-xl font-semibold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
                 TrailVerse
               </span>
             </div>
-            <p className="text-base sm:text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mb-3 max-w-[15rem] text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
               Your Universe of National Parks Exploration
             </p>
-            <div className="flex items-center gap-3">
+            <div className="-ml-3 flex items-center gap-1">
               <a
                 href="https://www.instagram.com/trailverseapp/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
-                style={linkStyle}
                 aria-label="TrailVerse on Instagram"
               >
                 <Instagram className="h-5 w-5" />
@@ -113,7 +110,6 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
-                style={linkStyle}
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
@@ -123,7 +119,6 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
-                style={linkStyle}
                 aria-label="TikTok"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -135,10 +130,9 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
-                style={linkStyle}
                 aria-label="Google Maps"
               >
-                <Map className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} />
+                <Map className="h-5 w-5" />
               </a>
             </div>
           </div>
@@ -157,7 +151,6 @@ const Footer = () => {
               <a
                 href={reportHref('/reports/national-parks-2025.html')}
                 className={linkClass}
-                style={linkStyle}
               >
                 2025 Park Report
               </a>
@@ -166,7 +159,6 @@ const Footer = () => {
               <a
                 href={reportHref('/reports/when-to-go.html')}
                 className={linkClass}
-                style={linkStyle}
               >
                 Crowd Calendar
               </a>
@@ -187,9 +179,8 @@ const Footer = () => {
               <a
                 href={`mailto:${HELLO_EMAIL}`}
                 className={`inline-flex items-center gap-2 ${linkClass}`}
-                style={linkStyle}
               >
-                <Mail className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-trailie)' }} />
+                <Mail className="h-4 w-4 shrink-0" />
                 Email us
               </a>
             </li>
@@ -210,7 +201,6 @@ const Footer = () => {
                   href="#"
                   onClick={handleInstall}
                   className={linkClass}
-                  style={linkStyle}
                 >
                   Install App
                 </a>
@@ -220,10 +210,9 @@ const Footer = () => {
         </div>
 
         <div
-          className="mt-8 pt-8 border-t flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-          style={{ borderColor: 'var(--border)' }}
+          className="mt-12 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
             &copy; {new Date().getFullYear()} TrailVerse. All rights reserved.
             <span className="hidden sm:inline"> · </span>
             <span className="block sm:inline mt-1 sm:mt-0">Not affiliated with the National Park Service.</span>
@@ -232,8 +221,7 @@ const Footer = () => {
             href="https://www.nps.gov"
             target="_blank"
             rel="noopener noreferrer"
-            className={`${linkClass} text-xs sm:text-sm whitespace-nowrap`}
-            style={linkStyle}
+            className={`${linkClass} whitespace-nowrap text-sm`}
           >
             NPS Official Site
           </a>

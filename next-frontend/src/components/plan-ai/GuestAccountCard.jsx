@@ -12,7 +12,7 @@ export default function GuestAccountCard({ plan, onCreateAccount, onSignIn, time
   return (
     <section aria-labelledby="guest-continuation-title" className="public-reading border-t pt-5"
       style={{ borderColor: 'var(--border)' }}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-green)]">
+      <p className="text-sm font-semibold text-[var(--link)]">
         {hasPlan ? 'Your trip is ready' : 'Keep planning with Trailie'}
       </p>
       <h2 id="guest-continuation-title" className="mt-2 break-words text-lg font-semibold leading-snug text-[var(--text-primary)] sm:text-xl">
@@ -27,11 +27,11 @@ export default function GuestAccountCard({ plan, onCreateAccount, onSignIn, time
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-3">
         <button type="button" onClick={onCreateAccount}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2">
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2">
           Create free account
         </button>
         <button type="button" onClick={onSignIn}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg border px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2"
           style={{ borderColor: 'var(--border)' }}>
           Sign in
         </button>

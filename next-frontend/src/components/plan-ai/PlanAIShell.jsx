@@ -40,7 +40,7 @@ export default function PlanAIShell({
                   {title && title !== 'Trailie' ? (
                     <p
                       className="mb-0 text-xs font-semibold tracking-wide sm:mb-0.5"
-                      style={{ color: 'var(--accent-green)', fontFamily: 'var(--font-display)' }}
+                      style={{ color: 'var(--link)', fontFamily: 'var(--font-display)' }}
                     >
                       Trailie
                     </p>

@@ -51,7 +51,7 @@ export default function MagazinePage() {
           <Link
             href="/magazine.html"
             className="public-action public-action-secondary shrink-0 px-4 text-sm font-semibold"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             Read full screen
           </Link>

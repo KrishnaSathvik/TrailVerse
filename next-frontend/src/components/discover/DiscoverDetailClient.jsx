@@ -134,7 +134,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                     <OptimizedImage
                       src={park.images?.[0]?.url}
                       alt={park.fullName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover transition-transform duration-500"
                     />
                   </div>
                   <div className="p-3">
@@ -175,7 +175,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                 return (
                   <article
                     key={program.id || program.title}
-                    className="flex h-full flex-col rounded-2xl overflow-hidden transition hover:-translate-y-0.5"
+                    className="flex h-full flex-col rounded-2xl overflow-hidden transition"
                     style={{
                       backgroundColor: 'var(--surface)',
                       borderWidth: '1px',
@@ -229,7 +229,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                         target={program.url && !park ? '_blank' : undefined}
                         rel={program.url && !park ? 'noopener noreferrer' : undefined}
                         className="inline-flex items-center gap-1 text-xs font-medium mt-auto pt-3"
-                        style={{ color: 'var(--accent-green)' }}
+                        style={{ color: 'var(--link)' }}
                       >
                         View
                         <ExternalLink className="h-3 w-3" />
@@ -278,7 +278,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                       <Link
                         href={`/blog/${post.slug}`}
                         className="inline-block text-xs font-medium mt-2 hover:underline"
-                        style={{ color: 'var(--accent-green)' }}
+                        style={{ color: 'var(--link)' }}
                       >
                         Read full guide
                       </Link>
@@ -304,7 +304,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
               <Link
                 href="/events"
                 className="text-sm font-medium shrink-0 inline-flex items-center gap-1"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 Browse all events
                 <Calendar className="h-4 w-4" />

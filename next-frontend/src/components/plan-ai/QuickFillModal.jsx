@@ -75,10 +75,10 @@ const QuickFillModal = ({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div
-                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
                 style={{
                   backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                  color: 'var(--accent-green)'
+                  color: 'var(--link)'
                 }}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
@@ -142,7 +142,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Select National Park
@@ -203,7 +203,7 @@ const QuickFillModal = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Start Date
@@ -229,7 +229,7 @@ const QuickFillModal = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   End Date
@@ -256,7 +256,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Group Size
@@ -312,7 +312,7 @@ const QuickFillModal = ({
                     style={{
                       backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
                       border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                      color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
+                      color: isSelected ? 'var(--link)' : 'var(--text-secondary)',
                       boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
                     }}
                   >
@@ -340,7 +340,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Budget Level
@@ -357,7 +357,7 @@ const QuickFillModal = ({
                       style={{
                         backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
                         border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
+                        color: isSelected ? 'var(--link)' : 'var(--text-secondary)',
                         boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
                       }}
                     >
@@ -369,7 +369,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Fitness Level
@@ -386,7 +386,7 @@ const QuickFillModal = ({
                       style={{
                         backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
                         border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
+                        color: isSelected ? 'var(--link)' : 'var(--text-secondary)',
                         boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
                       }}
                     >
@@ -398,7 +398,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Accommodation
@@ -412,11 +412,11 @@ const QuickFillModal = ({
                       key={type}
                       type="button"
                       onClick={() => setFormData(touchFormField(formData, { accommodation: type }))}
-                      className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200"
+                      className="flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition-all duration-200"
                       style={{
                         backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
                         border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
+                        color: isSelected ? 'var(--link)' : 'var(--text-secondary)',
                         boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
                       }}
                     >

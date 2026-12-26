@@ -22,7 +22,7 @@ const TrailieInteractiveDemo = dynamic(
           className="flex min-h-[20rem] items-center justify-center rounded-2xl border py-12 sm:rounded-3xl sm:min-h-[24rem]"
           style={{
             backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
+            borderColor: 'transparent',
           }}
         >
           <DotSpinner size={40} label="Loading Trailie demo" />

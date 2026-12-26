@@ -4,7 +4,7 @@ import { Compass, Minus, Plus } from '@components/icons';
 
 export default function MapCanvasControls({ onZoomIn, onZoomOut, onResetView, isDark }) {
   const buttonClass =
-    'flex h-11 w-11 items-center justify-center rounded-full border shadow-md transition hover:scale-105 active:scale-95';
+    'flex h-11 w-11 items-center justify-center rounded-full border shadow-md transition active:scale-95';
 
   return (
     <div className="pointer-events-none absolute right-4 top-4 z-10 flex flex-col gap-2">

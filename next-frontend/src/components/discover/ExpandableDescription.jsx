@@ -61,7 +61,7 @@ export default function ExpandableDescription({
             setExpanded((prev) => !prev);
           }}
           className="text-xs font-medium mt-2 hover:underline"
-          style={{ color: 'var(--accent-green)' }}
+          style={{ color: 'var(--link)' }}
         >
           {expanded ? 'Show less' : 'Read more'}
         </button>

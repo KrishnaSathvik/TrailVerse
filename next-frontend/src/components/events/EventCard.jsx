@@ -61,7 +61,7 @@ const EventCard = memo(({ event, categories, onSaveEvent, onUnsaveEvent, isSaved
 
             {/* Date Badge */}
             <div className="flex min-h-11 items-center justify-center rounded-lg bg-[var(--bg-primary)] px-3 py-2 text-center">
-              <div className="text-sm font-bold uppercase leading-none tracking-[0.14em] text-[var(--text-primary)]">
+              <div className="text-sm font-bold leading-none text-[var(--text-primary)]">
                 {eventDate.toLocaleDateString('en-US', { month: 'short' })} {eventDate.getDate()}
               </div>
             </div>

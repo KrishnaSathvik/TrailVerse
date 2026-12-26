@@ -56,7 +56,7 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
 
   const actions = (
     <div className="flex w-full flex-wrap gap-3 text-sm sm:w-auto">
-      <button className="min-h-11 text-[var(--accent-green)]" onClick={() => router.push(`/plan-ai/${tripId}?chat=true`)}>
+      <button className="min-h-11 text-[var(--link)]" onClick={() => router.push(`/plan-ai/${tripId}?chat=true`)}>
         ← Back to chat
       </button>
       <button
@@ -111,7 +111,7 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
               dayColor="var(--accent-green)"
             />
           ))}
-          <button className="min-h-11 text-sm text-[var(--accent-green)]" onClick={addDay}>
+          <button className="min-h-11 text-sm text-[var(--link)]" onClick={addDay}>
             + Add day
           </button>
         </div>

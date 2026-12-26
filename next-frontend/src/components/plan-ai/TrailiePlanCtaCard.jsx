@@ -32,8 +32,8 @@ export default function TrailiePlanCtaCard({
           <TrailieAvatar className="!h-11 !w-11 sm:!h-12 sm:!w-12 shrink-0" />
           <div className="min-w-0 flex-1">
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.2em]"
-              style={{ color: 'var(--accent-green)' }}
+              className="text-sm font-semibold"
+              style={{ color: 'var(--link)' }}
             >
               Trailie
             </p>

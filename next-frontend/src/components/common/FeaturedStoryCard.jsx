@@ -11,7 +11,7 @@ export default function FeaturedStoryCard({ headingId = 'featured-story-heading'
         className="public-eyebrow"
       >
         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent-green)' }} />
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+        <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
           Featured Story
         </span>
       </div>
@@ -30,7 +30,7 @@ export default function FeaturedStoryCard({ headingId = 'featured-story-heading'
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-        style={{ color: 'var(--accent-green)' }}
+        style={{ color: 'var(--link)' }}
       >
         Read the interview
         <IconGlyph name="ArrowRight" className="h-4 w-4" />

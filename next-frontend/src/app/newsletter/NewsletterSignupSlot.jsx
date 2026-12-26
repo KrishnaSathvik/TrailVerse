@@ -30,7 +30,7 @@ export default function NewsletterSignupSlot() {
           <Link
             href="/explore"
             className="font-semibold focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] rounded-sm"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             Keep exploring TrailVerse →
           </Link>

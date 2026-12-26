@@ -145,13 +145,13 @@ export default function TermsPageContent() {
         <>
           <p className="mb-4">TrailVerse integrates with third-party services:</p>
           <div className="grid gap-3 mb-4">
-            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border)' }}>
+            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'transparent' }}>
               <strong>Google:</strong> Maps and Analytics where configured; map services may also use MapTiler. These providers have their own terms and privacy policies.
             </div>
-            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border)' }}>
+            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'transparent' }}>
               <strong>AI:</strong> OpenAI processes current website planning requests and voice audio. Anthropic may process requests through other configured AI features. Requests are not guaranteed to be anonymous; their terms and privacy policies also apply.
             </div>
-            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border)' }}>
+            <div className="p-3 rounded-lg border text-sm" style={{ backgroundColor: 'var(--surface-hover)', borderColor: 'transparent' }}>
               <strong>APIs:</strong> National Park Service API, OpenWeather API (public data, subject to their terms)
             </div>
           </div>
@@ -215,7 +215,7 @@ export default function TermsPageContent() {
           <p className="mb-2">
             <strong>Email:</strong>{' '}
             <a href={`mailto:${SUPPORT_EMAIL}`}
-               style={{ color: 'var(--accent-green)' }}
+               style={{ color: 'var(--link)' }}
                className="hover:opacity-80 transition">
               {SUPPORT_EMAIL}
             </a>
@@ -223,7 +223,7 @@ export default function TermsPageContent() {
           <p className="mb-2">
             <strong>Website:</strong>{' '}
             <a href="https://www.nationalparksexplorerusa.com" 
-               style={{ color: 'var(--accent-green)' }}
+               style={{ color: 'var(--link)' }}
                className="hover:opacity-80 transition"
                target="_blank"
                rel="noopener noreferrer">
@@ -289,7 +289,7 @@ export default function TermsPageContent() {
               </p>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="inline-flex items-center gap-2 px-6 py-3 public-action rounded-xl font-semibold transition"
+                className="inline-flex items-center gap-2 px-6 py-3 public-action rounded-full font-semibold transition"
                 style={{
                   backgroundColor: 'var(--bg-secondary)',
                   border: '1px solid var(--border)',

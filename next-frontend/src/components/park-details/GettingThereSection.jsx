@@ -124,7 +124,7 @@ const GettingThereSection = ({ park, showMapLinks = true, className = '' }) => {
             href={npsDirectionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition hover:opacity-80"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold transition hover:opacity-80"
             style={{
               backgroundColor: 'var(--surface-hover)',
               borderWidth: '1px',

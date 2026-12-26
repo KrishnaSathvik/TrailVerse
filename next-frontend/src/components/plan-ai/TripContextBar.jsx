@@ -36,7 +36,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
               style={{
                 backgroundColor: 'var(--accent-green)/10',
-                color: 'var(--accent-green)',
+                color: 'var(--link)',
                 border: '1px solid',
                 borderColor: 'var(--accent-green)/20'
               }}

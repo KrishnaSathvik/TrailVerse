@@ -35,7 +35,7 @@ export default function SignupPromptPanel({
     >
       <div className="px-6 pt-6 pb-4">
         <div className="flex items-center gap-2 mb-2">
-          <Mountain className="h-5 w-5" style={{ color: 'var(--accent-green)' }} />
+          <Mountain className="h-5 w-5" style={{ color: 'var(--link)' }} />
           <Heading className={headingClass} style={{ color: 'var(--text-primary)' }}>
             {prompt.title}
           </Heading>
@@ -46,7 +46,7 @@ export default function SignupPromptPanel({
         <ul className="space-y-1.5 mb-4">
           {prompt.benefits.map((prop) => (
             <li key={prop} className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <Check className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--accent-green)' }} />
+              <Check className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--link)' }} />
               {prop}
             </li>
           ))}
@@ -75,7 +75,7 @@ export default function SignupPromptPanel({
               <p className="text-xs font-medium mb-1" style={{ color: 'var(--text-tertiary)' }}>
                 Or wait for free reset:
               </p>
-              <p className="text-xl font-bold" style={{ color: 'var(--accent-green)' }}>
+              <p className="text-xl font-bold" style={{ color: 'var(--link)' }}>
                 {timeUntilReset}
               </p>
             </div>

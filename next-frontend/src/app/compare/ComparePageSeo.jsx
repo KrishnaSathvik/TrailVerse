@@ -12,7 +12,7 @@ export default function ComparePageSeo() {
                   <div className="public-eyebrow"
                   >
                     <Columns className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
-                    <span className="text-xs font-medium uppercase tracking-wider"
+                    <span className="text-sm font-medium"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Side-by-Side Comparison

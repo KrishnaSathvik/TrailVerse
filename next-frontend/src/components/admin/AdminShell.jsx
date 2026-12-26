@@ -120,7 +120,7 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
                 {actions}
                 <Link
                   href="/admin/blog/new"
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold transition hover:opacity-90"
                   style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
                 >
                   <Plus className="h-4 w-4" />
@@ -129,7 +129,7 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:opacity-80"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition hover:opacity-80"
                   style={{
                     backgroundColor: 'var(--surface-hover)',
                     color: 'var(--text-secondary)',

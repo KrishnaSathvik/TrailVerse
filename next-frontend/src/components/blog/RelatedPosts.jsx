@@ -21,15 +21,15 @@ function RelatedPostRow({ post }) {
           <OptimizedImage
             src={post.featuredImage || post.imageUrl}
             alt={post.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover transition-transform duration-300"
           />
         </div>
 
         <div className="min-w-0 flex-1 pt-0.5">
           {categoryLabel ? (
             <p
-              className="text-[11px] font-semibold uppercase tracking-wider mb-1.5"
-              style={{ color: 'var(--accent-green)' }}
+              className="text-sm font-semibold mb-1.5"
+              style={{ color: 'var(--link)' }}
             >
               {categoryLabel}
             </p>
@@ -64,7 +64,7 @@ function RelatedPostRow({ post }) {
 
         <ArrowRight
           className="h-4 w-4 mt-1 flex-shrink-0 opacity-40 transition-all group-hover:opacity-100 group-hover:translate-x-0.5 hidden sm:block"
-          style={{ color: 'var(--accent-green)' }}
+          style={{ color: 'var(--link)' }}
         />
       </Link>
     </li>
@@ -146,7 +146,7 @@ export default function RelatedPosts({
           <Link
             href="/blog"
             className="inline-flex items-center gap-1 text-sm font-semibold transition hover:opacity-80 flex-shrink-0"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             All articles
             <ArrowRight className="h-3.5 w-3.5" />

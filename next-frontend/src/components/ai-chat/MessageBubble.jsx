@@ -268,9 +268,9 @@ const MessageBubble = ({
         >
           <button
             onClick={handleCopy}
-            className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
+            className="p-2 rounded-lg transition-all duration-200 touch-manipulation"
             style={{
-              color: copied ? 'var(--accent-green)' : 'var(--text-tertiary)',
+              color: copied ? 'var(--link)' : 'var(--text-tertiary)',
               backgroundColor: copied ? 'var(--accent-green)/10' : 'var(--surface-hover)'
             }}
             aria-label="Copy message"
@@ -286,7 +286,7 @@ const MessageBubble = ({
           {onRegenerate && (
             <button
               onClick={onRegenerate}
-              className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
+              className="p-2 rounded-lg transition-all duration-200 touch-manipulation"
               style={{
                 color: 'var(--text-tertiary)',
                 backgroundColor: 'var(--surface-hover)'
@@ -307,7 +307,7 @@ const MessageBubble = ({
                   e.stopPropagation();
                   handleFeedback('up');
                 }}
-                className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
+                className="p-2 rounded-lg transition-all duration-200 touch-manipulation"
                 style={{
                   color: feedbackState === 'up' ? '#fff' : 'var(--text-tertiary)',
                   backgroundColor: feedbackState === 'up' ? 'var(--accent-green)' : 'var(--surface-hover)',
@@ -326,7 +326,7 @@ const MessageBubble = ({
                   e.stopPropagation();
                   handleFeedback('down');
                 }}
-                className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
+                className="p-2 rounded-lg transition-all duration-200 touch-manipulation"
                 style={{
                   color: feedbackState === 'down' ? '#fff' : 'var(--text-tertiary)',
                   backgroundColor: feedbackState === 'down' ? '#ef4444' : 'var(--surface-hover)',

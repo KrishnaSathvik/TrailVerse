@@ -19,7 +19,7 @@ export default function ParkExploreTabs({
   return (
     <div className={className} data-park-explore-tabs>
       <p
-        className="text-xs font-medium uppercase tracking-[0.2em] mb-3"
+        className="text-sm font-medium mb-3"
         style={{ color: 'var(--text-tertiary)' }}
       >
         {sectionLabel}
@@ -50,7 +50,7 @@ export default function ParkExploreTabs({
               id={getTabId ? getTabId(tab) : undefined}
               aria-controls={getAriaControls ? getAriaControls(tab) : undefined}
               tabIndex={noTabSelected ? (index === 0 ? 0 : -1) : (isActive ? 0 : -1)}
-              className="relative grid h-12 grid-cols-[24px_minmax(0,1fr)] items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium leading-none transition hover:shadow-sm"
+              className="relative grid h-12 grid-cols-[24px_minmax(0,1fr)] items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium leading-none transition"
               style={{
                 backgroundColor: isActive ? 'var(--text-primary)' : 'var(--surface-hover)',
                 color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
@@ -93,7 +93,7 @@ export default function ParkExploreTabs({
               )}
               {showReviewInvite && (
                 <span
-                  className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap"
+                  className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold whitespace-nowrap"
                   style={{
                     backgroundColor: 'var(--accent-green)',
                     color: 'var(--bg-primary)',

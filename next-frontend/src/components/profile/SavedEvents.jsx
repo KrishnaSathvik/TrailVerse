@@ -88,7 +88,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
           </div>
           <button
             onClick={handleClearAll}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition"
             style={{
               backgroundColor: 'var(--surface)',
               borderWidth: '1px',
@@ -111,10 +111,10 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
           return (
             <div
               key={event.id}
-              className="group rounded-2xl p-4 sm:p-6 backdrop-blur hover:shadow-lg transition-all duration-300 border"
+              className="group rounded-2xl p-4 sm:p-6 backdrop-blur transition-all duration-300 border"
               style={{
                 backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border)'
+                borderColor: 'transparent'
               }}
             >
               {/* Header with date and actions */}
@@ -122,7 +122,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
                 {/* Date */}
                 <div className="flex-shrink-0">
                   <div className="bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl p-3 text-white shadow-lg min-w-[50px] text-center">
-                    <div className="text-xs font-bold uppercase tracking-wider opacity-95">
+                    <div className="text-sm font-bold opacity-95">
                       {eventDate.toLocaleDateString('en-US', { month: 'short' })}
                     </div>
                     <div className="text-2xl font-bold leading-none">
@@ -140,7 +140,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200"
                     style={{
                       backgroundColor: 'var(--accent-green)',
                       color: 'white'
@@ -154,7 +154,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
 
                   <button
                     onClick={() => handleRemoveEvent(event.id)}
-                    className="p-2 rounded-full bg-red-500/90 hover:bg-red-600 text-white transition-all duration-200 hover:scale-105"
+                    className="p-2 rounded-full bg-red-500/90 hover:bg-red-600 text-white transition-all duration-200"
                     title="Remove from saved events"
                   >
                     <Heart className="h-4 w-4" weight="fill" />
@@ -168,7 +168,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <div className={`w-2 h-2 rounded-full ${category.color}`} />
-                    <span className="text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded-full" 
+                    <span className="text-sm font-semibold px-2 py-1 rounded-full" 
                       style={{ 
                         backgroundColor: 'var(--surface-hover)',
                         color: 'var(--text-tertiary)'

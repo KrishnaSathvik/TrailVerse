@@ -140,7 +140,7 @@ function CompareOverviewBlock({ park, parkColor, showState }) {
               type="button"
               onClick={() => setExpanded((value) => !value)}
               className="self-start text-xs font-medium underline-offset-2 hover:underline"
-              style={{ color: 'var(--accent-green)' }}
+              style={{ color: 'var(--link)' }}
             >
               {expanded ? 'Show less' : 'Read more'}
             </button>
@@ -452,7 +452,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
     }
     return {
       backgroundColor: 'var(--accent-green-light)',
-      color: 'var(--accent-green)',
+      color: 'var(--link)',
       borderColor: 'color-mix(in srgb, var(--accent-green) 26%, var(--border) 74%)'
     };
   };
@@ -899,7 +899,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                           >
                             <Icon className="h-5 w-5" style={{ color: 'var(--text-primary)' }} />
                           </div>
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--text-tertiary)' }}>
+                          <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>
                             {item.title}
                           </p>
                           <h3 className="mt-2 text-lg font-semibold leading-snug break-words" style={{ color: 'var(--text-primary)' }}>
@@ -1121,7 +1121,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                               className="px-2 py-1 rounded-full text-xs font-medium"
                               style={{
                                 backgroundColor: 'var(--accent-green-light)',
-                                color: 'var(--accent-green)'
+                                color: 'var(--link)'
                               }}
                             >
                               {month}
@@ -1199,7 +1199,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                               <Link
                                 href={parkDetailHref(slug, returnPath, { tab: 'parking' })}
                                 className="text-xs font-medium underline-offset-2 hover:underline"
-                                style={{ color: 'var(--accent-green)' }}
+                                style={{ color: 'var(--link)' }}
                               >
                                 Parking details →
                               </Link>
@@ -1230,7 +1230,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                                   className="px-2 py-1 rounded-md border text-xs font-medium"
                                   style={{
                                     backgroundColor: 'var(--accent-green-light)',
-                                    color: 'var(--accent-green)',
+                                    color: 'var(--link)',
                                     borderColor: 'color-mix(in srgb, var(--accent-green) 22%, var(--border) 78%)'
                                   }}
                                 >
@@ -1261,7 +1261,7 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                           href={parkDetailHref(parkToSlug(park.fullName), returnPath)}
                           className="px-3 py-2 rounded-lg text-sm font-medium transition-colors border"
                           style={{
-                            color: 'var(--accent-green)',
+                            color: 'var(--link)',
                             borderColor: 'color-mix(in srgb, var(--accent-green) 24%, var(--border) 76%)'
                           }}
                         >
@@ -1330,8 +1330,8 @@ const ComparePageInner = ({ initialParkCodes = [] }) => {
                 <TrailieAvatar className="!h-12 !w-12 shrink-0" />
                 <div className="min-w-0 lg:text-center">
                   <p
-                    className="text-[11px] font-semibold uppercase tracking-[0.24em]"
-                    style={{ color: 'var(--accent-green)' }}
+                    className="text-sm font-semibold"
+                    style={{ color: 'var(--link)' }}
                   >
                     Trailie
                   </p>
@@ -1446,7 +1446,7 @@ const ComparisonRow = ({
           style={{ backgroundColor: 'var(--surface-hover)' }}
         >
           <div
-            className="text-xs font-semibold uppercase tracking-[0.18em]"
+            className="text-sm font-semibold"
             style={{ color: 'var(--text-tertiary)' }}
           >
             {label}

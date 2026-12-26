@@ -61,7 +61,7 @@ export default function DayColumn({
                 className="flex-1 text-sm font-semibold bg-transparent outline-none border-b"
                 style={{ color: 'var(--text-primary)', borderColor: 'var(--accent-green)' }}
               />
-              <button onClick={handleLabelSave} style={{ color: 'var(--accent-green)' }}>
+              <button onClick={handleLabelSave} style={{ color: 'var(--link)' }}>
                 <Check className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -75,7 +75,7 @@ export default function DayColumn({
                   className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                   style={{
                     backgroundColor: 'rgba(67,160,106,0.1)',
-                    color: 'var(--accent-green)',
+                    color: 'var(--link)',
                   }}
                 >
                   {day.stops?.length || 0} {day.stops?.length === 1 ? 'stop' : 'stops'}
@@ -170,7 +170,7 @@ export default function DayColumn({
       <div className="p-2.5 border-t" style={{ borderColor: 'var(--border)' }}>
         <button
           onClick={onRequestAddStop}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition hover:border-[var(--accent-green)] hover:text-[var(--link)]"
           style={{
             backgroundColor: 'transparent',
             border: '1px dashed var(--border)',

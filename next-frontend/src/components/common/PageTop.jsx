@@ -1,0 +1,41 @@
+import Headline from './Headline';
+
+/**
+ * Top of every page: headline on the left, intro and buttons on the right on desktop,
+ * one column below 1000px. Sits on the shared page edges.
+ */
+export default function PageTop({
+  title,
+  soft,
+  description,
+  eyebrow,
+  back,
+  actions,
+  children,
+  id,
+  size = 'lg',
+  shell = true,
+  className = '',
+}) {
+  const hasSide = Boolean(description || actions || children);
+  const top = (
+    <div id={id} className={`tv-top ${hasSide ? '' : 'tv-top--single'} ${className}`.trim()}>
+      <div className="min-w-0">
+        {back}
+        {eyebrow && <p className="tv-eyebrow">{eyebrow}</p>}
+        <h1 className={`tv-h1 ${size === 'text' ? 'tv-h1--text' : ''}`.trim()}>
+          <Headline text={title} soft={soft} />
+        </h1>
+      </div>
+      {hasSide && (
+        <div className="tv-top__side">
+          {description && <p className="tv-lead">{description}</p>}
+          {children}
+          {actions && <div className="tv-top__actions flex flex-wrap gap-2">{actions}</div>}
+        </div>
+      )}
+    </div>
+  );
+
+  return shell ? <div className="public-shell">{top}</div> : top;
+}

@@ -117,7 +117,7 @@ export default function AdminAnalyticsPanels({
                 <p className="text-3xl font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>{signupTotal}</p>
                 <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>total new users</p>
               </div>
-              <TrendUp className="h-8 w-8 opacity-40" style={{ color: 'var(--accent-green)' }} />
+              <TrendUp className="h-8 w-8 opacity-40" style={{ color: 'var(--link)' }} />
             </div>
             <Sparkline data={userGrowth} color="#22c55e" />
           </AdminSection>
@@ -150,7 +150,7 @@ export default function AdminAnalyticsPanels({
                 </div>
                 {aiStats.topParks?.length > 0 && (
                   <>
-                    <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>Top parks asked</p>
+                    <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Top parks asked</p>
                     <div className="flex flex-wrap gap-2">
                       {aiStats.topParks.filter((p) => p.parkCode).map((p) => (
                         <span key={p.parkCode} className="text-xs px-2.5 py-1 rounded-full font-medium" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}>
@@ -234,7 +234,7 @@ export default function AdminAnalyticsPanels({
                 <MetricTile label="Period" value={mcpData.period || '30d'} />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>By tool</p>
+                <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>By tool</p>
                 <RankList
                   items={(mcpData.toolBreakdown || []).map((row) => ({
                     tool: row.tool || row._id,

@@ -12,7 +12,7 @@ const GuideCard = memo(({ guide, href, ctaLabel = 'Read guide →' }) => {
       href={linkHref}
       className="public-discovery-link group flex h-full min-w-0 flex-col rounded-xl border p-6"
       style={{
-        borderColor: 'var(--border)',
+        borderColor: 'transparent',
         backgroundColor: 'var(--surface)',
         overflowWrap: 'anywhere',
       }}
@@ -22,7 +22,7 @@ const GuideCard = memo(({ guide, href, ctaLabel = 'Read guide →' }) => {
           className="mb-4 inline-flex w-fit px-3 py-1 rounded-full text-xs font-semibold"
           style={{
             backgroundColor: 'var(--accent-green-light)',
-            color: 'var(--accent-green)',
+            color: 'var(--link)',
           }}
         >
           {guide.category}
@@ -40,7 +40,7 @@ const GuideCard = memo(({ guide, href, ctaLabel = 'Read guide →' }) => {
         {excerpt}
       </p>
 
-      <span className="mt-5 text-sm font-semibold" style={{ color: 'var(--accent-green)' }}>
+      <span className="mt-5 text-sm font-semibold" style={{ color: 'var(--link)' }}>
         {ctaLabel}
       </span>
     </Link>

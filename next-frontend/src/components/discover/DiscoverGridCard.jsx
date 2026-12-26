@@ -49,7 +49,7 @@ export default function DiscoverGridCard({
         {showIcon && !stateCode && iconKey && (
           <ActivityIcon iconKey={iconKey} className="h-7 w-7" />
         )}
-        <ArrowRight className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
+        <ArrowRight className="h-4 w-4" style={{ color: 'var(--link)' }} />
       </div>
     </Link>
   );

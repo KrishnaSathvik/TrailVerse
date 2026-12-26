@@ -711,7 +711,7 @@ const BlogPostForm = ({ mode, postId }) => {
             </>
           ) : (
             <>
-              <Check className="h-3.5 w-3.5" style={{ color: 'var(--accent-green)' }} />
+              <Check className="h-3.5 w-3.5" style={{ color: 'var(--link)' }} />
               {lastSavedTarget === AUTOSAVE_TARGET.LOCAL && isEditMode ? 'Saved locally' : 'Saved'} {lastSaved.toLocaleTimeString()}
             </>
           )}

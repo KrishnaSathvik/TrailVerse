@@ -42,7 +42,7 @@ const ForgotPasswordPage = () => {
             className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
             style={{ backgroundColor: 'var(--accent-green-light)' }}
           >
-            <CheckCircle className="h-8 w-8" style={{ color: 'var(--accent-green)' }} />
+            <CheckCircle className="h-8 w-8" style={{ color: 'var(--link)' }} />
           </div>
 
           <h2 className="text-2xl font-semibold tracking-tight lg:text-3xl mb-3" style={{ color: 'var(--text-primary)' }}>
@@ -73,7 +73,7 @@ const ForgotPasswordPage = () => {
                 showToast('You can request another reset link', 'info');
               }}
               className="font-medium hover:opacity-80 transition"
-              style={{ color: 'var(--accent-green)', minHeight: 0 }}
+              style={{ color: 'var(--link)', minHeight: 0 }}
             >
               Try again
             </button>
@@ -102,7 +102,7 @@ const ForgotPasswordPage = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Email */}
         <div>
-          <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
             Email Address
           </label>
           <div className="relative">
@@ -148,7 +148,7 @@ const ForgotPasswordPage = () => {
       {/* Footer */}
       <p className="text-center text-sm mt-6" style={{ color: 'var(--text-secondary)' }}>
         Remember your password?{' '}
-        <Link href="/login" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+        <Link href="/login" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
           Sign in
         </Link>
       </p>

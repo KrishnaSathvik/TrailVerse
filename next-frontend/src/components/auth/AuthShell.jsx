@@ -31,7 +31,7 @@ const AuthShell = ({
             <img
               src="/logo.png"
               alt="TrailVerse Logo"
-              className="h-16 w-16 rounded-xl object-contain transition-transform group-hover:scale-105"
+              className="h-16 w-16 rounded-xl object-contain transition-transform"
             />
             <span className="text-3xl font-bold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
               TrailVerse
@@ -40,7 +40,7 @@ const AuthShell = ({
           <Link
             href="/"
             className="mt-4 text-sm font-medium transition hover:opacity-80"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             ← Back to home
           </Link>
@@ -66,7 +66,7 @@ const AuthShell = ({
               <img
                 src="/logo.png"
                 alt="TrailVerse Logo"
-                className="h-14 w-14 rounded-xl object-contain transition-transform group-hover:scale-105"
+                className="h-14 w-14 rounded-xl object-contain transition-transform"
               />
               <span className="text-3xl font-bold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
                 TrailVerse
@@ -82,7 +82,7 @@ const AuthShell = ({
                   borderWidth: '1px'
                 }}
               >
-                <span className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
                   {badge}
                 </span>
               </div>
@@ -101,7 +101,7 @@ const AuthShell = ({
             <Link
               href="/"
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
-              style={{ color: 'var(--accent-green)' }}
+              style={{ color: 'var(--link)' }}
             >
               <span aria-hidden="true">←</span>
               <span>Back to home</span>

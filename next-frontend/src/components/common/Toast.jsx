@@ -32,10 +32,10 @@ const Toast = ({ message, type = 'info', onClose, duration = 3000 }) => {
 
   return (
     <div 
-      className="fixed top-4 right-4 z-50 border rounded-lg shadow-lg p-4 min-w-80 max-w-md animate-slide-in"
+      className="fixed top-4 right-4 z-50 border rounded-lg shadow-xl p-4 min-w-80 max-w-md animate-slide-in"
       style={{
         backgroundColor: 'var(--surface)',
-        borderColor: 'var(--border)',
+        borderColor: 'transparent',
         color: 'var(--text-primary)'
       }}
     >

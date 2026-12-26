@@ -63,7 +63,7 @@ function PlanB({ planB }) {
   if (!planB?.items?.length) return null;
   return (
     <section role="region" aria-label="Plan B" className="pt-1">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--accent-green-dark)' }}>
+      <p className="text-sm font-semibold" style={{ color: 'var(--link)' }}>
         If that does not work
       </p>
       {planB.condition ? (

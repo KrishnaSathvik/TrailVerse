@@ -700,7 +700,7 @@ export default function MapCanvas({
 
       {mapError && (
         <div
-          className="absolute inset-x-4 top-4 rounded-2xl border px-4 py-3 shadow-lg"
+          className="absolute inset-x-4 top-4 rounded-2xl border px-4 py-3 shadow-xl"
           style={{
             borderColor: 'color-mix(in srgb, var(--error-red) 35%, var(--border) 65%)',
             backgroundColor: 'var(--surface)',

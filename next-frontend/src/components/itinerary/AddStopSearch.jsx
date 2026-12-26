@@ -191,10 +191,10 @@ export default function AddStopSearch({ onSelect, onClose }) {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div
-                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
                 style={{
                   backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                  color: 'var(--accent-green)'
+                  color: 'var(--link)'
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -262,7 +262,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           {isCustomEntry ? (
             /* Custom name input for lodging, food, custom */
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {selectedType === 'food' ? 'Restaurant Name' :
@@ -320,7 +320,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                       <button
                         key={item.id || i}
                         onClick={() => handleSelectSubResource(item)}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150 hover:scale-[1.01]"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150"
                         style={{
                           backgroundColor: 'var(--surface-hover)',
                           border: '1px solid var(--border)',
@@ -347,7 +347,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
 
               {/* Fallback: custom name */}
               <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-tertiary)' }}
                 >
                   Or type a custom name
@@ -382,7 +382,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           ) : (
             /* Park search input (for park/trail/camp/vc types) */
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {needsSubResource ? 'Search a park first' : 'Search parks'}
@@ -419,7 +419,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     <button
                       key={park.parkCode}
                       onClick={() => handleSelectPark(park)}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150 hover:scale-[1.01]"
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150"
                       style={{
                         backgroundColor: 'var(--surface-hover)',
                         border: '1px solid var(--border)',
@@ -427,7 +427,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     >
                       <div className="flex items-center justify-center h-8 w-8 rounded-lg flex-shrink-0"
                         style={{ backgroundColor: 'rgba(67, 160, 106, 0.1)' }}>
-                        <MapPin className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
+                        <MapPin className="h-4 w-4" style={{ color: 'var(--link)' }} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -440,7 +440,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                         )}
                       </div>
                       {needsSubResource && (
-                        <span className="text-xs font-medium flex-shrink-0" style={{ color: 'var(--accent-green)' }}>
+                        <span className="text-xs font-medium flex-shrink-0" style={{ color: 'var(--link)' }}>
                           Select &rarr;
                         </span>
                       )}
@@ -467,7 +467,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           <div className="flex items-center gap-4 mb-4">
             <Clock className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Start</label>
+              <label className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Start</label>
               <input
                 type="time"
                 value={startTime}
@@ -482,7 +482,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Duration</label>
+              <label className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Duration</label>
               <select
                 value={duration}
                 onChange={e => setDuration(e.target.value)}

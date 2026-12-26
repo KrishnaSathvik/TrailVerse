@@ -26,7 +26,7 @@ export default function ExploreSeoShell({
           >
             <IconGlyph name="Compass" className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
             <span
-              className="text-xs font-medium uppercase tracking-wider"
+              className="text-sm font-medium"
               style={{ color: 'var(--text-secondary)' }}
             >
               {EXPLORE_PAGE_BADGE}

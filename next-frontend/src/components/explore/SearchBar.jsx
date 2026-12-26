@@ -83,7 +83,7 @@ const SearchBar = ({
 
       {/* Search Suggestions — landing/map hero uses an external results panel */}
       {isFocused && value && !isHero && !useExternalResults && (
-        <div className="absolute top-full left-0 right-0 mt-2 rounded-xl overflow-hidden shadow-lg z-10"
+        <div className="absolute top-full left-0 right-0 mt-2 rounded-xl overflow-hidden shadow-xl z-10"
           style={{
             backgroundColor: 'var(--bg-secondary)',
             borderWidth: '1px',
@@ -91,7 +91,7 @@ const SearchBar = ({
           }}
         >
           <div className="p-2">
-            <p className="text-xs font-medium uppercase tracking-wider px-3 py-2"
+            <p className="text-sm font-medium px-3 py-2"
               style={{ color: 'var(--text-tertiary)' }}
             >
               Suggestions

@@ -100,7 +100,7 @@ export default function NavigationProgress() {
       </div>
       {showIndicator && (
         <div
-          className="nav-loading-chip fixed z-[200] flex items-center gap-2.5 rounded-full px-3.5 py-2 pointer-events-none shadow-lg backdrop-blur-sm"
+          className="nav-loading-chip fixed z-[200] flex items-center gap-2.5 rounded-full px-3.5 py-2 pointer-events-none shadow-xl backdrop-blur-sm"
           style={{
             bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))',
             backgroundColor: 'color-mix(in srgb, var(--surface) 92%, transparent)',

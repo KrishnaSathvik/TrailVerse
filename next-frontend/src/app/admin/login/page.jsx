@@ -74,7 +74,7 @@ const AdminLoginPage = () => {
             }}
           >
             <Shield className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} />
-            <span className="text-xs font-medium uppercase tracking-wider"
+            <span className="text-sm font-medium"
               style={{ color: 'var(--text-secondary)' }}
             >
               Admin Access
@@ -129,7 +129,7 @@ const AdminLoginPage = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Field */}
             <div>
-              <label className="block text-sm font-semibold mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-semibold mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Email Address
@@ -159,7 +159,7 @@ const AdminLoginPage = () => {
 
             {/* Password Field */}
             <div>
-              <label className="block text-sm font-semibold mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-semibold mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Password

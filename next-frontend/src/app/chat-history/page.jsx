@@ -15,7 +15,7 @@ export default function MyTripsPage() {
           <div className="space-y-4">
             <h1 className="text-3xl font-semibold">My Trips</h1>
             <p>Sign in to see your trips and conversations with Trailie.</p>
-            <Link href="/login?redirect=%2Fchat-history" className="text-[var(--accent-green)] underline">Sign in</Link>
+            <Link href="/login?redirect=%2Fchat-history" className="text-[var(--link)] underline">Sign in</Link>
           </div>
         ) : <MyTrips key={user._id || user.id} />}
       </main>

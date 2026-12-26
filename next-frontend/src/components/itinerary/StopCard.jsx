@@ -86,7 +86,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
     <div
       data-stop-id={stop.id}
       onClick={() => onClick?.(stop.id)}
-      className={`rounded-xl p-3 lg:p-3.5 group transition-shadow hover:shadow-sm cursor-pointer ${isHighlighted ? 'ring-2 ring-[var(--accent-green)] animate-pulse' : ''}`}
+      className={`rounded-xl p-3 lg:p-3.5 group transition-shadow cursor-pointer ${isHighlighted ? 'ring-2 ring-[var(--accent-green)] animate-pulse' : ''}`}
       style={{
         backgroundColor: 'var(--bg-primary)',
         border: '1px solid var(--border)',
@@ -138,7 +138,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
           {(stop.difficulty || stop.distanceMiles || stop.elevationGainFeet) && (
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
               {stop.difficulty && (
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded"
+                <span className="text-sm font-semibold px-1.5 py-0.5 rounded"
                   style={{
                     backgroundColor: DIFFICULTY_COLORS[stop.difficulty]?.bg || 'rgba(0,0,0,0.06)',
                     color: DIFFICULTY_COLORS[stop.difficulty]?.text || 'var(--text-tertiary)'
@@ -186,7 +186,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
                 style={{ color: 'var(--text-secondary)', borderColor: 'var(--accent-green)' }}
               />
               <div className="flex justify-end mt-1">
-                <button onClick={handleNoteSave} style={{ color: 'var(--accent-green)' }}>
+                <button onClick={handleNoteSave} style={{ color: 'var(--link)' }}>
                   <Check className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -208,7 +208,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[10px] font-medium mt-1.5 hover:underline"
-              style={{ color: 'var(--accent-green)' }}
+              style={{ color: 'var(--link)' }}
               onClick={e => e.stopPropagation()}
             >
               Book / Reserve &rarr;

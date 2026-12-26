@@ -56,7 +56,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
               style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
             >
               <Sparkles className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} />
-              <span className="text-sm font-medium uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                 Daily Inspiration
               </span>
             </div>
@@ -73,7 +73,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(22rem,0.8fr)] gap-6 xl:gap-8 items-stretch">
             <Link
               href={parkOfDayHref}
-              className="group block relative aspect-[16/11] rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 sm:aspect-auto sm:min-h-[28rem]"
+              className="group block relative aspect-[16/11] rounded-2xl overflow-hidden transition-all duration-300 sm:aspect-auto sm:min-h-[28rem]"
               style={{ boxShadow: 'var(--shadow-lg)' }}
               onClick={() => logCtaClick({
                 ctaId: 'park_of_day',
@@ -86,7 +86,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
               <OptimizedImage
                 src={feed.parkOfDay.image || '/background1.png'}
                 alt={feed.parkOfDay.name}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent sm:from-black/90" />
               <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/15 bg-black/35">
@@ -100,7 +100,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
                 {feed.parkOfDay.states && (
                   <div className="flex items-center gap-2 mb-2 sm:mb-3">
                     <MapPin className="h-3.5 w-3.5 text-white/70" />
-                    <span className="text-xs font-medium text-white/70 uppercase tracking-wider">{feed.parkOfDay.states}</span>
+                    <span className="text-sm font-medium text-white/70">{feed.parkOfDay.states}</span>
                   </div>
                 )}
                 <h3 className="text-lg sm:text-3xl font-semibold text-white leading-tight sm:mb-3">
@@ -140,8 +140,8 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
               <div className="public-eyebrow"
 
               >
-                <Mountain className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                <Mountain className="h-4 w-4" style={{ color: 'var(--link)' }} />
+                <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
                   Nature Fact
                 </span>
               </div>

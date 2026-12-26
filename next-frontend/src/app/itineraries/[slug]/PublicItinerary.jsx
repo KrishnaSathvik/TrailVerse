@@ -14,22 +14,22 @@ export default function PublicItinerary({ sample }) {
   const capturedDate = Number.isFinite(capturedAt) ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(capturedAt) : null;
   return <>
     <nav aria-label="Breadcrumb" className="public-shell min-w-0 pt-6 text-sm text-[var(--text-secondary)]">
-      <Link href="/itineraries" className="inline-flex min-h-11 items-center hover:text-[var(--accent-green)]">Sample itineraries</Link>
+      <Link href="/itineraries" className="inline-flex min-h-11 items-center hover:text-[var(--link)]">Sample itineraries</Link>
       <span aria-hidden="true" className="mx-2">/</span>
       <span className="text-[var(--text-primary)]">{sample.title}</span>
     </nav>
     <TripWorkspaceView plan={sample.plan} title={sample.title} publicMode sampleReadingMode
       eyebrow="Planned by Trailie" view={view} onViewChange={setView}
-      tabsAccessory={<button onClick={() => setView(view === 'map' ? 'itinerary' : 'map')} className="min-h-11 shrink-0 px-3 text-sm font-semibold text-[var(--accent-green)]">{view === 'map' ? 'Itinerary' : 'View map'}</button>}
+      tabsAccessory={<button onClick={() => setView(view === 'map' ? 'itinerary' : 'map')} className="min-h-11 shrink-0 px-3 text-sm font-semibold text-[var(--link)]">{view === 'map' ? 'Itinerary' : 'View map'}</button>}
       lead={<div className="mt-5 grid items-start gap-5 sm:grid-cols-[minmax(0,1fr)_240px]">
         <div className="min-w-0">
-          {sample.tags.length > 0 && <p className="text-xs font-medium text-[var(--accent-green)]">{sample.tags.join(' · ')}</p>}
+          {sample.tags.length > 0 && <p className="text-xs font-medium text-[var(--link)]">{sample.tags.join(' · ')}</p>}
           <figure className="mt-3 max-w-[42rem] text-sm text-[var(--text-secondary)]">
             <figcaption className="py-3 font-semibold">What we asked Trailie</figcaption>
             <blockquote className="border-l-2 border-[var(--border)] pl-4 leading-6">“{sample.prompt}”</blockquote>
           </figure>
           <Link href={planSimilarHref(sample)} prefetch={false} rel="nofollow" onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
-            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-green)] underline underline-offset-[3px]">
+            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[var(--link)] underline underline-offset-[3px]">
             Ask Trailie to plan your own version of this trip&nbsp;→
           </Link>
         </div>
@@ -47,7 +47,7 @@ export default function PublicItinerary({ sample }) {
           <TrailieMarkdown text={sample.response} />
         </div>
       </details>}
-      <Link href="/itineraries" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-green)]">Browse more sample itineraries →</Link>
+      <Link href="/itineraries" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--link)]">Browse more sample itineraries →</Link>
     </div>
   </>;
 }

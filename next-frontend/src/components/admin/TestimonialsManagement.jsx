@@ -229,7 +229,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                       <button
                         type="button"
                         onClick={() => handleApprove(testimonial._id)}
-                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition text-sm font-medium"
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full transition text-sm font-medium"
                         style={{ backgroundColor: '#22c55e', color: 'white' }}
                       >
                         <CheckCircle className="h-4 w-4" />
@@ -238,7 +238,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                       <button
                         type="button"
                         onClick={() => handleReject(testimonial._id)}
-                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition text-sm font-medium"
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full transition text-sm font-medium"
                         style={{ backgroundColor: '#ef4444', color: 'white' }}
                       >
                         <XCircle className="h-4 w-4" />
@@ -249,7 +249,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                     <button
                       type="button"
                       onClick={() => handleFeature(testimonial._id, testimonial.featured)}
-                      className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition text-sm font-medium"
+                      className="flex items-center justify-center gap-2 px-3 py-2 rounded-full transition text-sm font-medium"
                       style={{
                         backgroundColor: testimonial.featured ? '#eab308' : 'var(--surface-hover)',
                         color: testimonial.featured ? 'white' : 'var(--text-primary)',
@@ -278,7 +278,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                     }}
                     className="w-full px-3 py-2 border rounded-lg transition text-sm font-medium"
                     style={{
-                      borderColor: 'var(--border)',
+                      borderColor: 'transparent',
                       color: 'var(--text-primary)',
                       backgroundColor: 'var(--surface)',
                     }}
@@ -380,7 +380,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                           handleApprove(selectedTestimonial._id);
                           setShowModal(false);
                         }}
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition font-medium"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full transition font-medium"
                         style={{ backgroundColor: '#22c55e', color: 'white' }}
                       >
                         <CheckCircle className="h-4 w-4" />
@@ -391,7 +391,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                           handleReject(selectedTestimonial._id);
                           setShowModal(false);
                         }}
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition font-medium"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full transition font-medium"
                         style={{ backgroundColor: '#ef4444', color: 'white' }}
                       >
                         <XCircle className="h-4 w-4" />
@@ -404,7 +404,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                         handleFeature(selectedTestimonial._id, selectedTestimonial.featured);
                         setShowModal(false);
                       }}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition font-medium"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full transition font-medium"
                       style={{
                         backgroundColor: selectedTestimonial.featured ? '#eab308' : 'var(--surface-hover)',
                         color: selectedTestimonial.featured ? 'white' : 'var(--text-primary)',

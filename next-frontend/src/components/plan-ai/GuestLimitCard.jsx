@@ -16,7 +16,7 @@ export default function GuestLimitCard({ plan, onSignIn, timeUntilReset }) {
   return (
     <>
       <section aria-label="Guest message limit" className="w-full max-w-md rounded-xl border p-4"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
+        style={{ backgroundColor: 'var(--surface)', borderColor: 'transparent', color: 'var(--text-primary)' }}>
         <div className="mb-3 flex items-center gap-2">
           <TrailieAvatar className="!h-7 !w-7" />
           <span className="text-sm font-semibold">Trailie</span>

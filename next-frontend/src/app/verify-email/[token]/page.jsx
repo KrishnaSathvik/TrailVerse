@@ -80,7 +80,7 @@ const VerifyEmailPage = () => {
           <img 
             src="/logo.png" 
             alt="TrailVerse Logo" 
-            className="h-16 w-16 rounded-xl object-contain transition-transform group-hover:scale-105"
+            className="h-16 w-16 rounded-xl object-contain transition-transform"
           />
           <span className="text-3xl font-bold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
             TrailVerse
@@ -143,7 +143,7 @@ const VerifyEmailPage = () => {
             className="p-8 rounded-2xl border text-center"
             style={{
               backgroundColor: 'var(--surface-hover)',
-              borderColor: 'var(--border)'
+              borderColor: 'transparent'
             }}
           >
             {/* Verifying State */}
@@ -171,13 +171,13 @@ const VerifyEmailPage = () => {
                   className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
                   style={{ backgroundColor: 'var(--accent-green-light)' }}
                 >
-                  <CheckCircle className="h-8 w-8" style={{ color: 'var(--accent-green)' }} />
+                  <CheckCircle className="h-8 w-8" style={{ color: 'var(--link)' }} />
                 </div>
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <h2 className="text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                     Welcome to TrailVerse!
                   </h2>
-                  <Sparkles className="h-6 w-6" style={{ color: 'var(--accent-green)' }} />
+                  <Sparkles className="h-6 w-6" style={{ color: 'var(--link)' }} />
                 </div>
                 <p className="mb-6" style={{ color: 'var(--text-secondary)' }}>
                   {message || 'Your email has been verified successfully!'}

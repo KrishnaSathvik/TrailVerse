@@ -156,7 +156,7 @@ function CompactStopCard({ stop, dayId, allDays, selectedStopId, onStopClick, on
           </button>
           {menuOpen && (
             <div
-              className="absolute right-0 top-6 z-50 w-40 rounded-lg shadow-lg py-1 border"
+              className="absolute right-0 top-6 z-50 w-40 rounded-lg shadow-xl py-1 border"
               style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
             >
               {allDays.filter(d => d.id !== dayId).map((d, i) => (
@@ -328,7 +328,7 @@ export default function DayCardList({
             className="flex h-12 w-12 items-center justify-center rounded-full"
             style={{ backgroundColor: 'rgba(34,197,94,0.1)' }}
           >
-            <MapPin className="h-6 w-6" style={{ color: 'var(--accent-green)' }} />
+            <MapPin className="h-6 w-6" style={{ color: 'var(--link)' }} />
           </div>
           <div>
             <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>No stops yet</p>
@@ -365,7 +365,7 @@ export default function DayCardList({
           {groups.map((group) => (
             <div key={group.label} className="mt-3 first:mt-1">
               <p
-                className="mb-2 px-0.5 text-[10px] font-semibold uppercase tracking-[0.15em]"
+                className="mb-2 px-0.5 text-sm font-semibold"
                 style={{ color: 'var(--text-tertiary)' }}
               >
                 {group.label}

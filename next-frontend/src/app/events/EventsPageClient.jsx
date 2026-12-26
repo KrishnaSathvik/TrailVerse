@@ -368,7 +368,7 @@ const EventsPage = ({ initialData }) => {
             <div className="public-eyebrow"
             >
               <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} />
-              <span className="text-xs font-medium uppercase tracking-wider"
+              <span className="text-sm font-medium"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Live NPS Events & Programs
@@ -442,12 +442,12 @@ const EventsPage = ({ initialData }) => {
               >
                 <Filter className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} />
                 Categories
-                {activeFiltersCount > 0 && <span className="rounded-md px-1.5 text-xs" style={{ backgroundColor: 'var(--accent-green-light)', color: 'var(--accent-green)' }}>{activeFiltersCount}</span>}
+                {activeFiltersCount > 0 && <span className="rounded-md px-1.5 text-xs" style={{ backgroundColor: 'var(--accent-green-light)', color: 'var(--link)' }}>{activeFiltersCount}</span>}
                 <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
               </button>
 
               <div role="group" aria-label="Event view" className="col-span-2 flex rounded-xl border p-0.5 lg:col-span-1"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}>
+                style={{ borderColor: 'transparent', backgroundColor: 'var(--bg-secondary)' }}>
                 {[
                   { key: 'grid', label: 'Grid', Icon: Grid },
                   { key: 'calendar', label: 'Calendar', Icon: CalendarDays },
@@ -467,7 +467,7 @@ const EventsPage = ({ initialData }) => {
 
             {showFilters && (
               <fieldset id="event-category-filters" className="mt-4 rounded-xl border px-4 pb-4"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}
+                style={{ borderColor: 'transparent', backgroundColor: 'var(--bg-secondary)' }}
                 onKeyDown={(event) => {
                   if (event.key === 'Escape') {
                     setShowFilters(false);
@@ -537,7 +537,7 @@ const EventsPage = ({ initialData }) => {
                   <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
                     {error}
                   </p>
-                  <Button shape="rounded"
+                  <Button
                     onClick={() => window.location.reload()}
                     variant="secondary"
                     size="lg"
@@ -563,7 +563,7 @@ const EventsPage = ({ initialData }) => {
                   >
                     Try adjusting your filters or search terms
                   </p>
-                  <Button shape="rounded"
+                  <Button
                     onClick={clearAllFilters}
                     variant="secondary"
                     size="lg"
@@ -592,7 +592,7 @@ const EventsPage = ({ initialData }) => {
                   {/* Pagination Controls */}
                   {totalPages > 1 && (
                     <div className="flex items-center justify-center gap-2 mt-8">
-                      <Button shape="rounded"
+                      <Button
                         onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                         disabled={currentPage === 1}
                         variant="secondary"
@@ -627,7 +627,7 @@ const EventsPage = ({ initialData }) => {
                         })}
                       </div>
 
-                      <Button shape="rounded"
+                      <Button
                         onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                         disabled={currentPage === totalPages}
                         variant="secondary"

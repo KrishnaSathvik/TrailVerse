@@ -172,7 +172,7 @@ const UnsubscribeContent = () => {
   };
 
   const statusIcon = messageType === 'success'
-    ? <CheckCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-green)' }} />
+    ? <CheckCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--link)' }} />
     : messageType === 'error'
       ? <XCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--error)' }} />
       : null;
@@ -246,7 +246,7 @@ const UnsubscribeContent = () => {
   return (
     <InfoPageHeader eyebrow="Email Preferences" icon="Mail" iconColor="var(--icon-discovery)"
       title="Email Preferences"
-      description={<>Manage your TrailVerse email subscriptions for <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{email}</span>.</>}
+      description={<>Manage your TrailVerse email subscriptions for <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{email}</span>.</>}
     >
       {status}
       <div className="max-w-md">

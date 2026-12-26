@@ -107,7 +107,7 @@ const FilterSidebar = ({
 
           {/* States Filter */}
           <div className="mb-6">
-            <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider"
+            <h4 className="text-sm font-semibold mb-3"
               style={{ color: 'var(--text-secondary)' }}
             >
               States
@@ -134,7 +134,7 @@ const FilterSidebar = ({
 
           {/* Activities Filter */}
           <div>
-            <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider"
+            <h4 className="text-sm font-semibold mb-3"
               style={{ color: 'var(--text-secondary)' }}
             >
               Activities

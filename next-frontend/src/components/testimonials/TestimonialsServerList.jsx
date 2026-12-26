@@ -45,7 +45,7 @@ function TestimonialStaticCard({ testimonial }) {
           </p>
         ) : null}
         {/^https?:\/\//i.test(testimonial.sourceUrl || '') && (
-          <a href={testimonial.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-[var(--accent-green)] underline underline-offset-2">
+          <a href={testimonial.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-[var(--link)] underline underline-offset-2">
             {testimonial.sourceLabel || 'View source'}
           </a>
         )}

@@ -36,7 +36,7 @@ export default function ParkPlanningFaqSection({
   return (
     <div aria-labelledby="park-planning-faq-heading">
       <p
-        className="text-xs font-medium uppercase tracking-[0.2em] mb-2"
+        className="text-sm font-medium mb-2"
         style={{ color: 'var(--text-tertiary)' }}
       >
         Common questions
@@ -114,7 +114,7 @@ export default function ParkPlanningFaqSection({
                               onTabNavigate(tabId);
                             }}
                             className="inline-block mt-3 text-sm font-semibold hover:underline text-left"
-                            style={{ color: 'var(--accent-green)' }}
+                            style={{ color: 'var(--link)' }}
                           >
                             {item.linkLabel || 'Learn more →'}
                           </button>
@@ -135,7 +135,7 @@ export default function ParkPlanningFaqSection({
                               parkCode,
                             })}
                             className="inline-block mt-3 text-sm font-semibold hover:underline"
-                            style={{ color: 'var(--accent-green)' }}
+                            style={{ color: 'var(--link)' }}
                           >
                             {item.linkLabel || 'Learn more →'}
                           </a>
@@ -157,7 +157,7 @@ export default function ParkPlanningFaqSection({
                             });
                           }}
                           className="inline-block mt-3 text-sm font-semibold hover:underline"
-                          style={{ color: 'var(--accent-green)' }}
+                          style={{ color: 'var(--link)' }}
                         >
                           {item.linkLabel || 'Learn more →'}
                         </Link>

@@ -183,7 +183,7 @@ function ReviewFormActions({ uploading, submitLabel, onCancel, disabled = false 
       <button
         type="submit"
         disabled={uploading || disabled}
-        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+        className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
         style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
       >
         {uploading ? (
@@ -700,7 +700,7 @@ const ReviewSection = ({
           <button
             type="button"
             onClick={() => setShowReviewForm(true)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition shrink-0"
             style={{
               backgroundColor: 'var(--accent-green)',
               color: 'white',
@@ -893,7 +893,7 @@ const ReviewSection = ({
                       type="button"
                       onClick={() => handleUpdateReview(review._id)}
                       disabled={uploadingImages}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition disabled:opacity-50"
                       style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
                     >
                       {uploadingImages ? (
@@ -1053,7 +1053,7 @@ const ReviewSection = ({
                         <img
                           src={photo.url || photo}
                           alt={photo.caption || `Review image ${index + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-cover transition-transform duration-500"
                           loading="lazy"
                         />
                       </button>
@@ -1073,7 +1073,7 @@ const ReviewSection = ({
                         <img
                           src={imageUrl}
                           alt={`Review image ${index + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-cover transition-transform duration-500"
                           loading="lazy"
                         />
                       </button>
@@ -1096,7 +1096,7 @@ const ReviewSection = ({
                       onClick={() => handleMarkHelpful(review._id)}
                       className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                       style={{
-                        color: hasUserVoted ? 'var(--accent-green)' : 'var(--text-secondary)',
+                        color: hasUserVoted ? 'var(--link)' : 'var(--text-secondary)',
                         backgroundColor: hasUserVoted ? 'rgba(16, 185, 129, 0.12)' : 'var(--surface)',
                         borderWidth: '1px',
                         borderColor: hasUserVoted ? 'rgba(16, 185, 129, 0.35)' : 'var(--border)',

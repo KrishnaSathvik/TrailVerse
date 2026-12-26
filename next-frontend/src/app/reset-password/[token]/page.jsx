@@ -88,8 +88,8 @@ const ResetPasswordPage = ({ params }) => {
 
     if (strength <= 2) return { strength, label: 'Weak', color: 'var(--error)' };
     if (strength <= 3) return { strength, label: 'Fair', color: 'var(--warning)' };
-    if (strength <= 4) return { strength, label: 'Good', color: 'var(--accent-green)' };
-    return { strength, label: 'Strong', color: 'var(--accent-green)' };
+    if (strength <= 4) return { strength, label: 'Good', color: 'var(--link)' };
+    return { strength, label: 'Strong', color: 'var(--link)' };
   };
 
   const passwordStrength = getPasswordStrength(formData.password);
@@ -103,7 +103,7 @@ const ResetPasswordPage = ({ params }) => {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* New Password */}
             <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 New Password
               </label>
               <div className="relative">
@@ -177,7 +177,7 @@ const ResetPasswordPage = ({ params }) => {
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Confirm Password
               </label>
               <div className="relative">
@@ -221,7 +221,7 @@ const ResetPasswordPage = ({ params }) => {
                 </p>
               )}
               {!errors.confirmPassword && formData.confirmPassword && formData.password === formData.confirmPassword && (
-                <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--accent-green)' }}>
+                <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--link)' }}>
                   <CheckCircle className="h-3 w-3" />
                   Passwords match
                 </p>
@@ -244,7 +244,7 @@ const ResetPasswordPage = ({ params }) => {
           {/* Footer */}
           <p className="text-center text-sm mt-6" style={{ color: 'var(--text-secondary)' }}>
             Remember your password?{' '}
-            <Link href="/login" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+            <Link href="/login" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
               Sign in
             </Link>
           </p>

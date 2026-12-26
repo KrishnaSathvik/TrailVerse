@@ -54,7 +54,7 @@ export default function GuestResumePageClient({ anonymousId }) {
           <Link
             href="/plan-ai"
             className="text-sm font-semibold underline underline-offset-2"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             Start a new chat with Trailie
           </Link>

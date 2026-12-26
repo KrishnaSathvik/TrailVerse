@@ -58,7 +58,7 @@ export function ItineraryDayHeading({ day, index, action = null }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: 'var(--accent-green-dark)' }}>
+        <p className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--link)' }}>
           {badge}{day.dayStructure?.type ? ` · ${{ sightseeing: 'Sightseeing day', arrival: 'Arrival day', departure: 'Departure day', transfer: 'Transfer day', rest: 'Relaxed day' }[day.dayStructure.type] || day.dayStructure.type}` : ''}
           {action}
         </p>
@@ -83,7 +83,7 @@ export function ItineraryRequirements({ requirements, compact = false }) {
   if (!list.length) return null;
   return (
     <aside className={`${compact ? 'mt-3' : 'mb-5'} border-l-2 py-0.5 pl-3.5`} style={{ borderColor: 'var(--border-strong, var(--border))' }} aria-label="Good to know">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="mb-2 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>
         Good to know
       </p>
       <div className="space-y-2.5">
@@ -132,7 +132,7 @@ function StopMeta({ stop, supporting }) {
   if (!time && !secondary.length && !evidence) return null;
   return (
     <div className={supporting ? 'flex flex-wrap items-center gap-x-2 gap-y-0.5' : 'space-y-0.5'}>
-      {time ? <p className="text-xs font-semibold leading-relaxed" style={{ color: 'var(--accent-green-dark)' }}>{time}</p> : null}
+      {time ? <p className="text-xs font-semibold leading-relaxed" style={{ color: 'var(--link)' }}>{time}</p> : null}
       {stop.timingReason && <p className="text-[11px] leading-5 text-[var(--text-secondary)]">{stop.timingReason}</p>}
       {secondary.length ? (
         <p className="text-[11px] font-medium leading-relaxed" style={{ color: 'var(--text-tertiary)' }}>{secondary.join(' · ')}</p>
@@ -171,7 +171,7 @@ export function ItineraryStopRow({
           : 'left-[0.28rem] top-1.5 h-4 w-4 border-2 text-[9px] font-bold sm:left-[0.34rem]'}`}
         style={supporting
           ? { backgroundColor: 'var(--text-tertiary)', color: 'var(--surface)' }
-          : { backgroundColor: 'var(--surface)', borderColor: 'var(--accent-green)', color: 'var(--accent-green-dark)' }}
+          : { backgroundColor: 'var(--surface)', borderColor: 'var(--accent-green)', color: 'var(--link)' }}
       >
         {numbered ? index + 1 : ''}
       </span>
@@ -190,7 +190,7 @@ export function ItineraryStopRow({
         <ItineraryRequirements requirements={stop.requirements} compact />
         {alternatives.length ? (
           <div className="mt-2 border-l pl-3" style={{ borderColor: 'var(--border)' }}>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--text-tertiary)' }}>Backup if this fails</p>
+            <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Backup if this fails</p>
             <div className="mt-1 space-y-1">
               {alternatives.map((item, alternativeIndex) => {
                 const value = typeof item === 'string' ? { name: item } : item;
@@ -213,7 +213,7 @@ export function ItineraryOvernightBase({ location }) {
   if (!String(location || '').trim()) return null;
   return (
     <footer className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t pt-3.5" style={{ borderColor: 'var(--border)' }}>
-      <p className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--text-tertiary)' }}>Stay</p>
+      <p className="shrink-0 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Stay</p>
       <p className="min-w-0 flex-1 text-sm font-semibold leading-snug break-words" style={{ color: 'var(--text-primary)' }}>{location}</p>
     </footer>
   );

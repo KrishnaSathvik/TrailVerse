@@ -175,7 +175,7 @@ export default function AboutPage() {
                     className="flex items-start gap-4 p-4 rounded-xl transition hover:bg-white/5"
                     style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
                   >
-                    <IconGlyph name={iconName} className="h-6 w-6 shrink-0" style={{ color: 'var(--accent-green)' }} />
+                    <IconGlyph name={iconName} className="h-6 w-6 shrink-0" style={{ color: 'var(--link)' }} />
                     <div>
                       <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{label}</div>
                       <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>{description}</div>
@@ -210,8 +210,8 @@ export default function AboutPage() {
               <div className="grid lg:grid-cols-2 gap-12 items-center">
                 <div>
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{ backgroundColor: 'var(--accent-green-light)', borderWidth: '1px', borderColor: 'var(--accent-green)' }}>
-                    <IconGlyph name="Mountain" className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
-                    <span className="text-sm font-semibold" style={{ color: 'var(--accent-green)' }}>Why I Built It</span>
+                    <IconGlyph name="Mountain" className="h-4 w-4" style={{ color: 'var(--link)' }} />
+                    <span className="text-sm font-semibold" style={{ color: 'var(--link)' }}>Why I Built It</span>
                   </div>
                   <h3 className="text-3xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Making trip planning feel less fragmented</h3>
                   <div className="space-y-4 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>

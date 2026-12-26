@@ -62,7 +62,7 @@ const QuickInfoCard = ({ park }) => {
                 <Icon className="h-5 w-5" style={{ color: item.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wider mb-1"
+                <p className="text-sm font-medium mb-1"
                   style={{ color: 'var(--text-tertiary)' }}
                 >
                   {item.label}

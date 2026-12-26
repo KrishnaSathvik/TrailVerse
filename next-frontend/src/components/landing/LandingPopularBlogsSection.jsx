@@ -28,7 +28,7 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
               style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
             >
               <IconGlyph name="Bookmark" className="h-4 w-4" style={{ color: 'var(--text-primary)' }} />
-              <span className="text-sm font-medium uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                 From the blog
               </span>
             </div>
@@ -42,7 +42,7 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
           <Link
             href="/blog"
             className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline flex-shrink-0 whitespace-nowrap"
-            style={{ color: 'var(--accent-green)' }}
+            style={{ color: 'var(--link)' }}
           >
             View all posts
             <IconGlyph name="ArrowRight" className="h-4 w-4" />
@@ -54,7 +54,7 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
             <Link
               key={post._id || post.slug}
               href={`/blog/${post.slug}`}
-              className="group block rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
+              className="group block rounded-2xl overflow-hidden transition-all duration-300"
               style={{
                 backgroundColor: 'var(--surface)',
                 borderWidth: '1px',
@@ -71,14 +71,14 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent sm:from-black/70 sm:via-black/10" />
-                <span className="absolute top-4 left-4 hidden sm:inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/45 text-white backdrop-blur-sm border border-white/10">
+                <span className="absolute top-4 left-4 hidden sm:inline-flex px-3 py-1 rounded-full text-sm font-semibold bg-black/45 text-white backdrop-blur-sm border border-white/10">
                   {formatCategory(post.category)}
                 </span>
                 {/* Phones: same overlay card as Popular Destinations */}
                 <div className="absolute bottom-0 left-0 right-0 p-5 sm:hidden">
                   <div className="flex items-center gap-2 mb-2">
                     <IconGlyph name="Bookmark" className="h-3.5 w-3.5 text-white/70" />
-                    <span className="text-xs font-medium text-white/70 uppercase tracking-wider">{formatCategory(post.category)}</span>
+                    <span className="text-sm font-medium text-white/70">{formatCategory(post.category)}</span>
                   </div>
                   <h3 className="text-lg font-semibold text-white leading-tight line-clamp-2">{post.title}</h3>
                   <div className="mt-2 flex items-center gap-4 text-xs text-white/70">

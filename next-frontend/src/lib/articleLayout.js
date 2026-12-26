@@ -24,7 +24,7 @@ export const ARTICLE_CALLOUT =
   'article-callout scroll-mt-28 pl-4 sm:pl-5 border-l-4 py-0.5 w-full';
 
 export const ARTICLE_CALLOUT_LABEL =
-  'text-xs font-semibold uppercase tracking-wider mb-2';
+  'text-sm font-semibold mb-2';
 
 export const ARTICLE_CONTENT = 'article-content w-full';
 

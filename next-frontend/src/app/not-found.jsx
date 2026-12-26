@@ -67,7 +67,7 @@ const NotFound = () => {
             className="inline-flex items-center gap-2 rounded-full px-4 py-2 ring-1 backdrop-blur mb-8 bg-white/10 border-white/20"
           >
             <Mountain className="h-4 w-4 text-white" />
-            <span className="text-xs font-medium uppercase tracking-wider text-white">
+            <span className="text-sm font-medium text-white">
               Page Not Found
             </span>
           </div>
@@ -171,7 +171,7 @@ const NotFound = () => {
                   <Link
                     key={index}
                     href={item.link}
-                    className="group p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1"
+                    className="group p-6 rounded-2xl transition-all duration-300"
                     style={{
                       backgroundColor: 'var(--surface-hover)',
                       borderWidth: '1px',
@@ -186,7 +186,7 @@ const NotFound = () => {
                       e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
                     }}
                   >
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl mb-4 transition-transform group-hover:scale-110"
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl mb-4 transition-transform"
                       style={{
                         backgroundColor: 'var(--surface-active)',
                         borderWidth: '1px',

@@ -30,7 +30,7 @@ function TripCard({ trip, pending, onAction }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(myTripTitle(trip));
   return (
-    <article className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+    <article className="min-w-0 rounded-2xl border border-transparent bg-[var(--surface)] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <span className="rounded-full bg-[var(--bg-secondary)] px-3 py-1.5 font-medium">{saved ? 'Saved itinerary' : 'Conversation'}{trip.status === 'archived' ? ' · Archived' : ''}</span>
         {updated && <span>Updated {updated}</span>}

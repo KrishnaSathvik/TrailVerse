@@ -24,7 +24,7 @@ const ProfileStats = ({ stats }) => {
               <div className="flex-shrink-0 inline-flex p-2.5 rounded-xl"
                 style={{
                   backgroundColor: 'var(--surface-hover)',
-                  color: 'var(--accent-green)'
+                  color: 'var(--link)'
                 }}
               >
                 <Icon className="w-5 h-5" />

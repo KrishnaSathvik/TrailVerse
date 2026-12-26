@@ -177,7 +177,7 @@ export default function WhereNextClient({ children }) {
         <h2 id="destination-heading">Where would you love to go?</h2>
         <p className="where-next-description">Pick one destination. Add a season if you have one in mind.</p>
         <div className="relative min-w-0 text-left">
-          <label className="where-next-search flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4">
+          <label className="where-next-search flex items-center gap-3 rounded-xl border border-transparent bg-[var(--surface)] px-5 py-4">
             <Search size={22} className="shrink-0" style={{ color: 'var(--text-secondary)' }} />
             <input
               ref={inputRef}

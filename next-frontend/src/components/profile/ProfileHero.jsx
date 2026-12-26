@@ -125,7 +125,7 @@ const ProfileHero = ({
         }}
       >
         <span
-          className="text-xs font-medium uppercase tracking-wider"
+          className="text-sm font-medium"
           style={{ color: 'var(--text-secondary)' }}
         >
           TrailVerse Profile
@@ -264,7 +264,7 @@ const ProfileHero = ({
             className="hidden w-full rounded-2xl border p-4 sm:p-6 lg:block"
             style={{
               backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
+              borderColor: 'transparent',
             }}
             role="dialog"
             aria-modal="true"

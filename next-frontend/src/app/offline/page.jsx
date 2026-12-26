@@ -50,7 +50,7 @@ export default function OfflinePage() {
           {/* Offline Badge */}
           <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 ring-1 backdrop-blur mb-8 bg-white/10 border-white/20">
             <WifiOff className="h-4 w-4 text-white" />
-            <span className="text-xs font-medium uppercase tracking-wider text-white">
+            <span className="text-sm font-medium text-white">
               No Connection
             </span>
           </div>
@@ -73,7 +73,7 @@ export default function OfflinePage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-white/20 border border-white/30 backdrop-blur hover:bg-white/30 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-white/20 border border-white/30 backdrop-blur hover:bg-white/30 transition-colors"
             >
               <RefreshCw className="h-5 w-5" />
               Try Again
@@ -81,7 +81,7 @@ export default function OfflinePage() {
 
             <a
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-white/20 border border-white/30 backdrop-blur hover:bg-white/30 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-white/20 border border-white/30 backdrop-blur hover:bg-white/30 transition-colors"
             >
               <Home className="h-5 w-5" />
               Go Home

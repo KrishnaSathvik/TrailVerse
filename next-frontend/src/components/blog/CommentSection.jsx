@@ -215,7 +215,7 @@ const CommentSection = ({
           <button
             type="button"
             onClick={cancelReply}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium hover:opacity-80"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium hover:opacity-80"
             style={{ color: 'var(--text-tertiary)' }}
             aria-label="Cancel reply"
           >
@@ -271,7 +271,7 @@ const CommentSection = ({
       <button
         type="button"
         onClick={() => promptSignIn()}
-        className="inline-flex shrink-0 items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition hover:opacity-90"
+        className="inline-flex shrink-0 items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-90"
         style={{
           backgroundColor: 'var(--surface-hover)',
           borderWidth: '1px',
@@ -405,8 +405,8 @@ const Comment = ({
               onClick={() => onLike(comment._id)}
               aria-pressed={liked}
               aria-label={liked ? 'Unlike comment' : 'Like comment'}
-              className="inline-flex items-center gap-1 min-h-9 min-w-9 px-2 rounded-lg transition hover:opacity-80"
-              style={{ color: liked ? 'var(--accent-green)' : 'var(--text-tertiary)' }}
+              className="inline-flex items-center gap-1 min-h-9 min-w-9 px-2 rounded-full transition hover:opacity-80"
+              style={{ color: liked ? 'var(--link)' : 'var(--text-tertiary)' }}
             >
               <ThumbsUp className="h-4 w-4" weight={liked ? 'fill' : 'regular'} />
               {(comment.likes?.length > 0) && <span>{comment.likes.length}</span>}
@@ -417,8 +417,8 @@ const Comment = ({
                 type="button"
                 onClick={() => onReply(comment)}
                 aria-label={`Reply to ${comment.userName}`}
-                className="inline-flex items-center gap-1.5 min-h-9 px-2 rounded-lg transition hover:opacity-80"
-                style={{ color: isActiveReplyTarget ? 'var(--accent-green)' : 'var(--text-tertiary)' }}
+                className="inline-flex items-center gap-1.5 min-h-9 px-2 rounded-full transition hover:opacity-80"
+                style={{ color: isActiveReplyTarget ? 'var(--link)' : 'var(--text-tertiary)' }}
               >
                 <Reply className="h-4 w-4" />
                 <span>Reply</span>
@@ -430,7 +430,7 @@ const Comment = ({
                 type="button"
                 onClick={() => onDelete(comment._id)}
                 aria-label="Delete comment"
-                className="inline-flex items-center gap-1.5 min-h-9 px-2 rounded-lg transition hover:text-red-400"
+                className="inline-flex items-center gap-1.5 min-h-9 px-2 rounded-full transition hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
                 <span className="hidden sm:inline">Delete</span>

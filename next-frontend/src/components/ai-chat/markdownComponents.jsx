@@ -85,7 +85,7 @@ export function buildMarkdownComponents(parkImageUrls) {
     a: ({ href, children }) => {
       if (href?.startsWith('/parks/')) {
         return (
-          <a href={href} className="underline" style={{ color: 'var(--accent-green)', textDecoration: 'underline' }}>
+          <a href={href} className="underline" style={{ color: 'var(--link)', textDecoration: 'underline' }}>
             {children}
           </a>
         );

@@ -75,7 +75,7 @@ const ReviewImages = ({ images, reviewId, parkCode }) => {
             <img
               src={imageUrl}
               alt={`Review image ${index + 1}`}
-              className="w-full h-24 sm:h-32 object-cover transition-transform group-hover:scale-105"
+              className="w-full h-24 sm:h-32 object-cover transition-transform"
               loading="lazy"
             />
             

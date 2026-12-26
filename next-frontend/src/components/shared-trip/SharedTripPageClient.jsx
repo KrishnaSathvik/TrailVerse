@@ -40,7 +40,7 @@ function BulletList({ items }) {
         const text = typeof item === 'string' ? item : (item.name || item.label || item.notes || String(item));
         return (
           <li key={`${text}-${index}`} className="flex gap-2 text-sm leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-            <span className="w-3 shrink-0 font-medium" style={{ color: 'var(--accent-green)' }}>-</span>
+            <span className="w-3 shrink-0 font-medium" style={{ color: 'var(--link)' }}>-</span>
             <span>{text}</span>
           </li>
         );
@@ -89,7 +89,7 @@ function EstimatedCostCard({ estimatedCost }) {
               </span>
               <span
                 className="text-sm font-semibold"
-                style={{ color: isTotal ? 'var(--accent-green-dark)' : 'var(--text-primary)' }}
+                style={{ color: isTotal ? 'var(--link)' : 'var(--text-primary)' }}
               >
                 {value}
               </span>
@@ -210,7 +210,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+                  <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
                     Shared plan
                   </p>
                   <h1
@@ -251,7 +251,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
           {!hasSharedContent ? (
             <section
               className="mb-10 rounded-2xl border p-6 text-center sm:p-8"
-              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+              style={{ backgroundColor: 'var(--surface)', borderColor: 'transparent' }}
               data-testid="shared-trip-empty"
             >
               <h2 className="text-lg font-semibold sm:text-xl" style={{ color: 'var(--text-primary)' }}>

@@ -14,7 +14,7 @@ export default function BlogCategoryNav({
   return (
     <div>
       <p
-        className="text-xs font-medium uppercase tracking-[0.2em] mb-3"
+        className="text-sm font-medium mb-3"
         style={{ color: 'var(--text-tertiary)' }}
       >
         {sectionLabel}
@@ -33,7 +33,7 @@ export default function BlogCategoryNav({
               key={category.id}
               href={href}
               aria-current={isActive ? 'page' : undefined}
-              className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 text-center text-sm font-medium leading-tight transition"
+              className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-4 text-center text-sm font-medium leading-tight transition"
               style={{
                 backgroundColor: isActive ? 'var(--text-primary)' : 'var(--surface-hover)',
                 color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',

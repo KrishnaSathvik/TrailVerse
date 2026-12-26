@@ -45,7 +45,7 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
   };
 
   return (
-    <div className="rounded-2xl p-4 sm:p-6 backdrop-blur hover:shadow-lg transition-all duration-200 relative"
+    <div className="rounded-2xl p-4 sm:p-6 backdrop-blur transition-all duration-200 relative"
       style={{
         backgroundColor: 'var(--surface)',
         borderWidth: '1px',
@@ -132,7 +132,7 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
           ) : (
             <Link
               href={`/plan-ai/${tripId}?chat=true`}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium transition text-sm flex-1"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-medium transition text-sm flex-1"
               style={{
                 backgroundColor: 'var(--accent-green)',
                 color: 'white'
@@ -149,10 +149,10 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
                 e.stopPropagation();
                 onRestore && onRestore();
               }}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium transition text-sm border"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-medium transition text-sm border"
               style={{
                 backgroundColor: 'var(--accent-green)/10',
-                color: 'var(--accent-green)',
+                color: 'var(--link)',
                 borderColor: 'var(--accent-green)/20'
               }}
               title="Restore trip"
@@ -167,11 +167,11 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
                 e.stopPropagation();
                 onArchive && onArchive();
               }}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium transition text-sm border"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-medium transition text-sm border"
               style={{
                 backgroundColor: 'var(--surface-hover)',
                 color: 'var(--text-primary)',
-                borderColor: 'var(--border)'
+                borderColor: 'transparent'
               }}
               title="Archive trip"
             >
@@ -188,7 +188,7 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
           {/* Key Topics - Better mobile layout */}
           {trip.summary.keyTopics && trip.summary.keyTopics.length > 0 && (
             <div>
-              <h5 className="text-xs font-semibold mb-2 uppercase tracking-wider"
+              <h5 className="text-sm font-semibold mb-2"
                 style={{ color: 'var(--text-tertiary)' }}
               >
                 Topics Discussed
@@ -215,8 +215,8 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
               style={{ backgroundColor: 'var(--accent-green)/10' }}
             >
-              <FileText className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--accent-green)' }} />
-              <span className="text-sm font-medium" style={{ color: 'var(--accent-green)' }}>
+              <FileText className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--link)' }} />
+              <span className="text-sm font-medium" style={{ color: 'var(--link)' }}>
                 Trip plan created
               </span>
             </div>
@@ -225,7 +225,7 @@ const TripSummaryCard = memo(({ trip, onArchive, onDelete, onRestore, isDeleting
           {/* User Questions Preview */}
           {trip.summary.userQuestions && trip.summary.userQuestions.length > 0 && (
             <div>
-              <h5 className="text-xs font-semibold mb-2 uppercase tracking-wider"
+              <h5 className="text-sm font-semibold mb-2"
                 style={{ color: 'var(--text-tertiary)' }}
               >
                 Planning Focus

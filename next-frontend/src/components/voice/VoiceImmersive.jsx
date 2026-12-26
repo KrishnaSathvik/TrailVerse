@@ -203,7 +203,7 @@ export default function VoiceImmersive() {
             }`}
           >
             {activity.id === 'connecting' ? (
-              <CircleNotch size={22} weight="bold" className="voice-spinner" style={{ color: '#fff' }} />
+              <CircleNotch size={22} weight="bold" className="voice-spinner" style={{ color: 'var(--pill-text)' }} />
             ) : activity.visual === 'think-dots' ? (
               <VoiceActivityMark visual="think-dots" size="md" />
             ) : (

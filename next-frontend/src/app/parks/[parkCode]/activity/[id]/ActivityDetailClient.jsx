@@ -88,7 +88,7 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
                     }}
                   >
                     <MapPin className="h-3 w-3 text-white flex-shrink-0" />
-                    <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                    <span className="text-sm font-semibold text-white">
                       {activity.parkCode}
                     </span>
                   </div>
@@ -303,7 +303,7 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
                 href={`https://www.google.com/maps?q=${activity.latitude},${activity.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg transition hover:bg-white/5"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full transition hover:bg-white/5"
                 style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               >
                 <ExternalLink className="h-4 w-4" />

@@ -55,7 +55,7 @@ export default function RecentChips() {
   return (
     <div className="mb-6">
       <p
-        className="text-xs font-semibold uppercase tracking-wider mb-2"
+        className="text-sm font-semibold mb-2"
         style={{ color: 'var(--text-tertiary)' }}
       >
         Recent
@@ -68,7 +68,7 @@ export default function RecentChips() {
             className="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition hover:opacity-90"
             style={{
               borderColor: 'var(--accent-green)',
-              color: 'var(--accent-green)'
+              color: 'var(--link)'
             }}
           >
             {item.label}

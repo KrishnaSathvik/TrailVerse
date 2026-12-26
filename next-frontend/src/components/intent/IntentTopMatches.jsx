@@ -62,7 +62,7 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
     return (
       <div
         className="rounded-2xl border px-6 py-10 text-center"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+        style={{ backgroundColor: 'var(--surface)', borderColor: 'transparent' }}
       >
         <p className="text-base font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
           Park matches could not be loaded right now.

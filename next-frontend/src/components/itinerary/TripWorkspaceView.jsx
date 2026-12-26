@@ -44,7 +44,7 @@ export default function TripWorkspaceView({
     <div className={embedded ? 'min-w-0 px-4 pb-12 sm:px-8' : 'public-shell min-w-0 py-6 sm:py-10'} data-trip-workspace>
       <header ref={topRef} className={`flex flex-wrap items-start justify-between gap-4 ${embedded ? 'pt-6' : ''}`}>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-green)]">{eyebrow || (publicMode ? 'Sample itinerary' : 'Your trip')}</p>
+          <p className="text-sm font-semibold text-[var(--link)]">{eyebrow || (publicMode ? 'Sample itinerary' : 'Your trip')}</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl" style={{ fontFamily: 'var(--font-display)' }}>{displayTitle}</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {days.length} {days.length === 1 ? 'day' : 'days'}{bases ? <span className="break-words"> · {bases}</span> : null}
@@ -68,22 +68,22 @@ export default function TripWorkspaceView({
         <div className="min-w-0 max-w-[44rem]">
           <TrailieItinerary plan={{ ...plan, days: [days[dayIndex]] }} showMapActions={false} showTripNotes={false} />
           <nav aria-label="Other days" className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-sm">
-            {dayIndex > 0 ? <button className="min-h-11 font-semibold text-[var(--accent-green)]" onClick={() => openTab(dayIds[dayIndex - 1])}>← Day {map.days[dayIndex - 1].dayNumber}</button> : <button className="min-h-11 text-[var(--text-secondary)]" onClick={() => openTab('overview')}>← Overview</button>}
-            {dayIndex < days.length - 1 ? <button className="min-h-11 font-semibold text-[var(--accent-green)]" onClick={() => openTab(dayIds[dayIndex + 1])}>Day {map.days[dayIndex + 1].dayNumber} →</button> : <button className="min-h-11 font-semibold text-[var(--accent-green)]" onClick={() => openTab('map')}>See the map →</button>}
+            {dayIndex > 0 ? <button className="min-h-11 font-semibold text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex - 1])}>← Day {map.days[dayIndex - 1].dayNumber}</button> : <button className="min-h-11 text-[var(--text-secondary)]" onClick={() => openTab('overview')}>← Overview</button>}
+            {dayIndex < days.length - 1 ? <button className="min-h-11 font-semibold text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex + 1])}>Day {map.days[dayIndex + 1].dayNumber} →</button> : <button className="min-h-11 font-semibold text-[var(--link)]" onClick={() => openTab('map')}>See the map →</button>}
           </nav>
         </div>
         {map.days[dayIndex].mappedCount > 0 && <aside aria-label="This day on the map" className="hidden min-w-0 lg:block">
           {/* A list, not another live map: each day switch would otherwise be a new billable map load. */}
           <div className="sticky top-16 mt-8 rounded-xl border border-[var(--border)] p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">On the map today</p>
+            <p className="text-sm font-semibold text-[var(--text-tertiary)]">On the map today</p>
             <ol className="mt-3 space-y-2">
               {map.days[dayIndex].stops.filter(s => s.mapped).map(s => <li key={s.id} className="flex items-baseline gap-3 text-sm">
                 <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: DAY_COLORS[dayIndex % DAY_COLORS.length] }}>{s.pinNumber}</span>
                 <span className="min-w-0">{s.name}</span>
               </li>)}
             </ol>
-            {days[dayIndex].overnightLocation && <p className="mt-4 border-t border-[var(--border)] pt-3 text-sm"><span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Stay</span><span className="ml-3 font-semibold">{days[dayIndex].overnightLocation}</span></p>}
-            <button onClick={() => { setMapDay(dayIds[dayIndex]); onViewChange?.('map', dayIds[dayIndex]); }} className="mt-4 min-h-10 text-sm font-semibold text-[var(--accent-green)]">See Day {map.days[dayIndex].dayNumber} on the map →</button>
+            {days[dayIndex].overnightLocation && <p className="mt-4 border-t border-[var(--border)] pt-3 text-sm"><span className="text-sm font-semibold text-[var(--text-tertiary)]">Stay</span><span className="ml-3 font-semibold">{days[dayIndex].overnightLocation}</span></p>}
+            <button onClick={() => { setMapDay(dayIds[dayIndex]); onViewChange?.('map', dayIds[dayIndex]); }} className="mt-4 min-h-10 text-sm font-semibold text-[var(--link)]">See Day {map.days[dayIndex].dayNumber} on the map →</button>
           </div>
         </aside>}
       </div>}
@@ -150,16 +150,16 @@ function TripOverview({ plan, map, title, onOpenDay, onOpenMap, sampleReadingMod
               const heading = getSharedDayHeading(day, i);
               return <li key={map.days[i].id}>
                 <button onClick={() => onOpenDay(map.days[i].id)} className="group flex min-h-14 w-full items-baseline gap-4 py-3 text-left">
-                  <span className="w-12 shrink-0 text-xs font-semibold uppercase tracking-wider text-[var(--accent-green-dark)]">{heading.badge}</span>
+                  <span className="w-12 shrink-0 text-sm font-semibold text-[var(--link)]">{heading.badge}</span>
                   <span className="min-w-0 flex-1">
-                    {sampleReadingMode && day.dayStructure?.type && <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{day.dayStructure.type.replaceAll('_', ' ')} day</span>}
-                    <span className="block text-[15px] font-semibold leading-snug group-hover:text-[var(--accent-green)]">{heading.title || day.title || 'Planned day'}</span>
+                    {sampleReadingMode && day.dayStructure?.type && <span className="mb-1 block text-sm font-semibold text-[var(--text-tertiary)]">{day.dayStructure.type.replaceAll('_', ' ')} day</span>}
+                    <span className="block text-[15px] font-semibold leading-snug group-hover:text-[var(--link)]">{heading.title || day.title || 'Planned day'}</span>
                     {day.dayStructure?.summary && (
                       <span className="mt-0.5 block text-sm leading-5 text-[var(--text-secondary)] line-clamp-2">{day.dayStructure.summary}</span>
                     )}
                     {day.overnightLocation && <span className="mt-0.5 block text-xs text-[var(--text-tertiary)]">Stay · {day.overnightLocation}</span>}
                   </span>
-                  <span aria-hidden="true" className="text-[var(--text-tertiary)] group-hover:text-[var(--accent-green)]">→</span>
+                  <span aria-hidden="true" className="text-[var(--text-tertiary)] group-hover:text-[var(--link)]">→</span>
                 </button>
               </li>;
             })}
@@ -167,13 +167,13 @@ function TripOverview({ plan, map, title, onOpenDay, onOpenMap, sampleReadingMod
         </div>
         {/* No map instance here: the interactive (billable) map loads only on the Map tab. */}
         {!sampleReadingMode && <aside aria-label="Trip at a glance" className={`min-w-0 self-start rounded-xl border border-[var(--border)] p-5 ${sampleReadingMode ? "order-first lg:order-last" : ""}`}>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">At a glance</p>
+          <p className="text-sm font-semibold text-[var(--text-tertiary)]">At a glance</p>
           <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
             <dt className="text-[var(--text-tertiary)]">Length</dt><dd>{plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}</dd>
             {tripBases(plan) && <><dt className="text-[var(--text-tertiary)]">Stays</dt><dd className="break-words">{tripBases(plan)}</dd></>}
             <dt className="text-[var(--text-tertiary)]">Map</dt><dd>{map.mappedCount} {map.mappedCount === 1 ? 'place' : 'places'} on the map</dd>
           </dl>
-          {map.hasAnyMappedStop && <button onClick={onOpenMap} aria-label={`Open the map for ${title}`} className="mt-4 min-h-10 text-sm font-semibold text-[var(--accent-green)]">Open map →</button>}
+          {map.hasAnyMappedStop && <button onClick={onOpenMap} aria-label={`Open the map for ${title}`} className="mt-4 min-h-10 text-sm font-semibold text-[var(--link)]">Open map →</button>}
         </aside>}
       </div>
       {sampleReadingMode ? <section aria-label="Before you go" className="mt-8 border-t border-[var(--border)] pt-6">
@@ -224,12 +224,12 @@ function TripMapPanel({ plan, map, title, mapDay, setMapDay, onSeeDay }) {
         <ul className="mt-2 list-disc space-y-1 pl-5">{missingStops.map(stop => <li key={stop.id}>{stop.name}</li>)}</ul>
       </details>}
       {focused && <div className="mt-4 border-t border-[var(--border)] py-4" aria-label="Selected stop">
-        <p className="text-xs text-[var(--accent-green)]">Day {focused.dayNumber} · Stop {focused.pinNumber}</p>
+        <p className="text-xs text-[var(--link)]">Day {focused.dayNumber} · Stop {focused.pinNumber}</p>
         <h3 className="mt-1 text-lg font-semibold">{focused.name}</h3>
         {groundedPlaceType(focused) && <p className="text-sm text-[var(--text-secondary)]">{groundedPlaceType(focused)}</p>}
         {focused.note && <p className="mt-2 max-w-[50rem] text-sm leading-6 text-[var(--text-secondary)]">{focused.note}</p>}
         {focusedTransfer?.displayLabel && <p className="mt-3 text-sm text-[var(--text-secondary)]" aria-label="Transfer to this stop">{focusedTransfer.displayLabel}</p>}
-        <button className="mt-3 min-h-11 text-sm font-semibold text-[var(--accent-green)]" onClick={() => onSeeDay(focused.dayId)}>See this day’s itinerary →</button>
+        <button className="mt-3 min-h-11 text-sm font-semibold text-[var(--link)]" onClick={() => onSeeDay(focused.dayId)}>See this day’s itinerary →</button>
       </div>}
     </section>
   );

@@ -14,7 +14,7 @@ function LinkGroup({ title, links, fromPath, mobileFeaturedLimit }) {
   return (
     <div>
       <h3
-        className="text-xs font-semibold uppercase tracking-wide mb-2 sm:text-sm sm:normal-case sm:tracking-normal"
+        className="text-sm font-semibold mb-2 sm:text-sm"
         style={{ color: 'var(--text-primary)' }}
       >
         {title}
@@ -33,7 +33,7 @@ function LinkGroup({ title, links, fromPath, mobileFeaturedLimit }) {
               href={link.href}
               fromPath={fromPath}
               className="inline-flex min-h-11 items-center py-1.5 hover:underline break-words sm:min-h-0 sm:py-0 sm:inline"
-              style={{ color: 'var(--accent-green)' }}
+              style={{ color: 'var(--link)' }}
             >
               {link.label}
             </ReturnLink>
@@ -72,7 +72,7 @@ export default function SeoBrowseLinks({
                 href={link.href}
                 fromPath={fromPath}
                 className="hover:underline"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 {link.label}
               </ReturnLink>

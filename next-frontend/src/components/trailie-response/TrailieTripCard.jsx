@@ -7,8 +7,8 @@ export default function TrailieTripCard({ plan, locked = false, onOpen, refineme
   const updated = refinement?.isRefinement;
   const days = updated ? plan.days.filter((d, i) => refinement.changedDayNumbers?.includes(d.dayNumber || i + 1)) : plan.days;
   return (
-    <section aria-label={updated ? 'Trip updated' : 'Trip created'} className="w-full max-w-[50rem] rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-green)]">{updated ? 'Trip updated' : 'Trip created'}</p>
+    <section aria-label={updated ? 'Trip updated' : 'Trip created'} className="w-full max-w-[50rem] rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'transparent', background: 'var(--surface)' }}>
+      <p className="text-sm font-semibold text-[var(--link)]">{updated ? 'Trip updated' : 'Trip created'}</p>
       <h3 className="mt-2 text-xl font-semibold text-[var(--text-primary)]">{tripTitle(plan)}</h3>
       <p className="mt-1 text-sm text-[var(--text-secondary)]">{plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}{!updated && tripBases(plan) ? ` · ${tripBases(plan)}` : ''}</p>
       <ol className="my-4 space-y-2 text-sm text-[var(--text-primary)]">

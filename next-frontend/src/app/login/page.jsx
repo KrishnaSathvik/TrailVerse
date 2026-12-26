@@ -112,7 +112,7 @@ const LoginContent = () => {
                   borderColor: 'var(--accent-green)',
                 }}
               >
-                <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--accent-green)' }} />
+                <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--link)' }} />
                 <div className="flex-1">
                   <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
                     Saving your chat
@@ -133,7 +133,7 @@ const LoginContent = () => {
                 borderColor: 'var(--accent-green)',
               }}
             >
-              <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--accent-green)' }} />
+              <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--link)' }} />
               <div className="flex-1">
                 <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
                   {firstName ? `Welcome, ${firstName}!` : 'Account Created Successfully!'}
@@ -150,7 +150,7 @@ const LoginContent = () => {
                     onClick={handleResendVerification}
                     disabled={resendingEmail}
                     className="text-xs font-medium hover:opacity-80 transition disabled:opacity-50"
-                    style={{ color: 'var(--accent-green)' }}
+                    style={{ color: 'var(--link)' }}
                   >
                     {resendingEmail ? 'Sending...' : 'Resend Email'}
                   </button>
@@ -215,7 +215,7 @@ const LoginContent = () => {
             </p>
             <p className="mt-3 text-sm lg:mt-2" style={{ color: 'var(--text-secondary)' }}>
               Don&apos;t have an account?{' '}
-              <Link href="/signup" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+              <Link href="/signup" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
                 Create one
               </Link>
             </p>
@@ -225,7 +225,7 @@ const LoginContent = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
             <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Email Address
               </label>
               <div className="relative">
@@ -257,7 +257,7 @@ const LoginContent = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Password
               </label>
               <div className="relative">
@@ -324,7 +324,7 @@ const LoginContent = () => {
                   Remember me
                 </span>
               </label>
-              <Link href="/forgot-password" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+              <Link href="/forgot-password" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
                 Forgot password?
               </Link>
             </div>
@@ -355,7 +355,7 @@ const LoginContent = () => {
           </p>
           <p className="mt-3 text-center text-sm lg:hidden" style={{ color: 'var(--text-secondary)' }}>
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="font-semibold hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
+            <Link href="/signup" className="font-semibold hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
               Create one
             </Link>
           </p>

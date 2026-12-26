@@ -49,7 +49,7 @@ function GuideTable({ table }) {
             {table.headers.map((header) => (
               <th
                 key={header}
-                className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider"
+                className="px-4 py-3.5 font-semibold text-sm"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {header}
@@ -110,7 +110,7 @@ function GuideSectionBlock({ section }) {
             <li key={item.slice(0, 48)} className="flex items-start gap-3">
               <CheckCircle
                 className="h-5 w-5 flex-shrink-0 mt-0.5"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
                 weight="fill"
               />
               <span className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -144,7 +144,7 @@ function GuideFaqAccordion({ items }) {
             className="rounded-2xl overflow-hidden border backdrop-blur"
             style={{
               backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
+              borderColor: 'transparent',
             }}
           >
             <button
@@ -239,7 +239,7 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
             className={ARTICLE_CALLOUT}
             style={{ borderColor: 'var(--accent-green)' }}
           >
-            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--accent-green)' }}>
+            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--link)' }}>
               Quick answer
             </p>
             <p

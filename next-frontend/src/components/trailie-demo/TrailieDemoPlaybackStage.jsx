@@ -40,7 +40,7 @@ function QuestionBlock({ question, turnIndex }) {
   return (
     <div className="public-reading">
       <p
-        className="mb-2 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em]"
+        className="mb-2 text-sm sm:text-xs font-semibold"
         style={{ color: 'var(--text-tertiary)' }}
       >
         {questionPromptLabel(turnIndex)}

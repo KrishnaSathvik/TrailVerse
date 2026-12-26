@@ -548,10 +548,10 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
             <Link size={16} />
           </button>
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 2 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2">
-            <span style={{ fontWeight: 700, fontSize: 14 }}>H2</span>
+            <span style={{ fontWeight: 500, fontSize: 14 }}>H2</span>
           </button>
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 3 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3">
-            <span style={{ fontWeight: 700, fontSize: 14 }}>H3</span>
+            <span style={{ fontWeight: 500, fontSize: 14 }}>H3</span>
           </button>
         </>,
         bubbleMenuEl

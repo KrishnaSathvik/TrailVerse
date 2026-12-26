@@ -435,7 +435,7 @@ const InsightBullet = ({ icon: Icon = Sparkles, children }) => {
         className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full"
         style={{ backgroundColor: 'color-mix(in srgb, var(--accent-green) 12%, white 88%)' }}
       >
-        <Icon className="h-3.5 w-3.5" style={{ color: 'var(--accent-green)' }} />
+        <Icon className="h-3.5 w-3.5" style={{ color: 'var(--link)' }} />
       </div>
       <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
         {label ? (
@@ -530,7 +530,7 @@ const HomeAlertsStrip = ({ alerts, parkName }) => {
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <span
-                    className="inline-flex w-fit max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide"
+                    className="inline-flex w-fit max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold"
                     style={{
                       backgroundColor: config.badgeBg,
                       color: config.accent,
@@ -544,7 +544,7 @@ const HomeAlertsStrip = ({ alerts, parkName }) => {
                       href={alert.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-fit items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium shrink-0"
+                      className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shrink-0"
                       style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
                     >
                       NPS details
@@ -767,7 +767,7 @@ const DailyFeedPage = () => {
                 >
                   <Mountains size={14} weight="duotone" className="text-[#d7f3e1] shrink-0 sm:hidden" />
                   <Mountains size={16} weight="duotone" className="text-[#d7f3e1] shrink-0 hidden sm:block" />
-                  <span className="text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">
+                  <span className="text-sm sm:text-xs font-semibold text-white">
                     {todaysParkLabel}
                   </span>
                 </div>

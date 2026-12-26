@@ -233,7 +233,7 @@ const FeaturesPage = () => {
                                 style={{ color: 'var(--text-secondary)' }}
                               >
                                 <CheckCircle className="h-4 w-4 flex-shrink-0"
-                                  style={{ color: 'var(--accent-green)' }}
+                                  style={{ color: 'var(--link)' }}
                                 />
                                 <span>{benefit}</span>
                               </li>
@@ -287,7 +287,7 @@ const FeaturesPage = () => {
                 <ul className="space-y-2 mb-6">
                   {item.benefits.map((benefit) => (
                     <li key={benefit} className="flex items-start gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      <CheckCircle className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--accent-green)' }} />
+                      <CheckCircle className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--link)' }} />
                       <span>{benefit}</span>
                     </li>
                   ))}
@@ -340,7 +340,7 @@ const FeaturesPage = () => {
                       {advantage.description}
                     </p>
                     <div className="text-sm font-medium"
-                      style={{ color: 'var(--accent-green)' }}
+                      style={{ color: 'var(--link)' }}
                     >
                       {advantage.comparison}
                     </div>

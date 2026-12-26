@@ -22,7 +22,7 @@ export function AdminLoading({ label = 'Loading…' }) {
 export function AdminKpi({ label, value, hint, accent }) {
   return (
     <div className="rounded-2xl p-4 sm:p-5" style={adminCard}>
-      <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
+      <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>
         {label}
       </p>
       <p className="text-2xl sm:text-3xl font-bold tabular-nums" style={{ color: accent || 'var(--text-primary)' }}>

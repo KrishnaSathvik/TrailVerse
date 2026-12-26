@@ -20,7 +20,7 @@ export default function LandingFeaturedParks({ parks }) {
         return (
           <article
             key={park.parkCode}
-            className="group relative rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
+            className="group relative rounded-2xl overflow-hidden transition-all duration-300"
             style={{ aspectRatio: '16/11', boxShadow: 'var(--shadow-lg)' }}
           >
             <Image
@@ -47,13 +47,13 @@ export default function LandingFeaturedParks({ parks }) {
             {park.badge && (
               <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/15 bg-black/35 pointer-events-none">
                 <IconGlyph name="Sparkles" className="h-4 w-4 text-white" />
-                <span className="text-xs font-bold text-white tracking-wide uppercase">{park.badge}</span>
+                <span className="text-sm font-bold text-white">{park.badge}</span>
               </div>
             )}
             <div className="absolute bottom-0 left-0 right-0 z-10 p-5 sm:p-6 pointer-events-none">
               <div className="flex items-center gap-2 mb-2">
                 <IconGlyph name="MapPin" className="h-3.5 w-3.5 text-white/70" />
-                <span className="text-xs font-medium text-white/70 uppercase tracking-wider">{park.states}</span>
+                <span className="text-sm font-medium text-white/70">{park.states}</span>
               </div>
               <h3 className="text-lg sm:text-xl font-semibold text-white leading-tight">{park.fullName}</h3>
             </div>

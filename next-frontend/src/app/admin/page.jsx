@@ -34,7 +34,7 @@ export default function AdminOverviewPage() {
         <button
           type="button"
           onClick={fetchData}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-medium transition"
           style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />

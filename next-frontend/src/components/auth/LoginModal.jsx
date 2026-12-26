@@ -82,7 +82,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
               Sign In
             </h2>
             <p className="text-sm font-medium px-4 py-2 mt-4 rounded-xl inline-block" 
-               style={{ color: 'var(--accent-green)', backgroundColor: 'rgba(16, 185, 129, 0.1)' }}>
+               style={{ color: 'var(--link)', backgroundColor: 'rgba(16, 185, 129, 0.1)' }}>
               {message || "Please log in to continue"}
             </p>
           </div>
@@ -90,7 +90,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
             <div>
-              <label className="block text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Email Address
               </label>
               <div className="relative">
@@ -120,7 +120,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Password
               </label>
               <div className="relative">
@@ -177,7 +177,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
               <button 
                 onClick={() => { onClose(); router.push('/signup'); }} 
                 className="font-bold hover:underline transition-all" 
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 Create one
               </button>

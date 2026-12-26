@@ -51,7 +51,7 @@ export default function AdminCommunityPage() {
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
           style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
         >
           <RefreshCw className="h-4 w-4" />

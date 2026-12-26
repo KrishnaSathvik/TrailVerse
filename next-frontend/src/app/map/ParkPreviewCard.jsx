@@ -41,7 +41,7 @@ export default function ParkPreviewCard({
           ) : (
             <div
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
-              style={{ backgroundColor: 'var(--accent-green-light)', color: 'var(--accent-green)' }}
+              style={{ backgroundColor: 'var(--accent-green-light)', color: 'var(--link)' }}
             >
               <MapPin className="h-5 w-5" />
             </div>
@@ -86,7 +86,7 @@ export default function ParkPreviewCard({
           <button
             type="button"
             onClick={() => onViewDetails(park.parkCode)}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition active:bg-emerald-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition active:bg-emerald-700"
           >
             View Details
             <ArrowRight className="h-4 w-4" />
@@ -97,8 +97,8 @@ export default function ParkPreviewCard({
               onClick={() => onCompare(park.parkCode)}
               className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition active:opacity-80"
               style={{
-                color: 'var(--accent-green)',
-                borderColor: 'var(--border)',
+                color: 'var(--link)',
+                borderColor: 'transparent',
                 backgroundColor: 'var(--bg-tertiary)',
               }}
             >
@@ -114,7 +114,7 @@ export default function ParkPreviewCard({
     <div
       className={`overflow-hidden rounded-2xl border shadow-[0_30px_90px_-30px_rgba(15,23,42,0.7)] ${className}`}
       style={{
-        borderColor: 'var(--border)',
+        borderColor: 'transparent',
         backgroundColor: 'var(--bg-secondary)',
         color: 'var(--text-primary)',
       }}
@@ -124,10 +124,10 @@ export default function ParkPreviewCard({
         style={{ backgroundColor: 'var(--bg-secondary)' }}
       >
         <div
-          className="inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em]"
+          className="inline-flex rounded-full px-3 py-1 text-sm font-semibold"
           style={{
             backgroundColor: 'var(--accent-green-light)',
-            color: 'var(--accent-green)',
+            color: 'var(--link)',
           }}
         >
           {park.designation || 'Park'}
@@ -194,7 +194,7 @@ export default function ParkPreviewCard({
         <button
           type="button"
           onClick={() => onViewDetails(park.parkCode)}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
         >
           View Park Details
           <ArrowRight className="h-4 w-4" />
@@ -204,9 +204,9 @@ export default function ParkPreviewCard({
           <button
             type="button"
             onClick={() => onCompare(park.parkCode)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition border"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition border"
             style={{
-              color: 'var(--accent-green)',
+              color: 'var(--link)',
               borderColor: 'color-mix(in srgb, var(--accent-green) 40%, var(--border) 60%)',
               backgroundColor: 'transparent',
             }}

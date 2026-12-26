@@ -119,7 +119,7 @@ export default function AdminContentPage() {
         <button
           type="button"
           onClick={fetchData}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
           style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -167,7 +167,7 @@ export default function AdminContentPage() {
             title="No posts in this view"
             description="Create a new article or switch to another status tab."
             action={
-              <Link href="/admin/blog/new" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold" style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}>
+              <Link href="/admin/blog/new" className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}>
                 <Plus className="h-4 w-4" />
                 Write a post
               </Link>

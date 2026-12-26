@@ -37,7 +37,7 @@ function MapFocusButton({ mapStop, onFocusOnMap }) {
 }
 
 const MARKER = {
-  activity: 'left-[0.3rem] top-1 h-4 w-4 border-2 border-[var(--accent-green)] bg-[var(--surface)] text-[9px] font-bold text-[var(--accent-green-dark)]',
+  activity: 'left-[0.3rem] top-1 h-4 w-4 border-2 border-[var(--accent-green)] bg-[var(--surface)] text-[9px] font-bold text-[var(--link)]',
   flexible: 'left-[0.45rem] top-1.5 h-3 w-3 border border-dashed border-[var(--accent-green)] bg-[var(--surface)]',
   supporting: 'left-[0.55rem] top-2 h-2 w-2 bg-[var(--text-tertiary)]',
   supportingStop: 'left-[0.3rem] top-0.5 h-4 w-4 bg-[var(--text-tertiary)] text-[9px] font-semibold text-[var(--surface)]',
@@ -92,9 +92,9 @@ function DayItem({ item, day, dayMapModel, instanceId, flashStopId, onFocusOnMap
       <span aria-hidden="true" className={`absolute z-10 flex items-center justify-center rounded-full ${MARKER[stop && compact ? 'supportingStop' : item.type]}`}>
         {stopIndex >= 0 ? stopIndex + 1 : ''}
       </span>
-      {item.showDaypart && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-green-dark)]">{item.daypart}</p>}
+      {item.showDaypart && <p className="mb-1 text-sm font-semibold text-[var(--link)]">{item.daypart}</p>}
       {kindLabel && !item.showDaypart && (
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">{kindLabel}</p>
+        <p className="mb-1 text-sm font-semibold text-[var(--text-tertiary)]">{kindLabel}</p>
       )}
       {kindLabel && item.showDaypart && (
         <p className="mb-1 text-[11px] font-medium text-[var(--text-tertiary)]">{kindLabel}</p>
@@ -200,7 +200,7 @@ export default function TrailieItinerary({ plan, variant = 'itinerary', pendingL
     const stops = days.flatMap((day) => day.stops || []);
     return (
       <section className="min-w-0" aria-label="Trip itinerary">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--accent-green-dark)' }}>
+        <p className="text-sm font-semibold" style={{ color: 'var(--link)' }}>
           Your priority
         </p>
         {destination ? <h2 className="mt-1 text-lg font-semibold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{destination}</h2> : null}
@@ -232,7 +232,7 @@ export default function TrailieItinerary({ plan, variant = 'itinerary', pendingL
           className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
           style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}
         >
-          <MapIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent-green-dark)' }} />
+          <MapIcon className="h-3.5 w-3.5" style={{ color: 'var(--link)' }} />
           View trip map
         </button>
       ) : null}

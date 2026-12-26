@@ -64,7 +64,7 @@ const ExploreListCard = ({ park, rating, detailHref, onNavigate }) => (
       </div>
       <p
         className="text-sm line-clamp-2 mb-3"
-        style={{ color: park.matchReason ? 'var(--accent-green)' : 'var(--text-secondary)' }}
+        style={{ color: park.matchReason ? 'var(--link)' : 'var(--text-secondary)' }}
       >
         {getParkCardSubtitle(park)}
       </p>
@@ -124,7 +124,7 @@ const ExploreGridCard = ({ park, rating, detailHref, priority = false, onNavigat
       </h3>
       <p
         className="text-sm line-clamp-3 mb-4 xl:mb-3 xl:line-clamp-2 xl:text-[0.8125rem]"
-        style={{ color: park.matchReason ? 'var(--accent-green)' : 'var(--text-secondary)' }}
+        style={{ color: park.matchReason ? 'var(--link)' : 'var(--text-secondary)' }}
       >
         {getParkCardSubtitle(park)}
       </p>
@@ -245,7 +245,7 @@ const ParkCard = memo(({
         <OptimizedImage
           src={park.images?.[0]?.url}
           alt={park.fullName}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          className="w-full h-full object-cover transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
 
@@ -295,7 +295,7 @@ const ParkCard = memo(({
               </span>
             </div>
           )}
-          <ExternalLink className="h-5 w-5 text-forest-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+          <ExternalLink className="h-5 w-5 text-forest-400 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
     </Link>

@@ -66,7 +66,7 @@ const VisitedParks = ({ visitedParks, onRemove }) => {
           <Link
             key={park.parkCode}
             href={`/parks/${parkToSlug(npsData?.fullName) || park.parkCode}`}
-            className="group rounded-2xl overflow-hidden hover:-translate-y-1 transition-all duration-300"
+            className="group rounded-2xl overflow-hidden transition-all duration-300"
             style={{
               backgroundColor: 'var(--surface)',
               borderWidth: '1px',

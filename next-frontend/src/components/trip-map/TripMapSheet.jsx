@@ -81,7 +81,7 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
     <div
       ref={cardRef}
       data-testid="stop-preview-card"
-      className="pointer-events-auto absolute bottom-2 left-2 right-14 z-10 min-w-0 max-h-[11.5rem] overflow-hidden rounded-xl px-2.5 py-2 shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:w-80 sm:max-h-none sm:overflow-visible sm:px-3 sm:py-3"
+      className="pointer-events-auto absolute bottom-2 left-2 right-14 z-10 min-w-0 max-h-[11.5rem] overflow-hidden rounded-xl px-2.5 py-2 shadow-xl sm:bottom-4 sm:left-4 sm:right-auto sm:w-80 sm:max-h-none sm:overflow-visible sm:px-3 sm:py-3"
       style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
@@ -98,7 +98,7 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
             </h4>
             {stop.mapAnchor?.name ? <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>Map pin: {stop.mapAnchor.name}</p> : null}
             {meta ? (
-              <p className="mt-0.5 truncate text-[11px] font-medium" style={{ color: 'var(--accent-green-dark)' }}>
+              <p className="mt-0.5 truncate text-[11px] font-medium" style={{ color: 'var(--link)' }}>
                 {meta}
               </p>
             ) : null}
@@ -124,7 +124,7 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
           type="button"
           onClick={() => onViewInItinerary(stop.id)}
           className="mt-1.5 text-xs font-semibold sm:mt-2.5"
-          style={{ color: 'var(--accent-green-dark)' }}
+          style={{ color: 'var(--link)' }}
         >
           View in itinerary →
         </button>

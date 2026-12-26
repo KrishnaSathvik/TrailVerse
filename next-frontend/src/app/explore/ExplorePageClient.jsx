@@ -583,12 +583,12 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
                   <button
                     type="button"
                     onClick={() => setShowStateFilter((open) => !open)}
-                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition"
+                    className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition"
                     style={{
                       backgroundColor: filters.states.length > 0 ? 'var(--accent-green-light)' : 'var(--bg-primary)',
                       borderWidth: '1px',
                       borderColor: filters.states.length > 0 ? 'var(--accent-green)' : 'var(--border)',
-                      color: filters.states.length > 0 ? 'var(--accent-green)' : 'var(--text-primary)',
+                      color: filters.states.length > 0 ? 'var(--link)' : 'var(--text-primary)',
                     }}
                     aria-expanded={showStateFilter}
                   >
@@ -637,7 +637,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
                 <Link
                   href={BROWSE_HUB_PATH}
                   className="hidden text-sm font-medium hover:opacity-90 lg:inline-flex"
-                  style={{ color: 'var(--accent-green)' }}
+                  style={{ color: 'var(--link)' }}
                 >
                   {BROWSE_HUB_CTA_LABEL} →
                 </Link>
@@ -656,7 +656,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
                   <button
                     type="button"
                     onClick={() => setShowSortDropdown(!showSortDropdown)}
-                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition"
+                    className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition"
                     style={{
                       backgroundColor: 'var(--bg-primary)',
                       borderWidth: '1px',
@@ -726,7 +726,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
                         onClick={() => setViewMode(key)}
                         aria-pressed={isActive}
                         aria-label={label}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition"
                         style={{
                           backgroundColor: isActive ? 'var(--surface-active)' : 'transparent',
                           color: isActive ? 'var(--text-primary)' : 'var(--text-tertiary)',
@@ -844,8 +844,8 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
             <TrailieAvatar className="!h-12 !w-12 shrink-0" />
             <div className="min-w-0">
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.24em]"
-                style={{ color: 'var(--accent-green)' }}
+                className="text-sm font-semibold"
+                style={{ color: 'var(--link)' }}
               >
                 Trailie
               </p>
@@ -911,7 +911,7 @@ const ExploreContent = ({ initialPaginatedData, initialAllParksData, initialTota
               <Link
                 href={BROWSE_HUB_PATH}
                 className="inline-flex text-sm font-medium"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 {BROWSE_HUB_CTA_LABEL} →
               </Link>

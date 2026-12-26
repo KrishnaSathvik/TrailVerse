@@ -8,7 +8,7 @@ export default function CompareLandingSeo({ landing }) {
     <>
       <section className="relative overflow-hidden py-6 sm:py-12 lg:py-16">
         <div className="relative z-10 public-shell">
-          <p className="text-xs font-medium uppercase tracking-wider mb-3 sm:mb-4" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-sm font-medium mb-3 sm:mb-4" style={{ color: 'var(--text-secondary)' }}>
             Park comparison
           </p>
 
@@ -53,7 +53,7 @@ export default function CompareLandingSeo({ landing }) {
                 <Link
                   href="/compare"
                   className="inline-flex px-3 py-1.5 rounded-full text-xs font-medium transition hover:opacity-80"
-                  style={{ color: 'var(--accent-green)' }}
+                  style={{ color: 'var(--link)' }}
                 >
                   Compare any parks
                 </Link>

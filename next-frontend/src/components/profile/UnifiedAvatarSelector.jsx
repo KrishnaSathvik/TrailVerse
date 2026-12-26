@@ -10,7 +10,7 @@ import { Save, X, RefreshCw, Sparkles, Upload } from '@components/icons';
 
 const accentActiveStyle = {
   borderColor: 'var(--accent-green)',
-  color: 'var(--accent-green)',
+  color: 'var(--link)',
 };
 
 /**
@@ -124,7 +124,7 @@ const UnifiedAvatarSelector = ({
                   type="button"
                   disabled={isSaving}
                   onClick={() => handleAvatarSelect(option.url)}
-                  className="group relative aspect-square w-full overflow-hidden rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] disabled:opacity-60"
+                  className="group relative aspect-square w-full overflow-hidden rounded-xl border-2 transition-all duration-200 disabled:opacity-60"
                   style={{
                     borderColor: isSelected ? 'var(--accent-green)' : 'var(--border)',
                     backgroundColor: 'var(--surface)',

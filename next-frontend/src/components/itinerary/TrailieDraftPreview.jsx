@@ -5,7 +5,7 @@ export default function TrailieDraftPreview({ preview, onCancel }) {
   if (preview.status === 'withdrawn') return <p role="status" className="rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--text-secondary)]">
     Draft preview withdrawn. Planning was interrupted or the draft could not be confirmed. Reload your trip to check whether a completed plan was saved.
   </p>;
-  return <section aria-label="Draft itinerary preview" className="min-w-0 space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-4 sm:p-6">
+  return <section aria-label="Draft itinerary preview" className="min-w-0 space-y-4 rounded-2xl border border-transparent bg-[var(--bg-secondary)] p-4 sm:p-6">
     <header className="space-y-2">
       <h2 className="text-lg font-semibold text-[var(--text-primary)]">Draft preview</h2>
       <p className="text-sm text-[var(--text-secondary)]">Not yet validated or saved. Activities may change or disappear. Do not use this draft for booking or navigation.</p>

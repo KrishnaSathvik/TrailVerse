@@ -79,7 +79,7 @@ const SuggestedPrompts = ({
               <span
                 aria-hidden="true"
                 className="mt-px shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                style={{ color: 'var(--accent-green)' }}
+                style={{ color: 'var(--link)' }}
               >
                 →
               </span>

@@ -76,7 +76,7 @@ function FeePassCard({ title, cost, description }) {
         {price ? (
           <span
             className="shrink-0 text-base font-bold tabular-nums leading-none m-0 whitespace-nowrap"
-            style={{ color: isFree ? 'var(--accent-green)' : 'var(--text-primary)' }}
+            style={{ color: isFree ? 'var(--link)' : 'var(--text-primary)' }}
           >
             {price}
           </span>

@@ -30,7 +30,7 @@ function DayPurposeList({ dayPurposes, updated, totalDays }) {
   return (
     <div className="min-w-0">
       {!updated && (
-        <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-tertiary)]">
+        <h4 className="text-sm font-semibold text-[var(--text-tertiary)]">
           Your {totalDays}-day trip
         </h4>
       )}
@@ -77,7 +77,7 @@ export default function TrailieRichTrip({
       data-blocks-rendered={[...model.blocks.filter(block => updated ? block === 'trip_artifact' && !example && onOpen : block !== 'trip_artifact' || onOpen), ...(adjust ? ['adjust_trip'] : [])].join(',')}
       className={`w-full min-w-0 text-[var(--text-primary)] ${updated ? '' : 'border-t pt-5'}`} style={{ borderColor: 'var(--border)' }}>
       {!updated && <>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-green)]" {...(current ? { role: 'status' } : {})}>{status}</p>
+      <p className="text-sm font-semibold text-[var(--link)]" {...(current ? { role: 'status' } : {})}>{status}</p>
       <h3 id={headingId} className="mt-2 text-xl font-semibold leading-tight sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>{title}</h3>
       <p className="mt-1 text-sm text-[var(--text-secondary)]">
         {plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}{!updated && bases ? <span className="break-words"> · {bases}</span> : null}
@@ -114,7 +114,7 @@ export default function TrailieRichTrip({
       {onOpen && !example && (
         <div className="mt-6">
           <button type="button" onClick={() => { logItineraryOpened(); onOpen('itinerary'); }}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2 sm:w-auto">
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2 sm:w-auto">
             Open trip <span aria-hidden="true">→</span>
           </button>
         </div>
