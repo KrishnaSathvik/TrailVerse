@@ -221,7 +221,7 @@ const Header = () => {
       className="sticky top-0 z-50 overflow-visible"
       style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
-      <nav className="public-shell relative">
+      <nav className="public-shell relative flow-root">
         {moreMenuOpen && (
           <button
             type="button"

@@ -2,10 +2,10 @@
 
 import React from 'react';
 
-const TRAILIE_AVATAR_SRC = '/trailie-avatar.png';
+const TRAILIE_AVATAR_SRC = '/brand/trailie-avatar-256.webp';
 
 /**
- * Trailie assistant avatar: full circular PNG, no extra badge or ring.
+ * Trailie assistant avatar: full circular picture, no extra badge or ring.
  */
 export default function TrailieAvatar({ className = '' }) {
   return (
