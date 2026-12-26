@@ -79,7 +79,7 @@
     bottom: 0;
     left: 0;
     width: auto;
-    max-height: min(54dvh, 380px);
+    max-height: min(60dvh, 440px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: 28px 28px 0 0;
   }
