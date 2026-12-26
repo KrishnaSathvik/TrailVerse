@@ -5,16 +5,15 @@ import { Maximize } from '@components/icons';
 import { useVoiceSession } from '@/context/VoiceSessionContext';
 import useStickToBottom from '@/hooks/useStickToBottom';
 import useVoiceActivity from '@/hooks/useVoiceActivity';
-import { getVoiceErrorText } from '@/lib/voiceStatusCopy';
 import VoiceAuthGate from './VoiceAuthGate';
-import { VoiceControls, VoiceIdle, VoiceStopped, VoiceWho } from './VoiceParts';
+import { VoiceControls, VoiceIdle, VoiceNotice, VoiceStopped, VoiceWho } from './VoiceParts';
 import VoiceWords from './VoiceWords';
 
 /** The call beside the page: a card on tablets and desktop, a sheet at the bottom on phones. */
 export default function VoiceDock() {
   const session = useVoiceSession();
   const {
-    status, transcript, error, authRequired, permissionDenied,
+    status, transcript, error, authRequired, permissionDenied, timeLimit,
     userMuted, audioLevel, parkCode, pagePath, endCall, retry, expand, toggleMute,
   } = session;
   const activity = useVoiceActivity(session);
@@ -44,7 +43,7 @@ export default function VoiceDock() {
   return (
     <div ref={panelRef} className="trailie-voice-dock" role="region" aria-label="Talk to Trailie">
       <div className="trailie-voice-head">
-        <VoiceWho activity={activity} />
+        <VoiceWho activity={activity} lastMinute={Boolean(timeLimit) && !stopped} />
         <button type="button" className="trailie-icon-btn" onClick={expand} aria-label="Open full screen" title="Full screen">
           <Maximize className="h-5 w-5" />
         </button>
@@ -69,7 +68,7 @@ export default function VoiceDock() {
         <VoiceIdle parkCode={parkCode} pagePath={pagePath} />
       )}
 
-      {error ? <p className="trailie-voice-error" role="alert">{getVoiceErrorText(error, { stopped })}</p> : null}
+      <VoiceNotice error={error} stopped={stopped} timeLimit={timeLimit} />
 
       {stopped ? (
         <VoiceStopped retry={retry} endCall={endCall} />

@@ -23,7 +23,7 @@ Spoken questions about national parks, answered out loud with checked park data.
 
 1. `VoiceButton` opens the card and `VoiceSessionProvider` calls `useRealtimeVoice().connect(parkCode)`.
 2. The browser asks for the microphone, builds a WebRTC offer and posts it to `POST /api/ai/voice-session` with the park, time zone and, if allowed, location.
-3. The server checks the limits, picks the engine and answers with either GPT-Live's WebRTC answer or a short-lived Realtime key. The OpenAI key never reaches the browser.
+3. The server checks the limits, picks the engine, places the call with OpenAI and sends back the WebRTC answer. No key ever reaches the browser.
 4. A GPT-Live call that doesn't open within 12 seconds starts again once on the backup.
 5. Ending the call, five quiet minutes, or moving to a page without voice closes it.
 
@@ -51,6 +51,11 @@ GPT-Live has no "started talking" events, so who is talking is read from the sou
 
 - 10 calls an hour for each person
 - 3 calls in 24 hours without an account
+- 5 minutes a call without an account, 10 with one
+
+"1 minute left" shows for the last minute, and on GPT-Live Trailie is told to mention it. The page ends the call at its limit. The server ends it with OpenAI 15 seconds later (`services/voiceCallLimit.js`), in case the page didn't. Those server timers are lost if the server restarts during a call.
+
+`/realtime-session` has no time limit, because the pages that use it can't warn anyone. Remove it once every page starts calls through `/voice-session`.
 
 ## Settings (server)
 

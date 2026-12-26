@@ -11,7 +11,6 @@ const API_URL =
     ? 'https://trailverse.onrender.com/api'
     : 'http://localhost:5001/api');
 
-const REALTIME_API_URL = 'https://api.openai.com/v1/realtime/calls';
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const MIC_COOLDOWN_MS = 1200;
 const MIN_SPEECH_MS = 500;
@@ -22,6 +21,7 @@ const HANGOVER_MS = 500; // a gap between words is not the end of speech
 const STOPPED_WAIT_MS = 45000; // the longest answer we wait for the "voice stopped" event
 const STARTED_WAIT_MS = 3000; // an answer that hasn't been heard by now has no sound
 const ANSWER_WAIT_MS = 4000; // after the last lookup, how long "Thinking" may stay
+const WARN_BEFORE_MS = 60000; // the last minute of a call is announced
 const CLOSE_GRACE_MS = 300; // lets the goodbye reach OpenAI before the line drops
 
 /** Resolves once the browser has gathered its network addresses, which the offer must carry. */
@@ -107,6 +107,8 @@ export default function useRealtimeVoice() {
   const [bargeInEnabled, setBargeInEnabled] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  /** The call's time limit once it matters: { minutes, guest, over }, or null. */
+  const [timeLimit, setTimeLimit] = useState(null);
 
   const pcRef = useRef(null);
   const dcRef = useRef(null);
@@ -137,6 +139,7 @@ export default function useRealtimeVoice() {
   const answerOverRef = useRef(false); // Realtime: OpenAI is done, the voice may still be talking
   const stoppedTimerRef = useRef(null);
   const toolsRunningRef = useRef(0);
+  const limitRef = useRef(null); // { seconds, guest, endsAt, timers }
   const waitUntilRef = useRef(0); // GPT-Live: when an answer that never came stops being "Thinking"
   const sourcesRef = useRef([]); // web sources that arrived before their answer
   const heardRef = useRef({ mic: 0, remote: 0 }); // when each side was last audible
@@ -342,6 +345,8 @@ export default function useRealtimeVoice() {
     answerOverRef.current = false;
     toolsRunningRef.current = 0;
     waitUntilRef.current = 0;
+    limitRef.current?.timers?.forEach(clearTimeout);
+    limitRef.current = null;
     if (stoppedTimerRef.current) {
       clearTimeout(stoppedTimerRef.current);
       stoppedTimerRef.current = null;
@@ -359,6 +364,33 @@ export default function useRealtimeVoice() {
   function cleanup() {
     stopAnalyser();
     cleanupMedia();
+  }
+
+  /** The call ended without the visitor ending it. */
+  function endedWith(message) {
+    connectGenRef.current += 1;
+    const limit = limitRef.current;
+    const outOfTime = Boolean(limit?.endsAt) && Date.now() >= limit.endsAt;
+    cleanup();
+    setIsTrailieSpeaking(false);
+    clearToolActivity();
+    setResponsePending(false);
+    setThinkingStartedAt(null);
+    setTimeLimit(outOfTime ? { minutes: limit.seconds / 60, guest: limit.guest, over: true } : null);
+    setError(outOfTime ? 'Time limit reached' : message);
+    setStatus('error');
+  }
+
+  /** Starts the clock once the call is open. The server ends the call too, a little later. */
+  function startClock() {
+    const limit = limitRef.current;
+    if (!limit || limit.endsAt) return;
+    const ms = limit.seconds * 1000;
+    limit.endsAt = Date.now() + ms;
+    limit.timers = [
+      setTimeout(() => setTimeLimit({ minutes: limit.seconds / 60, guest: limit.guest, over: false }), ms - WARN_BEFORE_MS),
+      setTimeout(() => endedWith('Time limit reached'), ms),
+    ];
   }
 
   useEffect(() => {
@@ -533,6 +565,7 @@ export default function useRealtimeVoice() {
         setError(null);
         setAuthRequired(false);
         setPermissionDenied(false);
+        setTimeLimit(null);
         turnsRef.current = [];
         sourcesRef.current = [];
         heardResponsesRef.current = new Set();
@@ -605,6 +638,7 @@ export default function useRealtimeVoice() {
           if (!stale()) {
             setStatus('connected');
             bumpIdleTimer();
+            startClock();
           }
         };
 
@@ -655,29 +689,14 @@ export default function useRealtimeVoice() {
         const live = sessionData.engine === 'live';
         engineRef.current = live ? 'live' : 'realtime';
         toolTokenRef.current = sessionData.toolToken || null;
+        limitRef.current = sessionData.limit ? { ...sessionData.limit } : null;
         const bargeIn = Boolean(sessionData.voiceMeta?.bargeIn);
         bargeInRef.current = bargeIn;
         setBargeInEnabled(bargeIn);
 
         if (stale()) return;
 
-        let answerSdp = sessionData.sdp;
-        if (!live) {
-          const sdpRes = await fetch(REALTIME_API_URL, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${sessionData.value}`,
-              'Content-Type': 'application/sdp',
-            },
-            body: pc.localDescription.sdp,
-          });
-          if (stale()) return;
-          if (!sdpRes.ok) {
-            throw new Error(`WebRTC SDP exchange failed (${sdpRes.status})`);
-          }
-          answerSdp = await sdpRes.text();
-        }
-        await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
+        await pc.setRemoteDescription({ type: 'answer', sdp: sessionData.sdp });
         startAnalyserLoop();
 
         // A new-engine call that never opens goes to the backup once.
@@ -689,9 +708,7 @@ export default function useRealtimeVoice() {
 
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-            setStatus('error');
-            setError('Connection lost');
-            cleanup();
+            endedWith('Connection lost');
           }
         };
       } catch (err) {
@@ -718,6 +735,7 @@ export default function useRealtimeVoice() {
     setThinkingStartedAt(null);
     setUserMuted(false);
     userMutedRef.current = false;
+    setTimeLimit(null);
     setPermissionDenied(false);
     setError(null);
     setAuthRequired(false);
@@ -772,14 +790,7 @@ export default function useRealtimeVoice() {
         }
 
         case 'session.closed': {
-          connectGenRef.current += 1;
-          cleanup();
-          setIsTrailieSpeaking(false);
-          clearToolActivity();
-          setResponsePending(false);
-          setThinkingStartedAt(null);
-          setError(event.reason === 'connection_lost' ? 'Connection lost' : 'Call ended');
-          setStatus('error');
+          endedWith(event.reason === 'connection_lost' ? 'Connection lost' : 'Call ended');
           break;
         }
 
@@ -988,6 +999,7 @@ export default function useRealtimeVoice() {
     error,
     authRequired,
     permissionDenied,
+    timeLimit,
     userMuted,
     bargeInEnabled,
     audioLevel,

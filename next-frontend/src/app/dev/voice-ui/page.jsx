@@ -68,6 +68,10 @@ const SCENES = [
   { id: 'auth', label: 'Signup gate' },
   { id: 'error', label: 'Permission / error' },
   { id: 'ended', label: 'Ended' },
+  { id: 'minute', label: 'Last minute' },
+  { id: 'limit-guest', label: 'Time is up, guest' },
+  { id: 'limit-account', label: 'Time is up, account' },
+  { id: 'full-limit', label: 'Full screen, time is up' },
   { id: 'full-first', label: 'Full screen, first question' },
   { id: 'full-auth', label: 'Full screen, signup gate' },
   { id: 'full-ended', label: 'Full screen, ended' },
@@ -88,6 +92,7 @@ function buildScene(scene, setScene, playback) {
     error: null,
     authRequired: false,
     permissionDenied: false,
+    timeLimit: null,
     userMuted: false,
     bargeInEnabled: false,
     audioLevel: 0.35,
@@ -124,6 +129,33 @@ function buildScene(scene, setScene, playback) {
         transcript: [
           { id: 'u1', role: 'user', text: 'What national park would you recommend near me?' },
           { id: 'a1', role: 'assistant', text: LONG_REPLY },
+        ],
+      };
+    case 'limit-guest':
+    case 'limit-account':
+    case 'full-limit':
+      return {
+        ...base,
+        status: 'error',
+        uiMode: scene === 'full-limit' ? 'immersive' : 'docked',
+        audioLevel: 0,
+        error: 'Time limit reached',
+        timeLimit: { minutes: scene === 'limit-account' ? 10 : 5, guest: scene !== 'limit-account', over: true },
+        transcript: [
+          { id: 'u1', role: 'user', text: 'Is Angels Landing open today?' },
+          { id: 'a1', role: 'assistant', text: ROADS_REPLY },
+        ],
+      };
+    case 'minute':
+      return {
+        ...base,
+        status: 'connected',
+        uiMode: 'docked',
+        audioLevel: 0.12,
+        timeLimit: { minutes: 5, guest: true, over: false },
+        transcript: [
+          { id: 'u1', role: 'user', text: 'Is Angels Landing open today?' },
+          { id: 'a1', role: 'assistant', text: ROADS_REPLY },
         ],
       };
     case 'listening':

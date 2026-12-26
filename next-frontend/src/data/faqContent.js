@@ -62,7 +62,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "How does voice work?",
-        "answer": "Talk to Trailie uses your microphone to send audio to OpenAI and can look up park details, forecasts, alerts, road and trail conditions, things to do, events, and the web. Guests get 3 voice sessions per 24 hours; voice use is also limited to 10 sessions per hour. Microphone permission and an internet connection are required."
+        "answer": "Talk to Trailie uses your microphone to send audio to OpenAI and can look up park details, forecasts, alerts, road and trail conditions, things to do, events, and the web. Guests get 3 calls per 24 hours, up to 5 minutes each. With a free account, calls can last up to 10 minutes, and everyone is limited to 10 calls per hour. Microphone permission and an internet connection are required."
       }
     ]
   },

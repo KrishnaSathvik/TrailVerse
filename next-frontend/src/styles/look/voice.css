@@ -125,6 +125,7 @@
 .trailie-voice-idle__label { margin-top: 14px; color: var(--text-tertiary); font-size: 0.9375rem; }
 .trailie-voice-idle li { margin-top: 6px; color: var(--text-primary); font-size: 1rem; line-height: 1.45; }
 .trailie-voice-error { padding: 12px 24px 4px; color: var(--text-secondary); font-size: 1rem; line-height: 1.5; }
+.trailie-voice-error a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Mute, the sound, end */
 .trailie-voice-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; margin: 12px; padding: 6px; border-radius: 999px; background: var(--bg-secondary); }
