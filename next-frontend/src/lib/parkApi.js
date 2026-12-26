@@ -29,8 +29,9 @@ export async function getParkDetailsBySlug(slug) {
 export async function getParkDetails(parkCode) {
   if (!parkSlugsData.some(park => park.parkCode === parkCode)) return null;
   try {
-    const res = await fetch(`${getApiBaseUrl()}/parks/${parkCode}/details`, {
-      next: { revalidate: PARK_PAGE_REVALIDATE_SECONDS },
+    // Kept for a week, across deploys too. After a server change to what it holds (alerts, permits), raise v.
+    const res = await fetch(`${getApiBaseUrl()}/parks/${parkCode}/details?v=2`, {
+      next: { revalidate: PARK_PAGE_REVALIDATE_SECONDS, tags: ['park-details'] },
     });
 
     if (!res.ok) {
