@@ -41,7 +41,7 @@ export default function TripWorkspaceView({
   const dayIndex = dayIds.indexOf(tab);
 
   return (
-    <div className={`public-shell min-w-0 ${embedded ? 'pb-12' : 'py-6 sm:py-10'}`} data-trip-workspace>
+    <div className={`public-shell shell-read min-w-0 ${embedded ? 'pb-12' : 'py-6 sm:py-10'}`} data-trip-workspace>
       <header ref={topRef} className={`flex flex-wrap items-start justify-between gap-4 ${embedded ? 'pt-6' : ''}`}>
         <div className="min-w-0 flex-1">
           <p className="text-[0.9375rem] text-[var(--text-tertiary)]">{eyebrow || (publicMode ? 'Sample itinerary' : 'Your trip')}</p>
@@ -64,17 +64,11 @@ export default function TripWorkspaceView({
 
       {tab === 'overview' && <TripOverview sampleReadingMode={sampleReadingMode} plan={plan} map={map} title={displayTitle} onOpenDay={openTab} onOpenMap={() => openTab('map')} />}
       {dayIndex >= 0 && <div role="tabpanel" aria-label={`Day ${map.days[dayIndex].dayNumber}`}
-        className={`grid gap-8 lg:gap-12 ${map.days[dayIndex].mappedCount > 0 ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
-        <div className="min-w-0">
-          <TrailieItinerary plan={{ ...plan, days: [days[dayIndex]] }} showMapActions={false} showTripNotes={false} />
-          <nav aria-label="Other days" className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-base">
-            {dayIndex > 0 ? <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex - 1])}>← Day {map.days[dayIndex - 1].dayNumber}</button> : <button className="min-h-11 text-[var(--text-secondary)]" onClick={() => openTab('overview')}>← Overview</button>}
-            {dayIndex < days.length - 1 ? <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex + 1])}>Day {map.days[dayIndex + 1].dayNumber} →</button> : <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab('map')}>See the map →</button>}
-          </nav>
-        </div>
+        className="min-w-0">
+        <TrailieItinerary plan={{ ...plan, days: [days[dayIndex]] }} showMapActions={false} showTripNotes={false} />
         {map.days[dayIndex].mappedCount > 0 && <aside aria-label="This day on the map" className="hidden min-w-0 lg:block">
           {/* A list, not another live map: each day switch would otherwise be a new billable map load. */}
-          <div className="tv-panel sticky top-24 mt-4">
+          <div className="tv-panel my-8">
             <p className="tv-h3">On the map today</p>
             <ol className="mt-3 space-y-2">
               {map.days[dayIndex].stops.filter(s => s.mapped).map(s => <li key={s.id} className="flex items-start gap-3 text-[0.9375rem] leading-6">
@@ -86,6 +80,10 @@ export default function TripWorkspaceView({
             <button onClick={() => { setMapDay(dayIds[dayIndex]); onViewChange?.('map', dayIds[dayIndex]); }} className="tv-more mt-3 text-left">See Day {map.days[dayIndex].dayNumber} on the map →</button>
           </div>
         </aside>}
+        <nav aria-label="Other days" className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-base">
+          {dayIndex > 0 ? <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex - 1])}>← Day {map.days[dayIndex - 1].dayNumber}</button> : <button className="min-h-11 text-[var(--text-secondary)]" onClick={() => openTab('overview')}>← Overview</button>}
+          {dayIndex < days.length - 1 ? <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab(dayIds[dayIndex + 1])}>Day {map.days[dayIndex + 1].dayNumber} →</button> : <button className="min-h-11 font-medium text-[var(--link)]" onClick={() => openTab('map')}>See the map →</button>}
+        </nav>
       </div>}
       {tab === 'map' && <TripMapPanel plan={plan} map={map} title={displayTitle} mapDay={mapDay} setMapDay={setMapDay}
         onSeeDay={id => { setSelected(id); onViewChange?.('itinerary', id); }} />}

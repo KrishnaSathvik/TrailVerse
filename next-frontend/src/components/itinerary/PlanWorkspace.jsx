@@ -36,7 +36,7 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
     return (
       <>
         <Header />
-        <p className="public-shell py-10 text-base text-[var(--text-secondary)]">Could not load this trip. Sign in to the account that owns it.</p>
+        <p className="public-shell shell-read py-10 text-base text-[var(--text-secondary)]">Could not load this trip. Sign in to the account that owns it.</p>
       </>
     );
   }

@@ -17,7 +17,7 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="public-shell tv-section min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
+        <div className="public-shell shell-read tv-section min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
           <h1 className="tv-h1">Oops!</h1>
           <p className="tv-lead mt-6">Something went wrong. Please refresh the page.</p>
           <button type="button" onClick={() => window.location.reload()} className="tv-btn tv-btn--go mt-8">

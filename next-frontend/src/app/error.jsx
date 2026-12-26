@@ -9,7 +9,7 @@ export default function Error({ error, reset }) {
   }, [error]);
 
   return (
-    <div className="public-shell tv-section min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="public-shell shell-read tv-section min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <h2 className="tv-h1"><Headline text="Something went wrong" soft="went wrong" /></h2>
       <p className="tv-lead mt-6">
         An unexpected error occurred. Please try again or return to the home page.

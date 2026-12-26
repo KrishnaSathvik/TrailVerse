@@ -1091,7 +1091,7 @@ const ProfilePage = () => {
     <div className="public-account-page flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
 
-      <main className="public-shell flex-1">
+      <main className="public-shell shell-read flex-1">
         <ProfileHero
           profileData={heroProfileData}
           isChangingAvatar={isChangingAvatar}

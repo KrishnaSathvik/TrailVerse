@@ -158,7 +158,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
 
       <main className="min-w-0">
         <section className="py-6 sm:py-10">
-          <div className="public-shell min-w-0">
+          <div className="public-shell shell-read min-w-0">
             {sampleItinerary ? (
               <ReturnNavLink
                 defaultHref="/itineraries"
@@ -217,7 +217,7 @@ export default function SharedTripPageClient({ trip, shareId }) {
           </div>
         </section>
 
-        <div className="public-shell min-w-0 pb-16 pt-2">
+        <div className="public-shell shell-read min-w-0 pb-16 pt-2">
           {!hasSharedContent ? (
             <section
               className="tv-panel mb-10"

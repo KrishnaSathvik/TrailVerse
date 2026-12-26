@@ -90,7 +90,7 @@
     .admin-actions > .tv-btn--go { order: 0; }
   }
   @media (min-width: 1000px) {
-    .admin { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 48px; }
+    .admin { display: grid; max-width: calc(1440px + 2 * var(--public-gutter)); margin-inline: auto; grid-template-columns: 190px minmax(0, 1fr); column-gap: 48px; }
     .admin-menu {
       position: sticky;
       top: 0;

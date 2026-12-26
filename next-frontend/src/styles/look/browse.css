@@ -62,6 +62,7 @@
   .browse-search { gap: 14px; min-height: 68px; padding-inline: 26px 12px; }
   .browse-search input { font-size: 1.125rem; }
 }
+@media (min-width: 1000px) { .browse-search { max-width: var(--read); } }
 
 /* ---------- Filters left, results right ---------- */
 .browse-layout { margin-top: 20px; }

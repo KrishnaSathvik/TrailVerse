@@ -12,10 +12,11 @@ export default function MyTripsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <Header />
-      <main className="public-shell flex-1 pb-16">
+      <main className="public-shell shell-read flex-1 pb-16">
         {loading ? <p role="status" className="profile-wait">Loading your trips…</p> : !isAuthenticated || !user ? (
           <PageTop
             shell={false}
+            read
             title="My Trips"
             description="Sign in to see your trips and conversations with Trailie."
             actions={<Link href="/login?redirect=%2Fchat-history" className="tv-btn tv-btn--go">Sign in</Link>}

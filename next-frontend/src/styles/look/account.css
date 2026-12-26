@@ -176,7 +176,7 @@
 @media (max-width: 480px) { .acct-dialog__actions > * { flex: 1 1 auto; } }
 @media (min-width: 641px) { .acct-dialog { padding: 32px; } }
 
-/* ---------- Profile and My Trips: section names left, content right ---------- */
+/* ---------- Profile and My Trips: one centered column, sections as a row on top ---------- */
 .profile-top { padding-block: 28px; }
 .profile-top__row { display: grid; justify-items: start; gap: 20px; }
 .profile-top .tv-h1 { font-size: clamp(2.25rem, 4.4vw, 3.75rem); overflow-wrap: anywhere; }
@@ -307,16 +307,11 @@
 }
 @media (min-width: 1000px) {
   .profile-top { padding-block: 44px 36px; }
-  .profile-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 48px; align-items: start; padding-block: 44px 96px; }
-  .profile-tabs { top: calc(var(--site-header-height) + 24px); margin: 0; padding: 0; background: none; }
-  .profile-tabs__row { flex-direction: column; gap: 4px; overflow: visible; padding: 0; }
-  .profile-tabs__row > .tv-chip { width: 100%; justify-content: flex-start; background: transparent; color: var(--text-tertiary); font-size: 1rem; }
-  .profile-tabs__row > .tv-chip:hover { color: var(--text-primary); }
-  .profile-tabs__row > .tv-chip:is([aria-selected='true'], [aria-pressed='true']) { background: var(--bg-secondary); color: var(--text-primary); }
-}
-@media (min-width: 1280px) {
-  .profile-body { grid-template-columns: 260px minmax(0, 1fr); column-gap: 72px; }
-  .profile-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .profile-top__row { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .profile-top__row > :nth-child(3) { grid-column: 2; justify-self: start; }
+  .profile-top .tv-h1 { font-size: 3.25rem; }
+  .profile-body { padding-block: 24px 96px; }
+  .profile-tabs__row { flex-wrap: wrap; overflow: visible; }
 }
 :is(.profile-tabs .tv-chip, .profile-avatar, .profile-icon, .profile-card__remove, .profile-action, .avatar-grid button, .avatar-drop, .profile-contact a, .trip-row__manage button):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .profile-switch > span, .profile-switch > span::after, .acct-strength > div > div { transition: none; } }

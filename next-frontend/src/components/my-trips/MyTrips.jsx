@@ -144,6 +144,7 @@ export default function MyTrips() {
   return <>
     <PageTop
       shell={false}
+      read
       title="My Trips"
       description="Your trips and conversations with Trailie, all in one place."
       actions={<Link href="/plan-ai?entry=new-trip" className="tv-btn tv-btn--go">Plan with Trailie</Link>}

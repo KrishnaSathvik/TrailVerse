@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function ParkNotFound() {
   return (
-    <div className="public-shell tv-section min-h-[60vh]">
+    <div className="public-shell shell-read tv-section min-h-[60vh]">
       <h1 className="tv-h1">404</h1>
       <h2 className="tv-h2 tv-soft">Park Not Found</h2>
       <p className="tv-lead mt-5">

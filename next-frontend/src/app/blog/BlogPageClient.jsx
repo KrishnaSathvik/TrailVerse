@@ -26,7 +26,7 @@ const CardsSkeleton = ({ count, className }) => (
   </div>
 );
 
-/** A TrailVerse report, as one full-width row. */
+/** A TrailVerse report: a full-width row, two side by side on desktop. */
 const ReportRow = ({ href, label, title, text, action }) => (
   <a href={href} className="article-row group">
     <div className="min-w-0">
@@ -244,7 +244,7 @@ const BlogContent = ({ initialData }) => {
           </>
         )}
 
-        <div className="border-b border-[var(--border)]">
+        <div className="article-rows border-b border-[var(--border)]">
           <ReportRow
             href={reportHref('/reports/national-parks-2025.html')}
             label="Data Investigation"
