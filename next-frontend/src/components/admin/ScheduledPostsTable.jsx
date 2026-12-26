@@ -81,7 +81,7 @@ const ScheduledPostsTable = ({
                   </td>
                   <td className="hidden sm:table-cell py-3 sm:py-4 px-3 sm:px-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
+                      <Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                       {post.scheduledAt ? formatDateTime(post.scheduledAt) : 'Not set'}
                     </div>
                   </td>

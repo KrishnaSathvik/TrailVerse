@@ -75,40 +75,109 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
   padding-inline: var(--public-gutter);
 }
 
-/* Header */
-body[data-public-report] > nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
+/* Header and footer, the same as on the rest of the site (styles/look.css) */
+[hidden] { display: none !important; }
+.site-header { position: sticky; top: 0; z-index: 100; background: var(--bg); }
+.site-header a { color: inherit; text-decoration: none; }
+.site-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   min-height: 64px;
   padding-inline: var(--edge);
-  background: var(--bg);
 }
-.nav-brand { display: inline-flex; min-width: 0; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-.nav-logo {
+.site-logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.site-logo__mark { display: none; }
+.site-logo__img { display: block; width: 44px; height: 44px; border-radius: 14px; }
+.site-logo__name { display: none; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.05em; }
+.site-pill { display: flex; width: 100%; max-width: 27rem; justify-self: center; align-items: center; padding: 3px; border-radius: 999px; background: var(--panel); }
+:is(.site-pill > a, .site-more > button) {
+  position: relative;
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--text);
-  font-size: 1.25rem;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: clamp(0.78rem, 3.6vw, 0.9375rem);
   font-weight: 500;
-  letter-spacing: -0.045em;
-  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
 }
-.nav-logo::before {
-  content: '';
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: url('/brand/trailverse-logo-80.5ba3166e4f83.webp') center / contain no-repeat;
+:is(.site-pill > a, .site-more > button)::after { content: ''; position: absolute; inset: -3px 0; }
+:is(.site-pill > a, .site-more > button):hover { color: var(--text); }
+.site-more { position: relative; display: flex; flex: 1 1 auto; }
+.site-more svg { transition: transform 0.15s; }
+.site-more > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.site-menu { position: absolute; top: 100%; right: 0; min-width: 13.75rem; margin-top: 10px; padding: 8px; border-radius: 22px; background: var(--raise); box-shadow: var(--menu-shadow); }
+.site-menu > a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; color: var(--text); font-size: 0.9375rem; font-weight: 500; }
+.site-menu > a:hover { background: var(--fill); }
+.site-menu__theme { display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.theme-pill { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel); }
+.theme-pill button { position: relative; display: grid; place-items: center; width: 44px; height: 38px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.theme-pill button::after { content: ''; position: absolute; inset: -3px 0; }
+.theme-pill button[aria-checked='true'] { background: var(--raise); color: var(--text); }
+.site-menu .theme-pill { background: var(--fill); }
+.site-menu .theme-pill button[aria-checked='true'] { background: var(--bg); }
+@media (max-width: 639px) {
+  .site-bar { grid-template-columns: auto minmax(0, 1fr); gap: 0; margin: 0 var(--public-gutter); min-height: 0; padding: 8px 0; }
+  .site-bar::before { content: ''; position: absolute; inset: 8px var(--public-gutter); z-index: -1; border-radius: 999px; background: var(--panel); }
+  .site-logo { justify-content: center; width: 52px; height: 48px; padding-left: 6px; border-radius: 999px; }
+  .site-logo__img, .site-theme { display: none; }
+  .site-logo__mark { display: block; width: 30px; aspect-ratio: 132 / 72; background: currentColor; -webkit-mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; }
+  .site-pill { max-width: none; padding: 5px 5px 5px 0; background: none; }
+  .site-more > button { gap: 1px; }
+  .site-menu__theme { display: block; }
 }
-.nav-sep { width: 1px; height: 18px; background: var(--border); }
-.nav-title { color: var(--muted); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; }
+@media (min-width: 1024px) {
+  .site-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; min-height: 76px; }
+  .site-logo { justify-self: start; }
+  .site-logo__img { width: 40px; height: 40px; border-radius: 12px; }
+  .site-logo__name { display: block; }
+  .site-pill { width: auto; max-width: none; padding: 4px; }
+  :is(.site-pill > a, .site-more > button) { min-height: 44px; padding-inline: 18px; font-size: 0.9375rem; }
+  :is(.site-pill > a, .site-more > button)::after { content: none; }
+  .site-theme { justify-self: end; }
+  .theme-pill { padding: 4px; }
+  .theme-pill button { height: 44px; }
+}
+.report-back { padding: 20px var(--edge) 0; font-size: 0.9375rem; font-weight: 500; }
+.report-back a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration: none; }
+.report-back a:hover { color: var(--text); }
+
+.site-footer { padding: 44px var(--edge) 96px; border-top: 1px solid var(--border); font-size: 0.9375rem; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 38px; color: var(--muted); text-decoration: none; }
+.site-footer a:hover { color: var(--text); }
+.site-footer ul { list-style: none; }
+.site-footer h3 { margin-bottom: 6px; font-size: 1rem; letter-spacing: -0.01em; }
+.site-footer__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+.site-footer__brand { grid-column: 1 / -1; color: var(--muted); }
+.site-footer__brand > p { max-width: 15rem; }
+.site-footer__brand > .site-footer__name { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--text); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.05em; }
+.site-footer__name img { width: 40px; height: 40px; border-radius: 12px; }
+.site-footer__social { display: flex; gap: 4px; margin: 8px 0 0 -12px; }
+.site-footer__social a { justify-content: center; width: 44px; min-height: 44px; }
+.site-footer__social .site-footer__map { color: var(--green); }
+html.dark-mode .site-footer__social .site-footer__map { color: var(--link); }
+.site-footer__end { display: flex; flex-direction: column; gap: 8px; margin-top: 48px; color: var(--muted); font-size: 0.875rem; }
+.site-footer__end p span:last-child { display: block; }
+@media (min-width: 640px) {
+  .site-footer__end { flex-direction: row; align-items: center; justify-content: space-between; }
+  .site-footer__end p span:last-child { display: inline; }
+}
+@media (min-width: 1024px) {
+  .site-footer { padding-block: 64px 112px; }
+  .site-footer__grid { grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .site-footer__brand { grid-column: auto; }
+}
+
+/* Back link of the magazine */
 .nav-back {
   display: inline-flex;
   flex: none;
@@ -123,15 +192,6 @@ body[data-public-report] > nav {
   text-decoration: none;
 }
 .nav-back:hover { background: var(--fill-hover); }
-@media (max-width: 640px) {
-  .nav-sep, .nav-title { display: none; }
-  .nav-back { padding-inline: 14px; }
-}
-@media (min-width: 1024px) {
-  body[data-public-report] > nav { min-height: 76px; }
-  .nav-logo::before { width: 40px; height: 40px; }
-}
-
 /* Footer: sources */
 :is(.source-line, .sources-bar) {
   margin-top: var(--public-section-space);

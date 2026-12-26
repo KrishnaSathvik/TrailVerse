@@ -57,6 +57,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
   const textareaRef = useRef(null);
 
   const Icon = TYPE_ICONS[stop.type] || MapPin;
+  const typeColor = TYPE_COLORS[stop.type] || stopTypeColor('custom');
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {
@@ -92,7 +93,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
         </div>
 
         {/* Type icon */}
-        <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+        <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: typeColor }} aria-hidden="true" />
 
         {/* Content */}
         <div className="flex-1 min-w-0">

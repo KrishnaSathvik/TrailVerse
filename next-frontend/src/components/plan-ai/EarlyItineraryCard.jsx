@@ -72,7 +72,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
               className="flex items-start gap-1.5 text-sm"
               style={{ color: 'var(--text-secondary)' }}
             >
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
               {issue.message || String(issue)}
             </p>
           ))}

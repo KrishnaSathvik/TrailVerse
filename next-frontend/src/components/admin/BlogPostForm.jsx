@@ -850,7 +850,7 @@ const BlogPostForm = ({ mode, postId }) => {
                   <LoadingSpinner size="md" text="Uploading…" />
                 ) : (
                   <>
-                    <Upload size={24} />
+                    <Upload size={24} style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                     <span className="mt-2 font-medium">Upload image</span>
                     <span className="admin-meta">PNG, JPG, GIF · up to 10MB</span>
                   </>

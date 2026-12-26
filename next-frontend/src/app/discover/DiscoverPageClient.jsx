@@ -44,6 +44,8 @@ export default function DiscoverPageClient({ initialCatalog }) {
         soft="kind of park"
         description={BROWSE_HUB_DESCRIPTION}
         eyebrow={BROWSE_HUB_NAV_LABEL}
+        icon="Compass"
+        iconColor="var(--icon-discovery)"
       />
       <div className="public-shell">
 
@@ -53,6 +55,7 @@ export default function DiscoverPageClient({ initialCatalog }) {
               key={item.slug}
               href={`/discover/activity/${item.slug}`}
               label={item.name}
+              iconKey={item.iconKey}
               dimension="activity"
               slug={item.slug}
             />
@@ -77,6 +80,7 @@ export default function DiscoverPageClient({ initialCatalog }) {
               key={item.slug}
               href={`/parks/state/${item.slug}`}
               label={item.name}
+              stateCode={item.code}
               dimension="state"
               slug={item.slug}
             />

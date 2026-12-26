@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink } from '@components/icons';
+import { ExternalLink, MapPin } from '@components/icons';
 import DiscoverMediaCard from './DiscoverMediaCard';
 import ExpandableDescription from './ExpandableDescription';
 
@@ -41,7 +41,12 @@ export default function DiscoverAboutSection({ about }) {
               image={snippet.image}
               imageAlt={snippet.imageAlt}
               title={snippet.title}
-              meta={snippet.parkName}
+              meta={snippet.parkName && (
+                <span className="flex items-start gap-1.5">
+                  <MapPin className="mt-0.5 h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+                  {snippet.parkName}
+                </span>
+              )}
             >
               <div className="mt-2">
                 <ExpandableDescription

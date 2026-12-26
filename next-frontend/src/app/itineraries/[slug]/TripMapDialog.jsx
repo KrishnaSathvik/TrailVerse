@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '@components/icons';
@@ -61,14 +62,14 @@ export default function TripMapDialog({ map, title, initialDayId, initialStop, o
           </button>
         </div>
 
-        <div className="tv-chips trip-map__days" role="group" aria-label="Map days">
+        <SwipeRow className="tv-chips trip-map__days" role="group" aria-label="Map days">
           <button type="button" className="tv-chip" aria-pressed={dayId === 'all'} onClick={() => pickDay('all')}>All days</button>
           {map.days.map((item) => (
             <button key={item.id} type="button" className="tv-chip" aria-pressed={dayId === item.id} onClick={() => pickDay(item.id)}>
               Day {item.dayNumber}
             </button>
           ))}
-        </div>
+        </SwipeRow>
 
         <div className="trip-map__canvas">
           {visibleDays.some((item) => item.mappedCount > 0) ? (

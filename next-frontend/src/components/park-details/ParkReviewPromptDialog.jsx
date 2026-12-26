@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from '@components/icons';
+import { Star, X } from '@components/icons';
 
 export default function ParkReviewPromptDialog({
   isOpen,
@@ -51,6 +51,7 @@ export default function ParkReviewPromptDialog({
           <X className="h-5 w-5" />
         </button>
 
+        <Star className="mb-3 h-6 w-6" weight="fill" style={{ color: 'var(--icon-warning)' }} aria-hidden="true" />
         <h2 id="park-review-prompt-title" className="park-sub pr-12">
           How was {shortName}?
         </h2>

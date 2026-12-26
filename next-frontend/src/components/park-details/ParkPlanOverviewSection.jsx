@@ -64,7 +64,7 @@ export default function ParkPlanOverviewSection({
           <span className="tv-btn__arrow"><ArrowRight className="h-5 w-5" /></span>
         </a>
         <Link href={compareHref} onClick={handleCompare} className="tv-btn">
-          <Compare className="h-5 w-5" />
+          <Compare className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
           Compare parks
         </Link>
       </div>

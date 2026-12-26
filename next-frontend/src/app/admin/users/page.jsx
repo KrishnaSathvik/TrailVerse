@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Eye, Edit, Trash2, UserCheck, RefreshCw } from '@components/icons';
+import { Calendar, Clock, Edit, Eye, Mail, RefreshCw, Shield, Trash2, UserCheck, Users } from '@components/icons';
 import { useToast } from '@/context/ToastContext';
 import api from '@/services/api';
 import AdminShell from '@components/admin/AdminShell';
@@ -15,6 +15,10 @@ import {
   AdminPager,
   AdminDialog,
 } from '@components/admin/AdminUI';
+
+function FactLabel({ icon: Icon, color, children }) {
+  return <span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" style={{ color }} aria-hidden="true" />{children}</span>;
+}
 
 const AdminUsersPage = () => {
   const { showToast } = useToast();
@@ -178,7 +182,7 @@ const AdminUsersPage = () => {
       </AdminIconButton>
       {!user.isEmailVerified && (
         <AdminIconButton title="Verify" onClick={() => handleVerifyUser(user._id)}>
-          <UserCheck className="h-5 w-5" />
+          <UserCheck className="h-5 w-5" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
         </AdminIconButton>
       )}
       <AdminIconButton title="Delete" tone="danger" onClick={() => setDeleteConfirm(user)}>
@@ -238,6 +242,7 @@ const AdminUsersPage = () => {
       >
         {users.length === 0 ? (
           <AdminEmptyState
+            icon={Users}
             title="No users found"
             description="There are no user accounts to show."
           />
@@ -308,18 +313,18 @@ const AdminUsersPage = () => {
           {modalMode === 'view' ? (
             <>
               <div className="admin-facts">
-                <div><span>Name</span><p>{modalUser.name || 'No Name'}</p></div>
-                <div><span>Email</span><p>{modalUser.email}</p></div>
-                <div><span>Role</span><p>{modalUser.role}</p></div>
+                <div><FactLabel icon={Users} color="var(--icon-nature)">Name</FactLabel><p>{modalUser.name || 'No Name'}</p></div>
+                <div><FactLabel icon={Mail} color="var(--icon-discovery)">Email</FactLabel><p>{modalUser.email}</p></div>
+                <div><FactLabel icon={Shield} color="var(--icon-travel)">Role</FactLabel><p>{modalUser.role}</p></div>
                 <div>
-                  <span>Status</span>
+                  <FactLabel icon={UserCheck} color="var(--icon-success)">Status</FactLabel>
                   <AdminBadge tone={getStatusBadge(modalUser.isEmailVerified)}>
                     {modalUser.isEmailVerified ? 'Verified' : 'Unverified'}
                   </AdminBadge>
                 </div>
-                <div><span>Joined</span><p>{formatDate(modalUser.createdAt)}</p></div>
+                <div><FactLabel icon={Calendar} color="var(--icon-event)">Joined</FactLabel><p>{formatDate(modalUser.createdAt)}</p></div>
                 {modalUser.lastActiveAt && (
-                  <div><span>Last Active</span><p>{formatDate(modalUser.lastActiveAt)}</p></div>
+                  <div><FactLabel icon={Clock} color="var(--icon-water)">Last Active</FactLabel><p>{formatDate(modalUser.lastActiveAt)}</p></div>
                 )}
               </div>
 

@@ -64,6 +64,8 @@ export default function MCPPage() {
 
       <main className="info-main">
         <InfoPageHeader
+          icon="Globe"
+          iconColor="var(--icon-discovery)"
           eyebrow="Integrations"
           title="TrailVerse for Claude"
           soft="for Claude"
@@ -143,10 +145,10 @@ export default function MCPPage() {
               <TrackedCtaLink
                 channel={DIST_CHANNEL}
                 ctaId="install_plan_ai"
-                label="TrailVerse.com"
+                label="TrailVerse"
                 href="/plan-ai"
               >
-                TrailVerse.com
+                TrailVerse
               </TrackedCtaLink>
               . Using ChatGPT instead?{' '}
               <TrackedCtaLink

@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
@@ -55,13 +56,13 @@ export default function RecentChips() {
   return (
     <div className="mb-6">
       <p className="mb-2 font-medium" style={{ color: 'var(--text-primary)' }}>Recent</p>
-      <div className="tv-chips">
+      <SwipeRow className="tv-chips">
         {items.map((item) => (
           <Link key={`${item.dimension}-${item.slug}`} href={hrefFor(item)} className="tv-chip">
             {item.label}
           </Link>
         ))}
-      </div>
+      </SwipeRow>
     </div>
   );
 }

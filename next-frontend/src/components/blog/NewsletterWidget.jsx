@@ -26,8 +26,8 @@ function signupAttribution({ pagePath, parkCode }) {
 function copyForSource(source) {
   if (source === 'newsletter-page') {
     return {
-      title: 'Join the upcoming newsletter',
-      body: 'Leave your email and confirm your subscription to hear from us when Where Next? launches.',
+      title: 'Join the newsletter',
+      body: 'Leave your email and confirm your subscription to join the Where Next? list.',
       cta: 'Join free →',
       loading: 'Joining…',
     };
@@ -35,7 +35,7 @@ function copyForSource(source) {
 
   return {
     title: 'Not sure where to go next?',
-    body: 'Join our upcoming newsletter for timely destinations, useful travel updates, and trip ideas.',
+    body: 'Join the Where Next? list for timely destinations, useful travel updates, and trip ideas.',
     cta: 'Join Where Next? →',
     loading: 'Joining…',
   };

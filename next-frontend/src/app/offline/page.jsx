@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Home, RefreshCw, WifiOff } from "@components/icons";
 import Headline from "@/components/common/Headline";
 
 const STILL_WORKS = [
@@ -31,7 +32,10 @@ export default function OfflinePage() {
   return (
     <main className="public-shell min-h-dvh" style={{ backgroundColor: "var(--bg-primary)" }}>
       <section className="tv-section">
-        <p className="tv-eyebrow">No Connection</p>
+        <p className="tv-eyebrow">
+          <WifiOff className="h-4 w-4" style={{ color: "var(--icon-warning)" }} aria-hidden="true" />
+          No Connection
+        </p>
         <h1 className="tv-h1"><Headline text="You're Offline" soft="Offline" /></h1>
         <p className="tv-lead mt-6">
           It looks like you&apos;ve wandered off the trail.
@@ -39,9 +43,13 @@ export default function OfflinePage() {
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
           <button type="button" onClick={() => window.location.reload()} className="tv-btn tv-btn--go">
+            <RefreshCw className="h-5 w-5" aria-hidden="true" />
             Try Again
           </button>
-          <a href="/" className="tv-more">Go Home</a>
+          <a href="/" className="tv-more">
+            <Home className="h-5 w-5" aria-hidden="true" />
+            Go Home
+          </a>
         </div>
         <p className="mt-6 flex items-center gap-2.5 text-[0.9375rem]" style={{ color: "var(--text-tertiary)" }} role="status">
           <span

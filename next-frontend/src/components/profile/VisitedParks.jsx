@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import PhotoCard from '../common/PhotoCard';
-import { Star, Trash2 } from '@components/icons';
+import { Calendar, CheckCircle, Star, Trash2 } from '@components/icons';
 import { ProfileEmpty } from './ProfilePanel';
 import { useAllParksLite } from '../../hooks/useParks';
 import { parkToSlug } from '../../utils/parkSlug';
@@ -42,7 +42,7 @@ const VisitedParks = ({ visitedParks, onRemove }) => {
   };
 
   if (!visitedParks || visitedParks.length === 0) {
-    return <ProfileEmpty title="No visited parks yet">Mark parks as visited from the park details page to see them here</ProfileEmpty>;
+    return <ProfileEmpty icon={CheckCircle} iconColor="var(--icon-success)" title="No visited parks yet">Mark parks as visited from the park details page to see them here</ProfileEmpty>;
   }
 
   return (
@@ -62,7 +62,7 @@ const VisitedParks = ({ visitedParks, onRemove }) => {
                 text={park.notes}
                 meta={(
                   <>
-                    <span>Visited {formatDate(park.visitDate)}</span>
+                    <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Visited {formatDate(park.visitDate)}</span>
                     {rating?.totalReviews > 0 ? (
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--icon-travel)' }} />

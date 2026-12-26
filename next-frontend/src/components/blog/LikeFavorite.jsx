@@ -89,7 +89,7 @@ const LikeFavorite = ({ post, onUpdate }) => {
       </button>
 
       <button type="button" onClick={handleFavorite} disabled={loading} aria-pressed={isFavorited} className="tv-btn tv-btn--sm disabled:opacity-50">
-        <Bookmark size={18} weight={isFavorited ? 'fill' : 'regular'} style={isFavorited ? { color: 'var(--link)' } : undefined} />
+        <Bookmark size={18} weight={isFavorited ? 'fill' : 'regular'} style={isFavorited ? { color: 'var(--accent-blue)' } : undefined} />
         <span>Save</span>
         <span style={{ color: 'var(--text-tertiary)' }}>{favoritesCount}</span>
       </button>

@@ -34,51 +34,55 @@ const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || HELLO_EMAIL;
 
 const skills = [
   {
+    icon: 'Camera',
     title: 'Astrophotography',
     description: 'Nikon Z6ii photographer specializing in night sky and landscape photography'
   },
   {
+    icon: 'MapPin',
     title: 'Travel Expert',
     description: 'Sharing practical reviews and photographs from personal travels'
   },
   {
+    icon: 'Mountain',
     title: 'National Parks',
     description: 'Exploring national parks and sharing what helps travelers prepare'
   },
   {
+    icon: 'Sparkles',
     title: 'Content Creation',
     description: 'Sharing park experiences through photography and detailed reviews'
   }
 ];
 
 const socialLinks = [
-  ['Astro by Krishna', 'https://www.astrobykrishna.com', 'Astrophotography Portfolio'],
-  ['TrailVerse Instagram', 'https://www.instagram.com/trailverseapp/', '@trailverseapp'],
-  ['Instagram', 'https://instagram.com/astrobykrishna', '@astrobykrishna'],
-  ['Facebook', 'https://www.facebook.com/travelswithkrishna/', 'Travel Community'],
-  ['Pexels', 'https://www.pexels.com/@astrobykrishna/', 'Free Photography'],
-  ['500px', 'https://500px.com/p/astrobykrishna?view=photos', 'Photography Portfolio'],
-  ['Unsplash', 'https://unsplash.com/@astrobykrishna', 'Astrophotography collection'],
-  ['TikTok', 'https://www.tiktok.com/@travelswithkrishna', '@travelswithkrishna'],
-  ['Pinterest', 'https://pin.it/2N6K1Iz', 'Travel Inspiration'],
-  ['Google Maps', 'https://www.google.com/maps/contrib/118219629305553937668', 'Travel reviews and photographs'],
-  ['Email', `mailto:${contactEmail}`, contactEmail],
+  ['Globe', 'Astro by Krishna', 'https://www.astrobykrishna.com', 'Astrophotography Portfolio'],
+  ['Instagram', 'TrailVerse Instagram', 'https://www.instagram.com/trailverseapp/', '@trailverseapp'],
+  ['Instagram', 'Instagram', 'https://instagram.com/astrobykrishna', '@astrobykrishna'],
+  ['Facebook', 'Facebook', 'https://www.facebook.com/travelswithkrishna/', 'Travel Community'],
+  ['Camera', 'Pexels', 'https://www.pexels.com/@astrobykrishna/', 'Free Photography'],
+  ['Image', '500px', 'https://500px.com/p/astrobykrishna?view=photos', 'Photography Portfolio'],
+  ['Image', 'Unsplash', 'https://unsplash.com/@astrobykrishna', 'Astrophotography collection'],
+  ['Play', 'TikTok', 'https://www.tiktok.com/@travelswithkrishna', '@travelswithkrishna'],
+  ['Pinterest', 'Pinterest', 'https://pin.it/2N6K1Iz', 'Travel Inspiration'],
+  ['Map', 'Google Maps', 'https://www.google.com/maps/contrib/118219629305553937668', 'Travel reviews and photographs'],
+  ['Mail', 'Email', `mailto:${contactEmail}`, contactEmail],
 ];
 
 const productHighlights = [
-  ['Trailie Trip Planning', 'Build itineraries around your dates, pace, interests, and travel style. When signed in, your saved chat history lets you return to a plan and keep refining it instead of starting over.'],
-  ['Interactive Maps', 'Explore parks visually, compare destinations, and find nearby essentials without bouncing between separate map tools and park pages.'],
-  ['Live Events & Weather', 'Check NPS events, available weather forecasts, and official alerts together. Confirm closures, permits, and schedules with the park before traveling.'],
-  ['Community Reviews & Blog', 'Read practical guides, browse real reviews, and learn from actual visits instead of relying only on generic roundup articles.'],
-  ['Smart Features & Tracking', 'Keep favorite parks and signed-in trip history in your account. Event bookmarks stay in the browser where you saved them.'],
-  ['Prepare for the Road', 'Download an itinerary PDF before leaving. The installable web app caches some resources, but chat and current conditions need a connection.'],
+  ['Sparkles', 'Trailie Trip Planning', 'Build itineraries around your dates, pace, interests, and travel style. When signed in, your saved chat history lets you return to a plan and keep refining it instead of starting over.'],
+  ['MapPin', 'Interactive Maps', 'Explore parks visually, compare destinations, and find nearby essentials without bouncing between separate map tools and park pages.'],
+  ['Calendar', 'Live Events & Weather', 'Check NPS events, available weather forecasts, and official alerts together. Confirm closures, permits, and schedules with the park before traveling.'],
+  ['Mountain', 'Community Reviews & Blog', 'Read practical guides, browse real reviews, and learn from actual visits instead of relying only on generic roundup articles.'],
+  ['Camera', 'Smart Features & Tracking', 'Keep favorite parks and signed-in trip history in your account. Event bookmarks stay in the browser where you saved them.'],
+  ['Globe', 'Prepare for the Road', 'Download an itinerary PDF before leaving. The installable web app caches some resources, but chat and current conditions need a connection.'],
 ];
 
 const facts = [
-  ['470+', 'Parks & Sites'],
-  ['Smart', 'Trip Planning'],
-  ['Real-time', 'Weather & Events'],
-  ['Community', 'Driven Reviews'],
+  ['MapPin', '470+', 'Parks & Sites'],
+  ['Sparkles', 'Smart', 'Trip Planning'],
+  ['Calendar', 'Real-time', 'Weather & Events'],
+  ['Award', 'Community', 'Driven Reviews'],
 ];
 
 export default function AboutPage() {
@@ -89,14 +93,16 @@ export default function AboutPage() {
       <main className="info-main">
         <InfoPageHeader
           eyebrow="About TrailVerse"
+          icon="Mountain"
+          iconColor="var(--icon-nature)"
           title="Hey, I’m Krishna"
           soft="I’m Krishna"
           description="I built TrailVerse to help travelers avoid the messy part of park planning: scattered tabs, outdated conditions, confusing alerts, and half-finished itineraries."
         >
           <div className="flex flex-wrap gap-2">
-            <Link href="/plan-ai" className="tv-btn tv-btn--go">Try Trailie</Link>
-            <Link href="/explore" className="tv-btn">Explore Parks</Link>
-            <Link href="https://www.instagram.com/travelswithkrishna/" target="_blank" rel="noopener noreferrer" className="tv-btn">Follow Me</Link>
+            <Link href="/plan-ai" className="tv-btn tv-btn--go"><IconGlyph name="Sparkles" className="h-5 w-5" />Try Trailie</Link>
+            <Link href="/explore" className="tv-btn"><IconGlyph name="Compass" className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} />Explore Parks</Link>
+            <Link href="https://www.instagram.com/travelswithkrishna/" target="_blank" rel="noopener noreferrer" className="tv-btn"><IconGlyph name="Instagram" className="h-5 w-5" style={{ color: 'var(--icon-event)' }} />Follow Me</Link>
           </div>
         </InfoPageHeader>
 
@@ -122,7 +128,7 @@ export default function AboutPage() {
         <InfoSection title="What I Do" lead="The mix of travel experience, photography, and product building behind TrailVerse">
           <div className="info-rows">
             {skills.map((skill) => (
-              <InfoRow key={skill.title} title={skill.title}>
+              <InfoRow key={skill.title} icon={skill.icon} title={skill.title}>
                 <p>{skill.description}</p>
               </InfoRow>
             ))}
@@ -131,15 +137,18 @@ export default function AboutPage() {
 
         <InfoSection as="h3" title="Connect With Me" lead="Follow my adventures and connect with me across platforms">
           <div className="info-pairs">
-            {socialLinks.map(([label, href, description]) => (
+            {socialLinks.map(([icon, label, href, description]) => (
               <a
                 key={label}
                 href={href}
                 target={href.startsWith('mailto:') ? undefined : '_blank'}
                 rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
               >
-                <div className="info-pairs__name">{label}</div>
-                <div>{description}</div>
+                <div className="info-pairs__name flex items-center gap-2.5">
+                  <IconGlyph name={icon} className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} />
+                  {label}
+                </div>
+                <div className="pl-[30px]">{description}</div>
               </a>
             ))}
           </div>
@@ -155,9 +164,12 @@ export default function AboutPage() {
             <p>TrailVerse brings those pieces together with AI planning, maps, weather, events, reviews, and saved history so you can go from idea to itinerary without losing context.</p>
           </div>
           <dl className="info-facts">
-            {facts.map(([value, label]) => (
+            {facts.map(([icon, value, label]) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt className="flex items-start gap-1.5">
+                  <IconGlyph name={icon} className="mt-[3px] h-4 w-4" style={{ color: 'var(--icon-trailie)' }} />
+                  {label}
+                </dt>
                 <dd>{value}</dd>
               </div>
             ))}
@@ -170,8 +182,8 @@ export default function AboutPage() {
           lead="Built by a traveler, for travelers. The strongest parts of TrailVerse are the ones I wanted myself while planning park trips."
         >
           <div className="info-rows">
-            {productHighlights.map(([title, description]) => (
-              <InfoRow key={title} as="h4" title={title}>
+            {productHighlights.map(([icon, title, description]) => (
+              <InfoRow key={title} icon={icon} as="h4" title={title}>
                 <p>{description}</p>
               </InfoRow>
             ))}
@@ -184,9 +196,9 @@ export default function AboutPage() {
           soft="your next trip?"
           text="Start with TrailVerse AI if you want help shaping an itinerary, or jump into Explore if you want to compare parks first."
         >
-          <Link href="/plan-ai" className="tv-btn tv-btn--go">Try Trailie</Link>
-          <Link href="/explore" className="tv-btn">Start Exploring Parks</Link>
-          <Link href="/magazine" className="tv-btn">Read the Magazine</Link>
+          <Link href="/plan-ai" className="tv-btn tv-btn--go"><IconGlyph name="Sparkles" className="h-5 w-5" />Try Trailie</Link>
+          <Link href="/explore" className="tv-btn"><IconGlyph name="Compass" className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} />Start Exploring Parks</Link>
+          <Link href="/magazine" className="tv-btn"><IconGlyph name="Mountain" className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} />Read the Magazine</Link>
         </InfoEnd>
       </main>
 

@@ -20,7 +20,7 @@ import { blogContents, presentBlogHtml } from '@/utils/blogPresentation';
 import { enhanceBlogTablesInHtml } from '@/utils/blogTables';
 import { linkifyParkNamesHtml, linkifyUrlsHtml } from '@/utils/parkLinkifier';
 import { insertIntroLink } from '@/lib/blogIntroLink';
-import { ArrowLeft } from '@components/icons';
+import { ArrowLeft, BookOpen, Calendar, Clock } from '@components/icons';
 import '@/styles/blog-prose.css';
 
 const blogViewSessionKey = (slug) => `tv-blog-view:${slug}`;
@@ -54,6 +54,7 @@ const BlogPostNotFound = () => (
   <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
     <Header />
     <div className="public-shell tv-section">
+      <BookOpen className="mb-4 h-7 w-7" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
       <h1 className="tv-h1 tv-h1--text">
         This story isn&apos;t available
       </h1>
@@ -243,8 +244,16 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
               <ul>
                 <li className="font-medium" style={{ color: 'var(--text-primary)' }}>By {(post.author && post.author !== 'Admin') ? post.author : 'Krishna'}</li>
                 <li>{blogCategoryLabel(post.category)}</li>
-                {displayDate ? <li>{displayDate}</li> : null}
-                <li>{post.readTime} min read</li>
+                {displayDate ? (
+                  <li className="flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+                    {displayDate}
+                  </li>
+                ) : null}
+                <li className="flex items-center gap-1.5">
+                  <Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
+                  {post.readTime} min read
+                </li>
                 <li className="empty:hidden"><BlogViewCount views={post.views} /></li>
               </ul>
               <div className="shrink-0">

@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import Button from '@/components/common/Button';
 import AuthShell from '@/components/auth/AuthShell';
 import { TextField } from '@/components/auth/AuthFields';
+import { CheckCircle, XCircle } from '@/components/icons';
 import Spinner from '@/components/common/Spinner';
 import { logEvent } from '@/utils/analytics';
 
@@ -86,6 +87,7 @@ const VerifyEmailPage = () => {
         formTitle="Welcome to TrailVerse!"
       >
         <div className="acct-text" role="status">
+          <CheckCircle className="h-8 w-8" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
           <p>{message || 'Your email has been verified successfully!'}</p>
           <p>
             {authTransition.active
@@ -111,6 +113,9 @@ const VerifyEmailPage = () => {
         formTitle={resendSuccess ? 'Email Sent!' : 'Verification Failed'}
       >
         <div className="acct-text" role={resendSuccess ? 'status' : 'alert'}>
+          {resendSuccess
+            ? <CheckCircle className="h-8 w-8" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
+            : <XCircle className="h-8 w-8" style={{ color: 'var(--error)' }} aria-hidden="true" />}
           <p><strong>{message || 'We couldn\'t verify your email address.'}</strong></p>
           {!resendSuccess && (
             <p>The verification link may have expired or is invalid. You can request a new verification email below.</p>

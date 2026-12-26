@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart } from '@components/icons';
+import { BookOpen, Calendar, Clock, Heart, User } from '@components/icons';
 import Spinner from '../common/Spinner';
 import { ProfileEmpty } from './ProfilePanel';
 import blogService from '../../services/blogService';
@@ -133,7 +133,7 @@ const FavoriteBlogs = ({ onCountChange }) => {
 
   if (!blogs || blogs.length === 0) {
     return (
-      <ProfileEmpty title="No favorite blogs yet">
+      <ProfileEmpty icon={BookOpen} iconColor="var(--icon-discovery)" title="No favorite blogs yet">
         Start exploring our blog posts and favorite the ones you love!
       </ProfileEmpty>
     );
@@ -156,15 +156,15 @@ const FavoriteBlogs = ({ onCountChange }) => {
               {(blog.excerpt || blog.description) && <p className="profile-post__text">{blog.excerpt || blog.description}</p>}
               <p className="profile-meta">
                 {blog.category && <span>{blogCategoryLabel(blog.category)}</span>}
-                {(blog.publishedAt || blog.createdAt) && <span>{formatDate(blog.publishedAt || blog.createdAt)}</span>}
-                {blog.readTime && <span>{blog.readTime}</span>}
-                {blog.author?.name && <span>{blog.author.name}</span>}
+                {(blog.publishedAt || blog.createdAt) && <span><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />{formatDate(blog.publishedAt || blog.createdAt)}</span>}
+                {blog.readTime && <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />{blog.readTime}</span>}
+                {blog.author?.name && <span><User className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{blog.author.name}</span>}
               </p>
             </div>
             <button
               type="button"
               onClick={() => handleRemoveFavorite(blog._id)}
-              className="profile-icon"
+              className="profile-icon" style={{ color: 'var(--error)' }}
               title="Remove from favorites"
               aria-label="Remove from favorites"
             >

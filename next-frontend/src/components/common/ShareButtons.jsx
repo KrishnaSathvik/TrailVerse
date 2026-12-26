@@ -183,13 +183,13 @@ const ShareButtons = ({
   };
 
   const shareLinks = [
-    { name: 'Facebook', icon: Facebook },
-    { name: 'Twitter', icon: Twitter },
-    { name: 'Instagram', icon: Instagram },
-    { name: 'LinkedIn', icon: Share2 },
-    { name: 'WhatsApp', icon: Share2 },
-    { name: 'Reddit', icon: Share2 },
-    { name: 'Email', icon: Mail },
+    { name: 'Facebook', icon: Facebook, color: 'var(--icon-discovery)' },
+    { name: 'Twitter', icon: Twitter, color: 'var(--icon-water)' },
+    { name: 'Instagram', icon: Instagram, color: 'var(--icon-event)' },
+    { name: 'LinkedIn', icon: Share2, color: 'var(--icon-discovery)' },
+    { name: 'WhatsApp', icon: Share2, color: 'var(--icon-success)' },
+    { name: 'Reddit', icon: Share2, color: 'var(--icon-event)' },
+    { name: 'Email', icon: Mail, color: 'var(--icon-trailie)' },
   ];
 
   const supportsNativeShare = typeof navigator !== 'undefined' && navigator.share;
@@ -200,6 +200,7 @@ const ShareButtons = ({
   const linkItems = (links) => links.map((link) => ({
     label: link.name,
     icon: link.icon,
+    color: link.color,
     onSelect: () => openShareLink(link.name),
   }));
 
@@ -234,7 +235,7 @@ const ShareButtons = ({
           </button>
         </div>
 
-        {items.map(({ label, icon: Icon, onSelect, disabled }) => (
+        {items.map(({ label, icon: Icon, color, onSelect, disabled }) => (
           <button
             key={label}
             type="button"
@@ -245,7 +246,7 @@ const ShareButtons = ({
             }}
             className="header-menu__item disabled:opacity-60"
           >
-            <Icon className="h-5 w-5 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+            <Icon className="h-5 w-5 flex-shrink-0" style={{ color }} aria-hidden="true" />
             {label}
           </button>
         ))}
@@ -278,14 +279,15 @@ const ShareButtons = ({
 
     const items = [
       ...(supportsNativeShare || !isArticleStyle
-        ? [{ label: 'Share via...', icon: Share2, onSelect: handleNativeShare }]
+        ? [{ label: 'Share via...', icon: Share2, color: 'var(--icon-nature)', onSelect: handleNativeShare }]
         : []),
-      { label: 'Copy link', icon: Link2, onSelect: handleCopyLink },
+      { label: 'Copy link', icon: Link2, color: 'var(--icon-travel)', onSelect: handleCopyLink },
       ...linkItems(shareLinks.filter((link) => ['Facebook', 'Twitter', 'Email'].includes(link.name))),
       ...(shouldShowPdf
         ? [{
             label: isExportingPdf ? 'Exporting...' : 'Save as PDF',
             icon: Download,
+            color: 'var(--icon-travel)',
             onSelect: handleSavePdf,
             disabled: isExportingPdf,
           }]

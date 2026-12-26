@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft } from '@components/icons';
+import { ArrowLeft, BellOff, CheckCircle, Mail, XCircle } from '@components/icons';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import InfoPageHeader from '@/components/info/InfoPageHeader';
 import { getApiBaseUrl } from '@/lib/apiBase';
@@ -188,10 +188,13 @@ const UnsubscribeContent = () => {
 
   const status = message ? (
     <p
-      className="mb-6 text-[1.0625rem] font-medium"
+      className="mb-6 flex items-start gap-2.5 text-[1.0625rem] font-medium"
       role={messageType === 'error' ? 'alert' : 'status'}
       style={{ color: messageType === 'error' ? 'var(--error)' : 'var(--link)' }}
     >
+      {messageType === 'error'
+        ? <XCircle className="mt-0.5 h-5 w-5" aria-hidden="true" />
+        : <CheckCircle className="mt-0.5 h-5 w-5" aria-hidden="true" />}
       {message}
     </p>
   ) : null;
@@ -221,7 +224,10 @@ const UnsubscribeContent = () => {
                   placeholder="you@example.com"
                   className="info-field info-field--pill sm:flex-1"
                 />
-                <button type="submit" className="tv-btn tv-btn--go">Manage preferences</button>
+                <button type="submit" className="tv-btn tv-btn--go">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                  Manage preferences
+                </button>
               </div>
             </form>
           </div>
@@ -262,9 +268,11 @@ const UnsubscribeContent = () => {
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button type="button" onClick={handleUpdatePreferences} disabled={submitting} className="tv-btn tv-btn--go disabled:opacity-60">
+              <CheckCircle className="h-5 w-5" aria-hidden="true" />
               Save preferences
             </button>
             <button type="button" onClick={() => handleUnsubscribe('all')} disabled={submitting} className="tv-btn disabled:opacity-60" style={{ color: 'var(--error)' }}>
+              <BellOff className="h-5 w-5" aria-hidden="true" />
               Unsubscribe from all
             </button>
             <button type="button" onClick={handleResubscribe} disabled={submitting} className="tv-btn disabled:opacity-60">

@@ -5,8 +5,16 @@ import {
   X, MapPin, Calendar, Users, ChevronDown,
   ArrowRight, ArrowLeft, Tent, Utensils
 } from '@components/icons';
-import Button from '@components/common/Button';
 import { touchFormField } from '@/lib/formDataProvenance';
+
+const INTEREST_COLORS = {
+  photography: 'var(--icon-discovery)',
+  camping: 'var(--icon-stop-camp)',
+  'scenic-drives': 'var(--icon-travel)',
+  'water-activities': 'var(--icon-water)',
+  stargazing: 'var(--icon-discovery)',
+  history: 'var(--icon-event)',
+};
 
 const QuickFillModal = ({
   isOpen,
@@ -50,13 +58,16 @@ const QuickFillModal = ({
 
   return (
     <div
-      className="trailie-modal animate-fade-in"
+      className="trailie-modal trailie-modal--sheet animate-fade-in"
       onClick={handleClose}
     >
 
       {/* Modal */}
       <div
         className="trailie-modal__card !max-w-2xl overflow-hidden animate-scale-up"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add trip details"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -102,7 +113,7 @@ const QuickFillModal = ({
         </div>
 
         <div
-          className="max-h-[calc(90vh-190px)] overflow-y-auto px-5 py-6 sm:px-8 sm:py-7"
+          className="trailie-modal__body px-5 py-6 sm:px-8 sm:py-7"
           style={{ backgroundColor: 'var(--bg-primary)' }}
         >
         {/* Step 1: Park selector */}
@@ -125,7 +136,7 @@ const QuickFillModal = ({
               </label>
               <div className="relative">
                 <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--icon-nature)' }} aria-hidden="true"
                 />
                 <select
                   value={formData.parkCode}
@@ -180,7 +191,7 @@ const QuickFillModal = ({
                 </label>
                 <div className="relative">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                    style={{ color: 'var(--text-tertiary)' }}
+                    style={{ color: 'var(--icon-event)' }} aria-hidden="true"
                   />
                   <input
                     type="date"
@@ -200,7 +211,7 @@ const QuickFillModal = ({
                 </label>
                 <div className="relative">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                    style={{ color: 'var(--text-tertiary)' }}
+                    style={{ color: 'var(--icon-event)' }} aria-hidden="true"
                   />
                   <input
                     type="date"
@@ -221,7 +232,7 @@ const QuickFillModal = ({
               </label>
               <div className="relative">
                 <Users className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--icon-discovery)' }} aria-hidden="true"
                 />
                 <input
                   type="number"
@@ -264,7 +275,7 @@ const QuickFillModal = ({
                     className="trailie-choice flex-col !px-3 !py-4"
                   >
                     <div className="h-8 w-8 flex items-center justify-center">
-                      {Icon ? <Icon className="h-6 w-6" /> : null}
+                      {Icon ? <Icon className="h-6 w-6" style={isSelected ? undefined : { color: INTEREST_COLORS[interest.id] || 'var(--icon-nature)' }} aria-hidden="true" /> : null}
                     </div>
                     <span>{interest.label}</span>
                   </button>
@@ -352,7 +363,7 @@ const QuickFillModal = ({
                       aria-pressed={isSelected}
                       className="trailie-choice"
                     >
-                      <AccomIcon className="h-4 w-4" />
+                      <AccomIcon className="h-4 w-4" style={isSelected ? undefined : { color: type === 'camping' ? 'var(--icon-stop-camp)' : 'var(--icon-stop-lodging)' }} aria-hidden="true" />
                       {type.charAt(0).toUpperCase() + type.slice(1)}
                     </button>
                   );
@@ -363,44 +374,23 @@ const QuickFillModal = ({
         )}
         </div>
 
-        {/* Navigation */}
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-4 sm:px-8"
-        >
-          <div className="flex items-center gap-3">
-            {step > 1 && (
-              <Button
-                onClick={handleBack}
-                variant="secondary"
-                size="md"
-                icon={ArrowLeft}
-              >
-                Back
-              </Button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={handleApply}
-              variant="success"
-              size="md"
-              icon={ArrowRight}
-            >
-              Add to message
-            </Button>
-
-            {step < totalSteps && (
-              <Button
-                onClick={handleNext}
-                variant="secondary"
-                size="md"
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                Next
-              </Button>
-            )}
-          </div>
+        {/* Phones: Back and Next share a row, with the main action full width under them */}
+        <div className="trailie-modal__foot">
+          {step > 1 && (
+            <button type="button" onClick={handleBack} className="tv-btn">
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              Back
+            </button>
+          )}
+          {step < totalSteps && (
+            <button type="button" onClick={handleNext} className="tv-btn trailie-modal__next">
+              Next
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" onClick={handleApply} className="tv-btn tv-btn--go trailie-modal__apply">
+            Add to message
+          </button>
         </div>
       </div>
     </div>

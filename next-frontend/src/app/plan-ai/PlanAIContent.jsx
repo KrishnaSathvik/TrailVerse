@@ -158,7 +158,7 @@ const PlanAIContent = ({ tripId }) => {
         title="Start a new chat"
         className="tv-btn tv-btn--sm"
       >
-        <NotePencil className="h-4 w-4" />
+        <NotePencil className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} aria-hidden="true" />
         <span>Chat</span>
       </button>
     </div>

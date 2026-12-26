@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart } from '@components/icons';
+import { Calendar, CalendarDays, Clock, Heart, MapPin } from '@components/icons';
 import Spinner from '../common/Spinner';
 import { ProfileEmpty } from './ProfilePanel';
 
@@ -49,7 +49,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
   }
 
   if (savedEvents.length === 0) {
-    return <ProfileEmpty title="No saved events yet">Save events from the Events page to see them here</ProfileEmpty>;
+    return <ProfileEmpty icon={CalendarDays} iconColor="var(--icon-event)" title="No saved events yet">Save events from the Events page to see them here</ProfileEmpty>;
   }
 
   return (
@@ -79,8 +79,8 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
               <div className="min-w-0">
                 <h3 className="tv-h3">{event.title}</h3>
                 <p className="profile-meta">
-                  <span>{event.parkName}</span>
-                  <span>{typeof event.time === 'string' ? event.time : 'Time TBD'}</span>
+                  <span><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{event.parkName}</span>
+                  <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />{typeof event.time === 'string' ? event.time : 'Time TBD'}</span>
                   {event.price && <span>{event.price}</span>}
                   <span>{getEventCategory(event)}</span>
                 </p>
@@ -100,7 +100,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
               <button
                 type="button"
                 onClick={() => handleRemoveEvent(event.id)}
-                className="profile-icon"
+                className="profile-icon" style={{ color: 'var(--error)' }}
                 title="Remove from saved events"
                 aria-label="Remove from saved events"
               >
@@ -112,7 +112,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
       </div>
 
       {filteredEvents.length === 0 && searchTerm && (
-        <p className="profile-wait">No events found matching &quot;{searchTerm}&quot;</p>
+        <p className="profile-wait"><Calendar className="h-5 w-5" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />No events found matching &quot;{searchTerm}&quot;</p>
       )}
     </div>
   );

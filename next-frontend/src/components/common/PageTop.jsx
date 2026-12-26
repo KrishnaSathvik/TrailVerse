@@ -1,4 +1,5 @@
 import Headline from './Headline';
+import IconGlyph from './IconGlyph';
 
 /**
  * Top of every page: headline on the left, intro and buttons on the right on desktop,
@@ -9,6 +10,8 @@ export default function PageTop({
   soft,
   description,
   eyebrow,
+  icon,
+  iconColor = 'var(--icon-nature)',
   back,
   actions,
   children,
@@ -24,7 +27,12 @@ export default function PageTop({
     <div id={id} className={`tv-top ${hasSide ? '' : 'tv-top--single'} ${isLong ? 'tv-top--long' : ''} ${className}`.trim()}>
       <div className="min-w-0">
         {back}
-        {eyebrow && <p className="tv-eyebrow">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="tv-eyebrow">
+            {icon && <IconGlyph name={icon} className="h-4 w-4" style={{ color: iconColor }} />}
+            {eyebrow}
+          </p>
+        )}
         <h1 className={`tv-h1 ${size === 'text' ? 'tv-h1--text' : ''}`.trim()}>
           <Headline text={title} soft={soft} />
         </h1>

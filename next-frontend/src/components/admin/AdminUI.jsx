@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import React from 'react';
 import Link from 'next/link';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -14,11 +15,14 @@ export function AdminLoading({ label = 'Loading…' }) {
 }
 
 /** One figure in an `.admin-stats` strip. */
-export function AdminKpi({ label, value, hint }) {
+export function AdminKpi({ label, value, hint, icon: Icon, iconColor }) {
   return (
     <div className="min-w-0">
       <p className="admin-stat__value">{value}</p>
-      <p className="admin-stat__label">{label}</p>
+      <p className="admin-stat__label flex items-start gap-1.5">
+        {Icon && <Icon className="mt-0.5 h-4 w-4" style={{ color: iconColor }} aria-hidden="true" />}
+        {label}
+      </p>
       {hint && <p className="admin-stat__hint">{hint}</p>}
     </div>
   );
@@ -43,7 +47,7 @@ export function AdminSection({ title, description, action, children, className =
 
 export function AdminTabs({ tabs, active, onChange }) {
   return (
-    <div className="tv-chips">
+    <SwipeRow className="tv-chips">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -56,7 +60,7 @@ export function AdminTabs({ tabs, active, onChange }) {
           {typeof tab.count === 'number' && <span className="tv-chip__count">{tab.count}</span>}
         </button>
       ))}
-    </div>
+    </SwipeRow>
   );
 }
 
@@ -73,9 +77,10 @@ export function AdminSearchInput({ value, onChange, placeholder }) {
   );
 }
 
-export function AdminEmptyState({ title, description, action }) {
+export function AdminEmptyState({ title, description, action, icon: Icon, iconColor = 'var(--icon-discovery)' }) {
   return (
     <div className="admin-empty">
+      {Icon && <Icon className="mb-3 h-6 w-6" style={{ color: iconColor }} aria-hidden="true" />}
       <h3 className="tv-h3">{title}</h3>
       <p>{description}</p>
       {action}

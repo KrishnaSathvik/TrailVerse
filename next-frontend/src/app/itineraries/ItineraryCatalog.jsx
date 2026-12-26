@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import { useState } from 'react';
 import Link from 'next/link';
 import { planSimilarHref } from '@/data/publicItineraries';
@@ -20,13 +21,13 @@ export default function ItineraryCatalog({ samples }) {
   return (
     <>
       {samples.length > 0 && (
-        <div className="tv-chips mb-10" role="group" aria-label="Filter itineraries">
+        <SwipeRow className="tv-chips mb-10" role="group" aria-label="Filter itineraries">
           {filters.map((label) => (
             <button key={label} type="button" aria-pressed={filter === label} onClick={() => setFilter(label)} className="tv-chip">
               {label}
             </button>
           ))}
-        </div>
+        </SwipeRow>
       )}
       <div className="tv-grid tv-grid--3">
         {visible.map((sample) => (

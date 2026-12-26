@@ -209,7 +209,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
         {/* Type selector */}
         <div className="px-5 py-3 sm:px-6 border-b" style={{ borderColor: 'var(--border)' }}>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            {STOP_TYPES.map(({ id, label, Icon }) => {
+            {STOP_TYPES.map(({ id, label, Icon, color }) => {
               const isActive = selectedType === id;
               return (
                 <button
@@ -218,7 +218,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                   aria-pressed={isActive}
                   className="trailie-choice flex-col !gap-1.5 !px-2 !text-sm"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" style={isActive ? undefined : { color }} aria-hidden="true" />
                   {label}
                 </button>
               );
@@ -287,7 +287,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                         onClick={() => handleSelectSubResource(item)}
                         className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-[var(--bg-secondary)] px-4 py-3 text-left hover:bg-[var(--bg-tertiary)]"
                       >
-                        <TypeIcon className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+                        <TypeIcon className="h-4 w-4 flex-shrink-0" style={{ color: stopTypeColor(selectedType) }} aria-hidden="true" />
                         <span className="flex-1 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                           {name}
                         </span>
@@ -364,7 +364,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                       onClick={() => handleSelectPark(park)}
                       className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-[var(--bg-secondary)] px-4 py-3 text-left hover:bg-[var(--bg-tertiary)]"
                     >
-                      <MapPin className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+                      <MapPin className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--icon-stop-park)' }} aria-hidden="true" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                           {park.fullName}

@@ -157,7 +157,14 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName, onC
     }
   };
 
-  const weatherIconColor = (icon) => (icon === 'sun' ? 'var(--icon-travel)' : 'var(--text-tertiary)');
+  // Sun is orange, not --icon-warning: the amber is too faint on the light tan box.
+  const weatherIconColor = (icon) => {
+    switch (icon) {
+      case 'sun': return 'var(--icon-event)';
+      case 'snow': return 'var(--icon-water)';
+      default: return 'var(--icon-discovery)';
+    }
+  };
 
   const displayWeather = getDisplayWeather();
   const CurrentIcon = getWeatherIcon(displayWeather?.current.icon);
@@ -192,13 +199,13 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName, onC
               </div>
               <p className="park-small">{displayWeather.current.condition}</p>
             </div>
-            <CurrentIcon style={{ color: weatherIconColor(displayWeather.current.icon) }} />
+            <CurrentIcon size={52} style={{ color: weatherIconColor(displayWeather.current.icon) }} />
           </div>
 
           <div className="park-weather__more">
-            {displayWeather.current.humidity !== undefined && <span><Droplets />{displayWeather.current.humidity}%</span>}
-            {displayWeather.current.windSpeed !== undefined && <span><Wind />{displayWeather.current.windSpeed} mph</span>}
-            {displayWeather.current.visibility !== undefined && <span><Eye />{displayWeather.current.visibility} mi</span>}
+            {displayWeather.current.humidity !== undefined && <span><Droplets size={16} style={{ color: 'var(--icon-water)' }} />{displayWeather.current.humidity}%</span>}
+            {displayWeather.current.windSpeed !== undefined && <span><Wind size={16} style={{ color: 'var(--icon-discovery)' }} />{displayWeather.current.windSpeed} mph</span>}
+            {displayWeather.current.visibility !== undefined && <span><Eye size={16} style={{ color: 'var(--icon-nature)' }} />{displayWeather.current.visibility} mi</span>}
           </div>
 
           <ul className="park-weather__days">
@@ -207,7 +214,7 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName, onC
               return (
                 <li key={index}>
                   <span>{day.day}</span>
-                  <Icon />
+                  <Icon style={{ color: weatherIconColor(day.icon) }} />
                   <b>{day.high}°F</b>
                   <span>{day.low}°F</span>
                   <small>

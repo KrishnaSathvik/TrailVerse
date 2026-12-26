@@ -107,8 +107,9 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
 .stat-card { padding-block: 16px; border-top: 1px solid var(--border); }
 @media (min-width: 480px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.damage-row { padding-block: 18px; border-top: 1px solid var(--border); }
-.d-icon { display: none; }
+.damage-row { display: flex; gap: 14px; padding-block: 18px; border-top: 1px solid var(--border); }
+.damage-row > div:last-child { min-width: 0; flex: 1; }
+.d-icon { flex: none; font-size: 1.25rem; }
 .d-lbl { display: block; margin-top: 4px; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 @media (min-width: 641px) {
   .damage-row > div:last-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 32px; align-items: baseline; }
@@ -189,10 +190,46 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
 
 <div id="progress-bar"></div>
 
-<nav>
-  <a class="nav-logo" href="/">TrailVerse</a>
-  <a href="/explore" class="nav-back" data-tv-back-nav>← Back to TrailVerse</a>
-</nav>
+<!-- Site header: the same links as components/common/Header.jsx (kept in step by a test) -->
+<header class="site-header" data-site-header>
+  <nav class="site-bar" aria-label="Primary navigation">
+    <a class="site-logo" href="/" aria-label="TrailVerse home">
+      <span class="site-logo__mark" aria-hidden="true"></span>
+      <img class="site-logo__img" src="/brand/trailverse-logo-40.a8f681720be9.webp" srcset="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x" width="40" height="40" alt="">
+      <span class="site-logo__name">TrailVerse</span>
+    </a>
+    <div class="site-pill">
+      <a href="/home" data-signed-in hidden>Home</a>
+      <a href="/explore">Explore</a>
+      <a href="/map">Map</a>
+      <a href="/plan-ai">Trailie</a>
+      <a href="/blog" data-signed-out>Blog</a>
+      <div class="site-more">
+        <button type="button" aria-expanded="false" aria-controls="site-more-menu" data-more>More <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg></button>
+        <div class="site-menu" id="site-more-menu" hidden>
+          <a href="/blog" data-signed-in hidden>Blog</a>
+          <a href="/events">Events</a>
+          <a href="/compare">Compare</a>
+          <a href="/discover">Explore by Activity</a>
+          <a href="/chat-history" data-signed-in hidden>My Trips</a>
+          <a href="/profile" data-signed-in hidden>Profile</a>
+          <div class="site-menu__theme"><div class="theme-pill" role="radiogroup" aria-label="Theme">
+          <button type="button" role="radio" aria-checked="true" aria-label="System" data-theme-choice="system"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"></path></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="Light" data-theme-choice="light"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="Dark" data-theme-choice="dark"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path></svg></button>
+        </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="site-theme"><div class="theme-pill" role="radiogroup" aria-label="Theme">
+          <button type="button" role="radio" aria-checked="true" aria-label="System" data-theme-choice="system"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"></path></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="Light" data-theme-choice="light"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path></svg></button>
+          <button type="button" role="radio" aria-checked="false" aria-label="Dark" data-theme-choice="dark"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path></svg></button>
+        </div></div>
+  </nav>
+</header>
+
+<p class="report-back"><a href="/explore" data-tv-back-nav>← Back to Explore</a></p>
 
 <!-- SCREEN 1: HERO -->
 <section id="hero">
@@ -588,6 +625,65 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
   <a href="/reports/when-to-go">Crowd calendar</a>
 </div>
 
+<!-- Site footer: the same links as components/common/Footer.jsx (kept in step by a test) -->
+<footer class="site-footer" data-site-footer>
+  <div class="site-footer__grid">
+    <div class="site-footer__brand">
+      <p class="site-footer__name"><img class="" src="/brand/trailverse-logo-40.a8f681720be9.webp" srcset="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x" width="40" height="40" alt="">TrailVerse</p>
+      <p>Your Universe of National Parks Exploration</p>
+      <div class="site-footer__social">
+        <a href="https://www.instagram.com/trailverseapp/" target="_blank" rel="noopener noreferrer" aria-label="TrailVerse on Instagram"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"></path></svg></a>
+        <a href="https://www.facebook.com/travelswithkrishna/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,191.63V152h24a8,8,0,0,0,0-16H136V112a16,16,0,0,1,16-16h16a8,8,0,0,0,0-16H152a32,32,0,0,0-32,32v24H96a8,8,0,0,0,0,16h24v63.63a88,88,0,1,1,16,0Z"></path></svg></a>
+        <a href="https://www.tiktok.com/@travelswithkrishna" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,72a48.05,48.05,0,0,1-48-48,8,8,0,0,0-8-8H128a8,8,0,0,0-8,8V156a20,20,0,1,1-28.57-18.08A8,8,0,0,0,96,130.69V88a8,8,0,0,0-9.4-7.88C50.91,86.48,24,119.1,24,156a76,76,0,0,0,152,0V116.29A103.25,103.25,0,0,0,224,128a8,8,0,0,0,8-8V80A8,8,0,0,0,224,72Zm-8,39.64a87.19,87.19,0,0,1-43.33-16.15A8,8,0,0,0,160,102v54a60,60,0,0,1-120,0c0-25.9,16.64-49.13,40-57.6v27.67A36,36,0,1,0,136,156V32h24.5A64.14,64.14,0,0,0,216,87.5Z"></path></svg></a>
+        <a href="https://www.google.com/maps/contrib/118219629305553937668" target="_blank" rel="noopener noreferrer" aria-label="Google Maps" class="site-footer__map"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z"></path></svg></a>
+      </div>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="/plan-ai">Plan with Trailie</a></li>
+        <li><a href="/itineraries">Sample Itineraries</a></li>
+        <li><a href="/explore">Explore Parks</a></li>
+        <li><a href="/features">Features</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Resources</h3>
+      <ul>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/guides">Planning Guides</a></li>
+        <li><a href="/reports/national-parks-2025.html">2025 Park Report</a></li>
+        <li><a href="/reports/when-to-go.html">Crowd Calendar</a></li>
+        <li><a href="/where-next">Where Next?</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Company</h3>
+      <ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/testimonials">Traveler Stories</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+        <li data-signed-out><a href="/signup">Sign up</a></li>
+        <li><a href="mailto:hello@nationalparksexplorerusa.com">Email us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Apps</h3>
+      <ul>
+        <li><a href="/trailie-demo">Trailie Demo</a></li>
+        <li><a href="/chatgpt">ChatGPT App</a></li>
+        <li><a href="/mcp">Claude Plugin</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="site-footer__end">
+    <p>&copy; <span data-year>2026</span> TrailVerse. All rights reserved. <span>Not affiliated with the National Park Service.</span></p>
+    <a href="https://www.nps.gov" target="_blank" rel="noopener noreferrer">NPS Official Site</a>
+  </div>
+</footer>
+
 <script>
 gsap.registerPlugin(ScrollTrigger);
 const isDark = document.documentElement.classList.contains('dark-mode');
@@ -742,6 +838,7 @@ ScrollTrigger.create({
 });
 </script>
 <script src="/reports/report-back-nav.js"></script>
+<script src="/reports/site-chrome.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof initReportBackNav === 'function') initReportBackNav();

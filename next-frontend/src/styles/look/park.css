@@ -37,7 +37,7 @@
 
 /* ---------- Key facts: one flat strip ---------- */
 .park-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-block: 24px 4px; }
-.park-strip h3 { color: var(--text-tertiary); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; }
+.park-strip h3 { display: flex; align-items: center; gap: 6px; color: var(--text-tertiary); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; }
 .park-strip__value {
   display: block;
   margin-top: 2px;
@@ -52,6 +52,7 @@
 .park-strip__link {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
   color: var(--link);
   font-size: 0.9375rem;
@@ -159,8 +160,26 @@
 }
 .park-tabs__row::-webkit-scrollbar { display: none; }
 .park-tabs__row > * { flex: none; }
+/* Round arrow over the faded edge, only while more sections are hidden */
+.park-tabs__next {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  color: var(--text-primary);
+  transform: translateY(-50%);
+}
+.park-tabs__row[data-more] + .park-tabs__next { display: grid; }
+.park-tabs-note { margin-bottom: 4px; color: var(--text-tertiary); font-size: 0.9375rem; }
 @media (min-width: 1000px) {
   .park-tabs { position: static; margin: 0 0 44px; padding-block: 0; background: none; }
+  .park-tabs-note { display: none; }
   .park-tabs__row { flex-wrap: wrap; overflow: visible; padding: 0; }
 }
 .park-tab__count { color: var(--text-tertiary); font-size: 0.875rem; font-weight: 500; }
@@ -208,6 +227,9 @@
 .park-facts strong { color: var(--text-primary); font-weight: 500; }
 .park-item__text { margin-top: 12px; color: var(--text-secondary); font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
 .park-item__note { margin-top: 10px; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+/* Small colored icon in front of words that may wrap */
+.park-icontext { display: flex; align-items: flex-start; gap: 6px; }
+.park-icontext > svg { flex: none; margin-top: 3px; }
 .park-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 14px; }
 .park-item__actions:empty { display: none; }
 .park-good { color: var(--link); font-weight: 500; }
@@ -241,8 +263,8 @@
 /* ---------- Alerts: calm rows, with closures and dangers on red ---------- */
 :root { --park-danger: color-mix(in srgb, var(--error) 82%, var(--text-primary)); }
 .park-alert { display: flex; gap: 12px; }
-.park-alert > svg { flex: none; width: 22px; height: 22px; margin-top: 3px; color: var(--text-tertiary); }
-.park-alert[data-tone='caution'] > svg,
+.park-alert > svg { flex: none; width: 22px; height: 22px; margin-top: 3px; color: var(--icon-discovery); }
+.park-alert[data-tone='caution'] > svg { color: var(--icon-event); }
 .park-alert[data-tone='caution'] .park-alert__kind { color: var(--icon-travel); }
 .park-alert[data-tone='danger'] > svg,
 .park-alert[data-tone='danger'] .park-alert__kind { color: var(--park-danger); }
@@ -306,7 +328,7 @@
 .park-stops > li:is(:first-child, :last-child)::before { background: var(--link); }
 .park-stops > li:not(:last-child)::after { content: ''; position: absolute; top: 25px; bottom: -10px; left: 7px; width: 1px; background: var(--border-hover); }
 
-.park-stars { display: inline-flex; gap: 2px; color: var(--icon-travel); }
+.park-stars { display: inline-flex; gap: 2px; color: var(--icon-warning); }
 .park-stars svg { width: 18px; height: 18px; }
 .park-stars svg[data-off] { color: var(--text-tertiary); }
 .park-input {

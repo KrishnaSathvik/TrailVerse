@@ -32,7 +32,10 @@ export default function LandingHeroCta() {
         label={LANDING_HERO_PRIMARY_CTA}
         className="tv-btn tv-btn--go justify-between"
       >
-        {LANDING_HERO_PRIMARY_CTA}
+        <span className="inline-flex items-center gap-2.5">
+          <IconGlyph name="Sparkles" className="h-5 w-5" />
+          {LANDING_HERO_PRIMARY_CTA}
+        </span>
         <span className="tv-btn__arrow"><IconGlyph name="ArrowRight" className="h-5 w-5" /></span>
       </TrackedLink>
       <TrackedLink
@@ -41,6 +44,7 @@ export default function LandingHeroCta() {
         label={LANDING_HERO_DEMO_CTA}
         className="tv-btn"
       >
+        <IconGlyph name="Play" className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} />
         {LANDING_HERO_DEMO_CTA}
       </TrackedLink>
     </div>

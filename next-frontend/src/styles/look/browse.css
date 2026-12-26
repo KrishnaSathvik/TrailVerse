@@ -33,6 +33,7 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
 }
+.browse-search > svg { color: var(--icon-discovery); }
 .browse-search:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
 .browse-search input {
   flex: 1;
@@ -246,9 +247,11 @@
   line-height: 1.3;
 }
 .browse-link:hover { color: var(--link); }
-.browse-link svg { flex: none; color: var(--text-tertiary); }
-.browse-link:hover svg { color: var(--link); }
-@media (max-width: 640px) { .browse-link svg { display: none; } }
+/* The arrow is a direct child; the activity or state picture sits in its own span */
+.browse-link__name { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.browse-link > svg { flex: none; color: var(--text-tertiary); }
+.browse-link:hover > svg { color: var(--link); }
+@media (max-width: 640px) { .browse-link > svg { display: none; } }
 @media (min-width: 641px) { .browse-links { column-gap: 32px; } .browse-link { min-height: 68px; font-size: 1.125rem; letter-spacing: -0.015em; } }
 @media (min-width: 1000px) { .browse-links--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; } }
 
@@ -305,8 +308,8 @@
   .event-filters fieldset[data-open='false'] { display: none; }
   .event-filters legend { float: left; width: 100%; }
   .event-filters legend + * { clear: both; }
-  .event-filters__toggle svg { transition: transform 0.15s; }
-  .event-filters__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .event-filters__toggle svg:last-child { transition: transform 0.15s; }
+  .event-filters__toggle[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
 }
 @media (min-width: 641px) and (max-width: 999px) {
   .event-filters { grid-template-columns: 16rem 12rem; }
@@ -324,6 +327,8 @@
 .event-card { display: flex; height: 100%; flex-direction: column; }
 @media (min-width: 761px) { .event-card { padding: 26px; } }
 .event-date { color: var(--text-primary); font-size: 1.75rem; font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
+.event-fact { display: flex; align-items: flex-start; gap: 8px; }
+.event-fact svg { margin-top: 2px; }
 .event-save {
   display: grid;
   flex: none;
@@ -345,5 +350,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .event-filters__toggle svg { transition: none; }
+  .event-filters__toggle svg:last-child { transition: none; }
 }

@@ -48,6 +48,8 @@ export default function FAQPage() {
         <main className="info-main">
           <InfoPageHeader
             eyebrow="Help Center"
+            icon="MessageSquare"
+            iconColor="var(--icon-discovery)"
             title="Frequently Asked Questions"
             soft="Questions"
             description="How TrailVerse works, what your account saves, and what to check before you travel."

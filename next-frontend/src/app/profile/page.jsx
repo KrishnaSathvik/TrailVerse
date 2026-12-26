@@ -21,6 +21,7 @@ import ProfileSettingsTab from '@components/profile/ProfileSettingsTab';
 import ChangePasswordDialog from '@components/profile/ChangePasswordDialog';
 import DeleteAccountDialog from '@components/profile/DeleteAccountDialog';
 import ParkExploreTabs from '@components/park-details/ParkExploreTabs';
+import { Clock, Compass, Heart, MapPin, MessageSquare, Settings, Star, User } from '@components/icons';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useFavorites } from '@hooks/useFavorites';
@@ -230,12 +231,12 @@ const ProfilePage = () => {
   const DEFAULT_PROFILE_TAB = 'account';
 
   const tabs = useMemo(() => [
-    { id: 'account', label: 'Account' },
-    { id: 'favorites', label: 'Favorites' },
-    { id: 'adventures', label: 'Visited Parks' },
-    { id: 'reviews', label: 'My Reviews' },
-    { id: 'testimonials', label: 'Testimonials' },
-    { id: 'settings', label: 'Settings' }
+    { id: 'account', label: 'Account', icon: User, iconColor: 'var(--icon-nature)' },
+    { id: 'favorites', label: 'Favorites', icon: Heart, iconColor: 'var(--error)' },
+    { id: 'adventures', label: 'Visited Parks', icon: Compass, iconColor: 'var(--icon-discovery)' },
+    { id: 'reviews', label: 'My Reviews', icon: Star, iconColor: 'var(--icon-travel)' },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare, iconColor: 'var(--icon-event)' },
+    { id: 'settings', label: 'Settings', icon: Settings, iconColor: 'var(--icon-water)' }
   ], []);
   const validTabIds = useMemo(() => tabs.map((tab) => tab.id), [tabs]);
   const activeTab = useMemo(() => {
@@ -392,16 +393,20 @@ const ProfilePage = () => {
   // Memoized stats array - Only recalculates when userStats or reviewsLoading changes
   const stats = useMemo(() => {
     const statsArray = [
-      { label: 'Parks Visited', value: userStats.parksVisited },
-      { label: 'Favorites', value: userStats.favorites },
+      { label: 'Parks Visited', value: userStats.parksVisited, icon: MapPin, iconColor: 'var(--icon-nature)' },
+      { label: 'Favorites', value: userStats.favorites, icon: Heart, iconColor: 'var(--error)' },
       {
         label: 'Reviews',
         value: reviewsLoading ? '...' : (userStats.reviews ?? 0),
+        icon: Star,
+        iconColor: 'var(--icon-travel)',
         loading: reviewsLoading
       },
       {
         label: 'Total Days',
         value: !user?.createdAt ? '...' : userStats.totalDays,
+        icon: Clock,
+        iconColor: 'var(--icon-discovery)',
         loading: !user?.createdAt
       }
     ];

@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import AdminRoute from '@components/admin/AdminRoute';
 import { useToast } from '@/context/ToastContext';
+import { FileText, Layout, LogOut, MessageSquare, Users } from '@components/icons';
 
 const NAV_ITEMS = [
-  { href: '/admin', label: 'Overview', exact: true },
-  { href: '/admin/content', label: 'Content' },
-  { href: '/admin/community', label: 'Community' },
-  { href: '/admin/users', label: 'Users' },
+  { href: '/admin', label: 'Overview', icon: Layout, color: 'var(--icon-nature)', exact: true },
+  { href: '/admin/content', label: 'Content', icon: FileText, color: 'var(--icon-discovery)' },
+  { href: '/admin/community', label: 'Community', icon: MessageSquare, color: 'var(--icon-event)' },
+  { href: '/admin/users', label: 'Users', icon: Users, color: 'var(--icon-travel)' },
 ];
 
 function isNavActive(pathname, href, exact) {
@@ -51,11 +52,13 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
                 className="admin-menu__item"
                 aria-current={isNavActive(pathname, item.href, item.exact) ? 'page' : undefined}
               >
+                <item.icon className="h-4 w-4" style={{ color: item.color }} aria-hidden="true" />
                 {item.label}
               </Link>
             ))}
           </nav>
           <button type="button" onClick={handleLogout} className="admin-menu__item">
+            <LogOut className="h-4 w-4" aria-hidden="true" />
             Logout
           </button>
         </aside>

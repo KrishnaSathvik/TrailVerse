@@ -1,6 +1,7 @@
 import { Bed, Map as MapIcon, MapPin, Route } from '@components/icons';
 import { DAY_TYPE_LABEL, ItineraryRequirements } from '@/components/itinerary/ItineraryPresentationPrimitives';
 import { presentDay } from '@/lib/dayPresentation';
+import { STOP_TYPE_COLOR } from '@/lib/iconSemantics';
 import { formatTravelMinutes, groundedPlaceType } from '@/lib/tripPresentation';
 import { getSharedDayHeading } from '@/utils/sharedTripFormat';
 
@@ -21,7 +22,7 @@ function DayItem({ item, mapDay, onOpenMap }) {
   return (
     <li data-day-item={item.type} className={`trip-item ${isTravel ? 'trip-item--travel' : ''} ${isTravel || item.type === 'supporting' ? 'trip-item--quiet' : ''}`}>
       {isTravel ? (
-        <Route className="mt-0.5 h-5 w-5 text-[var(--text-tertiary)]" aria-hidden="true" />
+        <Route className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-stop-transport)' }} aria-hidden="true" />
       ) : (
         <p className="trip-item__time">{item.showDaypart ? item.daypart : ''}</p>
       )}
@@ -36,7 +37,7 @@ function DayItem({ item, mapDay, onOpenMap }) {
               aria-label={`Show ${mapStop.name} on the trip map`}
               onClick={() => onOpenMap(mapStop.dayId, { id: mapStop.id, dayId: mapStop.dayId })}
             >
-              <MapPin className="h-5 w-5" />
+              <MapPin className="h-5 w-5" style={{ color: STOP_TYPE_COLOR[stop?.type] || 'var(--icon-stop-park)' }} />
             </button>
           )}
         </h3>
@@ -77,11 +78,11 @@ export default function TripDay({ day, index, mapDay, photo, onOpenMap }) {
       <div className="trip-day__facts">
         {type && <span>{DAY_TYPE_LABEL[type] || type}</span>}
         {day.overnightLocation && (
-          <span><Bed className="h-5 w-5 shrink-0" aria-hidden="true" />Stay: {day.overnightLocation}</span>
+          <span><Bed className="h-5 w-5 shrink-0" style={{ color: 'var(--icon-stop-lodging)' }} aria-hidden="true" />Stay: {day.overnightLocation}</span>
         )}
         {mapDay.mappedCount > 0 && (
           <button type="button" onClick={() => onOpenMap(mapDay.id)}>
-            <MapIcon className="h-5 w-5 shrink-0" aria-hidden="true" />See {badge} on the map
+            <MapIcon className="h-5 w-5 shrink-0" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />See {badge} on the map
           </button>
         )}
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Star, ThumbsUp, MoreVertical, X } from '@components/icons';
+import { AlertCircle, Camera, Edit, MoreVertical, Star, ThumbsUp, Trash2, X } from '@components/icons';
 import Spinner from '../common/Spinner';
 import { useQueryClient } from '@tanstack/react-query';
 import PhotoLightbox from '../common/PhotoLightbox';
@@ -100,6 +100,7 @@ function ReviewImageUpload({
           onChange={(e) => onSelect(e.target.files)}
           className="hidden"
         />
+        <Camera className="mb-2 h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
         <p style={{ color: 'var(--text-primary)' }}>
           {selectedCount >= maxImages
             ? 'Maximum images reached'
@@ -109,10 +110,13 @@ function ReviewImageUpload({
       </div>
 
       {imageErrors.length > 0 && (
-        <div className="park-bad mt-3 text-[0.9375rem]" role="alert">
-          {imageErrors.map((error, index) => (
-            <p key={index}>{error}</p>
-          ))}
+        <div className="park-bad mt-3 flex items-start gap-2 text-[0.9375rem]" role="alert">
+          <AlertCircle className="h-5 w-5" aria-hidden="true" />
+          <div className="min-w-0">
+            {imageErrors.map((error, index) => (
+              <p key={index}>{error}</p>
+            ))}
+          </div>
         </div>
       )}
 
@@ -859,6 +863,7 @@ const ReviewSection = ({
                       {openMenuId === review._id && (
                         <div className="header-menu absolute right-0 top-full z-30 mt-1">
                           <button type="button" onClick={() => handleEditClick(review)} className="header-menu__item">
+                            <Edit className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                             Edit Review
                           </button>
                           <button
@@ -866,6 +871,7 @@ const ReviewSection = ({
                             onClick={() => handleDeleteReview(review._id)}
                             className="header-menu__item park-bad"
                           >
+                            <Trash2 className="h-4 w-4" style={{ color: 'var(--error-red)' }} aria-hidden="true" />
                             Delete Review
                           </button>
                         </div>

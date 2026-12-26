@@ -7,7 +7,8 @@ import Image from 'next/image';
 import {
   ArrowLeft, ArrowRight, Heart, MapPin, Info, Mountain, Camera, Tent, Utensils,
   Star, MapPinCheck, AlertTriangle, ExternalLink, Route, Monitor, Play, Car,
-  BookOpen, Ticket, Landmark, Bus
+  BookOpen, Ticket, Landmark, Bus, Clock, DollarSign, Phone, Globe, Cloud, Navigation,
+  Map as MapIcon
 } from '@components/icons';
 import { parkToSlug } from '@/utils/parkSlug';
 import { stateListLabel } from '@/utils/stateNames';
@@ -73,11 +74,22 @@ import { getParkHoursQuickSummary } from '@/utils/parkHoursUtils';
 import { getPrimaryEntranceFeeSummary } from '@/utils/parkVisitInfoUtils';
 
 const NEARBY_SEARCHES = [
-  { label: 'Lodging', description: 'Hotels, lodges, and stays near the park', query: 'lodging' },
-  { label: 'Food', description: 'Restaurants and quick stops nearby', query: 'restaurants' },
-  { label: 'Gas', description: 'Fuel stops before or after your visit', query: 'gas stations' },
-  { label: 'Attractions', description: 'Nearby points of interest and landmarks', query: 'attractions' },
+  { label: 'Lodging', description: 'Hotels, lodges, and stays near the park', query: 'lodging', icon: Tent, color: 'var(--icon-stop-lodging)' },
+  { label: 'Food', description: 'Restaurants and quick stops nearby', query: 'restaurants', icon: Utensils, color: 'var(--icon-stop-dining)' },
+  { label: 'Gas', description: 'Fuel stops before or after your visit', query: 'gas stations', icon: Car, color: 'var(--icon-stop-transport)' },
+  { label: 'Attractions', description: 'Nearby points of interest and landmarks', query: 'attractions', icon: Camera, color: 'var(--icon-discovery)' },
 ];
+
+/** Button gives its icon the text color; these keep a color of their own. */
+const withColor = (Icon, color) => {
+  const ColoredIcon = ({ style, ...props }) => (
+    <Icon {...props} style={{ ...style, color }} aria-hidden="true" />
+  );
+  return ColoredIcon;
+};
+const VisitIcon = withColor(MapPin, 'var(--icon-nature)');
+const VisitedIcon = withColor(MapPinCheck, 'var(--icon-nature)');
+const FavoriteIcon = withColor(Heart, 'var(--error-red)');
 
 /** Value in the key facts strip. Sentences get a smaller size than prices and numbers. */
 function StripValue({ children }) {
@@ -140,22 +152,22 @@ const ParkDetailInner = ({
   const showTransitTab = parkHasGtfs(npsParkCode);
 
   const allTabs = useMemo(() => [
-    { id: 'overview', label: 'Overview', icon: Info },
-    { id: 'alerts', label: 'Alerts', icon: AlertTriangle },
-    { id: 'places', label: 'What to See', icon: MapPinCheck },
-    { id: 'activities', label: 'Things to Do', icon: Mountain },
-    { id: 'tours', label: 'Self-Guided Tours', icon: Route },
-    { id: 'visitorcenters', label: 'Visitor Centers', icon: Landmark },
-    { id: 'camping', label: 'Where to Stay', icon: Tent },
-    { id: 'parking', label: 'Parking & Access', icon: Car },
-    { id: 'facilities', label: 'Amenities', icon: Utensils },
-    ...(showTransitTab ? [{ id: 'transit', label: 'Transit', icon: Bus }] : []),
-    { id: 'brochures', label: 'Brochures', icon: BookOpen },
-    { id: 'permits', label: 'Permits', icon: Ticket },
-    { id: 'photos', label: 'Photos', icon: Camera },
-    { id: 'videos', label: 'Videos', icon: Play },
-    { id: 'webcams', label: 'Webcams', icon: Monitor },
-    { id: 'reviews', label: 'Reviews', icon: Star },
+    { id: 'overview', label: 'Overview', icon: Info, iconColor: 'var(--icon-discovery)' },
+    { id: 'alerts', label: 'Alerts', icon: AlertTriangle, iconColor: 'var(--icon-warning)' },
+    { id: 'places', label: 'What to See', icon: MapPinCheck, iconColor: 'var(--icon-discovery)' },
+    { id: 'activities', label: 'Things to Do', icon: Mountain, iconColor: 'var(--icon-nature)' },
+    { id: 'tours', label: 'Self-Guided Tours', icon: Route, iconColor: 'var(--icon-stop-hike)' },
+    { id: 'visitorcenters', label: 'Visitor Centers', icon: Landmark, iconColor: 'var(--icon-stop-visitor)' },
+    { id: 'camping', label: 'Where to Stay', icon: Tent, iconColor: 'var(--icon-stop-camp)' },
+    { id: 'parking', label: 'Parking & Access', icon: Car, iconColor: 'var(--icon-stop-transport)' },
+    { id: 'facilities', label: 'Amenities', icon: Utensils, iconColor: 'var(--icon-stop-dining)' },
+    ...(showTransitTab ? [{ id: 'transit', label: 'Transit', icon: Bus, iconColor: 'var(--icon-stop-transport)' }] : []),
+    { id: 'brochures', label: 'Brochures', icon: BookOpen, iconColor: 'var(--icon-travel)' },
+    { id: 'permits', label: 'Permits', icon: Ticket, iconColor: 'var(--icon-event)' },
+    { id: 'photos', label: 'Photos', icon: Camera, iconColor: 'var(--icon-discovery)' },
+    { id: 'videos', label: 'Videos', icon: Play, iconColor: 'var(--icon-event)' },
+    { id: 'webcams', label: 'Webcams', icon: Monitor, iconColor: 'var(--icon-water)' },
+    { id: 'reviews', label: 'Reviews', icon: Star, iconColor: 'var(--icon-warning)' },
   ], [showTransitTab]);
   const [activeActivityTab, setActiveActivityTab] = useState('All');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -792,7 +804,7 @@ const ParkDetailInner = ({
               onClick={handleMarkVisited}
               disabled={markingAsVisited || removingVisited}
               size="sm"
-              icon={isVisited ? MapPinCheck : MapPin}
+              icon={isVisited ? VisitedIcon : VisitIcon}
               style={isVisited ? { color: 'var(--link)' } : undefined}
               title={isVisited ? 'Remove from visited' : 'Mark as visited'}
             >
@@ -802,7 +814,7 @@ const ParkDetailInner = ({
               onClick={handleSavePark}
               disabled={savingPark}
               size="sm"
-              icon={Heart}
+              icon={FavoriteIcon}
               iconWeight={isSaved ? 'fill' : 'regular'}
               style={isSaved ? { color: 'var(--link)' } : undefined}
               title={isSaved ? 'Remove from favorites' : 'Add to favorites'}
@@ -834,7 +846,10 @@ const ParkDetailInner = ({
 
         <div className="park-strip">
           <div>
-            <h3>Hours</h3>
+            <h3>
+              <Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
+              Hours
+            </h3>
             <StripValue>{hoursQuickInfo.summary}</StripValue>
             {hoursQuickInfo.hasFullDetails ? (
               <button
@@ -848,7 +863,10 @@ const ParkDetailInner = ({
           </div>
 
           <div>
-            <h3>Entrance Fee</h3>
+            <h3>
+              <DollarSign className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+              Entrance Fee
+            </h3>
             <StripValue>{entranceFeeQuickInfo.price}</StripValue>
             {entranceFeeQuickInfo.subtitle ? (
               <p className="park-strip__note">{entranceFeeQuickInfo.subtitle}</p>
@@ -856,7 +874,10 @@ const ParkDetailInner = ({
           </div>
 
           <div>
-            <h3>Contact</h3>
+            <h3>
+              <Phone className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+              Contact
+            </h3>
             {phoneNumber ? (
               <a href={`tel:${phoneNumber}`} className="block">
                 <StripValue>{phoneNumber}</StripValue>
@@ -866,6 +887,7 @@ const ParkDetailInner = ({
             )}
             {park.url ? (
               <a href={park.url} target="_blank" rel="noopener noreferrer" className="park-strip__link">
+                <Globe className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                 Official Website
               </a>
             ) : null}
@@ -873,7 +895,10 @@ const ParkDetailInner = ({
 
           {currentWeather && (
             <div className="park-strip__now">
-              <h3>Right now</h3>
+              <h3>
+                <Cloud className="h-4 w-4" style={{ color: 'var(--icon-water)' }} aria-hidden="true" />
+                Right now
+              </h3>
               <StripValue>
                 {[`${currentWeather.temp}°F`, currentWeather.condition].filter(Boolean).join(', ')}
               </StripValue>
@@ -905,6 +930,7 @@ const ParkDetailInner = ({
               alertCount={alertCount}
               permitCount={permitCount}
               reviewCount={reviewCount}
+              showSwipeNote
             />
 
             {activeTab === 'overview' && (
@@ -1102,18 +1128,21 @@ const ParkDetailInner = ({
                       type="button"
                       onClick={() => router.push(`/map?park=${encodeURIComponent(park.parkCode)}`)}
                     >
+                      <Navigation className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                       <span className="flex-1">View on Map</span>
                       <ArrowRight />
                     </button>
                   )}
                   {mapsLink && (
                     <a href={mapsLink} target="_blank" rel="noopener noreferrer">
+                      <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                       <span className="flex-1">Open in Google Maps</span>
                       <ExternalLink />
                     </a>
                   )}
                   {directionsLink && (
                     <a href={directionsLink} target="_blank" rel="noopener noreferrer">
+                      <Route className="h-5 w-5" style={{ color: 'var(--icon-stop-transport)' }} aria-hidden="true" />
                       <span className="flex-1">Get directions</span>
                       <ExternalLink />
                     </a>
@@ -1137,6 +1166,7 @@ const ParkDetailInner = ({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
+                      <section.icon className="h-5 w-5" style={{ color: section.color }} aria-hidden="true" />
                       <span className="flex-1">
                         {section.label}
                         <small>{section.description}</small>

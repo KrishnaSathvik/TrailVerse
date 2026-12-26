@@ -6,6 +6,7 @@ import { useToast } from '@/context/ToastContext';
 import Button from '@/components/common/Button';
 import AuthShell from '@/components/auth/AuthShell';
 import { TextField } from '@/components/auth/AuthFields';
+import { CheckCircle } from '@/components/icons';
 import { logEvent } from '@/utils/analytics';
 
 const ForgotPasswordPage = () => {
@@ -39,6 +40,7 @@ const ForgotPasswordPage = () => {
         formTitle="Check your email"
       >
         <div className="acct-text">
+          <CheckCircle className="h-8 w-8" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
           <p>We&apos;ve sent a password reset link to <strong>{email}</strong></p>
           <p>The link will expire in 1 hour. If you don&apos;t see the email, check your spam folder.</p>
         </div>
@@ -73,6 +75,7 @@ const ForgotPasswordPage = () => {
         <TextField
           label="Email Address"
           type="email"
+          icon="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required

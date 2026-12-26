@@ -1,3 +1,4 @@
+import SwipeRow from '@/components/common/SwipeRow';
 import Link from 'next/link';
 
 function categoryHref(category) {
@@ -16,7 +17,7 @@ export default function BlogCategoryNav({
       <p className="mb-3 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
         {sectionLabel}
       </p>
-      <div role="navigation" aria-label="Blog categories" className="tv-chips article-chips">
+      <SwipeRow role="navigation" aria-label="Blog categories" className="tv-chips article-chips">
         {categories.map((category) => (
           <Link
             key={category.id}
@@ -28,7 +29,7 @@ export default function BlogCategoryNav({
             {typeof category.count === 'number' ? <span className="opacity-70">({category.count})</span> : null}
           </Link>
         ))}
-      </div>
+      </SwipeRow>
     </div>
   );
 }

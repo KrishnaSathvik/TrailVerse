@@ -41,9 +41,17 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
               sizes="(max-width: 640px) 100vw, 50vw"
               meta={
                 <>
-                  <span>{formatCategory(post.category)}</span>
-                  {post.readTime ? <span>{post.readTime} min read</span> : null}
-                  <BlogViewCount views={post.views} className="inline-flex items-center gap-1" />
+                  <span className="inline-flex items-center gap-1.5">
+                    <IconGlyph name="Bookmark" className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
+                    {formatCategory(post.category)}
+                  </span>
+                  {post.readTime ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <IconGlyph name="Clock" className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} />
+                      {post.readTime} min read
+                    </span>
+                  ) : null}
+                  <BlogViewCount views={post.views} />
                 </>
               }
             />

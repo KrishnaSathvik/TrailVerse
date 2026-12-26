@@ -18,7 +18,7 @@ export default function FAQAccordionClient() {
   };
 
   return FAQ_CATEGORIES.map((category, categoryIndex) => (
-    <InfoSection key={category.category} title={category.category}>
+    <InfoSection key={category.category} title={category.category} icon={category.icon}>
       {category.questions.map((item, questionIndex) => {
         const uniqueId = `${categoryIndex}-${questionIndex}`;
         const isOpen = openFaqItems.includes(uniqueId);

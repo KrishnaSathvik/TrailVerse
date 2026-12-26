@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/common/Button';
+import { Calendar, Clock, FileText, MessageCircle } from '@/components/icons';
 import PageTop from '@/components/common/PageTop';
 import { useTrips } from '@/hooks/useTrips';
 import { logTripArchiveChanged } from '@/utils/analytics';
@@ -33,9 +34,13 @@ function TripCard({ trip, pending, onAction }) {
       {saved ? <p className="trip-row__text">{trip.plan.days.length}-day itinerary{destination ? ` · ${destination}` : ''}</p>
         : <p className="trip-row__text line-clamp-2">{myTripPreview(trip) || 'Resume your conversation with Trailie.'}</p>}
       <p className="profile-meta">
-        <span>{saved ? 'Saved itinerary' : 'Conversation'}{trip.status === 'archived' ? ' · Archived' : ''}</span>
-        {saved && startDate && <span>{startDate}{endDate ? ` — ${endDate}` : ''}</span>}
-        {updated && <span>Updated {updated}</span>}
+        <span>
+          {saved
+            ? <FileText className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} aria-hidden="true" />
+            : <MessageCircle className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />}
+          {saved ? 'Saved itinerary' : 'Conversation'}{trip.status === 'archived' ? ' · Archived' : ''}</span>
+        {saved && startDate && <span><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />{startDate}{endDate ? ` — ${endDate}` : ''}</span>}
+        {updated && <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />Updated {updated}</span>}
       </p>
       {editing && <form className="trip-row__rename" onSubmit={async event => {
         event.preventDefault();

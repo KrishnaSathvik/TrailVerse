@@ -1,3 +1,4 @@
+import SwipeRow from '@/components/common/SwipeRow';
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ExternalLink } from '@components/icons';
@@ -71,6 +72,9 @@ export function ParkItem({ image, title, facts = [], action, links = [], childre
                 rel="noopener noreferrer"
                 className="tv-more"
               >
+                {link.icon && (
+                  <link.icon className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                )}
                 {link.label}
                 <ArrowRight className="h-4 w-4" />
               </a>
@@ -82,21 +86,48 @@ export function ParkItem({ image, title, facts = [], action, links = [], childre
   );
 }
 
-/** Short facts on one line that wraps. Plain strings or elements. */
+/** A fact with its colored icon, for `Facts`. Null when there is no text. */
+export const iconFact = (icon, color, text) => (text ? { icon, color, text } : null);
+
+function IconText({ icon: Icon, color, children }) {
+  return (
+    <>
+      <Icon className="h-4 w-4" style={{ color: `var(${color})` }} aria-hidden="true" />
+      <span className="min-w-0">{children}</span>
+    </>
+  );
+}
+
+/** Short facts on one line that wraps. Plain strings, elements or `iconFact`s. */
 export function Facts({ items }) {
   return (
     <div className="park-facts">
       {items.map((item, index) => (
-        <span key={index}>{item}</span>
+        item.icon ? (
+          <span key={index} className="park-icontext">
+            <IconText icon={item.icon} color={item.color}>{item.text}</IconText>
+          </span>
+        ) : (
+          <span key={index}>{item}</span>
+        )
       ))}
     </div>
+  );
+}
+
+/** Smaller line under an entry, with its colored icon in front. */
+export function IconNote({ icon, color, children }) {
+  return (
+    <p className="park-item__note park-icontext">
+      <IconText icon={icon} color={color}>{children}</IconText>
+    </p>
   );
 }
 
 /** Row of choices that narrows a list. */
 export function FilterChips({ options, active, onSelect }) {
   return (
-    <div className="tv-chips park-filters">
+    <SwipeRow className="tv-chips park-filters">
       {options.map((option) => (
         <button
           key={option.id}
@@ -109,7 +140,7 @@ export function FilterChips({ options, active, onSelect }) {
           <span className="park-tab__count">{option.count}</span>
         </button>
       ))}
-    </div>
+    </SwipeRow>
   );
 }
 

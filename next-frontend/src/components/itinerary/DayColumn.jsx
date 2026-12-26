@@ -144,7 +144,7 @@ export default function DayColumn({
                 <div
                   className="flex flex-col items-center justify-center py-8 gap-1"
                 >
-                  <MapPin className="h-5 w-5 mb-1" style={{ color: 'var(--text-tertiary)', opacity: 0.4 }} />
+                  <MapPin className="h-5 w-5 mb-1" style={{ color: 'var(--icon-stop-park)' }} aria-hidden="true" />
                   <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No stops yet</span>
                   <span className="text-sm" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>Drag stops here or add below</span>
                 </div>

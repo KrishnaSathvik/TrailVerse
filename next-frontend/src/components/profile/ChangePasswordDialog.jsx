@@ -42,11 +42,11 @@ export default function ChangePasswordDialog({ form, errors, error, loading, onC
     >
       {error && <div role="alert" className="mb-5"><FieldMessage>{error}</FieldMessage></div>}
       <div className="acct-form">
-        <TextField {...field('currentPassword')} label="Current Password" revealLabel="current password" placeholder="Enter current password" />
-        <TextField {...field('newPassword')} label="New Password" revealLabel="new password" placeholder="Enter new password">
+        <TextField icon="password" {...field('currentPassword')} label="Current Password" revealLabel="current password" placeholder="Enter current password" />
+        <TextField icon="password" {...field('newPassword')} label="New Password" revealLabel="new password" placeholder="Enter new password">
           {strength && <PasswordStrength label={strength.label} color={strength.color} percent={(strength.strength / 5) * 100} />}
         </TextField>
-        <TextField {...field('confirmPassword')} label="Confirm New Password" revealLabel="confirm password" placeholder="Confirm new password">
+        <TextField icon="password" {...field('confirmPassword')} label="Confirm New Password" revealLabel="confirm password" placeholder="Confirm new password">
           {!errors.confirmPassword && form.confirmPassword && form.newPassword === form.confirmPassword && (
             <FieldMessage tone="good">Passwords match</FieldMessage>
           )}

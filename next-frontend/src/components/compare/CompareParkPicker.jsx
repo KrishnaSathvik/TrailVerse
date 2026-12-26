@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Search, X } from '@components/icons';
+import { MapPin, Search, X } from '@components/icons';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 /** Default picker list. Search queries the lite all-parks index; the full record is fetched on add. */
@@ -77,7 +77,14 @@ export default function CompareParkPicker({ allParks, isLoading, selectedCodes, 
                   <li key={park.parkCode}>
                     <button type="button" onClick={() => onAdd(park)}>
                       {park.fullName}
-                      <span>{[park.states, park.designation].filter(Boolean).join(' · ')}</span>
+                      <span>
+                        <MapPin
+                          className="mr-1.5 inline-block h-4 w-4 align-[-0.15em]"
+                          style={{ color: 'var(--icon-nature)' }}
+                          aria-hidden="true"
+                        />
+                        {[park.states, park.designation].filter(Boolean).join(' · ')}
+                      </span>
                     </button>
                   </li>
                 ))}

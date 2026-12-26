@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import testimonialService from '../../services/testimonialService';
 import TestimonialForm from '../testimonials/TestimonialForm';
-import { Edit, Trash2 } from '@components/icons';
+import { Award, CheckCircle, Clock, Edit, MapPin, Trash2 } from '@components/icons';
 import { ProfileEmpty } from './ProfilePanel';
 import ProfileStars from './ProfileStars';
 import RowsSkeleton from './RowsSkeleton';
@@ -133,7 +133,7 @@ const UserTestimonials = () => {
       {loading ? (
         <RowsSkeleton />
       ) : testimonials.length === 0 ? (
-        <ProfileEmpty as="h4" title="No Testimonials Yet">
+        <ProfileEmpty as="h4" icon={Award} iconColor="var(--icon-travel)" title="No Testimonials Yet">
           Use the &quot;Submit Testimonial&quot; button above to share your National Parks experience with the community
         </ProfileEmpty>
       ) : (
@@ -184,11 +184,13 @@ const UserTestimonials = () => {
                 <p>&quot;{testimonial.content}&quot;</p>
                 <div className="profile-meta">
                   <ProfileStars rating={testimonial.rating} />
-                  {testimonial.parkName && <span>{testimonial.parkName}</span>}
+                  {testimonial.parkName && <span><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{testimonial.parkName}</span>}
                   <span className={testimonial.approved ? 'profile-good' : undefined}>
-                    {testimonial.approved ? 'Published' : 'Pending Review'}
+                    {testimonial.approved
+                      ? <><CheckCircle className="h-4 w-4" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />Published</>
+                      : <><Clock className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Pending Review</>}
                   </span>
-                  {testimonial.featured && <span className="profile-good">Featured</span>}
+                  {testimonial.featured && <span className="profile-good"><Award className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />Featured</span>}
                   <span>Submitted {new Date(testimonial.submittedAt).toLocaleDateString()}</span>
                 </div>
               </article>

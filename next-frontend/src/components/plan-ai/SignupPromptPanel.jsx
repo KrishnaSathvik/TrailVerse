@@ -32,7 +32,7 @@ export default function SignupPromptPanel({
         <ul className="space-y-1.5 mb-4">
           {prompt.benefits.map((prop) => (
             <li key={prop} className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-              <Check className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--link)' }} />
+              <Check className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
               {prop}
             </li>
           ))}

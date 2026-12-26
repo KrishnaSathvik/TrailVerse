@@ -48,7 +48,7 @@ export default function TrailiePlanCtaCard({
               href={secondaryHref}
               className="tv-btn"
             >
-              {SecondaryIcon ? <SecondaryIcon className="h-4 w-4 shrink-0" /> : null}
+              {SecondaryIcon ? <SecondaryIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" /> : null}
               {secondaryLabel}
             </Link>
           ) : null}

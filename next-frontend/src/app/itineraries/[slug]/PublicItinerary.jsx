@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Map as MapIcon } from '@components/icons';
@@ -86,7 +87,8 @@ export default function PublicItinerary({ sample }) {
               onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
               className="tv-btn tv-btn--go"
             >
-              Ask Trailie to plan your own version of this trip&nbsp;→
+              <span className="hidden sm:inline">Ask Trailie to plan your own version of this trip&nbsp;→</span>
+              <span className="sm:hidden">Plan your own version&nbsp;→</span>
             </Link>
           </figure>
 
@@ -121,16 +123,16 @@ export default function PublicItinerary({ sample }) {
         </figure>
       )}
 
-      <nav ref={chipsRef} aria-label="Trip days" className="tv-chips trip-chips">
+      <SwipeRow as="nav" ref={chipsRef} aria-label="Trip days" className="tv-chips trip-chips">
         {sections.map(({ id, label }) => (
           <a key={id} href={`#${id}`} aria-current={current(id)} className="tv-chip">{label}</a>
         ))}
         {map.hasAnyMappedStop && (
           <button type="button" onClick={() => openMap()} className="tv-chip">
-            <MapIcon className="h-5 w-5" aria-hidden="true" />Map
+            <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />Map
           </button>
         )}
-      </nav>
+      </SwipeRow>
 
       <div className="tv-duo">
         <div ref={railRef} className="tv-rail tv-rail--sticky trip-days">
@@ -143,7 +145,7 @@ export default function PublicItinerary({ sample }) {
           </nav>
           {map.hasAnyMappedStop && (
             <button type="button" onClick={() => openMap()} className="tv-btn mt-4">
-              <MapIcon className="h-5 w-5" aria-hidden="true" />View map
+              <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />View map
             </button>
           )}
         </div>

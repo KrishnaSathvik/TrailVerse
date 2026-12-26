@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { AlertCircle, Check, CheckCircle, Eye, EyeOff } from '@components/icons';
+import { AlertCircle, Check, CheckCircle, Eye, EyeOff, Lock, Mail, User } from '@components/icons';
 
 export function FieldMessage({ id, children, tone = 'error', className = '' }) {
   const Icon = tone === 'good' ? CheckCircle : AlertCircle;
@@ -13,13 +13,20 @@ export function FieldMessage({ id, children, tone = 'error', className = '' }) {
   );
 }
 
-/** Label, field and its error. Password fields get a show/hide button. */
-export function TextField({ label, id, error, type = 'text', revealLabel = 'password', children, className = '', ...input }) {
+const FIELD_ICONS = {
+  email: [Mail, 'var(--icon-discovery)'],
+  password: [Lock, 'var(--icon-travel)'],
+  name: [User, 'var(--icon-nature)'],
+};
+
+/** Label, field and its error. Password fields get a show/hide button; `icon` names the one shown inside the field. */
+export function TextField({ label, id, error, type = 'text', revealLabel = 'password', icon, children, className = '', ...input }) {
   const ownId = useId();
   const fieldId = id || ownId;
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
   const Eyes = visible ? EyeOff : Eye;
+  const [FieldIcon, iconColor] = FIELD_ICONS[icon] || [];
 
   return (
     <div className={className}>
@@ -31,8 +38,9 @@ export function TextField({ label, id, error, type = 'text', revealLabel = 'pass
           type={isPassword && visible ? 'text' : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${fieldId}-error` : undefined}
-          className={`acct-field ${isPassword ? 'acct-field--reveal' : ''}`.trim()}
+          className={['acct-field', isPassword && 'acct-field--reveal', FieldIcon && 'acct-field--icon'].filter(Boolean).join(' ')}
         />
+        {FieldIcon && <FieldIcon className="acct-field__icon h-4 w-4" style={{ color: iconColor }} aria-hidden="true" />}
         {isPassword && (
           <button
             type="button"

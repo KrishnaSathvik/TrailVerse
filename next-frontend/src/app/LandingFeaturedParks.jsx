@@ -36,6 +36,7 @@ export default function LandingFeaturedParks({ parks }) {
               title={park.fullName}
               soft={stateListLabel(park.states)}
               tag={park.badge}
+              tagIcon="Sparkles"
               sizes="(max-width: 1000px) 50vw, 33vw"
               priority={index < 2}
             />

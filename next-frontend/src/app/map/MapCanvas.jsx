@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import { MapPin } from '@components/icons';
 import {
   getCampgroundMarkerColors,
   getPlaceMarkerColors,
@@ -695,7 +696,7 @@ export default function MapCanvas({
 
       {mapError && (
         <div className="map-error" role="alert">
-          <p>Map unavailable</p>
+          <p><MapPin className="mr-1.5 inline h-5 w-5 align-[-0.2em]" style={{ color: 'var(--error)' }} aria-hidden="true" />Map unavailable</p>
           <p>{mapError}</p>
         </div>
       )}

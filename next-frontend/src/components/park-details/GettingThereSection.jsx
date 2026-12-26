@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ExternalLink, AlertTriangle } from '@components/icons';
+import { ExternalLink, AlertTriangle, MapPin } from '@components/icons';
 import {
   buildEntranceMapsUrl,
   buildNpsDirectionsUrl,
@@ -73,6 +73,7 @@ const GettingThereSection = ({ park, showMapLinks = true, className = '' }) => {
                   </div>
                   {mapsUrl && (
                     <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="tv-more">
+                      <MapPin className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                       Open in Maps
                       <ExternalLink className="h-4 w-4" />
                     </a>

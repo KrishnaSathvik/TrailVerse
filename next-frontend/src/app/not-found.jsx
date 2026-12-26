@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
+import { Compass, Home, Map, Mountain } from '@components/icons';
 
 const HELP_LINKS = [
-  { title: 'Popular Parks', description: 'Explore our most visited destinations', link: '/explore' },
-  { title: 'Trailie', description: 'Get personalized recommendations', link: '/plan-ai' },
-  { title: 'Park Map', description: 'Find parks near you', link: '/map' },
+  { title: 'Popular Parks', description: 'Explore our most visited destinations', link: '/explore', Icon: Mountain, color: 'var(--icon-nature)' },
+  { title: 'Trailie', description: 'Get personalized recommendations', link: '/plan-ai', Icon: Compass, color: 'var(--icon-discovery)' },
+  { title: 'Park Map', description: 'Find parks near you', link: '/map', Icon: Map, color: 'var(--icon-travel)' },
 ];
 
 const NotFound = () => {
@@ -38,7 +39,10 @@ const NotFound = () => {
 
       <main className="public-shell">
         <section className="tv-section">
-          <p className="tv-eyebrow">Page Not Found</p>
+          <p className="tv-eyebrow">
+            <Mountain className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+            Page Not Found
+          </p>
           <h1 className="tv-h1">404</h1>
           <h2 className="tv-h1 tv-soft">Lost in the Wilderness?</h2>
           <p className="tv-lead mt-6">
@@ -46,11 +50,20 @@ const NotFound = () => {
             Don&apos;t worry—every explorer gets lost sometimes. Let&apos;s get you back on track.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
-            <Link href="/" className="tv-btn tv-btn--go">Go Home</Link>
+            <Link href="/" className="tv-btn tv-btn--go">
+              <Home className="h-5 w-5" aria-hidden="true" />
+              Go Home
+            </Link>
             {isAuthenticated ? (
-              <Link href="/explore" className="tv-more">Explore Parks</Link>
+              <Link href="/explore" className="tv-more">
+                <Compass className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                Explore Parks
+              </Link>
             ) : (
-              <Link href="/signup" className="tv-more">Get Started</Link>
+              <Link href="/signup" className="tv-more">
+                <Compass className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                Get Started
+              </Link>
             )}
           </div>
         </section>
@@ -63,16 +76,19 @@ const NotFound = () => {
             </p>
           </div>
           <div>
-            {HELP_LINKS.map((item) => (
+            {HELP_LINKS.map(({ Icon, color, ...item }) => (
               <Link
                 key={item.link}
                 href={item.link}
                 className="group grid gap-x-8 gap-y-1 border-t py-5 sm:grid-cols-2"
                 style={{ borderColor: 'var(--border)' }}
               >
-                <h4 className="text-lg font-medium group-hover:underline group-hover:underline-offset-4" style={{ color: 'var(--link)' }}>
-                  {item.title}
-                </h4>
+                <div className="flex items-center gap-2.5">
+                  <Icon className="h-5 w-5" style={{ color }} aria-hidden="true" />
+                  <h4 className="text-lg font-medium group-hover:underline group-hover:underline-offset-4" style={{ color: 'var(--link)' }}>
+                    {item.title}
+                  </h4>
+                </div>
                 <p style={{ color: 'var(--text-tertiary)' }}>{item.description}</p>
               </Link>
             ))}

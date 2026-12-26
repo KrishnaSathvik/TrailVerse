@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import commentService, { getCommentRequestErrorMessage } from '../../services/commentService';
 import { getBestAvatar } from '../../utils/avatarGenerator';
-import { ThumbsUp, Reply, Trash2, X } from '@components/icons';
+import { ThumbsUp, Reply, Trash2, MessageSquare, Lock, X } from '@components/icons';
 
 const LOGIN_PROMPT_MESSAGE = 'Sign in to post a comment';
 
@@ -231,6 +231,7 @@ const CommentSection = ({
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <p style={{ color: 'var(--text-secondary)' }}>Sign in to join the discussion</p>
             <button type="button" onClick={() => promptSignIn()} className="tv-btn tv-btn--sm">
+              <Lock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
               Sign in to comment
             </button>
           </div>
@@ -238,7 +239,8 @@ const CommentSection = ({
       )}
 
       {comments.length === 0 ? (
-        <p className="mt-4 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="mt-4 flex items-center gap-2 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+          <MessageSquare className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
           No comments yet.
         </p>
       ) : (

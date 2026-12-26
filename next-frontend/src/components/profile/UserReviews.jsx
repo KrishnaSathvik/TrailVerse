@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Trash2 } from '@components/icons';
+import { Calendar, MessageSquare, Trash2 } from '@components/icons';
 import { useAllParksLite } from '../../hooks/useParks';
 import { parkToSlug } from '../../utils/parkSlug';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
@@ -44,12 +44,12 @@ const UserReviews = ({ reviews, isLoading, error, onRefresh }) => {
   if (isLoading || parksLoading) return <RowsSkeleton />;
 
   if (error) {
-    return <ProfileEmpty title="Error loading reviews">Unable to load your reviews. Please try again later.</ProfileEmpty>;
+    return <ProfileEmpty icon={MessageSquare} iconColor="var(--error)" title="Error loading reviews">Unable to load your reviews. Please try again later.</ProfileEmpty>;
   }
 
   if (reviews.length === 0) {
     return (
-      <ProfileEmpty title="No reviews yet">
+      <ProfileEmpty icon={MessageSquare} iconColor="var(--icon-discovery)" title="No reviews yet">
         You haven&apos;t written any reviews yet. Visit a park and share your experience!
       </ProfileEmpty>
     );
@@ -70,7 +70,7 @@ const UserReviews = ({ reviews, isLoading, error, onRefresh }) => {
                 </Link>
                 <div className="profile-meta">
                   <ProfileStars rating={review.rating} />
-                  <span>Visited {review.visitYear || 'Unknown Year'}</span>
+                  <span><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Visited {review.visitYear || 'Unknown Year'}</span>
                   <span>Posted {formatDate(review.createdAt)}</span>
                 </div>
               </div>

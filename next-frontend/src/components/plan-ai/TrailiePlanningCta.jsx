@@ -59,7 +59,7 @@ export default function TrailiePlanningCta({
             href={compareHref}
             className="tv-btn"
           >
-            <Compare className="h-4 w-4 shrink-0" />
+            <Compare className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
             {compareLabel}
           </Link>
           {showExplore ? (
@@ -67,7 +67,7 @@ export default function TrailiePlanningCta({
               href={exploreHref}
               className="tv-btn"
             >
-              <MapPin className="h-4 w-4 shrink-0" />
+              <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
               Explore parks
             </Link>
           ) : null}

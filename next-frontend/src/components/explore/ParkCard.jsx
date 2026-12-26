@@ -35,7 +35,7 @@ function Rating({ rating }) {
   if (!rating?.totalReviews) return null;
   return (
     <span className="inline-flex items-center gap-1.5">
-      <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--warning)' }} aria-hidden="true" />
+      <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--icon-warning)' }} aria-hidden="true" />
       {rating.averageRating.toFixed(1)} ({rating.totalReviews})
     </span>
   );

@@ -188,7 +188,7 @@ export default function WhereNextClient({ children }) {
 
   return (
     <main className="info-main">
-      <PublicPageHero eyebrow="Trip Finder" title="Where Next?" soft="Next?" description="A place you’ve been dreaming of. A trip you haven’t planned yet. Start here." />
+      <PublicPageHero eyebrow="Trip Finder" icon="Compass" iconColor="var(--icon-discovery)" title="Where Next?" soft="Next?" description="A place you’ve been dreaming of. A trip you haven’t planned yet. Start here." />
       <div className="public-shell wn">
         <section className="min-w-0" aria-label="Choose your next destination">
           {step === 'search' && (

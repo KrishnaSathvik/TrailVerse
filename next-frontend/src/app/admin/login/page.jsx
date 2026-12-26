@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff } from '@components/icons';
+import { Eye, EyeOff, Lock } from '@components/icons';
 import { useToast } from '@/context/ToastContext';
 import Headline from '@/components/common/Headline';
 
@@ -119,7 +119,7 @@ const AdminLoginPage = () => {
             </button>
           </form>
 
-          <h4 className="mt-8 font-medium">Secure Admin Access</h4>
+          <h4 className="mt-8 flex items-center gap-2 font-medium"><Lock className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Secure Admin Access</h4>
           <p className="admin-meta">
             This is a restricted admin area. Only authorized personnel can access this dashboard.
           </p>

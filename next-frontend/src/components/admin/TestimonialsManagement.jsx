@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
 import api from '@/services/api';
-import { Star } from '@components/icons';
+import { Calendar, MapPin, MessageSquare, Star } from '@components/icons';
 import {
   AdminSearchInput,
   AdminTabs,
@@ -105,7 +105,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
           key={i}
           className="h-4 w-4"
           weight={i < rating ? 'fill' : 'regular'}
-          style={{ color: i < rating ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
+          style={{ color: i < rating ? 'var(--icon-travel)' : 'var(--text-tertiary)' }}
         />
       ))}
     </span>
@@ -179,6 +179,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
       <AdminSection title={`${filteredTestimonials.length} result${filteredTestimonials.length === 1 ? '' : 's'}`}>
         {filteredTestimonials.length === 0 ? (
           <AdminEmptyState
+            icon={MessageSquare}
             title="No testimonials found"
             description={searchTerm ? 'Try a different search term.' : 'Nothing matches this filter yet.'}
           />
@@ -200,8 +201,8 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
                 <div className="admin-meta mb-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   {getStatusBadge(testimonial)}
                   {renderStars(testimonial.rating)}
-                  {testimonial.parkName && <span>{testimonial.parkName}</span>}
-                  <span>{new Date(testimonial.submittedAt).toLocaleDateString()}</span>
+                  {testimonial.parkName && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{testimonial.parkName}</span>}
+                  <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />{new Date(testimonial.submittedAt).toLocaleDateString()}</span>
                 </div>
                 <p className="break-words leading-relaxed">{testimonial.content}</p>
               </div>
@@ -237,7 +238,7 @@ const TestimonialsManagement = ({ embedded = false, refreshKey = 0, onStatsChang
           <div className="admin-meta mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {renderStars(selectedTestimonial.rating)}
             <span>{selectedTestimonial.rating}/5</span>
-            {selectedTestimonial.parkName && <span>{selectedTestimonial.parkName}</span>}
+            {selectedTestimonial.parkName && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{selectedTestimonial.parkName}</span>}
           </div>
 
           <h5 className="mt-5 font-medium">Testimonial Content:</h5>

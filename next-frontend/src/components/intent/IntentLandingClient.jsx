@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { ArrowRight, ChevronDown } from '@components/icons';
+import { ArrowRight, CheckCircle, ChevronDown } from '@components/icons';
 import Headline from '@/components/common/Headline';
 import PageTop from '@/components/common/PageTop';
 import ReturnNavLink from '@/components/common/ReturnNavLink';
@@ -69,13 +69,16 @@ function Standout({ item, returnFrom }) {
   const comma = item.label.lastIndexOf(', ');
   return (
     <li className="info-row">
-      <Link
-        href={href}
-        onClick={() => rememberReturnPath(href, returnFrom)}
-        className="tv-h3 block underline-offset-4 hover:underline"
-      >
-        <Headline text={item.label} soft={comma > 0 ? item.label.slice(comma + 1) : undefined} />
-      </Link>
+      <div className="flex items-start gap-3">
+        <CheckCircle className="mt-1 h-5 w-5" style={{ color: 'var(--icon-nature)' }} weight="fill" aria-hidden="true" />
+        <Link
+          href={href}
+          onClick={() => rememberReturnPath(href, returnFrom)}
+          className="tv-h3 min-w-0 underline-offset-4 hover:underline"
+        >
+          <Headline text={item.label} soft={comma > 0 ? item.label.slice(comma + 1) : undefined} />
+        </Link>
+      </div>
       <p className="info-text">{item.description}</p>
     </li>
   );

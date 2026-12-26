@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
-import { Download, ExternalLink } from '@components/icons';
-import { Facts, TabSection } from './ParkTabParts';
+import { Clock, Download, ExternalLink, FileText } from '@components/icons';
+import { Facts, TabSection, iconFact } from './ParkTabParts';
 
 export function ParkPhotosTab({ state, photos, parkName, loadingMore, onOpen }) {
   return (
@@ -35,7 +35,7 @@ export function ParkVideosTab({ state, videos }) {
             ?.slice()
             .sort((a, b) => (b.heightPixels || 0) - (a.heightPixels || 0))[0]?.url;
           const captionUrl = video.captionFiles?.find((file) => file.language === 'english')?.url;
-          const facts = [minutes > 0 && `${minutes} min`, video.credit && `Credit: ${video.credit}`].filter(Boolean);
+          const facts = [minutes > 0 && iconFact(Clock, '--icon-travel', `${minutes} min`), video.credit && `Credit: ${video.credit}`].filter(Boolean);
 
           return (
             <div key={video.id || index} className="min-w-0">
@@ -69,11 +69,14 @@ export function ParkBrochuresTab({ state, brochures }) {
       <div className="park-rows park-rows--tight">
         {state.ready && brochures.map((brochure, index) => (
           <div key={index} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-            <div className="min-w-0 flex-1 basis-64">
-              <p className="font-medium leading-snug break-words" style={{ color: 'var(--text-primary)' }}>
-                {brochure.title || 'Park brochure'}
-              </p>
-              <p className="park-small">PDF</p>
+            <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
+              <FileText className="h-5 w-5" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-medium leading-snug break-words" style={{ color: 'var(--text-primary)' }}>
+                  {brochure.title || 'Park brochure'}
+                </p>
+                <p className="park-small">PDF</p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <a href={brochure.url} target="_blank" rel="noopener noreferrer" className="tv-btn tv-btn--sm">

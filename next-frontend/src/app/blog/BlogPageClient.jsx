@@ -2,7 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowRight, ChevronLeft, ChevronRight } from '@components/icons';
+import { AlertCircle, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from '@components/icons';
 import BlogCard from '@/components/blog/BlogCard';
 import Button from '@/components/common/Button';
 import PageTop from '@/components/common/PageTop';
@@ -142,6 +142,8 @@ const BlogContent = ({ initialData }) => {
       <Suspense fallback={null}><BlogQueryState onTagChange={onTagChange} /></Suspense>
       <PageTop
         eyebrow="Stories & Guides"
+        icon="BookOpen"
+        iconColor="var(--icon-travel)"
         title="Travel Journal"
         description={<>Expert guides, travel tips, and inspiring stories from America&apos;s national parks.</>}
       />
@@ -206,6 +208,7 @@ const BlogContent = ({ initialData }) => {
             {showArchive && (
               error ? (
                 <div className="py-12">
+                  <AlertCircle className="mb-3 h-7 w-7" style={{ color: 'var(--error)' }} aria-hidden="true" />
                   <h3 className="tv-h3">Something went wrong</h3>
                   <p className="mt-2 mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
                   <Button onClick={() => window.location.reload()} variant="secondary" size="md">Try Again</Button>
@@ -257,6 +260,7 @@ const BlogContent = ({ initialData }) => {
                 </>
               ) : (
                 <div className="py-12">
+                  <BookOpen className="mb-3 h-7 w-7" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                   <p className="tv-h3">No articles found</p>
                   <p className="mt-2" style={{ color: 'var(--text-secondary)' }}>Browse by category above or clear the tag filter.</p>
                 </div>

@@ -2,6 +2,7 @@
 
 import React, { memo } from 'react';
 import Link from 'next/link';
+import { Clock, Tag } from '@components/icons';
 import Headline from '../common/Headline';
 import OptimizedImage from '../common/OptimizedImage';
 import PhotoCard from '../common/PhotoCard';
@@ -18,8 +19,16 @@ const BlogCard = memo(({ post }) => (
       ratio="16 / 9"
       meta={(
         <>
-          <span>{blogCategoryLabel(post.category)}</span>
-          {post.readTime ? <span>{post.readTime} min read</span> : null}
+          <span className="inline-flex items-center gap-1.5">
+            <Tag className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+            {blogCategoryLabel(post.category)}
+          </span>
+          {post.readTime ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
+              {post.readTime} min read
+            </span>
+          ) : null}
           <BlogViewCount views={post.views} />
         </>
       )}

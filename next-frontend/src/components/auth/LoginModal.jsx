@@ -71,6 +71,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
           <TextField
             label="Email Address"
             type="email"
+            icon="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             required
@@ -79,6 +80,7 @@ const LoginModal = ({ isOpen, onClose, message }) => {
           <TextField
             label="Password"
             type="password"
+            icon="password"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             required

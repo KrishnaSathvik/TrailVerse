@@ -2,7 +2,7 @@
 
 import React, { useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Camera, X } from '@components/icons';
+import { Camera, Globe, Mail, MapPin, X } from '@components/icons';
 import Button from '../common/Button';
 import UnifiedAvatarSelector from './UnifiedAvatarSelector';
 
@@ -103,11 +103,11 @@ const ProfileHero = ({
             Manage your account details, saved parks, reviews, and planning history in one place.
           </p>
           <div className="profile-contact">
-            <span>{profileData.email}</span>
-            {profileData.location && <span>{profileData.location}</span>}
+            <span><Mail className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />{profileData.email}</span>
+            {profileData.location && <span><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{profileData.location}</span>}
             {website && (
               <a href={website.startsWith('http') ? website : `https://${website}`} target="_blank" rel="noopener noreferrer">
-                {website.replace(/^https?:\/\//, '')}
+                <Globe className="h-4 w-4" style={{ color: 'var(--icon-water)' }} aria-hidden="true" />{website.replace(/^https?:\/\//, '')}
               </a>
             )}
           </div>

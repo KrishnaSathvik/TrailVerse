@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import PhotoCard from '../common/PhotoCard';
-import { Heart } from '@components/icons';
+import { Calendar, Heart, MapPin } from '@components/icons';
 import { ProfileEmpty } from './ProfilePanel';
 import { useAllParksLite } from '../../hooks/useParks';
 import { parkToSlug } from '../../utils/parkSlug';
@@ -31,7 +31,7 @@ const SavedParks = ({ savedParks, onRemove }) => {
   };
 
   if (!savedParks || savedParks.length === 0) {
-    return <ProfileEmpty title="No saved parks yet">Save parks from the Explore page to see them here</ProfileEmpty>;
+    return <ProfileEmpty icon={MapPin} title="No saved parks yet">Save parks from the Explore page to see them here</ProfileEmpty>;
   }
 
   return (
@@ -49,11 +49,11 @@ const SavedParks = ({ savedParks, onRemove }) => {
                 title={npsData?.fullName || park.parkName}
                 soft={npsData?.states?.replace(/,\s*/g, ', ')}
                 text={npsData?.description ? htmlToPlainText(npsData.description) : null}
-                meta={<span>Saved {new Date(park.createdAt).toLocaleDateString()}</span>}
+                meta={<span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Saved {new Date(park.createdAt).toLocaleDateString()}</span>}
               />
             </Link>
             <button type="button" onClick={() => handleRemove(park.parkCode)} aria-label="Remove from favorites" className="profile-card__remove">
-              <Heart className="h-5 w-5" weight="fill" />
+              <Heart className="h-5 w-5" weight="fill" style={{ color: 'var(--error)' }} aria-hidden="true" />
             </button>
           </article>
         );

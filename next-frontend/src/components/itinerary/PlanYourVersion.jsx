@@ -34,7 +34,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
   const prompt = versionPrompt({ title, days, outline }, selection);
   return (
     <section aria-label="Make this trip yours" data-version-state={prompt ? 'customized' : 'empty'}
-      className={`tv-panel w-full ${className}`}>
+      className={`tv-panel version-panel w-full ${className}`}>
       <div className="flex items-start gap-4">
         <TrailieAvatar className="!h-11 !w-11 sm:!h-12 sm:!w-12 shrink-0" />
         <div>
@@ -48,7 +48,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
           <fieldset key={choice.key} className="grid min-w-0 gap-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-center">
             <legend className="sr-only">{choice.label}</legend>
             <span aria-hidden="true" className="text-sm font-medium text-[var(--text-secondary)]">{choice.label}</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="version-choices">
               {choice.options.map(([label, value]) => {
                 const checked = selection[choice.key] === value;
                 return <label key={value} className={`tv-chip relative cursor-pointer focus-within:ring-2 focus-within:ring-[var(--link)] ${checked ? '!bg-[var(--pill)] !text-[var(--pill-text)]' : ''}`}>

@@ -173,17 +173,18 @@ const SignupPage = () => {
     >
       <form onSubmit={handleSubmit} className="acct-form">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField {...field('firstName')} label="First Name" autoComplete="given-name" placeholder="First name" />
-          <TextField {...field('lastName')} label="Last Name" autoComplete="family-name" placeholder="Last name" />
+          <TextField {...field('firstName')} label="First Name" icon="name" autoComplete="given-name" placeholder="First name" />
+          <TextField {...field('lastName')} label="Last Name" icon="name" autoComplete="family-name" placeholder="Last name" />
         </div>
-        <TextField {...field('email')} label="Email Address" type="email" autoComplete="email" placeholder="Enter your email" />
-        <TextField {...field('password')} label="Password" type="password" autoComplete="new-password" placeholder="Enter password">
+        <TextField {...field('email')} label="Email Address" type="email" icon="email" autoComplete="email" placeholder="Enter your email" />
+        <TextField {...field('password')} label="Password" type="password" icon="password" autoComplete="new-password" placeholder="Enter password">
           {formData.password && <PasswordStrength label={strengthLabel} color={strengthColor} percent={(strength / 4) * 100} />}
         </TextField>
         <TextField
           {...field('confirmPassword')}
           label="Confirm Password"
           type="password"
+          icon="password"
           revealLabel="confirm password"
           autoComplete="new-password"
           placeholder="Confirm password"

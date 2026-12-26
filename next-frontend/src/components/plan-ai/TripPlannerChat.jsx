@@ -4004,7 +4004,7 @@ ${[
                         onClick={onOpenQuickFill}
                         className="tv-more"
                       >
-                        {hasUsedQuickFill ? <Edit2 className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" />}
+                        {hasUsedQuickFill ? <Edit2 className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />}
                         {hasUsedQuickFill ? 'Edit trip details' : 'Add trip details'}
                       </button>
                     </div>
@@ -4113,7 +4113,7 @@ ${[
                     {hasUsedQuickFill ? (
                       <><Edit2 className="h-4 w-4" />Edit Trip Details</>
                     ) : (
-                      <><CalendarDays className="h-4 w-4" />Plan My Trip</>
+                      <><CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Plan My Trip</>
                     )}
                   </button>
                 )}
@@ -4123,7 +4123,7 @@ ${[
                     disabled={isSharing}
                     title="Share this trip plan"
                   >
-                    <Share2 className="h-4 w-4" />
+                    <Share2 className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                     {isSharing ? 'Sharing...' : 'Share'}
                   </button>
                 )}
@@ -4133,7 +4133,7 @@ ${[
                       onClick={() => router.push(`/plan-ai/${currentTripId}/plan`)}
                       title="Open plan workspace"
                     >
-                      <CalendarDays className="h-4 w-4" />
+                      <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} aria-hidden="true" />
                       Plan
                     </button>
                     <button
@@ -4141,7 +4141,7 @@ ${[
                       disabled={isExportingPDF}
                       title="Export trip as PDF"
                     >
-                      <Download className="h-4 w-4" />
+                      <Download className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                       {isExportingPDF ? 'Exporting...' : 'PDF'}
                     </button>
                   </>

@@ -246,7 +246,7 @@ export default function SaveTripModal({
             <div
               className="mb-4 flex items-start gap-3 rounded-[20px] bg-[var(--accent-green-light)] p-4"
             >
-              <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--link)' }} />
+              <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   Check your email!
@@ -271,7 +271,7 @@ export default function SaveTripModal({
                 <div>
                   <label htmlFor="trip-signup-first-name" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">First name</label>
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                     <input
                       id="trip-signup-first-name"
                       autoComplete="given-name"
@@ -288,7 +288,7 @@ export default function SaveTripModal({
                 <div>
                   <label htmlFor="trip-signup-last-name" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Last name</label>
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                     <input
                       id="trip-signup-last-name"
                       autoComplete="family-name"
@@ -307,7 +307,7 @@ export default function SaveTripModal({
               <div>
                 <label htmlFor="trip-signup-email" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Email address</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                   <input
                     id="trip-signup-email"
                     autoComplete="email"
@@ -325,7 +325,7 @@ export default function SaveTripModal({
               <div>
                 <label htmlFor="trip-signup-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                   <input
                     id="trip-signup-password"
                     autoComplete="new-password"
@@ -352,7 +352,7 @@ export default function SaveTripModal({
               <div>
                 <label htmlFor="trip-signup-confirm-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Confirm password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                   <input
                     id="trip-signup-confirm-password"
                     autoComplete="new-password"
@@ -419,7 +419,7 @@ export default function SaveTripModal({
               <div>
                 <label htmlFor="trip-login-email" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Email address</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                   <input
                     id="trip-login-email"
                     autoComplete="email"
@@ -438,7 +438,7 @@ export default function SaveTripModal({
               <div>
                 <label htmlFor="trip-login-password" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                   <input
                     id="trip-login-password"
                     autoComplete="current-password"

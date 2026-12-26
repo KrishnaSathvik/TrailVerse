@@ -1,11 +1,13 @@
 import Headline from '@/components/common/Headline';
+import IconGlyph from '@/components/common/IconGlyph';
 import InfoContents from './InfoContents';
 
 /** Section heading on the left, its text on the right; stacked below 1000px. */
-export function InfoSection({ title, soft, lead, as: Heading = 'h2', headingId, id, children, ...rest }) {
+export function InfoSection({ title, soft, lead, icon, iconColor = 'var(--icon-trailie)', as: Heading = 'h2', headingId, id, children, ...rest }) {
   return (
     <section id={id} className="public-shell tv-duo info-part" {...rest}>
       <div>
+        {icon && <IconGlyph name={icon} className="mb-3 h-6 w-6" style={{ color: iconColor }} />}
         <Heading id={headingId} className="info-h2"><Headline text={title} soft={soft} /></Heading>
         {lead && <p className="info-lead">{lead}</p>}
       </div>
@@ -35,12 +37,15 @@ export function InfoChapter({ id, title, soft, headingId, lead, children }) {
 }
 
 /** One entry in a list: name on the left, text on the right, a thin line above. */
-export function InfoRow({ title, sub, as: Heading = 'h3', children }) {
+export function InfoRow({ title, sub, icon, iconColor = 'var(--icon-trailie)', as: Heading = 'h3', children }) {
   return (
     <div className="info-row">
-      <div>
-        <Heading className="tv-h3">{title}</Heading>
-        {sub && <p className="info-small mt-1">{sub}</p>}
+      <div className="flex items-start gap-3">
+        {icon && <IconGlyph name={icon} className="mt-1 h-5 w-5" style={{ color: iconColor }} />}
+        <div className="min-w-0">
+          <Heading className="tv-h3">{title}</Heading>
+          {sub && <p className="info-small mt-1">{sub}</p>}
+        </div>
       </div>
       <div className="info-text min-w-0">{children}</div>
     </div>

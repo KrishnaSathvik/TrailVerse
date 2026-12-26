@@ -14,8 +14,8 @@ import npsApi from '@/services/npsApi';
 import { parkToSlug } from '@/utils/parkSlug';
 import { getFeedDateKey } from '@/utils/dailyFeedDate';
 import { useAuth } from '@/context/AuthContext';
-import { AlertRows, ConditionsPanel, DetailRow, HomeSection } from './HomeSections';
-import { readConditions, readParkImage, splitLabel, toLines } from './homeFeed';
+import { AlertRows, ConditionsPanel, DetailRow, HomeSection, InsightItem } from './HomeSections';
+import { readConditions, readParkImage, toLines } from './homeFeed';
 
 const HomeShell = ({ children }) => (
   <div className="flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-primary)' }}>
@@ -173,10 +173,7 @@ const DailyFeedPage = () => {
         {feed.insights.length > 0 && (
           <HomeSection id="home-insights-heading" title="Park insights" subtitle="What matters most today">
             <div className="home-insights">
-              {feed.insights.map((line) => {
-                const { label, body } = splitLabel(line);
-                return <div key={line}>{label && <h3>{label}</h3>}<p>{body}</p></div>;
-              })}
+              {feed.insights.map((line) => <InsightItem key={line} line={line} />)}
             </div>
           </HomeSection>
         )}

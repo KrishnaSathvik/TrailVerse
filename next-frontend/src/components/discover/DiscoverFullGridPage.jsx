@@ -73,6 +73,8 @@ export default function DiscoverFullGridPage({
                 href={hrefForItem(gridKind, item)}
                 label={item.name}
                 count={gridKind === 'topics' ? item.parkCount : undefined}
+                iconKey={gridKind === 'activities' ? item.iconKey : undefined}
+                stateCode={gridKind === 'states' ? item.code : undefined}
                 dimension={dimension}
                 slug={item.slug}
               />

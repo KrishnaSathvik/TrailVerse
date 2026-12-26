@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { RefreshCw } from '@components/icons';
+import { Calendar, FileText, RefreshCw, Users, Zap } from '@components/icons';
 import AdminShell from '@components/admin/AdminShell';
 import { AdminKpi, AdminSection } from '@components/admin/AdminUI';
 import { useAdminDashboard } from '@/hooks/useAdminDashboard';
@@ -32,13 +32,13 @@ export default function AdminOverviewPage() {
       }
     >
       {!stats.apiConnected && (
-        <p className="admin-note">Some statistics are stale. Use Refresh to retry the admin endpoints.</p>
+        <p className="admin-note !justify-start !gap-3 !flex-nowrap"><Zap className="h-5 w-5" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Some statistics are stale. Use Refresh to retry the admin endpoints.</p>
       )}
 
       <div className="admin-stats">
-        <AdminKpi label="Total Users" value={stats.totalUsers.toLocaleString()} hint={offline} />
-        <AdminKpi label="Blog Posts" value={stats.totalPosts} hint={offline} />
-        <AdminKpi label="Trip Plans" value={stats.totalTrips} hint={offline} />
+        <AdminKpi icon={Users} iconColor="var(--icon-discovery)" label="Total Users" value={stats.totalUsers.toLocaleString()} hint={offline} />
+        <AdminKpi icon={FileText} iconColor="var(--icon-travel)" label="Blog Posts" value={stats.totalPosts} hint={offline} />
+        <AdminKpi icon={Calendar} iconColor="var(--icon-nature)" label="Trip Plans" value={stats.totalTrips} hint={offline} />
       </div>
 
       <div className="grid gap-10 min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[1000px]:gap-12">

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight } from '@components/icons';
+import { ArrowRight, Mountain } from '@components/icons';
 import OptimizedImage from '@/components/common/OptimizedImage';
 import dailyFeedService from '@/services/dailyFeedService';
 import { parkToSlug } from '@/utils/parkSlug';
@@ -83,9 +83,12 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
             {parkFacts && (
               <p className="mt-4 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>{parkFacts}</p>
             )}
-            <p className="mb-7 mt-4 text-[1.0625rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {feed.natureFact.replace(/\*\*(.*?)\*\*/g, '$1')}
-            </p>
+            <div className="mb-7 mt-4 flex items-start gap-3">
+              <Mountain className="mt-1 h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+              <p className="min-w-0 text-[1.0625rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {feed.natureFact.replace(/\*\*(.*?)\*\*/g, '$1')}
+              </p>
+            </div>
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
               <Link href={parkOfDayHref} className="tv-btn tv-btn--go justify-between">
                 Explore today&apos;s park

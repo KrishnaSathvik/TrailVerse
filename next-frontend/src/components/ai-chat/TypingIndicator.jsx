@@ -19,7 +19,7 @@ const TypingIndicator = ({ text = 'Working on that…', sources = [], inlineAvat
       {isSearching ? (
         <Globe
           className="h-4 w-4 animate-spin"
-          style={{ color: 'var(--link)', animationDuration: '2s' }}
+          style={{ color: 'var(--accent-blue)', animationDuration: '2s' }}
         />
       ) : (
         <div className="flex items-center gap-1.5">

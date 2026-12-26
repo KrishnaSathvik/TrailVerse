@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import SearchBar from '@/components/explore/SearchBar';
+import { MapPin } from '@components/icons';
 
 export default function ParkSearch({
   query,
@@ -52,6 +53,7 @@ export default function ParkSearch({
                   setIsFocused(false);
                 }}
               >
+                <MapPin className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                 <span>{park.fullName}</span>
                 <small>{park.states} · {park.designation}</small>
               </button>

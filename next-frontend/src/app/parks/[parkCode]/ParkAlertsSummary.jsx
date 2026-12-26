@@ -48,9 +48,12 @@ export default function ParkAlertsSummary({
           })}
         </ul>
       ) : (
-        <p className="park-small mt-2">
-          The National Park Service has no active alerts listed for {parkName}. Conditions change
-          quickly — check again before you go.
+        <p className="park-small park-icontext mt-2">
+          <AlertTriangle className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+          <span className="min-w-0">
+            The National Park Service has no active alerts listed for {parkName}. Conditions change
+            quickly — check again before you go.
+          </span>
         </p>
       )}
 

@@ -2,12 +2,33 @@
 
 import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, X } from '@components/icons';
+import {
+  ArrowRight, Calendar, Car, Clock, DollarSign, Info, Landmark, MapPin, Mountain, Star, Sun, Users, X,
+} from '@components/icons';
 import OptimizedImage from '@/components/common/OptimizedImage';
 import { compareParkName, truncateText } from '@/lib/compareFacts';
 import { stateListLabel } from '@/utils/stateNames';
 
 const ABOUT_PREVIEW_CHARS = 180;
+
+const ROW_ICONS = {
+  fee: [DollarSign, 'var(--icon-event)'],
+  bestMonths: [Calendar, 'var(--icon-event)'],
+  crowds: [Users, 'var(--icon-discovery)'],
+  weather: [Sun, 'var(--icon-warning)'],
+  activities: [Mountain, 'var(--icon-nature)'],
+  facilities: [Landmark, 'var(--icon-stop-visitor)'],
+  parking: [Car, 'var(--icon-stop-transport)'],
+  hours: [Clock, 'var(--icon-travel)'],
+  city: [MapPin, 'var(--icon-nature)'],
+  rating: [Star, 'var(--icon-warning)'],
+  about: [Info, 'var(--icon-discovery)'],
+};
+
+function RowIcon({ rowKey }) {
+  const [Icon, color] = ROW_ICONS[rowKey] || [];
+  return Icon ? <Icon className="cmp-label__icon h-4 w-4" style={{ color }} aria-hidden="true" /> : null;
+}
 
 export function ComparePhoto({ park, onRemove }) {
   return (
@@ -101,6 +122,7 @@ export default function CompareTable({ parks, rows, inCommon, linksFor, onRemove
         {rows.map((row) => (
           <div role="row" key={row.key} className={`cmp-row cmp-fact ${row.same ? 'cmp-fact--same' : ''}`} data-row={row.key}>
             <div role="rowheader" className="cmp-label">
+              <RowIcon rowKey={row.key} />
               {row.label}
               {row.hint && <small>{row.hint}</small>}
             </div>
@@ -121,8 +143,10 @@ export default function CompareTable({ parks, rows, inCommon, linksFor, onRemove
             const links = linksFor(park);
             return (
               <div role="cell" key={park.parkCode} className="cmp-actions">
-                <Link href={links.plan} className="tv-btn tv-btn--go">
-                  {links.planLabel}
+                <Link href={links.plan} className="tv-btn tv-btn--go" aria-label={links.planLabel}>
+                  {/* Narrow columns already carry the park's name on top */}
+                  <span className="cmp-plan--long">{links.planLabel}</span>
+                  <span className="cmp-plan--short">Plan trip</span>
                   <span className="tv-btn__arrow"><ArrowRight className="h-5 w-5" aria-hidden /></span>
                 </Link>
                 <Link href={links.details} className="tv-btn">View details</Link>

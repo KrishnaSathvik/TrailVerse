@@ -1,6 +1,7 @@
 'use client';
 
 import { formatTravelMinutes, groundedPlaceType } from '@/lib/tripPresentation';
+import { stopTypeColor } from '@/lib/iconSemantics';
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Mountain, Tent, Info, Home, Utensils, Car, MoreVertical, Plus, ArrowLeft, ExternalLink, Trash2 } from '@components/icons';
 
@@ -108,7 +109,7 @@ function CompactStopCard({ stop, dayId, allDays, selectedStopId, onStopClick, on
             <span className="tabular-nums text-[var(--text-primary)]">{stop.timeWindow || formatTime12(stop.startTime)}</span>
           )}
           <span className="inline-flex items-center gap-1.5">
-            <Icon className="h-4 w-4" />
+            <Icon className="h-4 w-4" style={{ color: stopTypeColor(stop.type) }} aria-hidden="true" />
             {typeLabel}
           </span>
           {stop.difficulty && <span>{stop.difficulty}</span>}
@@ -281,7 +282,9 @@ export default function DayCardList({
       {!hasStops && (
         <div className={`flex flex-col items-start gap-3 pb-4 ${embedded ? '' : 'flex-1'}`}>
           <div>
-            <p className="text-base font-medium" style={{ color: 'var(--text-primary)' }}>No stops yet</p>
+            <p className="flex items-center gap-2 text-base font-medium" style={{ color: 'var(--text-primary)' }}>
+              <MapPin className="h-5 w-5" style={{ color: 'var(--icon-stop-park)' }} aria-hidden="true" />No stops yet
+            </p>
             <p className="mt-1 text-base" style={{ color: 'var(--text-secondary)' }}>
               Add a place by name below, or ask Trailie in chat.
             </p>

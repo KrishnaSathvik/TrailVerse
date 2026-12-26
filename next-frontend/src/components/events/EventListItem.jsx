@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo } from 'react';
-import { ArrowRight } from '@components/icons';
+import { ArrowRight, Clock, Landmark, MapPinCheck } from '@components/icons';
 import { captureEventLink } from '@/utils/analytics';
 import EventSaveButton from './EventSaveButton';
 
@@ -30,12 +30,23 @@ const EventListItem = memo(({ event, categories, onSaveEvent, onUnsaveEvent, isS
 
       <div className="min-w-0">
         <h3 className="tv-h3">{event.title}</h3>
-        <p className="mt-1 text-[0.9375rem]" style={{ color: 'var(--text-secondary)' }}>{event.parkName}</p>
+        <p className="event-fact mt-1.5 text-[0.9375rem]" style={{ color: 'var(--text-secondary)' }}>
+          <Landmark size={18} weight="fill" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+          {event.parkName}
+        </p>
         <p className="browse-note mt-1">
           {[category?.label, event.dateLabel].filter(Boolean).join(' · ')}
         </p>
-        <p className="browse-note mt-3">{typeof event.time === 'string' ? event.time : 'Time TBD'}</p>
-        <p className="browse-note">{event.location}</p>
+        <p className="browse-note event-fact mt-3">
+          <Clock size={18} weight="fill" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
+          {typeof event.time === 'string' ? event.time : 'Time TBD'}
+        </p>
+        {event.location && (
+          <p className="browse-note event-fact mt-1.5">
+            <MapPinCheck size={18} weight="fill" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+            {event.location}
+          </p>
+        )}
       </div>
 
       <div className="event-row__actions">

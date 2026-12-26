@@ -36,7 +36,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
               style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
-              <MapPin className="h-3 w-3" />
+              <MapPin className="h-3 w-3" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
               {parkName}
             </span>
           )}
@@ -46,7 +46,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
               style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
-              <Calendar className="h-3 w-3" />
+              <Calendar className="h-3 w-3" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
               {dateRange}
             </span>
           )}
@@ -56,7 +56,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
               style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
-              <Users className="h-3 w-3" />
+              <Users className="h-3 w-3" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
               {formData.groupSize} people
             </span>
           )}
@@ -66,7 +66,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
               style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
-              <DollarSign className="h-3 w-3" />
+              <DollarSign className="h-3 w-3" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
               {formData.budget.charAt(0).toUpperCase() + formData.budget.slice(1)}
             </span>
           )}

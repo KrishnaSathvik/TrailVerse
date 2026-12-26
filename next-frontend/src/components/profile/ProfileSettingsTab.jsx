@@ -1,4 +1,4 @@
-import { ChevronRight } from '@components/icons';
+import { ChevronRight, Download, Shield, Trash2 } from '@components/icons';
 import Spinner from '@components/common/Spinner';
 import ProfilePanel from './ProfilePanel';
 
@@ -96,10 +96,10 @@ export default function ProfileSettingsTab({
           {privacy.loading && <StatusNote><Spinner size={16} />Processing...</StatusNote>}
           <div className="profile-rows">
             {[
-              ['Change Password', onChangePassword],
-              ['Download My Data', onDownloadData],
-              ['Delete Account', onDeleteAccount],
-            ].map(([label, onClick]) => (
+              ['Change Password', onChangePassword, Shield, 'var(--icon-discovery)'],
+              ['Download My Data', onDownloadData, Download, 'var(--icon-nature)'],
+              ['Delete Account', onDeleteAccount, Trash2, 'var(--error)'],
+            ].map(([label, onClick, Icon, color]) => (
               <button
                 key={label}
                 type="button"
@@ -108,7 +108,7 @@ export default function ProfileSettingsTab({
                 className="profile-action"
                 data-tone={label === 'Delete Account' ? 'danger' : undefined}
               >
-                {label}
+                <span className="flex items-center gap-3"><Icon className="h-5 w-5" style={{ color }} aria-hidden="true" />{label}</span>
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
             ))}

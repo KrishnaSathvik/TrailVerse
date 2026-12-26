@@ -1,6 +1,6 @@
 'use client';
 
-import { Star } from '@components/icons';
+import { MapPin, Star } from '@components/icons';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import MapPreviewCard from './MapPreviewCard';
 
@@ -15,6 +15,8 @@ export default function ParkPreviewCard({ park, rating, onClose, onViewDetails, 
       className={className}
       image={park.images?.[0]}
       title={park.fullName}
+      icon={MapPin}
+      iconColor="var(--icon-nature)"
       subtitle={[park.states, park.designation].filter(Boolean).join(' · ')}
       facts={[
         rating?.totalReviews > 0 && (

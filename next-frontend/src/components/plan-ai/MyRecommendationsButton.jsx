@@ -117,7 +117,7 @@ export default function MyRecommendationsButton({ onClick }) {
             className="inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap pl-4 pr-2 text-[0.9375rem] font-medium leading-none transition hover:bg-[var(--button-filled-hover)] sm:gap-2"
             style={{ color: 'var(--text-primary)', minHeight: 0 }}
           >
-            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight="fill" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
             <span className="hidden sm:inline">My Recommendations</span>
             <span className="sm:hidden">For Me</span>
           </button>
@@ -134,7 +134,7 @@ export default function MyRecommendationsButton({ onClick }) {
               color: 'var(--text-secondary)',
             }}
           >
-            <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
           </button>
         </div>
       </div>

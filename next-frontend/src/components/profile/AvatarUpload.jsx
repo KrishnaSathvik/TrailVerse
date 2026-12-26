@@ -3,6 +3,7 @@ import { useDropzone } from 'react-dropzone';
 import imageUploadService from '../../services/imageUploadService';
 import { useToast } from '../../context/ToastContext';
 import Spinner from '../common/Spinner';
+import { Camera, Lightbulb } from '@components/icons';
 import { FieldMessage } from '../auth/AuthFields';
 
 /** Drop or pick a photo; it is resized and uploaded, then handed to onAvatarChange. */
@@ -93,6 +94,7 @@ const AvatarUpload = ({
           <p className="flex items-center gap-3"><Spinner size={24} />Uploading avatar...</p>
         ) : (
           <>
+            <Camera className="h-6 w-6" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
             <p className="tv-h3">{isDragActive ? 'Drop your image here' : 'Upload Avatar'}</p>
             <p>Drag & drop an image, or click to select</p>
             <p>Supports: JPEG, PNG, GIF, WebP (max {Math.round(maxSize / 1024 / 1024)}MB)</p>
@@ -108,6 +110,7 @@ const AvatarUpload = ({
       )}
 
       <p className="acct-small">
+        <Lightbulb className="mr-1 inline h-4 w-4 align-text-bottom" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
         <strong>Tips:</strong> Use square images for best results. Images will be automatically resized to 400x400px.
       </p>
     </div>

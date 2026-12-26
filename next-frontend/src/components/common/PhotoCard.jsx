@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import IconGlyph from './IconGlyph';
 
 /**
  * One photo card for parks and posts: picture, then the name, then the place in gray.
@@ -12,6 +13,7 @@ export default function PhotoCard({
   text,
   meta,
   tag,
+  tagIcon,
   ratio = '4 / 3',
   sizes = '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw',
   priority = false,
@@ -28,6 +30,7 @@ export default function PhotoCard({
         {media || <Image src={src || '/og-image-trailverse.jpg'} alt={alt} fill sizes={sizes} priority={priority} />}
         {tag && (
           <span className="tv-tag">
+            {tagIcon && <IconGlyph name={tagIcon} className="mr-1.5 inline-block h-4 w-4 align-[-3px]" style={{ color: 'var(--icon-trailie)' }} />}
             {tagStart}
             {tagEnd && <span className="hidden sm:inline"> · {tagEnd}</span>}
           </span>

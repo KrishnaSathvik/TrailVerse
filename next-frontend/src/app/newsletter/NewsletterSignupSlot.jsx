@@ -17,7 +17,7 @@ export default function NewsletterSignupSlot() {
       <div role="status" aria-live="polite">
         <h2 className="tv-h3">You&apos;re in.</h2>
         <p className="info-small mt-1">
-          Welcome to Where Next? Your subscription is confirmed. We’ll send you the newsletter when it launches.
+          Welcome to Where Next? Your subscription is confirmed.
         </p>
         <Link href="/explore" className="tv-more mt-2">Keep exploring TrailVerse →</Link>
       </div>

@@ -235,6 +235,8 @@ export default function TermsPageContent() {
     <main className="info-main">
       <InfoPageHeader
         eyebrow="Legal"
+        icon="Shield"
+        iconColor="var(--icon-discovery)"
         title="Terms of Service"
         soft="of Service"
         description="Please read these terms carefully before using TrailVerse."

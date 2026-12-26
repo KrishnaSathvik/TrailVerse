@@ -7,6 +7,7 @@ import { useToast } from '@/context/ToastContext';
 import Button from '@/components/common/Button';
 import AuthShell from '@/components/auth/AuthShell';
 import { CheckField, TextField } from '@/components/auth/AuthFields';
+import { AlertCircle, CheckCircle } from '@/components/icons';
 import { logEvent } from '@/utils/analytics';
 
 const LoginContent = () => {
@@ -106,14 +107,17 @@ const LoginContent = () => {
     >
       {authTransition.active && (
         <div className="acct-note">
-          <h3>Saving your chat</h3>
+          <h3 className="flex items-start gap-2"><CheckCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />Saving your chat</h3>
           <p>{authTransition.message}</p>
         </div>
       )}
 
       {showVerificationBanner && (
         <div className="acct-note">
-          <h3>{firstName ? `Welcome, ${firstName}!` : 'Account Created Successfully!'}</h3>
+          <h3 className="flex items-start gap-2">
+            <CheckCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
+            {firstName ? `Welcome, ${firstName}!` : 'Account Created Successfully!'}
+          </h3>
           <p>We&apos;ve sent a verification email to <strong>{prefilledEmail}</strong></p>
           <p>
             Please check your inbox and click the verification link to activate your account.
@@ -130,7 +134,10 @@ const LoginContent = () => {
 
       {showEmailWarning && (
         <div className="acct-note">
-          <h3>{firstName ? `Welcome, ${firstName}!` : 'Account Created'}</h3>
+          <h3 className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+            {firstName ? `Welcome, ${firstName}!` : 'Account Created'}
+          </h3>
           <p>Your account was created successfully, but we had trouble sending the verification email.</p>
           <p>
             You can still log in below, but some features may be limited until your email is verified.
@@ -146,6 +153,7 @@ const LoginContent = () => {
         <TextField
           label="Email Address"
           type="email"
+          icon="email"
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           required
@@ -154,6 +162,7 @@ const LoginContent = () => {
         <TextField
           label="Password"
           type="password"
+          icon="password"
           value={formData.password}
           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
           required

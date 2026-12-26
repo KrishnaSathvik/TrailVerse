@@ -1,5 +1,6 @@
 "use client";
 
+import SwipeRow from '@/components/common/SwipeRow';
 import '@/styles/look/compare.css';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
@@ -176,7 +177,7 @@ export default function ComparePageClient({ initialParkCodes = NO_PARKS, landing
 
       <h2 className="sr-only">Select Parks to Compare</h2>
       <div className="cmp-tools">
-        <nav className="cmp-pairs" aria-label="Popular comparisons">
+        <SwipeRow as="nav" className="cmp-pairs" aria-label="Popular comparisons">
           {COMPARE_LANDINGS.map((pair) => (
             <Link
               key={pair.slug}
@@ -186,7 +187,7 @@ export default function ComparePageClient({ initialParkCodes = NO_PARKS, landing
               {pair.label}
             </Link>
           ))}
-        </nav>
+        </SwipeRow>
         <div className="cmp-tools__actions">
           {selectedParks.length < COMPARE_MAX_PARKS && (
             <button type="button" className="tv-btn tv-btn--sm" onClick={() => setShowPicker(true)}>

@@ -31,7 +31,7 @@ function MapFocusButton({ mapStop, onFocusOnMap }) {
       title="View on map"
       className="ml-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full align-middle transition-colors hover:bg-[var(--surface-hover)]"
     >
-      <MapPin className="h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+      <MapPin className="h-4 w-4" style={{ color: 'var(--icon-stop-park)' }} />
     </button>
   );
 }
@@ -125,7 +125,7 @@ function DaySection({ day, index, mapModel, instanceId, flashStopId, onFocusOnMa
       title="View this day on the map"
       className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-hover)]"
     >
-      <MapPin className="h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+      <MapPin className="h-4 w-4" style={{ color: 'var(--icon-stop-park)' }} />
     </button>
   ) : null;
   const items = presentDay(day);
@@ -226,7 +226,7 @@ export default function TrailieItinerary({ plan, variant = 'itinerary', pendingL
           onClick={openFullMap}
           className="tv-btn tv-btn--sm mb-4"
         >
-          <MapIcon className="h-4 w-4" />
+          <MapIcon className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
           View trip map
         </button>
       ) : null}

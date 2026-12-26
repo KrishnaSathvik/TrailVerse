@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
-import { ChevronDown, X, CalendarDays, Grid } from '@components/icons';
+import { AlertCircle, ChevronDown, Filter, X, CalendarDays, Grid } from '@components/icons';
 import PageTop from '@/components/common/PageTop';
 import BrowsePager from '@/components/explore/BrowsePager';
 import BrowseSearch from '@/components/explore/BrowseSearch';
@@ -362,7 +362,8 @@ const EventsPage = ({ initialData }) => {
         soft="Events"
         description="Join ranger programs, workshops, festivals, and special events at national parks. Connect with nature and fellow adventurers."
       >
-        <p className="browse-note mt-3">
+        <p className="browse-note mt-3 flex items-start gap-2">
+          <CalendarDays className="mt-0.5 h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
           {(futureSummary.count || 0).toLocaleString()} upcoming events across the national parks
         </p>
       </PageTop>
@@ -400,6 +401,8 @@ const EventsPage = ({ initialData }) => {
               onClick={() => setShowFilters(value => !value)}
               className="tv-btn event-filters__toggle"
             >
+              {/* No room for it beside the count on narrow phones */}
+              <Filter className="hidden h-4 w-4 min-[480px]:block" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
               Categories{activeFiltersCount > 0 && ` (${activeFiltersCount})`}
               <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -439,7 +442,11 @@ const EventsPage = ({ initialData }) => {
                   { key: 'calendar', label: 'Calendar', Icon: CalendarDays },
                 ].map(({ key, label, Icon }) => (
                   <button key={key} type="button" aria-pressed={viewMode === key} onClick={() => setViewMode(key)}>
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon
+                      className="h-4 w-4"
+                      style={key === 'calendar' && viewMode !== key ? { color: 'var(--icon-event)' } : undefined}
+                      aria-hidden="true"
+                    />
                     {label}
                   </button>
                 ))}
@@ -485,6 +492,7 @@ const EventsPage = ({ initialData }) => {
 
             {error && (
               <div className="py-12">
+                <AlertCircle className="mb-3 h-7 w-7" style={{ color: 'var(--error)' }} aria-hidden="true" />
                 <p className="tv-h3">Unable to load events</p>
                 <p className="tv-lead mb-6 mt-2">{error}</p>
                 <button type="button" onClick={() => window.location.reload()} className="tv-btn">
@@ -495,6 +503,7 @@ const EventsPage = ({ initialData }) => {
 
             {!isLoading && !error && filteredEvents.length === 0 && (
               <div className="py-12">
+                <CalendarDays className="mb-3 h-7 w-7" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                 <p className="tv-h3">No events found</p>
                 <p className="tv-lead mb-6 mt-2">Try adjusting your filters or search terms</p>
                 <button type="button" onClick={clearAllFilters} className="tv-btn">

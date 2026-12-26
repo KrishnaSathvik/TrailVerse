@@ -130,6 +130,8 @@ export default function PrivacyPageContent() {
     <main className="info-main">
       <InfoPageHeader
         eyebrow="Legal"
+        icon="Shield"
+        iconColor="var(--icon-discovery)"
         title="Privacy Policy"
         soft="Policy"
         description="What we collect, how planning requests are processed, and the controls available to you."

@@ -139,7 +139,7 @@ function EmptyState({ status, kind }) {
   );
 }
 
-function LogisticsRegion({ label, icon: Icon, children, className = '' }) {
+function LogisticsRegion({ label, icon: Icon, iconColor, children, className = '' }) {
   return (
     <section
       aria-label={label}
@@ -149,7 +149,7 @@ function LogisticsRegion({ label, icon: Icon, children, className = '' }) {
         className="mb-3 flex items-center gap-2 text-base font-medium"
         style={{ color: 'var(--text-primary)' }}
       >
-        {Icon ? <Icon className="h-4 w-4" /> : null}
+        {Icon ? <Icon className="h-4 w-4" style={{ color: iconColor }} aria-hidden="true" /> : null}
         {label}
       </h3>
       {children}
@@ -227,7 +227,7 @@ function RouteLegList({ routeLegs }) {
                 className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                 This leg exceeds your {formatDuration(cap) || 'daily'} daily drive limit. Consider an
                 overnight stop or a shorter route.
               </p>
@@ -335,7 +335,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
       className="tv-panel mt-4 space-y-6"
     >
       {showAirports ? (
-        <LogisticsRegion label="Getting there" icon={MapPin}>
+        <LogisticsRegion label="Getting there" icon={MapPin} iconColor="var(--icon-discovery)">
           {airports.length > 0
             ? <AirportList airports={airports} />
             : <EmptyState status={transport.airportsStatus || airportModule?.status} kind="airports" />}
@@ -343,7 +343,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
       ) : null}
 
       {showRoutes ? (
-        <LogisticsRegion label="Ground logistics" icon={Route}>
+        <LogisticsRegion label="Ground logistics" icon={Route} iconColor="var(--icon-stop-transport)">
           {routeLegs.length > 0
             ? <RouteLegList routeLegs={routeLegs} />
             : <EmptyState status={transport.routeLegsStatus || routeModule?.status} kind="routeLegs" />}
@@ -356,12 +356,12 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
             className="flex items-center gap-2 text-base font-medium"
             style={{ color: 'var(--text-primary)' }}
           >
-            <Bed className="h-4 w-4" />
+            <Bed className="h-4 w-4" style={{ color: 'var(--icon-stop-lodging)' }} aria-hidden="true" />
             Where to stay
           </h2>
 
           {showInside ? (
-            <LogisticsRegion label="Inside park" icon={Bed}>
+            <LogisticsRegion label="Inside park" icon={Bed} iconColor="var(--icon-stop-park)">
               {insideProperties.length > 0
                 ? <StayList properties={insideProperties} />
                 : <EmptyState status={inside?.status} kind="insidePark" />}
@@ -369,7 +369,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
           ) : null}
 
           {showGateway ? (
-            <LogisticsRegion label="Gateway" icon={Car}>
+            <LogisticsRegion label="Gateway" icon={Car} iconColor="var(--icon-stop-transport)">
               {gateway?.areaLabel ? (
                 <p className="mb-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   Near {gateway.areaLabel}
@@ -382,7 +382,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
           ) : null}
 
           {showCampgrounds ? (
-            <LogisticsRegion label="Camping" icon={Tent}>
+            <LogisticsRegion label="Camping" icon={Tent} iconColor="var(--icon-stop-camp)">
               {campgroundProperties.length > 0
                 ? <StayList properties={campgroundProperties} />
                 : <EmptyState status={campgrounds?.status} kind="campgrounds" />}

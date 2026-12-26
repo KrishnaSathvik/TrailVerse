@@ -216,6 +216,11 @@ a:hover > .tv-pic img,
 .tv-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--public-gutter) * -1); padding-inline: var(--public-gutter); }
 .tv-chips::-webkit-scrollbar { display: none; }
 .tv-chips > * { flex: none; }
+/* More choices are hidden to the right (hooks/useSwipeHint.js): the edge fades out */
+[data-more] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+}
 .tv-chip {
   display: inline-flex;
   align-items: center;
@@ -365,7 +370,7 @@ a:hover > .tv-pic img,
   .photo-ring > div { border-radius: 10px; }
 }
 @media (min-width: 1000px) {
-  .landing-hero__foot { grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; margin-top: 20px; }
+  .landing-hero__foot { grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: end; margin-top: 20px; }
 }
 .landing-day { display: grid; gap: 28px; align-items: center; }
 @media (min-width: 1000px) { .landing-day { grid-template-columns: 1.45fr minmax(0, 1fr); gap: 48px; } }

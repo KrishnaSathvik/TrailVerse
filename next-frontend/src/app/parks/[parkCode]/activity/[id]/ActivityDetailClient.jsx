@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from '@components/icons';
+import {
+  Accessibility, ArrowLeft, Calendar, Clock, Dog, ExternalLink, MapPin, Mountain, Tag
+} from '@components/icons';
 import Header from '@/components/common/Header';
 import OptimizedImage from '@/components/common/OptimizedImage';
 import ShareButtons from '@/components/common/ShareButtons';
@@ -57,14 +59,16 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
       : activity.arePetsPermittedWithRestrictions === 'true' ? 'Permitted with Restrictions'
         : 'Not Permitted');
   const details = [
-    activity.duration && ['Duration', activity.duration],
-    activity.activities?.length > 0 && ['Activity Type', activity.activities.map((item) => item.name).join(', ')],
+    activity.duration && ['Duration', activity.duration, Clock, '--icon-travel'],
+    activity.activities?.length > 0 
+      && ['Activity Type', activity.activities.map((item) => item.name).join(', '), Mountain, '--icon-nature'],
     (activity.arePetsPermitted || activity.arePetsPermittedWithRestrictions || activity.petsDescription)
-      && ['Pets', petsText],
+      && ['Pets', petsText, Dog, '--icon-discovery'],
     activity.isReservationRequired
-      && ['Reservation', activity.isReservationRequired === 'true' ? 'Required' : 'Not Required'],
-    activity.doFeesApply && ['Fees', activity.doFeesApply === 'true' ? 'Fees Apply' : 'No Fees'],
-    activity.seasonDescription && ['Best Season', activity.seasonDescription],
+      && ['Reservation', activity.isReservationRequired === 'true' ? 'Required' : 'Not Required', Calendar, '--icon-event'],
+    activity.doFeesApply
+      && ['Fees', activity.doFeesApply === 'true' ? 'Fees Apply' : 'No Fees', Tag, '--icon-stop-camp'],
+    activity.seasonDescription && ['Best Season', activity.seasonDescription, Calendar, '--icon-event'],
   ].filter(Boolean);
   const description = activity.longDescription ? splitDescription(activity.longDescription) : null;
 
@@ -82,8 +86,9 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
           <div className="min-w-0">
             <h1 className="tv-h1 tv-h1--text">{activity.title}</h1>
             {(activity.location || activity.parkCode) && (
-              <p className="tv-lead mt-3">
-                {[activity.location, activity.parkCode].filter(Boolean).join(' · ')}
+              <p className="tv-lead mt-3 flex items-start gap-2">
+                <MapPin className="mt-1 h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+                <span className="min-w-0">{[activity.location, activity.parkCode].filter(Boolean).join(' · ')}</span>
               </p>
             )}
           </div>
@@ -111,9 +116,12 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
           <div className="tv-rail tv-rail--sticky mb-12 lg:mb-0">
             <h2 className="park-sub">Activity Details</h2>
             <dl className="park-rows park-rows--tight">
-              {details.map(([label, value]) => (
+              {details.map(([label, value, Icon, color]) => (
                 <div key={label}>
-                  <dt className="park-small">{label}</dt>
+                  <dt className="park-small park-icontext">
+                    <Icon className="h-4 w-4" style={{ color: `var(${color})` }} aria-hidden="true" />
+                    {label}
+                  </dt>
                   <dd className="font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>{value}</dd>
                 </div>
               ))}
@@ -148,17 +156,27 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
             {activity.accessibilityInformation && (
               <section>
                 <h2 className="park-sub">Accessibility Information</h2>
-                <div
-                  className="park-text"
-                  dangerouslySetInnerHTML={renderSanitizedHtml(activity.accessibilityInformation)}
-                />
+                <div className="flex items-start gap-3">
+                  <Accessibility
+                    className="mt-1 h-5 w-5"
+                    style={{ color: 'var(--icon-stop-visitor)' }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="park-text min-w-0"
+                    dangerouslySetInnerHTML={renderSanitizedHtml(activity.accessibilityInformation)}
+                  />
+                </div>
               </section>
             )}
 
             {activity.latitude && activity.longitude && (
               <section>
                 <h2 className="park-sub">Location</h2>
-                <p className="park-text">{activity.latitude}°N, {activity.longitude}°W</p>
+                <p className="park-text flex items-start gap-2">
+                  <MapPin className="mt-1 h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+                  <span className="min-w-0">{activity.latitude}°N, {activity.longitude}°W</span>
+                </p>
                 <a
                   href={`https://www.google.com/maps?q=${activity.latitude},${activity.longitude}`}
                   target="_blank"
@@ -175,7 +193,12 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
               <section>
                 <h2 className="park-sub">Tags</h2>
                 <div className="park-facts mt-0">
-                  {activity.tags.map((tag, index) => <span key={index}>{tag}</span>)}
+                  {activity.tags.map((tag, index) => (
+                    <span key={index} className="park-icontext">
+                      <Tag className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </section>
             )}

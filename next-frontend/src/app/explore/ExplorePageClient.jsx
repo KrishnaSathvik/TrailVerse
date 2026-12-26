@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import { X, ArrowRight, SlidersHorizontal, Grid, List, ChevronDown } from '@components/icons';
+import { X, AlertCircle, ArrowRight, Compass, Info, MapPin, SlidersHorizontal, Grid, List, ChevronDown } from '@components/icons';
 import { exploreNationalParksFilterHint, exploreSeoSubtitle } from '@/lib/exploreSeoCopy';
 import BrowsePager from '@/components/explore/BrowsePager';
 import BrowseSearch from '@/components/explore/BrowseSearch';
@@ -408,7 +408,11 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                     aria-pressed={viewMode === key}
                     aria-label={label}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className="h-4 w-4 shrink-0"
+                      style={viewMode === key ? undefined : { color: 'var(--icon-discovery)' }}
+                      aria-hidden="true"
+                    />
                     {text}
                   </button>
                 ))}
@@ -444,7 +448,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
               </div>
 
               <button type="button" onClick={() => setShowFilters(true)} className="tv-chip browse-only-phone">
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                 Filters{activeFiltersCount > 0 && ` (${activeFiltersCount})`}
               </button>
 
@@ -478,11 +482,17 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
             </div>
 
             <div className="browse-status">
-              <p className="browse-status__count tabular-nums">
-                {resultsRangeStart}–{resultsRangeEnd} of {resultsTotal} {resultsNoun}
-                {calculatedTotalPages > 1 ? ` · Page ${currentPage} of ${calculatedTotalPages}` : ''}
+              <p className="browse-status__count flex items-center gap-2 tabular-nums">
+                <MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+                <span>
+                  {resultsRangeStart}–{resultsRangeEnd} of {resultsTotal} {resultsNoun}
+                  {calculatedTotalPages > 1 ? ` · Page ${currentPage} of ${calculatedTotalPages}` : ''}
+                </span>
               </p>
-              <p className="browse-note hidden min-[761px]:block">{filterHint}</p>
+              <p className="browse-note hidden items-start gap-2 min-[761px]:flex">
+                <Info className="mt-0.5 h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                {filterHint}
+              </p>
               <Link href={BROWSE_HUB_PATH} className="tv-more browse-only-tablet text-[0.9375rem]">
                 {BROWSE_HUB_CTA_LABEL}
               </Link>
@@ -496,6 +506,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
 
             {error && (
               <div className="py-12">
+                <AlertCircle className="mb-3 h-7 w-7" style={{ color: 'var(--error)' }} aria-hidden="true" />
                 <p className="tv-h3">Failed to load parks</p>
                 <p className="tv-lead mt-2">Please try again later</p>
               </div>
@@ -503,6 +514,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
 
             {!showParksLoading && !error && filteredParks.length === 0 && (
               <div className="py-12">
+                <Compass className="mb-3 h-7 w-7" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                 <p className="tv-h3">No parks found</p>
                 <p className="tv-lead mb-6 mt-2">Try adjusting your search or filters</p>
                 <button type="button" onClick={clearAllFilters} className="tv-btn">

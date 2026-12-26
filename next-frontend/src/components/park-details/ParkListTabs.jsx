@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from '@components/icons';
+import {
+  Accessibility, ArrowRight, Calendar, Camera, Car, Clock, CloudRain, Dog, DollarSign, Droplets,
+  Info, Lock, MapPin, Mountain, Phone, Star, Tag, Tent, Trees, UserCheck, Users, Wifi, WifiOff,
+} from '@components/icons';
 import GettingThereSection from './GettingThereSection';
-import { Facts, FilterChips, ListToggle, ParkItem, ParkPhoto, TabSection } from './ParkTabParts';
+import {
+  Facts, FilterChips, IconNote, ListToggle, ParkItem, ParkPhoto, TabSection, iconFact,
+} from './ParkTabParts';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import { buildCoordinatesMapsUrl } from '@/utils/directionsUtils';
 import { formatParkingFee } from '@/utils/parkingUtils';
@@ -117,10 +122,11 @@ export function ParkActivitiesTab({
                 image={npsPhoto(activity?.images?.[0], title)}
                 title={title}
                 facts={[
-                  activity?.activities?.[0]?.name,
-                  activity?.duration,
-                  activity?.season?.length > 0 && activity.season.join(', '),
-                  activity?.arePetsAllowed != null && (activity.arePetsAllowed ? 'Pets allowed' : 'No pets'),
+                  iconFact(Mountain, '--icon-nature', activity?.activities?.[0]?.name),
+                  iconFact(Clock, '--icon-travel', activity?.duration),
+                  activity?.season?.length > 0 && iconFact(Calendar, '--icon-event', activity.season.join(', ')),
+                  activity?.arePetsAllowed != null
+                    && iconFact(Dog, '--icon-discovery', activity.arePetsAllowed ? 'Pets allowed' : 'No pets'),
                 ]}
                 text={htmlToPlainText(activity?.shortDescription || activity?.longDescription || '')?.trim()}
               />
@@ -198,16 +204,16 @@ function campgroundAmenities(amenities) {
   const showers = amenities.showers?.[0];
   const startsYes = (value) => Boolean(value) && value.startsWith('Yes');
   return [
-    water && (water === 'No water' ? 'No potable water' : `Water: ${water}`),
-    amenities.toilets?.[0],
-    showers && showers !== 'None' && `Showers: ${showers}`,
-    amenities.cellPhoneReception === 'Yes' && 'Cell service',
-    amenities.cellPhoneReception === 'No' && 'No cell service',
-    amenities.campStore === 'Yes' && 'Camp store',
-    amenities.firewoodForSale === 'Yes' && 'Firewood for sale',
-    amenities.dumpStation === 'Yes' && 'Dump station',
-    startsYes(amenities.foodStorageLockers) && 'Food lockers',
-    startsYes(amenities.staffOrVolunteerHostOnsite) && 'Host on-site',
+    water && iconFact(Droplets, '--icon-water', water === 'No water' ? 'No potable water' : `Water: ${water}`),
+    iconFact(Users, '--icon-discovery', amenities.toilets?.[0]),
+    showers && showers !== 'None' && iconFact(CloudRain, '--icon-water', `Showers: ${showers}`),
+    amenities.cellPhoneReception === 'Yes' && iconFact(Wifi, '--icon-success', 'Cell service'),
+    amenities.cellPhoneReception === 'No' && iconFact(WifiOff, '--icon-muted', 'No cell service'),
+    amenities.campStore === 'Yes' && iconFact(Tag, '--icon-travel', 'Camp store'),
+    amenities.firewoodForSale === 'Yes' && iconFact(Trees, '--icon-nature', 'Firewood for sale'),
+    amenities.dumpStation === 'Yes' && iconFact(Car, '--icon-stop-transport', 'Dump station'),
+    startsYes(amenities.foodStorageLockers) && iconFact(Lock, '--icon-warning', 'Food lockers'),
+    startsYes(amenities.staffOrVolunteerHostOnsite) && iconFact(UserCheck, '--icon-stop-visitor', 'Host on-site'),
   ].filter(Boolean);
 }
 
@@ -234,10 +240,10 @@ export function ParkCampingTab({ state, campgrounds }) {
               image={npsPhoto(campground.images?.[0], campground.name)}
               title={campground.name}
               facts={[
-                sites?.totalSites && `${sites.totalSites} sites`,
+                sites?.totalSites && iconFact(Tent, '--icon-stop-camp', `${sites.totalSites} sites`),
                 Number(campground.numberOfSitesFirstComeFirstServe) > 0
                   && `${campground.numberOfSitesFirstComeFirstServe} first-come`,
-                fee && `$${fee}/night`,
+                fee && iconFact(DollarSign, '--icon-event', `$${fee}/night`),
               ]}
               action={campground.reservationUrl ? { href: campground.reservationUrl, label: 'Reserve' } : null}
             >
@@ -247,13 +253,15 @@ export function ParkCampingTab({ state, campgrounds }) {
               )}
               {amenities.length > 0 && <Facts items={amenities} />}
               {campground.operatingHours?.[0]?.description && (
-                <p className="park-item__note">{campground.operatingHours[0].description}</p>
+                <IconNote icon={Calendar} color="--icon-event">{campground.operatingHours[0].description}</IconNote>
               )}
               {campground.reservationInfo && (
-                <p className="park-item__note">{htmlToPlainText(campground.reservationInfo)}</p>
+                <IconNote icon={Info} color="--icon-discovery">{htmlToPlainText(campground.reservationInfo)}</IconNote>
               )}
               {campground.accessibility?.adaInfo && (
-                <p className="park-item__note">{campground.accessibility.adaInfo}</p>
+                <IconNote icon={Accessibility} color="--icon-stop-visitor">
+                  {campground.accessibility.adaInfo}
+                </IconNote>
               )}
             </ParkItem>
           );
@@ -279,19 +287,24 @@ export function ParkVisitorCentersTab({ state, visitorCenters }) {
               image={npsPhoto(center.images?.[0], center.name)}
               title={center.name}
               facts={[
-                center.contacts?.phoneNumbers?.[0]?.phoneNumber,
-                dailyHours && dailyHours !== 'Closed' ? dailyHours : hoursText || dailyHours,
-                center.isPassportStampLocation && 'Passport stamp',
+                iconFact(Phone, '--icon-discovery', center.contacts?.phoneNumbers?.[0]?.phoneNumber),
+                iconFact(
+                  Clock,
+                  '--icon-travel',
+                  dailyHours && dailyHours !== 'Closed' ? dailyHours : hoursText || dailyHours
+                ),
+                center.isPassportStampLocation && iconFact(Star, '--icon-discovery', 'Passport stamp'),
               ]}
               action={center.url ? { href: center.url, label: 'NPS page' } : null}
               links={[{
                 href: buildCoordinatesMapsUrl(center.latitude, center.longitude, center.name),
                 label: 'Get directions',
+                icon: MapPin,
               }]}
             >
               {description && <p className="park-item__text">{description}</p>}
               {hoursText && dailyHours && hoursText !== dailyHours && (
-                <p className="park-item__note">{hoursText}</p>
+                <IconNote icon={Calendar} color="--icon-event">{hoursText}</IconNote>
               )}
             </ParkItem>
           );
@@ -323,7 +336,7 @@ export function ParkToursTab({ state, tours }) {
                 ? { url: photo.crops[0].url, alt: photo.altText || tour.title, credit: photo.credit }
                 : null}
               title={tour.title}
-              facts={[tour.type, tourDuration(tour), ...(tour.activities || []).map((item) => item.name)]}
+              facts={[tour.type, iconFact(Clock, '--icon-travel', tourDuration(tour)), ...(tour.activities || []).map((item) => item.name)]}
             >
               <p className="park-item__text">{htmlToPlainText(tour.description)?.substring(0, 400)}</p>
               {tour.stops?.length > 0 && (
@@ -395,6 +408,7 @@ export function ParkFacilitiesTab({ state, facilities, activeFilter, onFilter, e
                 links={[{
                   href: buildCoordinatesMapsUrl(facility.latitude, facility.longitude, facility.placeName),
                   label: 'Get directions',
+                  icon: MapPin,
                 }]}
               >
                 {text && <p className="park-item__text">{text}</p>}
@@ -415,9 +429,9 @@ function ParkingHours({ hours }) {
   return (
     <>
       {(daily || text) && (
-        <p className="park-item__note">
+        <IconNote icon={Clock} color="--icon-travel">
           {daily && daily !== 'All Day' ? `Open ${daily} daily` : daily ? 'Open 24 hours' : text}
-        </p>
+        </IconNote>
       )}
       {!daily && hours?.standardHours && (
         <dl className="park-item__note grid max-w-md grid-cols-1 gap-x-8 sm:grid-cols-2">
@@ -463,8 +477,12 @@ export function ParkParkingTab({ state, parkingLots, park }) {
                 formatParkingFee(lot.fees?.[0]),
               ]}
               links={[
-                { href: buildCoordinatesMapsUrl(lot.latitude, lot.longitude, lot.name), label: 'Open in Maps' },
-                { href: lot.webcamUrl, label: 'Live webcam' },
+                {
+                  href: buildCoordinatesMapsUrl(lot.latitude, lot.longitude, lot.name),
+                  label: 'Open in Maps',
+                  icon: MapPin,
+                },
+                { href: lot.webcamUrl, label: 'Live webcam', icon: Camera },
               ]}
             >
               {lot.description && <p className="park-item__text">{htmlToPlainText(lot.description)}</p>}
@@ -502,6 +520,7 @@ export function ParkWebcamsTab({ state, webcams }) {
               links={[{
                 href: buildCoordinatesMapsUrl(cam.latitude, cam.longitude, cam.title),
                 label: 'Get directions',
+                icon: MapPin,
               }]}
             >
               {description && <p className="park-item__text">{description}</p>}

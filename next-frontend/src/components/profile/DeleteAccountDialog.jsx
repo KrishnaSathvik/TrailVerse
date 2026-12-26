@@ -1,5 +1,6 @@
 import Button from '@components/common/Button';
 import { FieldMessage, TextField } from '@components/auth/AuthFields';
+import { AlertCircle } from '@components/icons';
 import ProfileDialog from './ProfileDialog';
 
 export default function DeleteAccountDialog({ form, error, loading, onChange, onSubmit, onClose }) {
@@ -19,6 +20,7 @@ export default function DeleteAccountDialog({ form, error, loading, onChange, on
       )}
     >
       <p className="acct-note" data-tone="danger">
+        <AlertCircle className="mr-1.5 inline h-5 w-5 align-text-bottom" style={{ color: 'var(--error)' }} aria-hidden="true" />
         <strong>Warning:</strong> This action cannot be undone. Your profile, trips, favorites, reviews, and saved history will be permanently deleted.
       </p>
       {error && <div role="alert" className="mb-5"><FieldMessage>{error}</FieldMessage></div>}

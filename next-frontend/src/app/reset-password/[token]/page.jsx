@@ -102,6 +102,7 @@ const ResetPasswordPage = ({ params }) => {
         <TextField
           label="New Password"
           type="password"
+          icon="password"
           name="password"
           value={formData.password}
           onChange={handleChange}
@@ -120,6 +121,7 @@ const ResetPasswordPage = ({ params }) => {
         <TextField
           label="Confirm Password"
           type="password"
+          icon="password"
           revealLabel="confirm password"
           name="confirmPassword"
           value={formData.confirmPassword}

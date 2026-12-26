@@ -27,6 +27,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     padding: 0 16px;
     border-radius: 999px;
@@ -155,7 +156,7 @@
   }
   .admin-empty { padding-block: 36px; border-block: 1px solid var(--border); }
   .admin-empty p { max-width: 38rem; margin-top: 4px; color: var(--text-tertiary); font-size: 1rem; line-height: 1.5; }
-  .admin-empty > :not(h3, p) { margin-top: 16px; }
+  .admin-empty > :not(h3, p, svg) { margin-top: 16px; }
 
   .admin-badge {
     display: inline-flex;

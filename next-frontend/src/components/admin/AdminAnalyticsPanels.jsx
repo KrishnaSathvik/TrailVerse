@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { AdminKpi, AdminSection, AdminTabs, AdminEmptyState } from '@components/admin/AdminUI';
+import { Activity, Sparkle, ThumbsUp, TrendUp } from '@components/icons';
 
 export const Sparkline = ({ data, height = 48, color = 'var(--accent-green)' }) => {
   if (!data || data.length === 0) return null;
@@ -88,7 +89,7 @@ export default function AdminAnalyticsPanels({
       {tab === 'growth' && (
         <div className="grid gap-10 min-[1000px]:grid-cols-2 min-[1000px]:gap-12">
           <AdminSection title="User signups" description="Daily registrations — last 30 days">
-            <div className="mb-4"><AdminKpi label="total new users" value={signupTotal} /></div>
+            <div className="mb-4"><AdminKpi icon={TrendUp} iconColor="var(--icon-success)" label="total new users" value={signupTotal} /></div>
             <Sparkline data={userGrowth} />
           </AdminSection>
 
@@ -132,7 +133,7 @@ export default function AdminAnalyticsPanels({
                 )}
               </>
             ) : (
-              <AdminEmptyState title="No AI analytics" description="Start collecting data from Trailie conversations." />
+              <AdminEmptyState icon={Sparkle} iconColor="var(--icon-trailie)" title="No AI analytics" description="Start collecting data from Trailie conversations." />
             )}
           </AdminSection>
 
@@ -144,7 +145,7 @@ export default function AdminAnalyticsPanels({
                 <MetricTile label="Negative" value={satisfactionData.negativeFeedback || 0} />
               </div>
             ) : (
-              <AdminEmptyState title="No feedback yet" description="User ratings on AI replies will show here." />
+              <AdminEmptyState icon={ThumbsUp} title="No feedback yet" description="User ratings on AI replies will show here." />
             )}
           </AdminSection>
         </div>
@@ -163,7 +164,7 @@ export default function AdminAnalyticsPanels({
                 </p>
               </>
             ) : (
-              <AdminEmptyState title="Traffic unavailable" description="Could not load traffic analytics. Check your admin session and refresh." />
+              <AdminEmptyState icon={Activity} iconColor="var(--icon-event)" title="Traffic unavailable" description="Could not load traffic analytics. Check your admin session and refresh." />
             )}
           </AdminSection>
 
@@ -216,7 +217,7 @@ export default function AdminAnalyticsPanels({
               </div>
             </div>
           ) : (
-            <AdminEmptyState title="No MCP data" description="Tool usage from the ChatGPT app and Claude connector appears here." />
+            <AdminEmptyState icon={Sparkle} iconColor="var(--icon-trailie)" title="No MCP data" description="Tool usage from the ChatGPT app and Claude connector appears here." />
           )}
         </AdminSection>
       )}

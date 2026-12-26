@@ -44,6 +44,8 @@ export default async function TestimonialsPage({ searchParams }) {
       <main className="info-main">
         <InfoPageHeader
           eyebrow="Community"
+          icon="Award"
+          iconColor="var(--icon-travel)"
           title="Traveler Stories"
           soft="Stories"
           description={TESTIMONIALS_SECTION_SUBTITLE}

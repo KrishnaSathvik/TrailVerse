@@ -14,9 +14,10 @@ export default function ProfilePanel({ tab, title, description, actions, childre
   );
 }
 
-export function ProfileEmpty({ title, children, as: Heading = 'h3' }) {
+export function ProfileEmpty({ title, icon: Icon, iconColor = 'var(--icon-nature)', children, as: Heading = 'h3' }) {
   return (
     <div className="tv-panel">
+      {Icon && <Icon className="mb-3 h-6 w-6" style={{ color: iconColor }} aria-hidden="true" />}
       <Heading className="tv-h3">{title}</Heading>
       <p className="mt-2 text-base" style={{ color: 'var(--text-secondary)' }}>{children}</p>
     </div>

@@ -108,6 +108,22 @@
   text-wrap: pretty;
 }
 .demo-reply { min-width: 0; margin-top: 16px; padding: 22px 16px 18px; border-radius: 18px; background: var(--raise); }
+.version-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 639px) {
+  /* Even rows of two; a third choice takes its own full row */
+  .version-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .version-choices .tv-chip { justify-content: center; padding-inline: 10px; text-align: center; }
+  .version-choices .tv-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  /* One box on phones: the answer. Nothing around it and no second box inside it. */
+  .demo-panel { --demo-pad: 0px; padding-top: 0; background: none; }
+  .demo-topics { margin-inline: calc(var(--public-gutter) * -1); padding-inline: var(--public-gutter); }
+  .demo-topics .tv-chip { background: var(--button-filled-bg); }
+  .demo-questions { padding-inline: 0; }
+  .demo-reply { background: var(--bg-secondary); }
+  .demo-reply .version-panel { padding: 24px 0 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+}
 .demo-stage__title { margin-bottom: 20px; color: var(--text-tertiary); font-size: 0.9375rem; }
 .demo-next { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--text-tertiary); font-size: 0.9375rem; }
 .demo-next .tv-btn { width: 100%; height: 52px; margin-top: 12px; justify-content: space-between; }
@@ -251,6 +267,21 @@
 /* ---------- Windows: quick fill, save, share ---------- */
 .trailie-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / 0.55); }
 .trailie-modal__card { position: relative; width: 100%; max-width: 28rem; border-radius: 24px; background: var(--bg-primary); color: var(--text-primary); }
+/* Long forms: the middle scrolls, the buttons stay in view */
+.trailie-modal--sheet .trailie-modal__card { display: flex; max-height: calc(100dvh - 32px); flex-direction: column; }
+.trailie-modal__body { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.trailie-modal__foot { display: flex; gap: 8px; padding: 16px 32px; border-top: 1px solid var(--border); }
+.trailie-modal__apply { margin-left: auto; order: 1; }
+.trailie-modal__next { order: 2; }
+@media (max-width: 639px) {
+  /* The form takes the whole phone screen, so no page shows around it */
+  .trailie-modal--sheet { padding: 0; background: var(--bg-primary); }
+  .trailie-modal--sheet .trailie-modal__card { height: 100dvh; max-height: none; border-radius: 0; }
+  .trailie-modal__foot { flex-wrap: wrap; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .trailie-modal__foot .tv-btn { flex: 1 1 0; padding-inline: 12px; }
+  .trailie-modal__foot .trailie-modal__next { order: 0; }
+  .trailie-modal__foot .trailie-modal__apply { flex: 1 0 100%; margin-left: 0; }
+}
 .trailie-field {
   width: 100%;
   min-width: 0;

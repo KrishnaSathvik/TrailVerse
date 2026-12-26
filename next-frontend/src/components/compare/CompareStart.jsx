@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from '@components/icons';
+import { Mountain, Plus } from '@components/icons';
 import { compareParkName } from '@/lib/compareFacts';
 import { stateListLabel } from '@/utils/stateNames';
 import { ComparePhoto } from './CompareTable';
@@ -15,6 +15,7 @@ export default function CompareStart({ parks, isLoading, onAdd, onRemove }) {
             <p>Loading comparison…</p>
           ) : (
             <>
+              <Mountain className="mb-2 h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
               <p><b>{parks.length === 1 ? 'Add one more park to compare' : 'Select at least 2 parks to compare'}</b></p>
               <p>{parks.length === 1 ? 'Add one more park to unlock side-by-side comparison' : 'Click the + button above to add parks'}</p>
             </>

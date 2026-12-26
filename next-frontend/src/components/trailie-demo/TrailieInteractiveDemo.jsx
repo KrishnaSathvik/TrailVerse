@@ -1,5 +1,6 @@
 'use client';
 
+import SwipeRow from '@/components/common/SwipeRow';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown } from '@components/icons';
 import { logDemoStarted } from '@/utils/analytics';
@@ -276,7 +277,7 @@ export default function TrailieInteractiveDemo({ autoPlay = true }) {
   return (
     <div ref={panelRef} className="demo-panel">
       <div className="demo-rail tv-rail--sticky">
-        <div className="demo-topics tv-chips" role="tablist" aria-label="Demo scenarios">
+        <SwipeRow className="demo-topics tv-chips" role="tablist" aria-label="Demo scenarios">
           {SCENARIOS.map((item, index) => (
             <button
               key={item.id}
@@ -294,7 +295,7 @@ export default function TrailieInteractiveDemo({ autoPlay = true }) {
               <ChevronDown className="demo-topics__caret" aria-hidden="true" />
             </button>
           ))}
-        </div>
+        </SwipeRow>
         {askedQuestions.length > 0 && (
           <ol className="demo-questions" aria-label="Questions" style={{ order: activeIndex * 2 + 1 }}>
             {askedQuestions.map((question, index) => (

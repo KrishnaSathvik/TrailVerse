@@ -64,6 +64,8 @@ export default function ChatGPTPage() {
 
       <main className="info-main">
         <InfoPageHeader
+          icon="Globe"
+          iconColor="var(--icon-discovery)"
           eyebrow="Integrations"
           title="TrailVerse for ChatGPT"
           soft="for ChatGPT"

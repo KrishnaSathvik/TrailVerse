@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { InfoChapter, InfoRow } from './InfoLayout';
 
 export const INTEGRATION_DETAILS_CONTENTS = { id: 'integration-details', title: 'Access, follow-ups, and your data' };
@@ -17,7 +16,7 @@ export default function IntegrationDetails({ host }) {
           <p>No TrailVerse account is needed for these tools. Host-app access rules and usage limits apply, alongside TrailVerse rate limits. Current data depends on the destination and source; a generated plan can still contain errors.</p>
         </InfoRow>
         <InfoRow title="Saving and sharing">
-          <p>For account-linked trips, the editable workspace, and website sharing, use <Link href="/plan-ai">Trailie on TrailVerse</Link>. Connected-app conversations do not automatically appear in your website trip history. See our <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms</Link>.</p>
+          <p>For account-linked trips, the editable workspace, and website sharing, use Trailie on TrailVerse. Connected-app conversations do not automatically appear in your website trip history. See our Privacy Policy and Terms.</p>
         </InfoRow>
       </div>
     </InfoChapter>

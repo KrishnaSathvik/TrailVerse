@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Edit, Trash2, Eye } from '@components/icons';
+import { Edit, Eye, FileText, RefreshCw, Trash2 } from '@components/icons';
 import { useToast } from '@/context/ToastContext';
 import api from '@/services/api';
 import blogService from '@/services/blogService';
@@ -150,6 +150,7 @@ export default function AdminContentPage() {
       >
         {visible.length === 0 ? (
           <AdminEmptyState
+            icon={FileText}
             title="No posts in this view"
             description="Create a new article or switch to another status tab."
             action={<Link href="/admin/blog/new" className="tv-btn tv-btn--sm">Write a post</Link>}

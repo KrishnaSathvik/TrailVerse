@@ -1,6 +1,7 @@
 'use client';
 
 import { htmlToPlainText } from '@/utils/htmlUtils';
+import { DollarSign, Tent } from '@components/icons';
 import MapPreviewCard from './MapPreviewCard';
 
 function mergeCampground(mapPin, details) {
@@ -33,10 +34,12 @@ export default function CampgroundPreviewCard({
       className={className}
       image={cg.images?.[0]}
       title={cg.name}
+      icon={Tent}
+      iconColor="var(--icon-stop-camp)"
       subtitle={compact ? cg.parkName : `Campground · ${cg.parkName}`}
       facts={compact ? [] : [
-        totalSites && <><strong>{totalSites}</strong> sites</>,
-        nightlyFee && <><strong>${nightlyFee}</strong>/night</>,
+        totalSites && <><Tent className="h-4 w-4" style={{ color: 'var(--icon-stop-camp)' }} aria-hidden="true" /><strong>{totalSites}</strong> sites</>,
+        nightlyFee && <><DollarSign className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" /><strong>${nightlyFee}</strong>/night</>,
       ]}
       text={description || 'View campsite details, fees, and reservation info on the park camping tab.'}
       action={{ label: compact ? 'Park Camping Info' : 'View Camping on Park Page', onClick: () => onViewPark(campground) }}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ExternalLink } from '@components/icons';
+import { ArrowRight, Calendar, ExternalLink } from '@components/icons';
 import DotSpinner from '@/components/common/DotSpinner';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ParkCard from '@/components/explore/ParkCard';
@@ -233,6 +233,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                 </p>
               </div>
               <Link href="/events" className="tv-more">
+                <Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                 Browse all events
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
