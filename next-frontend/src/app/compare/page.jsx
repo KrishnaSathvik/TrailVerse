@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import ComparePageSeo from './ComparePageSeo';
+import { ComparePageTop, CompareExplainer } from './ComparePageSeo';
 import ComparePageClient from './ComparePageClient';
 import { canonicalPageMetadata } from '@/lib/seo';
 
@@ -32,7 +32,7 @@ export default async function ComparePage({ searchParams }) {
   return (
     <div className="min-h-screen overflow-x-clip" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <ComparePageSeo />
+      <ComparePageTop />
       <Suspense
         fallback={
           <div className="flex min-h-[50vh] items-center justify-center">
@@ -42,6 +42,7 @@ export default async function ComparePage({ searchParams }) {
       >
         <ComparePageClient initialParkCodes={initialParkCodes} />
       </Suspense>
+      <CompareExplainer />
       <Footer />
     </div>
   );

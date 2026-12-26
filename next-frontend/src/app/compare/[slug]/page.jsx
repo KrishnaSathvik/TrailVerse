@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import CompareLandingSeo from '@/components/compare/CompareLandingSeo';
+import { CompareLandingMore, CompareLandingTop } from '@/components/compare/CompareLandingSeo';
 import ComparePageClient from '../ComparePageClient';
 import { COMPARE_LANDINGS, getCompareLanding } from '@/data/compareLandings';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -53,7 +53,7 @@ export default async function CompareLandingPage({ params }) {
   return (
     <div className="min-h-screen overflow-x-clip" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <CompareLandingSeo landing={landing} />
+      <CompareLandingTop landing={landing} />
       <Suspense
         fallback={
           <div className="flex min-h-[50vh] items-center justify-center">
@@ -61,8 +61,9 @@ export default async function CompareLandingPage({ params }) {
           </div>
         }
       >
-        <ComparePageClient initialParkCodes={landing.codes} />
+        <ComparePageClient key={landing.slug} initialParkCodes={landing.codes} landingSlug={landing.slug} />
       </Suspense>
+      <CompareLandingMore landing={landing} />
       <Footer />
     </div>
   );

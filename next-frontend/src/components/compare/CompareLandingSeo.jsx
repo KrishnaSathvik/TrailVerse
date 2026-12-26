@@ -1,67 +1,34 @@
 import Link from 'next/link';
+import PageTop from '@/components/common/PageTop';
 import { COMPARE_LANDINGS } from '@/data/compareLandings';
 
-export default function CompareLandingSeo({ landing }) {
-  const otherLandings = COMPARE_LANDINGS.filter((item) => item.slug !== landing.slug);
-
+/** Headline and intro of a ready-made pair, e.g. /compare/zion-vs-bryce */
+export function CompareLandingTop({ landing }) {
   return (
-    <>
-      <section className="relative overflow-hidden py-6 sm:py-12 lg:py-16">
-        <div className="relative z-10 public-shell">
-          <p className="text-sm font-medium mb-3 sm:mb-4" style={{ color: 'var(--text-secondary)' }}>
-            Park comparison
-          </p>
+    <PageTop
+      title={landing.headline}
+      soft={landing.headline.slice(landing.headline.indexOf('vs '))}
+      description={landing.intro}
+    />
+  );
+}
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-tight mb-3 sm:mb-4"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {landing.headline}
-          </h1>
-          <p className="text-base sm:text-lg lg:text-xl public-content mb-6" style={{ color: 'var(--text-secondary)' }}>
-            {landing.intro}
-          </p>
-          <p className="text-sm public-content" style={{ color: 'var(--text-tertiary)' }}>
-            Compare entrance fees, parking, crowd levels, weather, and top activities side by side — then plan the winner with Trailie.
-          </p>
-        </div>
-      </section>
-
-      {otherLandings.length > 0 && (
-        <section className="pb-6 sm:pb-10">
-          <div className="public-shell">
-            <h2 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              More popular comparisons
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {otherLandings.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={`/compare/${item.slug}`}
-                    className="inline-flex px-3 py-1.5 rounded-full text-xs font-medium transition hover:opacity-80"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/compare"
-                  className="inline-flex px-3 py-1.5 rounded-full text-xs font-medium transition hover:opacity-80"
-                  style={{ color: 'var(--link)' }}
-                >
-                  Compare any parks
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </section>
-      )}
-    </>
+/** Under the comparison: what it covers and the other ready-made pairs. */
+export function CompareLandingMore({ landing }) {
+  return (
+    <section className="public-shell cmp-more">
+      <h2 className="tv-h3">More popular comparisons</h2>
+      <div>
+        <ul>
+          {COMPARE_LANDINGS.filter((item) => item.slug !== landing.slug).map((item) => (
+            <li key={item.slug}><Link href={`/compare/${item.slug}`}>{item.label}</Link></li>
+          ))}
+          <li><Link href="/compare" className="cmp-more__all">Compare any parks</Link></li>
+        </ul>
+        <p>
+          Compare entrance fees, parking, crowd levels, weather, and top activities side by side — then plan the winner with Trailie.
+        </p>
+      </div>
+    </section>
   );
 }
