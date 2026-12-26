@@ -53,89 +53,22 @@ It shows **month-by-month crowd levels** on a 1–10 scale (1 = very quiet, 10 =
 
 ### Page layout and features
 
-```mermaid
-flowchart TB
-  subgraph Top["Top of report"]
-    H[Hero — what the calendar shows]
-    R[2026 reservation changes panel — collapsible]
-    S[Search + popular park chips]
-  end
+From top to bottom:
 
-  subgraph Park["After selecting a park"]
-    P[Park name + 2025 visit total]
-    B[Permit / reservation banner]
-    V[When to go summary — recommended, avoid, peak, quiet]
-    C[12-month crowd heatmap — tap a month]
-    M[Month detail — visitor counts]
-    CH[Bar chart — monthly visitation]
-    CTA[Link to TrailVerse park detail page]
-  end
+1. **Headline and search**: type any park or state, or tap a popular park. Arrow keys and Enter work in the list.
+2. **The park**: name, state, 2025 visits, and the same photo as the top of its park page.
+3. **The answer**: the best months for fewer people, the busiest month and the quietest one. At 13 hot parks, a line says which months are left out for heat.
+4. **Visitors each month**: one 12-month chart, soft to deep green. Rows on phones, columns from tablet up. Tap a month for its visits, crowd score (0 to 10) and advice; tap again to close. A dot marks months in which a seasonal booking is needed, and the line under the chart says for what.
+5. **Reservations**: the park's own rule in a line or two, and a button to its park page.
+6. **What changed in 2026**: parks that dropped the reservation to drive in, and parks that still need a booking. A park name opens that park.
 
-  Top --> Park
-```
+The page is `next-frontend/public/reports/when-to-go.html`. Its data, `park_data.js`, is written by `next-frontend/scripts/build-when-to-go-data.py`:
 
-#### Hero section
+- Visitor numbers come from NPS IRMA. `--no-fetch` keeps them and refreshes the rest.
+- Reservation notes are in `RESERVATION_NOTES` in that script, each with the nps.gov page it was read on. The 2027 rules for Acadia, Arches, Mount Rainier, Rocky Mountain and Yosemite were not out on December 26, 2026.
+- Photos are listed in `scripts/when-to-go-photos.json`. The page asks for them in the sizes the park pages already use, so they share Vercel's photo cache.
 
-Explains what the tool covers:
-
-- Best **shoulder season** windows  
-- **2026 reservation changes** (parks that dropped or still require timed entry)  
-- Data from **NPS monthly averages (2021–2025)**
-
-#### 2026 reservation changes panel (collapsible)
-
-Site-wide context for the year — not per-park only:
-
-- **Dropped park-wide timed entry in 2026:** Arches, Glacier, Mount Rainier, Yosemite — with notes that crowds may still be high  
-- **Still require timed entry or permits (examples):** Rocky Mountain, Haleakalā, Acadia, Zion, Shenandoah  
-- Important callout: **no reservation ≠ less crowded** — plan for peak-season parking and early starts  
-
-Clicking a park name in this panel jumps to that park’s calendar.
-
-#### Search and quick picks
-
-- **Search bar** — type any national park name (autocomplete dropdown)  
-- **Popular chips** — one-click load for heavily searched parks  
-- **Empty state** until you pick a park: “Pick a park to begin”
-
-#### Per-park view (after selection)
-
-**Park header**
-
-- Full park name and state  
-- Optional **2025 total recreation visits** when available  
-
-**Permit / reservation banner**
-
-- Shows if the park has a **permit system** or timed entry notes  
-- Special styling when a park **removed** park-wide timed entry in 2026 (e.g. Yosemite) — explains crowds still apply  
-
-**“When to go” summary cards**
-
-| Card | Meaning |
-|------|---------|
-| **Recommended** | Best shoulder-season windows to visit |
-| **Avoid** | Highest-crowd months to skip if you hate lines |
-| **Peak month** | Busiest month on average |
-| **Quietest** | Lowest-crowd month on average |
-
-Extra pills may highlight shoulder seasons, permit months, etc.
-
-**Month-by-month heatmap (12 cells)**
-
-- Each month shows a **crowd score** (0–10) and label (e.g. Very quiet → Peak)  
-- **Red dot** on months that typically need **permits / timed entry**  
-- **Tap a month** → detail panel with approximate visitor counts and context  
-- Tap again to collapse  
-
-**Bar chart**
-
-- Horizontal bars for all 12 months with raw visitation scale  
-- Months with permit requirements marked  
-
-**TrailVerse CTA**
-
-- Link to the full **park detail page** on TrailVerse for live alerts, weather, campgrounds, and Trailie planning  
+Best months are the lowest crowd scores between 3 and 8, without the months in which the park warns about heat. Those months are in `HEAT_NOTES` in the same script, each with its nps.gov page. The page says which months are left out and why, under the answer and in the tapped month. No other weather is counted, so hurricane season, snow and smoke are not.
 
 ---
 

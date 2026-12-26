@@ -6,7 +6,7 @@ Rolling average: 2021–2025 (2020 excluded). Also stores calendar-year 2025 tot
 (same source as reports/national-parks-2025.html).
 
 Run: python3 next-frontend/scripts/build-when-to-go-data.py
-Skip IRMA fetch (permits/slugs only): python3 ... --no-fetch
+Skip IRMA fetch (reservation notes, heat notes, photos and slugs only): python3 ... --no-fetch
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PARK_DATA = ROOT / "public/reports/park_data.js"
 SLUGS = ROOT / "src/data/park-slugs.json"
+PHOTOS = ROOT / "scripts/when-to-go-photos.json"
 IRMA_URL = "https://irmaservices.nps.gov/v3/rest/stats/visitation"
 ROLLING_YEARS = [2021, 2022, 2023, 2024, 2025]
 BATCH_SIZE = 12
@@ -29,8 +30,11 @@ LINE_RE = re.compile(
     r'\s*"(?P<code>[A-Z]+)":\{name:"(?P<name>[^"]*)",state:"(?P<state>[^"]*)",'
     r"scores:\[(?P<scores>[^\]]*)\],raw:\[(?P<raw>[^\]]*)\],"
     r'permitSystem:"(?P<permit>[^"]*)",permitMonths:\[(?P<months>[^\]]*)\]'
+    r'(?:,permitLabel:"(?P<label>[^"]*)")?'
     r"(?:,visits2025:(?P<v2025>\d+))?"
-    r'(?:,slug:"(?P<slug>[^"]*)")?\},?'
+    r'(?:,slug:"(?P<slug>[^"]*)")?'
+    r'(?:,photo:"[^"]*",photoAlt:"[^"]*")?'
+    r'(?:,heatMonths:\[[^\]]*\],heatWhy:"[^"]*")?\},?'
 )
 
 
@@ -55,6 +59,7 @@ def load_parks() -> dict:
             "raw": [int(x.strip()) for x in d["raw"].split(",") if x.strip()],
             "permitSystem": d["permit"],
             "permitMonths": [int(x.strip()) for x in d["months"].split(",") if x.strip()],
+            "permitLabel": d.get("label") or "",
             "visits2025": int(d["v2025"]) if d.get("v2025") else 0,
             "slug": d.get("slug") or "",
         }
@@ -128,37 +133,240 @@ def refresh_from_irma(codes: list[str]) -> tuple[dict[str, list[int]], dict[str,
     return raw_by_code, visits2025
 
 
-PERMIT_OVERRIDES_2026 = {
-    "ARCH": (
-        "No park-wide timed entry in 2026 (Devils Garden campground & Fiery Furnace permits still apply)",
-        [0] * 12,
-    ),
-    "YOSE": ("No park-wide timed entry in 2026 — arrive early for parking", [0] * 12),
-    "GLAC": (
-        "No vehicle reservation in 2026; Logan Pass shuttle ticket Jul–Labor Day for some alpine hikes",
-        [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
-    ),
-    "MORA": ("No timed entry in 2026 — parking management only", [0] * 12),
-    "ZION": (
-        "Canyon shuttle Mar–Nov (no ticket); Angels Landing permit required year-round",
-        [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    ),
-    "GRTE": (
-        "No timed entry in 2026 — popular lots fill by mid-morning in summer",
-        [0] * 12,
-    ),
-    "SHEN": (
-        "Old Rag day-use ticket Mar–Nov (Old Rag trails only; not whole park)",
-        [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    ),
+ALL_YEAR = [1] * 12
+NO_MONTHS = [0] * 12
+
+
+def months(first: int, last: int) -> list[int]:
+    """Flags for a run of months, 1 = January."""
+    return [1 if first <= m <= last else 0 for m in range(1, 13)]
+
+
+# One plain line per park: what needs booking, and whether it is the park, a road or a trail.
+# The label says what the booking is for, because a bare "permit" reads as if the park needed one.
+# Months are the ones in which that thing needs booking. Read on nps.gov on December 26, 2026.
+DEFAULT_NOTE = ("You can enter the park without a reservation.", "", NO_MONTHS)
+RESERVATION_NOTES = {
+    # nps.gov/acad/planyourvisit/vehicle_reservations.htm
     "ACAD": (
-        "Cadillac Summit vehicle reservation May 20–Oct 25",
-        [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+        "You can enter the park without a reservation. Driving up Cadillac Summit Road needed a booking from May 20 to October 25 in 2026. The 2027 rule is not out yet.",
+        "Cadillac Summit Road booking needed in 2026",
+        months(5, 10),
     ),
+    # nps.gov/arch/learn/news/news02182026.htm, nps.gov/arch/planyourvisit/permitsandreservations.htm
+    "ARCH": (
+        "You could drive in without a reservation in 2026. The Fiery Furnace needs a permit or a ranger tour ticket. The 2027 entry rule is not out yet.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/bisc/planyourvisit/gettingaround.htm
+    "BISC": (
+        "You can enter the park without a reservation. You need a boat to go past the visitor center, so book a tour if you do not have one.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/cany/planyourvisit/dayusepermits.htm
+    "CANY": (
+        "You can enter the park without a reservation. Driving or biking the White Rim or Elephant Hill roads needs a day permit.",
+        "Day permit needed for the White Rim and Elephant Hill roads",
+        ALL_YEAR,
+    ),
+    # nps.gov/cave/planyourvisit/permitsandreservations.htm
+    "CAVE": (
+        "You can enter the park without a reservation. Going into the cavern needs a timed ticket, all year.",
+        "Timed ticket needed for the cavern",
+        ALL_YEAR,
+    ),
+    # nps.gov/chis/planyourvisit/permitsandreservations.htm, directions.htm
+    "CHIS": (
+        "You can only reach the islands by boat, and the boat must be booked ahead. The visitor centers on the mainland do not need a booking.",
+        "Boat booking needed to reach the islands",
+        ALL_YEAR,
+    ),
+    # nps.gov/dena/planyourvisit/visiting-denali.htm
+    "DENA": (
+        "You can enter the park without a reservation. In summer, cars can only drive the first 15 miles of the park road. Past that you need a bus ticket.",
+        "Bus ticket needed past mile 15 of the park road",
+        months(5, 9),
+    ),
+    # nps.gov/drto/planyourvisit/directions.htm, permitsandreservations.htm
+    "DRTO": (
+        "You can only get here by boat or seaplane. Book the ferry or the seaplane before you go, or bring your own boat. There is no other entry reservation.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/gaar/planyourvisit/directions.htm
+    "GAAR": (
+        "You can enter the park without a reservation, but no roads lead in. Most people book an air taxi. You can also hike in from the Dalton Highway.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/glac/learn/news/glacier-national-park-announces-2027-summer-operations.htm,
+    # nps.gov/glac/planyourvisit/shuttle-service-2026.htm (July 1 to September 7 in 2026)
+    "GLAC": (
+        "You can drive in without a reservation in 2026 and 2027. The Logan Pass shuttle needs a $1 ticket. In 2027 it runs from July 7 to September 12.",
+        "Ticket needed for the Logan Pass shuttle",
+        months(7, 9),
+    ),
+    # nps.gov/glba/planyourvisit/directions.htm, permitsandreservations.htm
+    "GLBA": (
+        "You can only get here by air or sea, so book that trip first. There is no other entry reservation. Private boats need a permit from June 1 to August 31.",
+        "Permit needed for private boats",
+        months(6, 8),
+    ),
+    # nps.gov/grba/planyourvisit/lehman-caves-tours.htm
+    "GRBA": (
+        "You can enter the park without a reservation. You can only see Lehman Caves on a ranger tour, and everyone needs a ticket.",
+        "Tour ticket needed for Lehman Caves",
+        ALL_YEAR,
+    ),
+    # nps.gov/hale/planyourvisit/fees.htm
+    "HALE": (
+        "Driving to the summit for sunrise, between 3 and 7 am, needs a booking all year.",
+        "Booking needed for sunrise at the summit",
+        ALL_YEAR,
+    ),
+    # nps.gov/isro/planyourvisit/directions.htm, permitsandreservations.htm
+    "ISRO": (
+        "You can only get here by boat or seaplane. Book the ferry or the seaplane ahead, or bring your own boat. There is no other entry reservation.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/jeff/faqs.htm
+    "JEFF": (
+        "You can enter the park without a reservation. The tram to the top of the Arch needs a ticket, and busy days sell out.",
+        "Ticket needed for the tram to the top",
+        ALL_YEAR,
+    ),
+    # nps.gov/katm/planyourvisit/directions.htm
+    "KATM": (
+        "You can enter the park without a reservation, but almost everyone arrives by small plane or boat. Book that trip before you go.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/kova/planyourvisit/directions.htm
+    "KOVA": (
+        "You can enter the park without a reservation, but no roads lead in. You need to book an air taxi from Kotzebue or Bettles.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/lacl/planyourvisit/directions.htm
+    "LACL": (
+        "You can enter the park without a reservation, but no roads lead in. Most people book an air taxi, and some come by boat.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/maca/faqs.htm
+    "MACA": (
+        "You can enter the park without a reservation. You need a tour ticket to go into the cave.",
+        "Tour ticket needed for the cave",
+        ALL_YEAR,
+    ),
+    # nps.gov/meve/planyourvisit/cliff_dwelling_tours.htm
+    "MEVE": (
+        "You can enter the park without a reservation. Going inside the cliff dwellings, except Step House, needs a tour ticket. Tours ran from May 4 to October 21 in 2026.",
+        "Tour ticket needed for the cliff dwellings",
+        months(5, 10),
+    ),
+    # nps.gov/mora/learn/news/mount-rainier-national-park-will-not-require-timed-entry-reservations-in-2026.htm
+    "MORA": (
+        "You could drive in without a reservation in 2026. The 2027 rule is not out yet.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/npsa/planyourvisit/directions-transportation.htm
+    "NPSA": (
+        "You can enter the park without a reservation. Few flights go to American Samoa, so book yours early.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/redw/planyourvisit/redwoodpermits.htm
+    "REDW": (
+        "You can enter the parks without a reservation. Parking at Fern Canyon and Gold Bluffs Beach needs a free booking from May 15 to September 15. Tall Trees Grove needs one too.",
+        "Booking needed for Fern Canyon and Gold Bluffs Beach",
+        months(5, 9),
+    ),
+    # nps.gov/romo/planyourvisit/timed-entry-permit-system.htm
     "ROMO": (
-        "Timed entry May 22–mid-Oct (certain hours; Bear Lake corridor rules differ)",
-        [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+        "Driving in needed a timed entry booking in 2026, from May 22 to October 12 between 9 am and 2 pm. Bear Lake Road had longer hours, until October 18. The 2027 rule is not out yet.",
+        "Timed entry booking needed to drive in during 2026",
+        months(5, 10),
     ),
+    # nps.gov/seki/planyourvisit/crystal-cave.htm
+    "SEQU": (
+        "You can enter the park without a reservation. Crystal Cave tickets are sold online only, at least 36 hours ahead, when tours run.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/shen/planyourvisit/faqs-oldrag.htm
+    "SHEN": (
+        "You can enter the park without a reservation. Hiking Old Rag needs a ticket from March 1 to November 30.",
+        "Ticket needed to hike Old Rag",
+        months(3, 11),
+    ),
+    # nps.gov/viis/planyourvisit/directions.htm
+    "VIIS": (
+        "You can enter the park without a reservation. St. John has no airport, so you fly to St. Thomas and take a ferry.",
+        "",
+        NO_MONTHS,
+    ),
+    # nps.gov/wica/planyourvisit/guidedtours.htm
+    "WICA": (
+        "You can enter the park without a reservation. You can only see the cave on a ranger tour, and some tours can be booked ahead.",
+        "Tour ticket needed for the cave",
+        ALL_YEAR,
+    ),
+    # nps.gov/yose/planyourvisit/hdpermits.htm and the February 2026 access announcement
+    "YOSE": (
+        "You could drive in without a reservation in 2026. Hiking Half Dome needs a permit while the cables are up, from late May to mid-October. The 2027 entry rule is not out yet.",
+        "Permit needed to hike Half Dome",
+        months(5, 10),
+    ),
+    # nps.gov/zion/planyourvisit/angels-landing-hiking-permits.htm, zion-canyon-shuttle-system.htm
+    "ZION": (
+        "You can enter the park without a reservation. Hiking Angels Landing needs a permit, all year. The canyon shuttle does not need a ticket.",
+        "Permit needed to hike Angels Landing",
+        ALL_YEAR,
+    ),
+}
+
+
+# Months the park itself warns about for heat. The page never picks them as best months, and says why.
+# Only parks where a hot month would otherwise be picked. Read on nps.gov on December 26, 2026.
+# "Named" = the park's site gives the months. "Summer" = it warns about summer without naming months,
+# so the months come from the temperatures or dates on the same site.
+HEAT_NOTES = {
+    # Summer: nps.gov/arch/planyourvisit/safety.htm (hottest July and August, often over 100),
+    # weather.htm (average highs 93 in June, 100 in July, 97 in August)
+    "ARCH": (months(6, 8), "Summer days often top 100°F, and there is little shade."),
+    # Named: nps.gov/bibe/planyourvisit/weather.htm ("May through August are the hottest months")
+    "BIBE": (months(5, 8), "The park says these are its hottest months, and days by the river pass 100°F."),
+    # Summer: nps.gov/cany/planyourvisit/safety.htm, weather.htm (same averages as Arches)
+    "CANY": (months(6, 8), "Summer days often top 100°F, and there is little shade."),
+    # Summer: nps.gov/care/planyourvisit/safety.htm, weather.htm (average highs 87, 91 and 88)
+    "CARE": (months(6, 8), "Summer days often reach the 90s, and some pass 100°F."),
+    # Named: nps.gov/cong/planyourvisit/weather.htm (June to August, often over 100)
+    "CONG": (months(6, 8), "Days often pass 100°F, and the damp air makes it feel hotter."),
+    # Named: nps.gov/deva/planyourvisit/hiking.htm (best time to hike is November through March), summer.htm
+    "DEVA": (months(4, 10), "Summer heat here can be deadly. The park says November to March is the best time to hike."),
+    # Named: nps.gov/ever/planyourvisit/wetseason.htm (hot and humid May through November, heat index over 100).
+    # November stays in, because dryseason.htm counts it as the start of the cooler season.
+    "EVER": (months(5, 10), "The damp heat can feel like more than 100°F, with storms most afternoons."),
+    # Named: nps.gov/grsa/planyourvisit/conditions-to-expect.htm
+    "GRSA": (months(6, 8), "The sand can reach 150°F, hot enough to burn your feet."),
+    # Named: nps.gov/gumo/planyourvisit/weather.htm ("June-August are the hottest months")
+    "GUMO": (months(6, 8), "The park says these are its hottest months, and the low desert is hotter still."),
+    # Named: nps.gov/jotr/planyourvisit/summer-seasonal-closures-and-restrictions.htm (49 Palms closed for heat
+    # June 1 to September 30), hours.htm (summers over 100)
+    "JOTR": (months(6, 9), "Summer days pass 100°F, and the park closes the 49 Palms Oasis trail to keep hikers safe."),
+    # Summer: nps.gov/pinn/planyourvisit/safety.htm (summer and early fall well above 100), weather.htm (July, August)
+    "PINN": (months(6, 9), "Days can go well above 100°F, and there is no water on the trails."),
+    # Summer: nps.gov/sagu/planyourvisit/weather.htm (late spring and summer), conditions.htm (mid-90s to low 110s;
+    # summer hours June 1 to September 30)
+    "SAGU": (months(5, 9), "Summer days run from the mid-90s to the low 110s. The park says to go outside only before 10 am or after 4 pm."),
+    # Named: nps.gov/whsa/planyourvisit/hiking-safety-tips.htm (May through August, and no hike at 85 or above).
+    # September is in too: weather.htm gives it an average high of 89, over the park's own limit.
+    "WHSA": (months(5, 9), "Days can pass 100°F. The park says not to start a hike at 85°F or hotter."),
 }
 
 
@@ -167,43 +375,52 @@ def write_parks(parks: dict) -> None:
         "// Generated by scripts/build-when-to-go-data.py — do not edit by hand",
         "// Monthly recreation visit averages: 2021–2025 (2020 excluded). Scores 0–10 per park.",
         "// visits2025 = NPS IRMA calendar-year recreation visits (released March 2026).",
-        "// Permit fields reviewed for 2026 NPS policies.",
+        "// Reservation notes were read on nps.gov on December 26, 2026.",
+        "// heatMonths = months left out of the best months because the park warns about heat, and why.",
+        "// photo = the picture at the top of the park's own page, under nps.gov/common/uploads/structured_data/.",
         "const PARKS = {",
     ]
+    photos = json.loads(PHOTOS.read_text())
     for code in sorted(parks.keys()):
         p = parks[code]
+        photo = photos[code]
         ps = p["permitSystem"].replace("\\", "\\\\").replace('"', '\\"')
         v25 = p.get("visits2025") or 0
         v25_part = f",visits2025:{v25}" if v25 > 0 else ""
+        heat_part = ""
+        if code in HEAT_NOTES:
+            hot, why = HEAT_NOTES[code]
+            heat_part = f',heatMonths:[{", ".join(str(x) for x in hot)}],heatWhy:"{why}"'
         lines.append(
             f'  "{code}":{{name:"{p["name"]}",state:"{p["state"]}",'
             f'scores:[{", ".join(str(s) for s in p["scores"])}],'
             f'raw:[{", ".join(str(r) for r in p["raw"])}],'
             f'permitSystem:"{ps}",'
-            f'permitMonths:[{", ".join(str(x) for x in p["permitMonths"])}]'
+            f'permitMonths:[{", ".join(str(x) for x in p["permitMonths"])}],'
+            f'permitLabel:"{p["permitLabel"]}"'
             f"{v25_part},"
-            f'slug:"{p["slug"]}"}},'
+            f'slug:"{p["slug"]}",'
+            f'photo:"{photo["file"]}",photoAlt:"{photo["alt"]}"'
+            f"{heat_part}}},"
         )
     lines.append("};")
     lines.append("")
     PARK_DATA.write_text("\n".join(lines))
 
 
+# NPS keeps Sequoia and Kings Canyon in one record, so both open the same park page.
+SHARED_RECORDS = {"SEQU": "SEKI", "KICA": "SEKI"}
+
+
 def apply_slugs(parks: dict) -> None:
-    slugs_data = json.loads(SLUGS.read_text())
-    slug_by = {}
-    for p in slugs_data:
-        code = (p.get("parkCode") or "").upper()
-        des = p.get("designation") or ""
-        if not code or "national park" not in des.lower():
-            continue
-        slug_by[code] = name_to_slug(p["fullName"])
-
-    slug_by["DENA"] = slug_by.get("DENA", "denali-national-park-and-preserve")
-    slug_by["JEFF"] = slug_by.get("JEFF", "gateway-arch-national-park")
-
+    """Point every park at the page the site really has (names come from park-slugs.json)."""
+    slug_by = {
+        p["parkCode"].upper(): name_to_slug(p["fullName"])
+        for p in json.loads(SLUGS.read_text())
+        if p.get("parkCode") and p.get("fullName")
+    }
     for code, p in parks.items():
-        p["slug"] = slug_by.get(code) or name_to_slug(f'{p["name"]} National Park')
+        p["slug"] = slug_by[SHARED_RECORDS.get(code, code)]
 
 
 def main() -> None:
@@ -211,7 +428,7 @@ def main() -> None:
     parser.add_argument(
         "--no-fetch",
         action="store_true",
-        help="Keep existing raw/scores; only refresh permits and slugs",
+        help="Keep existing raw/scores; only refresh reservation notes, heat notes, photos and slugs",
     )
     args = parser.parse_args()
 
@@ -249,10 +466,8 @@ def main() -> None:
             if abs(actual_m - expected_m) > 0.08:
                 print(f"Warning: {code} 2025 total {actual_m:.2f}M vs report {expected_m}M")
 
-    for code, (ps, pm) in PERMIT_OVERRIDES_2026.items():
-        if code in parks:
-            parks[code]["permitSystem"] = ps
-            parks[code]["permitMonths"] = pm
+    for code, p in parks.items():
+        p["permitSystem"], p["permitLabel"], p["permitMonths"] = RESERVATION_NOTES.get(code, DEFAULT_NOTE)
 
     apply_slugs(parks)
     write_parks(parks)
