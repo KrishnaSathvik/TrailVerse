@@ -43,7 +43,7 @@ export const GUIDE_PLAN_CTAS = {
   'national-parks-without-a-car': {
     title: 'Plan a trip without driving',
     body:
-      'Tell Trailie you will not have a car. It plans around the trains, buses and shuttles that run in your month.',
+      'Tell Trailie you will not have a car and which month you are going. It plans the days with that in mind.',
     planLabel: 'Plan a car-free trip',
     compareLabel: 'Compare parks',
   },
