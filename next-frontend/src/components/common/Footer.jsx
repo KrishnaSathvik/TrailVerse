@@ -1,5 +1,6 @@
 "use client";
 
+import LogoMark from './LogoMark';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { reportHref } from '@/lib/reportLinks';
@@ -80,14 +81,7 @@ const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
             <div className="mb-3 flex items-center gap-2.5">
-              <img
-                src="/brand/trailverse-logo-40.a8f681720be9.webp"
-                srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
-                width={40}
-                height={40}
-                alt="TrailVerse Logo"
-                className="h-10 w-10 rounded-xl object-contain"
-              />
+              <LogoMark />
               <span className="text-xl font-semibold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
                 TrailVerse
               </span>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { VoiceSessionContext } from '../../context/VoiceSessionContext';
+import LogoMark from './LogoMark';
 import { LogOut, ChevronDown } from '@components/icons';
 import ThemeSwitcher, { SegmentedThemeSkeleton } from './ThemeSwitcher';
 import { BROWSE_HUB_NAV_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
@@ -234,17 +235,7 @@ const Header = () => {
         <div className="header-bar grid w-full grid-cols-[auto_minmax(0,1fr)] items-center sm:h-16 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 lg:h-[4.75rem] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
           <div className="flex shrink-0 items-center justify-self-start">
             <Link href="/" className="header-logo flex items-center gap-2.5" aria-label="TrailVerse home">
-              {/* Phones: the mark without its square, inside the same bar as the links */}
-              <span className="header-logo__mark sm:hidden" aria-hidden="true" />
-              <img
-                src="/brand/trailverse-logo-40.a8f681720be9.webp"
-                srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
-                width={40}
-                height={40}
-                alt=""
-                aria-hidden="true"
-                className="hidden h-11 w-11 shrink-0 rounded-[14px] object-contain sm:block lg:h-10 lg:w-10 lg:rounded-xl"
-              />
+              <LogoMark />
               <span
                 className="hidden truncate text-[1.25rem] font-semibold tracking-tighter lg:block"
                 style={{ color: 'var(--text-primary)' }}

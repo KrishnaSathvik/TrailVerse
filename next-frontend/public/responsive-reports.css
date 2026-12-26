@@ -87,9 +87,8 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
   min-height: 64px;
   padding-inline: var(--edge);
 }
-.site-logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
-.site-logo__mark { display: none; }
-.site-logo__img { display: block; width: 44px; height: 44px; border-radius: 14px; }
+.site-logo { display: flex; min-height: 44px; align-items: center; gap: 10px; color: var(--text); }
+.site-logo__mark { flex: none; width: 40px; aspect-ratio: 132 / 72; background: currentColor; -webkit-mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; }
 .site-logo__name { display: none; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.05em; }
 .site-pill { display: flex; width: 100%; max-width: 27rem; justify-self: center; align-items: center; padding: 3px; border-radius: 999px; background: var(--panel); }
 :is(.site-pill > a, .site-more > button) {
@@ -129,8 +128,8 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
   .site-bar { grid-template-columns: auto minmax(0, 1fr); gap: 0; margin: 0 var(--public-gutter); min-height: 0; padding: 8px 0; }
   .site-bar::before { content: ''; position: absolute; inset: 8px var(--public-gutter); z-index: -1; border-radius: 999px; background: var(--panel); }
   .site-logo { justify-content: center; width: 52px; height: 48px; padding-left: 6px; border-radius: 999px; }
-  .site-logo__img, .site-theme { display: none; }
-  .site-logo__mark { display: block; width: 30px; aspect-ratio: 132 / 72; background: currentColor; -webkit-mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; mask: url('/brand/trailverse-mark.webp') center / contain no-repeat; }
+  .site-theme { display: none; }
+  .site-logo__mark { width: 30px; }
   .site-pill { max-width: none; padding: 5px 5px 5px 0; background: none; }
   .site-more > button { gap: 1px; }
   .site-menu__theme { display: block; }
@@ -138,7 +137,6 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
 @media (min-width: 1024px) {
   .site-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; min-height: 76px; }
   .site-logo { justify-self: start; }
-  .site-logo__img { width: 40px; height: 40px; border-radius: 12px; }
   .site-logo__name { display: block; }
   .site-pill { width: auto; max-width: none; padding: 4px; }
   :is(.site-pill > a, .site-more > button) { min-height: 44px; padding-inline: 18px; font-size: 0.9375rem; }
@@ -157,7 +155,6 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
 .site-footer__brand { grid-column: 1 / -1; color: var(--muted); }
 .site-footer__brand > p { max-width: 15rem; }
 .site-footer__brand > .site-footer__name { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--text); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.05em; }
-.site-footer__name img { width: 40px; height: 40px; border-radius: 12px; }
 .site-footer__social { display: flex; gap: 4px; margin: 8px 0 0 -12px; }
 .site-footer__social a { justify-content: center; width: 44px; min-height: 44px; }
 .site-footer__social .site-footer__map { color: var(--green); }

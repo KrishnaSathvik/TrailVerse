@@ -1,3 +1,4 @@
+import LogoMark from '@/components/common/LogoMark';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -19,15 +20,8 @@ export default function AuthShell({
       <main className="public-shell auth-frame">
         <div className="auth-frame__form">
           <div className="auth-frame__bar">
-            <Link href="/" className="flex items-center gap-2.5" aria-label="TrailVerse home">
-              <img
-                src="/brand/trailverse-logo-40.a8f681720be9.webp"
-                srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
-                width={40}
-                height={40}
-                alt=""
-                className="h-10 w-10 rounded-xl object-contain"
-              />
+            <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="TrailVerse home">
+              <LogoMark />
               <span className="text-xl font-medium tracking-tighter" style={{ color: 'var(--text-primary)' }}>TrailVerse</span>
             </Link>
             <Link href="/" className="tv-more"><span aria-hidden="true">←</span>Back to home</Link>
