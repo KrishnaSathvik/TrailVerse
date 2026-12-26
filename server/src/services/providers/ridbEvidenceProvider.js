@@ -1,7 +1,6 @@
 'use strict';
 
 const { recreationGovListingUrl } = require('../../utils/recreationGovUrls');
-const { RETIRED_FACILITY_IDS } = require('../../config/retiredRecreationFacilities');
 const { RIDB_EVIDENCE_EXTRACTOR_VERSION } = require('../../utils/evidenceContractVersions');
 
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
@@ -140,7 +139,6 @@ function normalizeRidb(raw, request, observedAt) {
   })];
 
   for (const facility of raw.facilities || []) {
-    if (RETIRED_FACILITY_IDS.has(String(facility.FacilityID))) continue;
     if (facility.FacilityID == null) continue;
     const facilityId = `ridb:facility:${facility.FacilityID}`;
     const type = normalizedName(facility.FacilityTypeDescription);
