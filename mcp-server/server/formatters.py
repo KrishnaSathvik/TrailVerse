@@ -955,7 +955,7 @@ def format_park_details(
         }
         # Seasonal averages (summer/winter/spring/fall highs and lows)
         seasonal = w.get("seasonal") or {}
-        # 5-day forecast if available (some backends provide it)
+        # Forecast if available: only the days the backend has in full
         fc = w.get("forecast") or []
         if isinstance(fc, list):
             forecast = [
@@ -1083,7 +1083,7 @@ def format_park_details(
             text_lines.append(" | ".join(details))
 
     if forecast:
-        text_lines.append("\n**5-day forecast:**")
+        text_lines.append("\n**Forecast:**")
         for f in forecast:
             fc_line = f"- {_format_forecast_date(f.get('date'))}: "
             if f.get("highF") is not None and f.get("lowF") is not None:

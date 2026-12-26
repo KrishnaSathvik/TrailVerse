@@ -23,7 +23,7 @@ def test_forecast_from_the_backend_is_shown_by_day():
     weather = {"data": {"current": {"temp": 29, "condition": "overcast clouds"}, "forecast": [
         {"date": "2026-12-27", "highF": 38, "lowF": 21, "description": "light snow"}]}}
     structured, text = format_park_details(PARK, {"data": []}, weather)
-    assert "5-day forecast" in text and "38°F / 21°F" in text and "light snow" in text
+    assert "**Forecast:**" in text and "38°F / 21°F" in text and "light snow" in text
     assert structured["weather"]["forecast"][0]["date"] == "2026-12-27"
 
 
