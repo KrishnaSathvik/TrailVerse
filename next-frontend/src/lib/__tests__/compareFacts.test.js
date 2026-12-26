@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PARK_BEST_MONTHS } from '@/data/parkBestMonths';
-import { buildCompareRows, compareParkName, isSameRow, monthRanges } from '../compareFacts';
+import PARK_CROWD_SCORES from '@/data/parkCrowdScores.json';
+import { bestMonths, buildCompareRows, compareParkName, isSameRow, monthRanges } from '../compareFacts';
 
 const zion = {
   parkCode: 'zion',
@@ -68,25 +68,21 @@ describe('compare facts', () => {
     ['crowds', 'facilities', 'parking'].forEach((key) => expect(rows[key].cells[0].status).toBe('failed'));
   });
 
-  it('takes best months from the site list and says so when a park is not on it', () => {
-    const elsewhere = { ...zion, parkCode: 'gumo', bestTimeToVisit: { months: ['March'] } };
-    const { bestMonths } = rowsFor([zion, elsewhere]);
-    expect(bestMonths.cells.map((cell) => cell.value)).toEqual([
-      'March to May, September to November',
-      'Not listed',
-    ]);
-    expect(monthRanges(PARK_BEST_MONTHS.ever)).toBe('December to April');
+  it('takes best months from monthly visits, like park pages, and says so when a park has none', () => {
+    const elsewhere = { ...zion, parkCode: 'xxxx', bestTimeToVisit: { months: ['March'] } };
+    const { bestMonths: row } = rowsFor([zion, elsewhere]);
+    expect(row.cells.map((cell) => cell.value)).toEqual(['November to March', 'Not listed']);
+    expect(bestMonths('ever')).toContain('May');
   });
 
-  it('keeps the best-months list in step with the server', () => {
-    const file = resolve(process.cwd(), '../server/src/services/enhancedParkService.js');
+  it('keeps the monthly crowd scores in step with the server', () => {
+    const file = resolve(process.cwd(), '../server/src/utils/constraintEngine.js');
     if (!existsSync(file)) return;
-    const body = readFileSync(file, 'utf8').split('const parkRecommendations = {')[1].split('};')[0];
+    const body = readFileSync(file, 'utf8').split('const CROWD_SCORES = {')[1].split('};')[0];
     const server = Object.fromEntries(
-      [...body.matchAll(/'(\w{4})': \[([^\]]+)\]/g)]
-        .map(([, code, months]) => [code === 'sequ' ? 'seki' : code, months.match(/\w+/g)])
+      [...body.matchAll(/^\s*(\w+):\s*(\[[^\]]+\])/gm)].map(([, code, scores]) => [code, JSON.parse(scores)])
     );
-    expect(PARK_BEST_MONTHS).toEqual(server);
+    expect(PARK_CROWD_SCORES).toEqual(server);
   });
 
   it('marks a row as the same only when every loaded value matches', () => {

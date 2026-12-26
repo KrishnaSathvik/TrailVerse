@@ -66,7 +66,8 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
 @media (min-width: 641px) { .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1000px) {
   #hero .section-content { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; padding-block: 44px 40px; }
-  #hero :is(.hero-eyebrow, .hero-stats) { grid-column: 1 / -1; }
+  #hero .section-content > :is(.hero-title, .hero-subtitle) { grid-column: auto; }
+  #hero .section-content > :is(.hero-eyebrow, .hero-stats) { grid-column: 1 / -1; }
   .hero-subtitle { margin-top: 0; }
   .hero-stats { margin-top: 44px; }
 }

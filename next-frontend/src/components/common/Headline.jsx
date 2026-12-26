@@ -1,6 +1,3 @@
-/** Separators that split an existing title into a black and a gray half. */
-const SPLIT = /^(.+?(?::| —|\?|\.))\s+(.+)$/;
-
 /**
  * Two-tone headline text. The words never change, only their color:
  * `soft` names the ending shown in gray, or the title is split at its own colon,
@@ -16,7 +13,8 @@ export default function Headline({ text, soft }) {
       </>
     );
   }
-  const match = text.match(SPLIT);
+  // A dash stays with the words before it instead of starting a line.
+  const match = text.replace(/ —/g, '\u00a0—').match(/^(.+?(?::|\u00a0—|\?|\.))\s+(.+)$/);
   if (!match) return text;
   return (
     <>

@@ -89,7 +89,9 @@ describe('Compare page', () => {
     const page = document.body.textContent;
     expect(page).not.toMatch(/lodging|food services|wheelchair|confidence|summer|winter|best overall/i);
     expect(page).toContain('In common: Hiking.');
-    expect(within(row('Best time to visit')).getAllByText('March to May, September to November')).toHaveLength(2);
+    expect(within(row('Best time to visit')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual([
+      'November to March', 'March to April, October to November',
+    ]);
   });
 
   it('says so when weather could not load', async () => {

@@ -231,9 +231,11 @@ const Header = () => {
           />
         )}
 
-        <div className="grid h-16 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 lg:h-[4.75rem] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
+        <div className="header-bar grid w-full grid-cols-[auto_minmax(0,1fr)] items-center sm:h-16 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 lg:h-[4.75rem] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
           <div className="flex shrink-0 items-center justify-self-start">
-            <Link href="/" className="flex items-center gap-2.5" aria-label="TrailVerse home">
+            <Link href="/" className="header-logo flex items-center gap-2.5" aria-label="TrailVerse home">
+              {/* Phones: the mark without its square, inside the same bar as the links */}
+              <span className="header-logo__mark sm:hidden" aria-hidden="true" />
               <img
                 src="/brand/trailverse-logo-40.a8f681720be9.webp"
                 srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
@@ -241,7 +243,7 @@ const Header = () => {
                 height={40}
                 alt=""
                 aria-hidden="true"
-                className="h-11 w-11 shrink-0 rounded-[14px] object-contain lg:h-10 lg:w-10 lg:rounded-xl"
+                className="hidden h-11 w-11 shrink-0 rounded-[14px] object-contain sm:block lg:h-10 lg:w-10 lg:rounded-xl"
               />
               <span
                 className="hidden truncate text-[1.25rem] font-semibold tracking-tighter lg:block"

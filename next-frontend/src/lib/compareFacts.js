@@ -1,4 +1,4 @@
-import { PARK_BEST_MONTHS } from '@/data/parkBestMonths';
+import PARK_CROWD_SCORES from '@/data/parkCrowdScores.json';
 import { getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import { formatParkFeeCost, pickPrimaryEntranceFee } from '@/utils/parkVisitInfoUtils';
@@ -61,8 +61,15 @@ function feeFact(park) {
   return fact(cost.replace(/\.00$/, ''), cost === 'Free' ? null : note);
 }
 
+/** Open months with some visitors but no peak, the same rule as "Best time" on park pages. */
+export function bestMonths(parkCode) {
+  const scores = PARK_CROWD_SCORES[parkCode?.toLowerCase()] || [];
+  const peak = Math.max(...scores);
+  return MONTHS.filter((_, index) => scores[index] >= 2 && scores[index] <= 7 && scores[index] < peak);
+}
+
 function bestMonthsFact(park) {
-  const months = monthRanges(PARK_BEST_MONTHS[park.parkCode?.toLowerCase()]);
+  const months = monthRanges(bestMonths(park.parkCode));
   return months ? fact(months) : NOT_LISTED;
 }
 

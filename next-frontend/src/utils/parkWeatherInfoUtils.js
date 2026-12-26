@@ -10,7 +10,7 @@ const SEASON_LABELS = {
   winter: 'Winter',
 };
 
-const SEASON_HEADING = /^(?:In the |During )?(Winter|Winters|Spring|Summer|Summers|Fall|Falls|Autumn)\b/i;
+const SEASON_HEADING = /^(?:In the |In |During )?(Winter|Winters|Spring|Summer|Summers|Fall|Falls|Autumn)\b/i;
 const SEASON_TOKEN = /\b(Winter|Winters|Spring|Summer|Summers|Fall|Falls|Autumn)\b/gi;
 
 /** Avoid matching "fall" as Fall season in "temperatures can fall below…". */
@@ -37,10 +37,10 @@ function isSeasonTokenAt(text, index, word) {
   return false;
 }
 
-/** Include "In the winter" prefix in the season span, not only the season word. */
+/** Include an "In the winter" or "In winter" prefix in the season span, not only the season word. */
 function adjustSeasonSpanStart(text, start) {
   const window = text.slice(Math.max(0, start - 10), start);
-  const inThe = window.match(/\bIn the $/i);
+  const inThe = window.match(/\bIn (?:the )?$/i);
   if (inThe) return start - inThe[0].length;
   const during = window.match(/\bDuring $/i);
   if (during) return start - during[0].length;
