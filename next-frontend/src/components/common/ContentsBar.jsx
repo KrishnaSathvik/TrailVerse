@@ -1,3 +1,5 @@
+'use client';
+
 import { ChevronDown } from '@components/icons';
 
 /** One bar above a long page that opens to a list of its sections. The links are in the server HTML. */
