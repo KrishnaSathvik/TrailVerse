@@ -372,3 +372,6 @@ details.browse-index nav { gap: 14px; padding-block: 4px 16px; }
 @media (prefers-reduced-motion: reduce) {
   .event-filters__toggle svg:last-child { transition: none; }
 }
+
+/* Topic and state pages: text and park grids share one centered column */
+.browse-page--read > .public-shell > * { max-width: var(--read-wide, 62rem); margin-inline: auto; }

@@ -94,7 +94,7 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
   };
 
   return (
-    <div className="browse-page">
+    <div className="browse-page browse-page--read">
       <DiscoverHubHeader
         backHref={DISCOVER_INDEX_BY_DIMENSION[dimension]?.href}
         backLabel={DISCOVER_INDEX_BY_DIMENSION[dimension]?.label}

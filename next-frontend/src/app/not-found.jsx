@@ -80,7 +80,7 @@ const NotFound = () => {
               <Link
                 key={item.link}
                 href={item.link}
-                className="group grid gap-x-8 gap-y-1 border-t py-5 sm:grid-cols-2"
+                className="group grid gap-x-8 gap-y-1 border-t py-5"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <div className="flex items-center gap-2.5">

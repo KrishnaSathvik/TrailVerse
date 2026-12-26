@@ -20,7 +20,7 @@ export default function StateParkPageClient({ stateName, parks, intro, npsGuide,
   const returnPath = useMemo(() => buildReturnPath(pathname, query), [pathname, query]);
 
   return (
-    <div className="browse-page">
+    <div className="browse-page browse-page--read">
       {hydrated ? <StateSearchParamsBridge onChange={setQuery} /> : null}
       <DiscoverHubHeader
         backHref={DISCOVER_INDEX_BY_DIMENSION.state.href}

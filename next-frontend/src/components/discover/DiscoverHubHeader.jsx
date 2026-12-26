@@ -16,6 +16,7 @@ export default function DiscoverHubHeader({
   return (
     <PageTop
       read
+      className="tv-read--wide"
       title={title}
       back={<ReturnNavLink defaultHref={backHref} defaultLabel={backLabel} className="browse-back" style={{}} />}
     >

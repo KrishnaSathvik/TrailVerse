@@ -29,7 +29,7 @@ export default function DiscoverNpsGuideSection({ guide }) {
     <>
       {hasMainContent && (
         <section className="tv-section">
-          <div className="tv-read">
+          <div className="max-w-[47rem]">
           <div>
             {videoSrc ? (
               <video controls preload="metadata" poster={videoPoster || undefined} className="mb-4 h-auto w-full rounded-[20px]">

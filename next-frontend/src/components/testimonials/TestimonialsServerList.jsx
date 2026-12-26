@@ -55,7 +55,7 @@ export default function TestimonialsServerList({ testimonials = [], error = fals
       <h2 id="testimonials-list-heading" className="sr-only">
         Published traveler reviews
       </h2>
-      <ul className="tv-grid tv-grid--3 !gap-4 lg:!gap-6">
+      <ul className="tv-grid tv-read !gap-4">
         {testimonials.map((testimonial) => (
           <li key={testimonial._id}>
             <TestimonialStaticCard testimonial={testimonial} />

@@ -71,7 +71,7 @@ export default function OfflinePage() {
         </div>
         <div>
           {STILL_WORKS.map((item) => (
-            <div key={item.title} className="grid gap-x-8 gap-y-1 border-t py-5 sm:grid-cols-2" style={{ borderColor: "var(--border)" }}>
+            <div key={item.title} className="grid gap-x-8 gap-y-1 border-t py-5" style={{ borderColor: "var(--border)" }}>
               <h4 className="text-lg font-medium" style={{ color: "var(--text-primary)" }}>{item.title}</h4>
               <p style={{ color: "var(--text-tertiary)" }}>{item.description}</p>
             </div>
