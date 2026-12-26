@@ -27,6 +27,20 @@ def test_forecast_from_the_backend_is_shown_by_day():
     assert structured["weather"]["forecast"][0]["date"] == "2026-12-27"
 
 
+def test_forecast_shows_rain_a_week_and_where_it_ends():
+    days = [{"date": f"2026-12-{27 + i}" if i < 5 else f"2027-01-0{i - 4}", "highF": 0, "lowF": -9,
+             "description": "snow", "precipChance": 10 * i} for i in range(7)]
+    days[1] |= {"rainIn": 0.12, "snow": True}
+    days[6] |= {"lowF": None, "amounts": "New snow accumulation of 1 to 3 inches possible."}
+    structured, text = format_park_details(PARK, {"data": []}, {"data": {"current": {"temp": 5}, "forecast": days}})
+    assert "0°F / -9°F — snow, 0% chance of rain or snow" in text
+    assert "10% chance of rain or snow, about 0.12 in of rain, some of it snow" in text
+    assert "high 0°F — snow, 60% chance of rain or snow, New snow accumulation of 1 to 3 inches possible" in text
+    assert "The forecast ends on Sat Jan 02" in text
+    # The reviewed tools' structured data keeps its shape.
+    assert set(structured["weather"]["forecast"][0]) == {"date", "highF", "lowF", "description"}
+
+
 def test_live_conditions_say_when_the_alerts_check_failed():
     resp = {"data": {"park": {"name": "Yosemite National Park"}, "topics": ["roads"], "findings": []}}
     _, failed = format_live_conditions(resp, nps_alerts=[], alerts_failed=True)

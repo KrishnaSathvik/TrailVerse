@@ -731,6 +731,7 @@ async function geocodePlace(query, {
     source: ranked.selected.source || 'geocode',
     admin1: ranked.selected.admin1 || ranked.selected.state || null,
     stateCode: ranked.selected.stateCode || null,
+    countryCode: ranked.selected.countryCode || null,
     selectionReason: ranked.selectionReason,
     resolutionStatus: ranked.resolutionStatus,
     resolutionConfidence: ranked.resolutionConfidence,

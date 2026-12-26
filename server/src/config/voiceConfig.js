@@ -16,6 +16,7 @@ const VOICE_ENGINES = new Set(['preview', 'live', 'realtime']);
 const ALLOWED_LIVE_MODELS = new Set(['gpt-live-1.2', 'gpt-live-1.1']);
 const ALLOWED_LIVE_BACKEND_MODELS = new Set(['gpt-6-luna', 'gpt-6.2-sol']);
 const DEFAULT_MCP_URL = 'https://mcp.nationalparksexplorerusa.com/mcp';
+const DEFAULT_SERVER_URL = 'https://trailverse.onrender.com';
 
 const ALLOWED_REALTIME_MODELS = new Set([
   'gpt-realtime-2.1',
@@ -56,6 +57,8 @@ function getLiveVoiceConfig() {
     backendModel: pick('VOICE_LIVE_BACKEND_MODEL', ALLOWED_LIVE_BACKEND_MODELS, 'gpt-6-luna'),
     voice: resolveVoiceName(),
     mcpUrl: String(process.env.VOICE_MCP_URL || DEFAULT_MCP_URL).trim(),
+    // This server's own lookups for a running call (routes/voiceLookups.js). Render sets the address.
+    lookupsUrl: `${String(process.env.RENDER_EXTERNAL_URL || DEFAULT_SERVER_URL).trim().replace(/\/+$/, '')}/api/voice-lookups`,
     // Quiet for this long: the call waits at OpenAI's lower standby rate until the next word.
     idleTimeoutSeconds: 30,
   };

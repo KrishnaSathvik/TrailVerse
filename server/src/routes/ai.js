@@ -283,8 +283,10 @@ const { callLimitSeconds, engineFor, getLiveVoiceConfig, getVoiceConfig } = requ
 const { createRealtimeCall, limitCall } = require('../services/voiceCallLimit');
 const { buildLiveSession, createLiveSession, isSdpOffer } = require('../services/voiceLiveSession');
 const {
-  ALERTS_CHECK_FAILED, WEATHER_CHECK_FAILED, checkedAlerts, checkedWeather, forecastLine,
+  ALERTS_CHECK_FAILED, WEATHER_CHECK_FAILED, checkedAlerts, checkedWeather,
 } = require('../services/voiceParkFacts');
+const { forecastText } = require('../services/weatherOutlook');
+const { VOICE_WEATHER_TOOL, voiceWeather } = require('../services/voiceWeather');
 const {
   createVoiceToolSession,
   validateVoiceToolSession,
@@ -3894,7 +3896,7 @@ async function buildVoiceContext(req, { lookup }) {
           getNpsService().getParkByCode(parkCode),
           getNpsService().getParkAlerts(parkCode, { strict: true }),
           getNpsService().getParkByCode(parkCode).then(p =>
-            p?.latitude && p?.longitude ? enhancedParkService.getWeatherData(p) : null
+            p?.latitude && p?.longitude ? enhancedParkService.getWeatherOutlook(p) : null
           ),
         ]);
 
@@ -3932,7 +3934,7 @@ async function buildVoiceContext(req, { lookup }) {
           } else {
             dataBlock += `\n${WEATHER_CHECK_FAILED}`;
           }
-          if (weather?.forecast?.length > 0) dataBlock += `\nForecast: ${forecastLine(weather.forecast)}`;
+          if (weather?.forecast?.length > 0) dataBlock += `\n${forecastText(weather.forecast)}`;
 
           // Alerts
           if (!alerts) {
@@ -4060,10 +4062,11 @@ async function buildRealtimeSession(req) {
           },
         },
         tools: [
+            { type: 'function', ...VOICE_WEATHER_TOOL },
             {
               type: 'function',
               name: 'get_park_details',
-              description: 'Get live details about a national park: current weather, a forecast for the next few days, alerts, fees, hours, and activities. Use this when the user asks about a specific park.',
+              description: 'Get live details about a national park: current weather, a forecast for up to a week, alerts, fees, hours, and activities. Use this when the user asks about a specific park.',
               parameters: {
                 type: 'object',
                 properties: {
@@ -4178,6 +4181,7 @@ async function startLiveSession(req, limitSeconds) {
   const config = getLiveVoiceConfig();
   try {
     const context = await buildVoiceContext(req, { lookup: 'look it up again' });
+    const { token: lookupsToken } = openToolSession(req, { ttlMs: (limitSeconds + 60) * 1000 });
     const { id, sdp } = await createLiveSession({
       sdp: req.body.sdp,
       apiKey: process.env.OPENAI_API_KEY,
@@ -4186,6 +4190,7 @@ async function startLiveSession(req, limitSeconds) {
         config,
         instructions: TRAILIE_LIVE_INSTRUCTIONS + context,
         backendInstructions: TRAILIE_LIVE_BACKEND_INSTRUCTIONS + context,
+        lookupsToken,
       }),
     });
     limitCall({ engine: 'live', id, limitSeconds, apiKey: process.env.OPENAI_API_KEY });
@@ -4265,6 +4270,9 @@ router.post('/voice-tool', async (req, res) => {
     const enhancedParkService = require('../services/enhancedParkService');
 
     switch (tool) {
+      case 'get_weather':
+        return res.json({ result: await voiceWeather(args) });
+
       case 'get_park_details': {
         const parkCode = (args?.park_code || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toLowerCase();
         if (!parkCode) return res.status(400).json({ error: 'Missing park_code' });
@@ -4273,7 +4281,7 @@ router.post('/voice-tool', async (req, res) => {
           getNpsService().getParkByCode(parkCode),
           getNpsService().getParkAlerts(parkCode, { strict: true }),
           getNpsService().getParkByCode(parkCode).then(p =>
-            p?.latitude && p?.longitude ? enhancedParkService.getWeatherData(p) : null
+            p?.latitude && p?.longitude ? enhancedParkService.getWeatherOutlook(p) : null
           ),
         ]);
 
@@ -4302,7 +4310,7 @@ router.post('/voice-tool', async (req, res) => {
         } else {
           text += `\n${WEATHER_CHECK_FAILED}`;
         }
-        if (weather?.forecast?.length > 0) text += `\nForecast: ${forecastLine(weather.forecast)}`;
+        if (weather?.forecast?.length > 0) text += `\n${forecastText(weather.forecast)}`;
 
         if (!alerts) {
           text += `\n${ALERTS_CHECK_FAILED}`;

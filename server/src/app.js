@@ -220,6 +220,12 @@ const getAuthContext = (req) => {
   }
 };
 
+// Lookups OpenAI makes for a running voice call. They all come from OpenAI's
+// addresses, so they have a limit of their own; the call's token caps each call.
+app.use('/api/voice-lookups', rateLimit({
+  windowMs: 15 * 60 * 1000, max: 3000, standardHeaders: true, legacyHeaders: false,
+}), require('./routes/voiceLookups'));
+
 // Tiered API rate limiting: 200 req/15min for authenticated, 60 req/15min for anonymous
 const tieredLimiter = rateLimit({
   windowMs,

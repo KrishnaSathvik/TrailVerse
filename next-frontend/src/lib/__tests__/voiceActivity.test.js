@@ -34,6 +34,8 @@ describe('parkDisplayName / tool labels', () => {
     );
     expect(getContextualToolLabel('get_live_conditions', { park_code: 'grca' })).toBe('Checking roads and trails at Grand Canyon');
     expect(getContextualToolLabel('get_live_conditions', { park_code: 'Grand Canyon' })).toBe('Checking roads and trails');
+    expect(getContextualToolLabel('get_weather', { place: 'Moab, Utah' })).toBe('Checking the weather');
+    expect(getContextualToolLabel('get_weather', {}, { slow: true })).toBe('Still checking the weather');
     expect(getContextualToolLabel('find_things_to_do', { park_code: 'zion' })).toBe('Finding things to do at Zion');
     expect(getContextualToolLabel('web_search')).toBe('Searching the web');
     expect(getContextualToolLabel('web_search', {}, { slow: true })).toBe('Still searching the web');

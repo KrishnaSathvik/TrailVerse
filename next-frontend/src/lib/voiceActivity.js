@@ -32,7 +32,10 @@ export function parkDisplayName(code) {
  * Contextual tool status — only call when a real tool execution is active.
  */
 export function getContextualToolLabel(toolName, args = {}, { slow = false } = {}) {
-  if (slow) return toolName === 'web_search' ? 'Still searching the web' : 'Still checking park information';
+  if (slow) {
+    if (toolName === 'web_search') return 'Still searching the web';
+    return toolName === 'get_weather' ? 'Still checking the weather' : 'Still checking park information';
+  }
 
   switch (toolName) {
     case 'get_park_details': {
@@ -55,6 +58,8 @@ export function getContextualToolLabel(toolName, args = {}, { slow = false } = {
       const name = parkDisplayName(args?.park_code);
       return name ? `Finding things to do at ${name}` : 'Finding things to do';
     }
+    case 'get_weather':
+      return 'Checking the weather';
     case 'web_search':
       return 'Searching the web';
     default:

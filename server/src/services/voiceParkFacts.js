@@ -6,7 +6,7 @@
  */
 
 const ALERTS_CHECK_FAILED = 'Alerts: the check failed just now, so alerts and closures are unknown. Say so; do not say there are none.';
-const WEATHER_CHECK_FAILED = 'Weather: the check failed just now, so current weather is unknown. Say so; do not estimate it.';
+const WEATHER_CHECK_FAILED = 'Current weather: the check failed just now, so it is unknown. Say so; do not estimate it.';
 
 /** The alerts list, or null when the check failed. */
 function checkedAlerts(settled) {
@@ -19,16 +19,9 @@ function checkedWeather(settled) {
   return weather && weather.source !== 'fallback' ? weather : null;
 }
 
-function forecastLine(days) {
-  return days.slice(0, 5)
-    .map(day => `${day.date}: ${day.highF}°/${day.lowF}°${day.description ? ` ${day.description}` : ''}`)
-    .join(' | ');
-}
-
 module.exports = {
   ALERTS_CHECK_FAILED,
   WEATHER_CHECK_FAILED,
   checkedAlerts,
   checkedWeather,
-  forecastLine,
 };
