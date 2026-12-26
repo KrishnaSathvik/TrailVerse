@@ -279,7 +279,8 @@ const { correctItinerary, computeConfidence, scoreItinerary } = require('../util
 const { logAIRequest, extractParksMentioned } = require('../utils/aiLogger');
 const { TRAILIE_VOICE_INSTRUCTIONS } = require('../prompts');
 const { TRAILIE_LIVE_INSTRUCTIONS, TRAILIE_LIVE_BACKEND_INSTRUCTIONS } = require('../prompts/voiceLivePrompt');
-const { engineFor, getLiveVoiceConfig, getVoiceConfig } = require('../config/voiceConfig');
+const { callLimitSeconds, engineFor, getLiveVoiceConfig, getVoiceConfig } = require('../config/voiceConfig');
+const { createRealtimeCall, limitCall } = require('../services/voiceCallLimit');
 const { buildLiveSession, createLiveSession, isSdpOffer } = require('../services/voiceLiveSession');
 const {
   ALERTS_CHECK_FAILED, WEATHER_CHECK_FAILED, checkedAlerts, checkedWeather, forecastLine,
@@ -4022,18 +4023,11 @@ async function buildVoiceContext(req, { lookup }) {
     return instructions;
 }
 
-/** The backup engine: a short-lived key the browser uses to reach OpenAI Realtime. */
-async function mintRealtimeSession(req) {
+/** What the backup engine is told: the prompts, the voice and the lookups the browser runs. */
+async function buildRealtimeSession(req) {
     const instructions = TRAILIE_VOICE_INSTRUCTIONS
       + await buildVoiceContext(req, { lookup: 'refresh with get_park_details' });
     const voiceConfig = getVoiceConfig();
-    const toolSession = createVoiceToolSession({
-      userId: req.user?.id || null,
-      ip: req.ip || req.connection?.remoteAddress || null,
-    });
-
-    // Request ephemeral token from OpenAI
-    const fetch = require('node-fetch');
     const sessionBody = {
       session: {
         type: 'realtime',
@@ -4130,13 +4124,26 @@ async function mintRealtimeSession(req) {
       sessionBody.session.reasoning = { effort: voiceConfig.reasoningEffort };
     }
 
-    const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+    const { model, voice, bargeIn } = voiceConfig;
+    return { session: sessionBody.session, voiceMeta: { model, voice, bargeIn } };
+}
+
+const openToolSession = (req, options = {}) => createVoiceToolSession({
+  userId: req.user?.id || null,
+  ip: req.ip || req.connection?.remoteAddress || null,
+  ...options,
+});
+
+/** A short-lived key the browser uses to reach OpenAI Realtime by itself. The server can't end that call. */
+async function mintRealtimeSession(req) {
+    const { session, voiceMeta } = await buildRealtimeSession(req);
+    const response = await require('node-fetch')('https://api.openai.com/v1/realtime/client_secrets', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(sessionBody),
+      body: JSON.stringify({ session }),
     });
 
     if (!response.ok) {
@@ -4146,30 +4153,32 @@ async function mintRealtimeSession(req) {
     }
 
     const sessionData = await response.json();
-    console.log('[Voice] Session created successfully', {
-      model: voiceConfig.model,
-      voice: voiceConfig.voice,
-      bargeIn: voiceConfig.bargeIn,
-      keys: Object.keys(sessionData),
-    });
-    return {
-      ...sessionData,
-      toolToken: toolSession.token,
-      toolTokenExpiresAt: toolSession.expiresAt,
-      voiceMeta: {
-        model: voiceConfig.model,
-        voice: voiceConfig.voice,
-        bargeIn: voiceConfig.bargeIn,
-      },
-    };
+    const toolSession = openToolSession(req);
+    console.log('[Voice] Session created successfully', { ...voiceMeta, keys: Object.keys(sessionData) });
+    return { ...sessionData, toolToken: toolSession.token, toolTokenExpiresAt: toolSession.expiresAt, voiceMeta };
+}
+
+/** Starts a call on the backup engine. The server places it, so the server can also end it. */
+async function startRealtimeCall(req, limitSeconds) {
+  try {
+    const { session, voiceMeta } = await buildRealtimeSession(req);
+    const { id, sdp } = await createRealtimeCall({ sdp: req.body.sdp, session, apiKey: process.env.OPENAI_API_KEY });
+    limitCall({ engine: 'realtime', id, limitSeconds, apiKey: process.env.OPENAI_API_KEY });
+    const toolSession = openToolSession(req, { ttlMs: (limitSeconds + 60) * 1000 });
+    console.log('[Voice] Realtime call started', { ...voiceMeta, limitSeconds });
+    return { engine: 'realtime', sdp, toolToken: toolSession.token, voiceMeta };
+  } catch (err) {
+    console.error('[Voice] Realtime call failed:', err.message);
+    return null;
+  }
 }
 
 /** Starts a GPT-Live call. Returns null when it can't, so the caller uses the backup. */
-async function startLiveSession(req) {
+async function startLiveSession(req, limitSeconds) {
   const config = getLiveVoiceConfig();
   try {
     const context = await buildVoiceContext(req, { lookup: 'look it up again' });
-    const { sdp } = await createLiveSession({
+    const { id, sdp } = await createLiveSession({
       sdp: req.body.sdp,
       apiKey: process.env.OPENAI_API_KEY,
       fetchImpl: require('node-fetch'),
@@ -4179,7 +4188,8 @@ async function startLiveSession(req) {
         backendInstructions: TRAILIE_LIVE_BACKEND_INSTRUCTIONS + context,
       }),
     });
-    console.log('[Voice] Live session created', { model: config.model, backend: config.backendModel, voice: config.voice });
+    limitCall({ engine: 'live', id, limitSeconds, apiKey: process.env.OPENAI_API_KEY });
+    console.log('[Voice] Live session created', { model: config.model, backend: config.backendModel, voice: config.voice, limitSeconds });
     return { engine: 'live', sdp, voiceMeta: { model: config.model, voice: config.voice, bargeIn: true } };
   } catch (err) {
     console.error('[Voice] Live session failed, using the backup:', err.message);
@@ -4202,19 +4212,19 @@ router.post('/voice-session', optionalAuth, async (req, res) => {
     if (!admitVoiceSession(req, res)) return undefined;
 
     const engine = engineFor({ isAdmin: req.user?.role === 'admin', backup: req.body.backup === true });
-    const live = engine === 'live' ? await startLiveSession(req) : null;
-    if (live) return res.json(live);
-
-    const session = await mintRealtimeSession(req);
-    if (!session) return res.status(502).json({ error: 'Failed to create voice session' });
-    return res.json({ engine: 'realtime', ...session });
+    const guest = !req.user;
+    const limitSeconds = callLimitSeconds({ signedIn: !guest });
+    const call = (engine === 'live' && await startLiveSession(req, limitSeconds)) || await startRealtimeCall(req, limitSeconds);
+    if (!call) return res.status(502).json({ error: 'Failed to create voice session' });
+    return res.json({ ...call, limit: { seconds: limitSeconds, guest } });
   } catch (err) {
     console.error('[Voice] Session creation error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// The backup engine on its own, for pages loaded before /voice-session existed.
+// The way in for pages without the call limit's warning and ending. The browser places this call
+// itself, so nothing here ends it. Remove it once every page starts calls through /voice-session.
 router.post('/realtime-session', optionalAuth, async (req, res) => {
   try {
     if (!process.env.OPENAI_API_KEY) {
