@@ -54,23 +54,10 @@ export default function RecentChips() {
 
   return (
     <div className="mb-6">
-      <p
-        className="text-sm font-semibold mb-2"
-        style={{ color: 'var(--text-tertiary)' }}
-      >
-        Recent
-      </p>
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <p className="mb-2 font-medium" style={{ color: 'var(--text-primary)' }}>Recent</p>
+      <div className="tv-chips">
         {items.map((item) => (
-          <Link
-            key={`${item.dimension}-${item.slug}`}
-            href={hrefFor(item)}
-            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition hover:opacity-90"
-            style={{
-              borderColor: 'var(--accent-green)',
-              color: 'var(--link)'
-            }}
-          >
+          <Link key={`${item.dimension}-${item.slug}`} href={hrefFor(item)} className="tv-chip">
             {item.label}
           </Link>
         ))}

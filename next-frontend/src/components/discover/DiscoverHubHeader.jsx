@@ -1,8 +1,9 @@
 'use client';
 
-import ExpandableDescription from './ExpandableDescription';
+import PageTop from '@/components/common/PageTop';
 import ReturnNavLink from '@/components/common/ReturnNavLink';
 import { BROWSE_HUB_PATH, BROWSE_HUB_TITLE } from '@/lib/browseHub';
+import ExpandableDescription from './ExpandableDescription';
 
 export default function DiscoverHubHeader({
   backHref = BROWSE_HUB_PATH,
@@ -11,33 +12,18 @@ export default function DiscoverHubHeader({
   intro,
   parkCount,
   parkCountSuffix = 'parks and sites (NPS)',
-  actions = null
 }) {
   return (
-    <header className="mb-8">
-      <ReturnNavLink
-        defaultHref={backHref}
-        defaultLabel={backLabel}
-        className="inline-flex items-center gap-2 text-sm font-medium mb-6 hover:opacity-80"
-      />
-
-      <h1 className="public-page-title mb-4">{title}</h1>
-
-      {intro && (
-        <ExpandableDescription
-          text={intro}
-          collapsedChars={400}
-          className="text-base leading-relaxed public-content whitespace-pre-line"
-        />
-      )}
-
+    <PageTop
+      title={title}
+      back={<ReturnNavLink defaultHref={backHref} defaultLabel={backLabel} className="browse-back" style={{}} />}
+    >
+      <ExpandableDescription text={intro} collapsedChars={400} className="tv-lead whitespace-pre-line" style={{}} />
       {parkCount != null && (
-        <p className="mt-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="browse-note mt-3">
           {parkCount} {parkCountSuffix}
         </p>
       )}
-
-      {actions ? <div className="flex flex-wrap gap-3 mt-6">{actions}</div> : null}
-    </header>
+    </PageTop>
   );
 }

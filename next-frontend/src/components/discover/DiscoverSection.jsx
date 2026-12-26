@@ -1,25 +1,22 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight } from '@components/icons';
 
+/** One way to browse: its name on the left, its links on the right. */
 export default function DiscoverSection({ title, seeAllHref, children }) {
   return (
-    <section className="mb-10">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-          {title}
-        </h2>
+    <section className="tv-section tv-duo">
+      <div className="mb-4 flex items-end justify-between gap-6 min-[1000px]:block">
+        <h2 className="tv-h2">{title}</h2>
         {seeAllHref && (
-          <Link
-            href={seeAllHref}
-            className="text-sm font-semibold"
-            style={{ color: 'var(--link)' }}
-          >
+          <Link href={seeAllHref} className="tv-more min-[1000px]:mt-2">
             See all
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">{children}</div>
+      <div className="browse-links">{children}</div>
     </section>
   );
 }

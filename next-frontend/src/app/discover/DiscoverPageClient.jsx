@@ -4,7 +4,7 @@ import DiscoverSection from '@/components/discover/DiscoverSection';
 import DiscoverGridCard from '@/components/discover/DiscoverGridCard';
 import { useDiscoverCatalog } from '@/hooks/useDiscoverCatalog';
 import { BROWSE_HUB_DESCRIPTION, BROWSE_HUB_HEADLINE, BROWSE_HUB_NAV_LABEL } from '@/lib/browseHub';
-import { Compass } from '@components/icons';
+import PageTop from '@/components/common/PageTop';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const PREVIEW = 6;
@@ -23,9 +23,9 @@ export default function DiscoverPageClient({ initialCatalog }) {
 
   if (error && !data) {
     return (
-      <p className="text-center py-16 px-4" style={{ color: 'var(--text-secondary)' }}>
-        Unable to load browse catalog. Please try again later.
-      </p>
+      <div className="public-shell py-16">
+        <p className="tv-lead">Unable to load browse catalog. Please try again later.</p>
+      </div>
     );
   }
 
@@ -38,33 +38,14 @@ export default function DiscoverPageClient({ initialCatalog }) {
   const topics = sortByCount((data?.topics || []).filter((item) => item.parkCount > 0));
 
   return (
-    <div className="pb-24">
+    <div className="browse-page">
+      <PageTop
+        title={BROWSE_HUB_HEADLINE}
+        soft="kind of park"
+        description={BROWSE_HUB_DESCRIPTION}
+        eyebrow={BROWSE_HUB_NAV_LABEL}
+      />
       <div className="public-shell">
-        <header
-          className="border-b py-5 sm:py-8 mb-6 sm:mb-8"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          <div
-            className="public-eyebrow"
-          >
-            <Compass className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
-            <span
-              className="text-sm font-medium"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {BROWSE_HUB_NAV_LABEL}
-            </span>
-          </div>
-          <h1
-            className="public-page-title mb-4"
-            style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
-          >
-            {BROWSE_HUB_HEADLINE}
-          </h1>
-          <p className="public-page-intro" style={{ color: 'var(--text-secondary)' }}>
-            {BROWSE_HUB_DESCRIPTION}
-          </p>
-        </header>
 
         <DiscoverSection title="Activities" seeAllHref="/discover/activities">
           {activities.slice(0, PREVIEW).map((item) => (
@@ -72,8 +53,6 @@ export default function DiscoverPageClient({ initialCatalog }) {
               key={item.slug}
               href={`/discover/activity/${item.slug}`}
               label={item.name}
-              iconKey={item.iconKey}
-              showIcon
               dimension="activity"
               slug={item.slug}
             />
@@ -98,8 +77,6 @@ export default function DiscoverPageClient({ initialCatalog }) {
               key={item.slug}
               href={`/parks/state/${item.slug}`}
               label={item.name}
-              stateCode={item.code}
-              showIcon
               dimension="state"
               slug={item.slug}
             />
@@ -113,7 +90,6 @@ export default function DiscoverPageClient({ initialCatalog }) {
               href={`/discover/topic/${item.slug}`}
               label={item.name}
               count={item.parkCount}
-              showCount
               dimension="topic"
               slug={item.slug}
             />

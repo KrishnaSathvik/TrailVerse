@@ -1,57 +1,27 @@
-import IconGlyph from '@/components/common/IconGlyph';
+import PageTop from '@/components/common/PageTop';
 import ExploreBrowseNav from './ExploreBrowseNav';
 import SeoBrowseLinks from './SeoBrowseLinks';
-import {
-  EXPLORE_PAGE_BADGE,
-  EXPLORE_SEO_HEADLINE,
-  exploreSeoSubtitle,
-} from '@/lib/exploreSeoCopy';
+import { EXPLORE_SEO_HEADLINE, exploreSeoSubtitle } from '@/lib/exploreSeoCopy';
 
-/**
- * Server-rendered explore intro — crawlable h1 + browse links above the client grid.
- */
-export default function ExploreSeoShell({
-  nationalParksCount = 64,
-  totalSitesCount,
-}) {
+/** Server-rendered Explore intro: crawlable h1 above the client grid. */
+export default function ExploreSeoShell({ nationalParksCount = 64, totalSitesCount }) {
   return (
-    <section
-      className="border-b"
-      style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
-    >
-      <div className="public-shell py-5 sm:py-8">
-        <div id="explore-page-hero" className="mb-5 sm:mb-6">
-          <div
-            className="public-eyebrow"
-          >
-            <IconGlyph name="Compass" className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} />
-            <span
-              className="text-sm font-medium"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {EXPLORE_PAGE_BADGE}
-            </span>
-          </div>
+    <PageTop
+      id="explore-page-hero"
+      title={EXPLORE_SEO_HEADLINE}
+      soft="National Parks"
+      description={exploreSeoSubtitle({ nationalParksCount, totalSitesCount })}
+    />
+  );
+}
 
-          <h1
-            className="public-page-title mb-4"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {EXPLORE_SEO_HEADLINE}
-          </h1>
-
-          <p
-            className="public-page-intro"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {exploreSeoSubtitle({ nationalParksCount, totalSitesCount })}
-          </p>
-        </div>
-
-        <ExploreBrowseNav>
-          <SeoBrowseLinks fromPath="/explore" showPopularDestinations={false} />
-        </ExploreBrowseNav>
-      </div>
-    </section>
+/** Server-rendered links by state, activity, type and trip style, under the results. */
+export function ExploreBrowseIndex() {
+  return (
+    <div className="public-shell mt-14">
+      <ExploreBrowseNav>
+        <SeoBrowseLinks fromPath="/explore" />
+      </ExploreBrowseNav>
+    </div>
   );
 }

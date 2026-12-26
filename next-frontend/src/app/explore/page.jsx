@@ -2,7 +2,10 @@ import { Suspense } from 'react';
 import Header from '@/components/common/Header';
 import Link from 'next/link';
 import { parkToSlug } from '@/utils/parkSlug';
-import ExploreSeoShell from '@/components/seo/ExploreSeoShell';
+import { stateListLabel } from '@/utils/stateNames';
+import PhotoCard from '@/components/common/PhotoCard';
+import { PARK_CARD_SIZES } from '@/components/explore/parkCardSizes';
+import ExploreSeoShell, { ExploreBrowseIndex } from '@/components/seo/ExploreSeoShell';
 import ExplorePageClient from './ExplorePageClient';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { canonicalPageMetadata } from '@/lib/seo';
@@ -59,31 +62,49 @@ export default async function ExplorePage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <ExploreSeoShell
-        nationalParksCount={nationalParksCount}
-        totalSitesCount={totalSitesCount}
-      />
-      <Suspense
-        fallback={
-          <section className="public-shell py-8" aria-label="Park directory">
-            <h2 className="text-xl font-semibold mb-4">Browse park details</h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {initialPaginatedData.data.map(park => (
-                <li key={park.parkCode}>
-                  <Link href={`/parks/${parkToSlug(park.fullName)}`} className="underline">{park.fullName}</Link>
-                  <p>{park.states}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        }
-      >
-        <ExplorePageClient
-          initialPaginatedData={initialPaginatedData}
-          initialAllParksData={initialAllParksData}
-          initialTotalSitesCount={totalSitesCount}
+      <main className="browse-page">
+        <ExploreSeoShell
+          nationalParksCount={nationalParksCount}
+          totalSitesCount={totalSitesCount}
         />
-      </Suspense>
+        {/* In the first HTML: same frame as the client page, with every park linked */}
+        <Suspense
+          fallback={
+            <section className="public-shell" aria-label="Park directory">
+              <div className="browse-search" aria-hidden="true" />
+              <div className="browse-layout">
+                <div className="browse-rail--desktop" />
+                <div>
+                  <h2 className="sr-only">Browse park details</h2>
+                  <ul className="browse-cards">
+                    {initialPaginatedData.data.map((park, index) => (
+                      <li key={park.parkCode}>
+                        <Link href={`/parks/${parkToSlug(park.fullName)}`} className="block">
+                          <PhotoCard
+                            src={park.images?.[0]?.url}
+                            alt={park.fullName}
+                            title={park.fullName}
+                            soft={stateListLabel(park.states)}
+                            sizes={PARK_CARD_SIZES}
+                            priority={index < 3}
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          }
+        >
+          <ExplorePageClient
+            initialPaginatedData={initialPaginatedData}
+            initialAllParksData={initialAllParksData}
+            initialTotalSitesCount={totalSitesCount}
+          />
+        </Suspense>
+        <ExploreBrowseIndex />
+      </main>
     </div>
   );
 }

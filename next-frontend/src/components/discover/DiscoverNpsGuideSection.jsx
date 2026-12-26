@@ -2,6 +2,7 @@
 
 import { ExternalLink } from '@components/icons';
 import OptimizedImage from '@/components/common/OptimizedImage';
+import DiscoverMediaCard from './DiscoverMediaCard';
 import ExpandableDescription from './ExpandableDescription';
 
 function contentSections(guide) {
@@ -25,50 +26,33 @@ export default function DiscoverNpsGuideSection({ guide }) {
   if (!hasMainContent && !hasRelated) return null;
 
   return (
-    <section
-      className="mb-10 rounded-2xl overflow-hidden"
-      style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-    >
-      {guide.image && hasMainContent && !videoSrc && (
-        <div className="relative h-48 sm:h-56">
-          <OptimizedImage
-            src={guide.image}
-            alt={guide.imageAlt || guide.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
-      )}
-      <div className="p-6">
-        {hasMainContent && (
-          <>
-            <p className="text-sm font-medium mb-4" style={{ color: 'var(--text-tertiary)' }}>
-              From NPS.gov
-            </p>
-            {videoSrc && (
-              <div className="mb-6 rounded-xl overflow-hidden" style={{ borderWidth: '1px', borderColor: 'var(--border)' }}>
-                <video
-                  controls
-                  preload="metadata"
-                  poster={videoPoster || undefined}
-                  className="w-full h-auto"
-                >
-                  <source src={videoSrc} type="video/mp4" />
-                </video>
-              </div>
+    <>
+      {hasMainContent && (
+        <section className="tv-section tv-duo">
+          <div>
+            {videoSrc ? (
+              <video controls preload="metadata" poster={videoPoster || undefined} className="mb-4 h-auto w-full rounded-[20px]">
+                <source src={videoSrc} type="video/mp4" />
+              </video>
+            ) : (
+              guide.image && (
+                <div className="tv-pic mb-4 aspect-[3/2]">
+                  <OptimizedImage src={guide.image} alt={guide.imageAlt || guide.title} className="h-full w-full" />
+                </div>
+              )
             )}
+            <p className="browse-note mb-4">From NPS.gov</p>
+          </div>
+          <div className="min-w-0">
             {hasSections ? (
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {sections.map((section) => (
                   <div key={section.heading || section.paragraphs[0]?.slice(0, 40)}>
-                    {section.heading && (
-                      <h2 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                        {section.heading}
-                      </h2>
-                    )}
+                    {section.heading && <h2 className="tv-h3 mb-2">{section.heading}</h2>}
                     {section.paragraphs.map((paragraph) => (
                       <p
                         key={paragraph.slice(0, 48)}
-                        className="text-base leading-relaxed mb-3 last:mb-0"
+                        className="mb-3 text-[1.0625rem] leading-relaxed last:mb-0"
                         style={{ color: 'var(--text-secondary)' }}
                       >
                         {paragraph}
@@ -81,69 +65,38 @@ export default function DiscoverNpsGuideSection({ guide }) {
               <ExpandableDescription
                 text={bodyText}
                 collapsedChars={1200}
-                className="text-base leading-relaxed whitespace-pre-line"
+                className="text-[1.0625rem] leading-relaxed whitespace-pre-line"
               />
             )}
-            <a
-              href={guide.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-medium mt-6"
-              style={{ color: 'var(--link)' }}
-            >
+            <a href={guide.url} target="_blank" rel="noopener noreferrer" className="tv-more mt-3">
               View on NPS.gov
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
-          </>
-        )}
-
-        {hasRelated && (
-          <div className={hasMainContent ? 'mt-10 pt-8 border-t' : ''} style={{ borderColor: 'var(--border)' }}>
-            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              You might also like
-            </h2>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Related stories and places from NPS.gov, same as the official app.
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {related.map((item) => (
-                <a
-                  key={item.url}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block rounded-xl overflow-hidden transition"
-                  style={{
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    backgroundColor: 'var(--surface-hover, var(--surface))'
-                  }}
-                >
-                  {item.image && (
-                    <div className="relative aspect-[16/10] overflow-hidden">
-                      <OptimizedImage
-                        src={item.image}
-                        alt={item.imageAlt || item.title}
-                        className="w-full h-full object-cover transition-transform duration-500"
-                      />
-                    </div>
-                  )}
-                  <div className="p-3">
-                    <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
-                      {item.title}
-                    </p>
-                    {item.type && (
-                      <p className="text-xs mt-1 capitalize" style={{ color: 'var(--text-tertiary)' }}>
-                        {item.type}
-                      </p>
-                    )}
-                  </div>
-                </a>
-              ))}
-            </div>
           </div>
-        )}
-      </div>
-    </section>
+        </section>
+      )}
+
+      {hasRelated && (
+        <section className="tv-section">
+          <div className="mb-6 min-[1000px]:mb-9">
+            <h2 className="tv-h2">You might also like</h2>
+            <p className="tv-lead mt-3">Related stories and places from NPS.gov, same as the official app.</p>
+          </div>
+          <div className="browse-related">
+            {related.map((item) => (
+              <DiscoverMediaCard
+                key={item.url}
+                href={item.url}
+                external
+                image={item.image}
+                imageAlt={item.imageAlt}
+                title={item.title}
+                meta={item.type && <span className="capitalize">{item.type}</span>}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
