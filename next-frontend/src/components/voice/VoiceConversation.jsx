@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
+import useStickToBottom from '@/hooks/useStickToBottom';
+import VoiceWords from './VoiceWords';
 
 /**
  * The conversation so far, set like the written Trailie chat: your question on the
@@ -9,29 +10,15 @@ import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
  * visitor has scrolled up to read.
  */
 export default function VoiceConversation({ transcript = [], emptyHint = null }) {
-  const scrollerRef = useRef(null);
-  const stickRef = useRef(true);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || !transcript.length || !stickRef.current) return;
-    el.scrollTop = el.scrollHeight;
-  }, [transcript]);
-
-  function onScroll() {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-    stickRef.current = distance < 48;
-  }
+  const { ref, onScroll } = useStickToBottom(transcript);
 
   if (!transcript.length) {
-    return <div className="trailie-voice-convo trailie-voice-convo--empty" ref={scrollerRef}>{emptyHint}</div>;
+    return <div className="trailie-voice-convo trailie-voice-convo--empty">{emptyHint}</div>;
   }
 
   return (
     <div
-      ref={scrollerRef}
+      ref={ref}
       className="trailie-voice-convo"
       onScroll={onScroll}
       role="log"
@@ -55,10 +42,7 @@ export default function VoiceConversation({ transcript = [], emptyHint = null })
                 <span aria-hidden="true"><TrailieAvatar className="!h-8 !w-8" /></span>
                 <p>Trailie{msg.incomplete ? <span className="tv-soft"> interrupted</span> : null}</p>
               </div>
-              <p>
-                {msg.text}
-                {msg.streaming ? <span className="trailie-voice-caret" /> : null}
-              </p>
+              <VoiceWords text={msg.text} sources={msg.sources} />
             </div>
           );
         })}

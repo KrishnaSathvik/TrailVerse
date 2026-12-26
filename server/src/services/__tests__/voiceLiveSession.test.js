@@ -5,8 +5,9 @@ const {
 const config = {
   model: 'gpt-live-1.2', backendModel: 'gpt-6-luna', voice: 'marin',
   mcpUrl: 'https://mcp.nationalparksexplorerusa.com/mcp', idleTimeoutSeconds: 30,
+  lookupsUrl: 'https://example.test/api/voice-lookups',
 };
-const session = () => buildLiveSession({ config, instructions: 'voice', backendInstructions: 'lookups' });
+const session = () => buildLiveSession({ config, instructions: 'voice', backendInstructions: 'lookups', lookupsToken: 'call-token' });
 const reply = (status, body) => ({
   ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body),
 });
@@ -21,10 +22,13 @@ describe('buildLiveSession', () => {
     expect(built.delegation.type).toBe('responses');
     expect(responses.model).toBe('gpt-6-luna');
     expect(responses.instructions).toBe('lookups');
-    const [mcp, web] = responses.tools;
+    const [mcp, weather, web] = responses.tools;
     expect(mcp.server_url).toBe(config.mcpUrl);
     expect(mcp.allowed_tools).toEqual([...VOICE_MCP_TOOLS]);
     expect(mcp.require_approval).toBe('never');
+    expect(weather).toMatchObject({
+      type: 'mcp', server_url: config.lookupsUrl, authorization: 'call-token', allowed_tools: ['get_weather'], require_approval: 'never',
+    });
     expect(web.type).toBe('web_search');
   });
 

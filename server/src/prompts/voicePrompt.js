@@ -87,6 +87,14 @@ get_park_details:
 - Refresh information when the question is time-sensitive and
   the available evidence is missing or potentially outdated.
 
+get_weather:
+- Use for the weather at any U.S. place that is not a National
+  Park Service site, such as a town or a state park, or when
+  get_park_details does not know the place.
+- When the forecast ends before the days asked about, give the
+  days there are and say where it ends. For later days, say only
+  what is usual for the season, and call it usual.
+
 search_parks:
 - Use for park discovery and recommendations.
 - Preserve the traveler's stated preferences and constraints.

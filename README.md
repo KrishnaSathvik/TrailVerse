@@ -42,7 +42,7 @@ Trailie also draws from TrailVerse's own published blog guides — visitor tips,
 Try it free with 5 messages, no account needed.
 
 ### Talk to Trailie (Voice Chat)
-Tap the mic button and ask Trailie anything — hands-free, voice-to-voice. Built with the OpenAI Realtime API over WebRTC for near-zero latency.
+Tap the mic button and ask Trailie anything — hands-free, voice-to-voice. Built on OpenAI's voice models over WebRTC.
 
 What you can ask:
 - "What parks are near me?" (uses browser geolocation)
@@ -50,13 +50,12 @@ What you can ask:
 - "Compare Zion and Grand Canyon"
 - "Ranger programs at Grand Canyon this week"
 
-When Trailie needs data, it calls the backend in real-time via function calling — live weather, alerts, events, park details — and speaks the answer back. If you open voice chat on a park page, Trailie already knows which park you're looking at and has the latest data loaded (no tool call round-trip for the first answer).
+When Trailie needs data, it looks it up — forecasts, alerts, road and trail conditions, things to do, events, the web — and speaks the answer back. A check that fails is said as failed. If you open voice chat on a park page, Trailie already knows which park you're looking at and has the latest data loaded (no tool call round-trip for the first answer).
 
 Technical details:
-- **WebRTC peer connection** directly to OpenAI Realtime API (no intermediary for audio)
-- **Semantic VAD** (voice activity detection) — knows when you're done talking
-- **Echo prevention** — mic is muted while Trailie speaks, with 1200ms cooldown after response completes
-- **Speech duration filtering** — ignores noise bursts under 500ms
+- **WebRTC peer connection** directly to OpenAI (no intermediary for audio)
+- **Two engines** — GPT-Live, which can be interrupted, and Realtime as the backup (`docs/voice-chat-feature.md`)
+- **Words in step with the voice** — answers appear a phrase at a time as they are spoken
 - **Geolocation caching** — location requested once per page session, cached at module level
 - **Bluetooth speaker support** — DOM-attached audio element with `playsInline` and `setSinkId`
 

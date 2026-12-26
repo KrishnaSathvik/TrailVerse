@@ -55,8 +55,8 @@ test('daily forecast uses the park\'s own days and leaves out partial ones', asy
   axios.get.mockResolvedValueOnce({ data: current }).mockResolvedValueOnce({ data: { city: { timezone: -5 * 3600 }, list } });
   const { forecast } = await service.getWeatherData(park);
   expect(forecast).toEqual([
-    { date: '2026-12-27', highF: 27, lowF: 20, description: 'light snow' },
-    { date: '2026-12-28', highF: 27, lowF: 20, description: 'clear sky' },
+    { date: '2026-12-27', highF: 27, lowF: 20, description: 'light snow', precipChance: null, rainIn: 0, snow: false },
+    { date: '2026-12-28', highF: 27, lowF: 20, description: 'clear sky', precipChance: null, rainIn: 0, snow: false },
   ]);
 });
 test('a failed provider has no forecast and stays marked as a stand-in', async () => {

@@ -60,6 +60,20 @@ def _format_forecast_date(date_str: str | None) -> str:
         return date_str
 
 
+def _format_precipitation(day: dict[str, Any]) -> str:
+    """'40% chance of rain or snow, about 0.12 in of rain', from whatever the backend has."""
+    parts = []
+    if day.get("precipChance") is not None:
+        parts.append(f"{day['precipChance']}% chance of rain or snow")
+    if (day.get("rainIn") or 0) >= 0.01:
+        parts.append(f"about {day['rainIn']} in of rain")
+    if day.get("snow"):
+        parts.append("some of it snow")
+    if day.get("amounts"):
+        parts.append(str(day["amounts"]).rstrip("."))
+    return ", ".join(parts)
+
+
 def _smart_truncate(text: str, max_len: int = 200) -> str:
     """Truncate text on a sentence boundary when possible."""
     if not text or len(text) <= max_len:
@@ -940,6 +954,7 @@ def format_park_details(
     # Normalize weather — backend nests current conditions inside data.current
     current = {}
     forecast = []
+    precipitation: list[str] = []
     seasonal = {}
     if weather:
         w = weather.get("data") or weather
@@ -955,18 +970,20 @@ def format_park_details(
         }
         # Seasonal averages (summer/winter/spring/fall highs and lows)
         seasonal = w.get("seasonal") or {}
-        # 5-day forecast if available (some backends provide it)
+        # Forecast if available: only the days the backend has in full
         fc = w.get("forecast") or []
         if isinstance(fc, list):
             forecast = [
                 {
                     "date": f.get("date"),
-                    "highF": f.get("highF") or f.get("high"),
-                    "lowF": f.get("lowF") or f.get("low"),
+                    # 0°F is a temperature, not a missing one
+                    "highF": f.get("highF") if f.get("highF") is not None else f.get("high"),
+                    "lowF": f.get("lowF") if f.get("lowF") is not None else f.get("low"),
                     "description": f.get("description") or f.get("condition"),
                 }
-                for f in fc[:5]
+                for f in fc[:7]
             ]
+            precipitation = [_format_precipitation(f) for f in fc[:7]]
 
     # Daily feed editorial (only surface if the feed is actually about this park)
     editorial: dict[str, Any] | None = None
@@ -1083,14 +1100,21 @@ def format_park_details(
             text_lines.append(" | ".join(details))
 
     if forecast:
-        text_lines.append("\n**5-day forecast:**")
-        for f in forecast:
+        text_lines.append("\n**Forecast:**")
+        for f, wet in zip(forecast, precipitation):
             fc_line = f"- {_format_forecast_date(f.get('date'))}: "
             if f.get("highF") is not None and f.get("lowF") is not None:
                 fc_line += f"{f['highF']}°F / {f['lowF']}°F"
-            if f.get("description"):
-                fc_line += f" — {f['description']}"
+            elif f.get("highF") is not None:
+                fc_line += f"high {f['highF']}°F"
+            details = [d for d in (f.get("description"), wet) if d]
+            if details:
+                fc_line += f" — {', '.join(details)}"
             text_lines.append(fc_line)
+        text_lines.append(
+            f"_The forecast ends on {_format_forecast_date(forecast[-1].get('date'))}. "
+            "For later dates, give these days and say where the forecast ends._"
+        )
     elif seasonal:
         text_lines.append("\n**Seasonal temps** (plan accordingly):")
         for season in ("spring", "summer", "fall", "winter"):

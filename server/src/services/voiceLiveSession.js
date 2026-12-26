@@ -5,9 +5,9 @@
  *
  * The browser sends its WebRTC offer here and gets OpenAI's answer back, so the
  * whole session (prompts, model, lookups) is set on the server. The lookups are
- * TrailVerse's own MCP tools, the ones ChatGPT and Claude use, plus OpenAI's web
- * search. OpenAI runs them, so the browser never calls one and only sees that a
- * lookup is under way.
+ * TrailVerse's own MCP tools, the ones ChatGPT and Claude use, plus weather for
+ * any U.S. place (routes/voiceLookups.js) and OpenAI's web search. OpenAI runs
+ * them, so the browser never calls one and only sees that a lookup is under way.
  */
 
 const LIVE_SESSIONS_URL = 'https://api.openai.com/v1/live/sessions';
@@ -33,7 +33,8 @@ function isSdpOffer(value) {
   return typeof value === 'string' && value.length <= MAX_SDP_LENGTH && value.startsWith('v=0');
 }
 
-function buildLiveSession({ config, instructions, backendInstructions }) {
+/** `lookupsToken` lets this call, and only this call, use the server's own lookups. */
+function buildLiveSession({ config, instructions, backendInstructions, lookupsToken }) {
   return {
     model: config.model,
     instructions,
@@ -55,6 +56,14 @@ function buildLiveSession({ config, instructions, backendInstructions }) {
             server_label: 'trailverse',
             server_url: config.mcpUrl,
             allowed_tools: [...VOICE_MCP_TOOLS],
+            require_approval: 'never',
+          },
+          {
+            type: 'mcp',
+            server_label: 'trailie_weather',
+            server_url: config.lookupsUrl,
+            authorization: lookupsToken,
+            allowed_tools: ['get_weather'],
             require_approval: 'never',
           },
           {

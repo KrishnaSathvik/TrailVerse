@@ -4,14 +4,14 @@ import { MicrophoneSlashIcon, PhoneDisconnectIcon } from '@phosphor-icons/react'
 import { Microphone } from '@components/icons';
 import { createAppIcon } from '@/components/icons/createAppIcon';
 import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
-import { getSuggestedPrompts } from '@/lib/voiceStatusCopy';
+import { getSuggestedPrompts, getVoiceErrorText } from '@/lib/voiceStatusCopy';
 import VoiceActivityMark from './VoiceActivityMark';
 
 const MicrophoneSlash = createAppIcon(MicrophoneSlashIcon);
 const PhoneDisconnect = createAppIcon(PhoneDisconnectIcon);
 
 /** Trailie's picture and name, with what the call is doing right now under it. */
-export function VoiceWho({ activity = null, place = null }) {
+export function VoiceWho({ activity = null, place = null, lastMinute = false }) {
   const isLive = activity?.id === 'listening' || activity?.id === 'hearing';
   return (
     <div className="trailie-voice-who">
@@ -22,7 +22,7 @@ export function VoiceWho({ activity = null, place = null }) {
         </p>
         {activity ? (
           <p className="trailie-voice-status" data-live={isLive || undefined} aria-live="polite" aria-atomic="true">
-            {activity.label}
+            {lastMinute ? '1 minute left. ' : ''}{activity.label}
           </p>
         ) : null}
       </div>
@@ -70,6 +70,24 @@ export function VoiceControls({ activity, audioLevel, userMuted, toggleMute, end
         End
       </button>
     </div>
+  );
+}
+
+/** Why the call stopped, or what went wrong in it. */
+export function VoiceNotice({ error, stopped, timeLimit = null }) {
+  if (!error) return null;
+  return (
+    <p className="trailie-voice-error" role="alert">
+      {stopped && timeLimit?.over ? (
+        timeLimit.guest ? (
+          <>
+            Free calls last {timeLimit.minutes} minutes. <a href="/signup">Create a free account</a> for 10 minutes a call.
+          </>
+        ) : (
+          <>You reached the {timeLimit.minutes} minutes a call can last. You can start a new one.</>
+        )
+      ) : getVoiceErrorText(error, { stopped })}
+    </p>
   );
 }
 

@@ -367,7 +367,8 @@ class TrailVerseClient:
 
     async def get_park_weather(self, park_code: str) -> dict[str, Any]:
         safe_code = self._validate_park_code(park_code)
-        return await self._get(f"/api/parks/{safe_code}/weather")
+        # outlook=week adds the days OpenWeather's free feed doesn't reach.
+        return await self._get(f"/api/parks/{safe_code}/weather", outlook="week")
 
     async def get_park_campgrounds(self, park_code: str) -> dict[str, Any]:
         safe_code = self._validate_park_code(park_code)

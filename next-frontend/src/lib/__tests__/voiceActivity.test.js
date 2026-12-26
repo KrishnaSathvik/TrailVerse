@@ -11,6 +11,7 @@ describe('parkDisplayName / tool labels', () => {
   it('resolves verified park codes and rejects invalid ones', () => {
     expect(parkDisplayName('zion')).toBeTruthy();
     expect(parkDisplayName('yose')).toBeTruthy();
+    expect(parkDisplayName('grsm')).toBe('Great Smoky Mountains');
     expect(parkDisplayName('nope')).toBeNull();
     expect(parkDisplayName('')).toBeNull();
     expect(parkDisplayName('x')).toBeNull();
@@ -31,6 +32,13 @@ describe('parkDisplayName / tool labels', () => {
     expect(getContextualToolLabel('get_park_details', {}, { slow: true })).toBe(
       'Still checking park information'
     );
+    expect(getContextualToolLabel('get_live_conditions', { park_code: 'grca' })).toBe('Checking roads and trails at Grand Canyon');
+    expect(getContextualToolLabel('get_live_conditions', { park_code: 'Grand Canyon' })).toBe('Checking roads and trails');
+    expect(getContextualToolLabel('get_weather', { place: 'Moab, Utah' })).toBe('Checking the weather');
+    expect(getContextualToolLabel('get_weather', {}, { slow: true })).toBe('Still checking the weather');
+    expect(getContextualToolLabel('find_things_to_do', { park_code: 'zion' })).toBe('Finding things to do at Zion');
+    expect(getContextualToolLabel('web_search')).toBe('Searching the web');
+    expect(getContextualToolLabel('web_search', {}, { slow: true })).toBe('Still searching the web');
   });
 });
 

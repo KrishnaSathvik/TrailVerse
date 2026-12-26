@@ -2,6 +2,8 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { applyVoiceTranscriptEvent } from '@/lib/voiceTranscript';
+import { applyLiveTranscriptEvent, attachSources, sourcesFrom } from '@/lib/voiceLiveTranscript';
+import { createCaptionPacer, estimatedMarks, learnSpeed } from '@/lib/voiceCaptions';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -9,10 +11,44 @@ const API_URL =
     ? 'https://trailverse.onrender.com/api'
     : 'http://localhost:5001/api');
 
-const REALTIME_API_URL = 'https://api.openai.com/v1/realtime/calls';
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const MIC_COOLDOWN_MS = 1200;
 const MIN_SPEECH_MS = 500;
+const ICE_WAIT_MS = 2500;
+const OPEN_WAIT_MS = 12000;
+const AUDIBLE_LEVEL = 0.05; // louder than line noise
+const HANGOVER_MS = 500; // a gap between words is not the end of speech
+const STOPPED_WAIT_MS = 45000; // the longest answer we wait for the "voice stopped" event
+const STARTED_WAIT_MS = 3000; // an answer that hasn't been heard by now has no sound
+const ANSWER_WAIT_MS = 4000; // after the last lookup, how long "Thinking" may stay
+const WARN_BEFORE_MS = 60000; // the last minute of a call is announced
+const CLOSE_GRACE_MS = 300; // lets the goodbye reach OpenAI before the line drops
+
+/** Resolves once the browser has gathered its network addresses, which the offer must carry. */
+function gatherAddresses(pc) {
+  if (pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ICE_WAIT_MS);
+    pc.addEventListener('icegatheringstatechange', () => {
+      if (pc.iceGatheringState !== 'complete') return;
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+/** Loudness from 0 to 1 of what an analyser hears right now. */
+function loudness(analyser) {
+  if (!analyser) return 0;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteTimeDomainData(data);
+  let sum = 0;
+  for (let i = 0; i < data.length; i++) {
+    const v = (data[i] - 128) / 128;
+    sum += v * v;
+  }
+  return Math.min(1, Math.sqrt(sum / data.length) * 3.2);
+}
 
 // Cache geolocation at module level — only request once per page session
 let cachedLocation = null;
@@ -46,6 +82,10 @@ async function getCachedLocation() {
 }
 
 /**
+ * One Talk to Trailie call. The server picks the engine (server/src/config/voiceConfig.js):
+ * GPT-Live, which listens while it talks, or Realtime, the backup, which takes turns.
+ * Either way the words on screen follow the voice (lib/voiceCaptions.js).
+ *
  * Hook states: idle → connecting → connected → speaking → listening → error
  * UI chrome must NOT own this hook — mount once in VoiceSessionProvider.
  */
@@ -67,12 +107,15 @@ export default function useRealtimeVoice() {
   const [bargeInEnabled, setBargeInEnabled] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  /** The call's time limit once it matters: { minutes, guest, over }, or null. */
+  const [timeLimit, setTimeLimit] = useState(null);
 
   const pcRef = useRef(null);
   const dcRef = useRef(null);
   const streamRef = useRef(null);
   const audioRef = useRef(null);
   const handlerRef = useRef(null);
+  const connectRef = useRef(null);
   const connectGenRef = useRef(0);
   const toolTokenRef = useRef(null);
   const userMutedRef = useRef(false);
@@ -87,6 +130,20 @@ export default function useRealtimeVoice() {
   const analyserRafRef = useRef(null);
   const remoteAnalyserRef = useRef(null);
   const levelSourceRef = useRef('none'); // mic | remote | none
+  const engineRef = useRef('realtime'); // live | realtime
+  const turnsRef = useRef([]); // everything said so far; `transcript` is what is shown of it
+  const pacerRef = useRef(createCaptionPacer());
+  const speedRef = useRef(15); // characters a second, learned from each answer
+  const playingRef = useRef(null); // Realtime: the answer being heard now, { responseId, startedAt }
+  const heardResponsesRef = useRef(new Set()); // Realtime: answers heard to the end
+  const answerOverRef = useRef(false); // Realtime: OpenAI is done, the voice may still be talking
+  const stoppedTimerRef = useRef(null);
+  const toolsRunningRef = useRef(0);
+  const limitRef = useRef(null); // { seconds, guest, endsAt, timers }
+  const waitUntilRef = useRef(0); // GPT-Live: when an answer that never came stops being "Thinking"
+  const sourcesRef = useRef([]); // web sources that arrived before their answer
+  const heardRef = useRef({ mic: 0, remote: 0 }); // when each side was last audible
+  const shownRef = useRef({ turns: null, shown: 0, activity: '' });
 
   const bumpIdleTimer = useCallback(() => {
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -127,32 +184,84 @@ export default function useRealtimeVoice() {
     setAudioLevel(0);
   }
 
+  /** What to show of the call: every turn in full, except the answer being spoken. */
+  function showTranscript(now) {
+    const turns = turnsRef.current;
+    const live = engineRef.current === 'live';
+    let index = turns.length - 1;
+    while (index >= 0 && turns[index].role !== 'assistant') index -= 1;
+    const turn = index >= 0 ? turns[index] : null;
+    const text = turn?.text || '';
+    const playing = playingRef.current;
+    const own = Boolean(playing) && (!turn?.responseId || playing.responseId === turn.responseId);
+    const shown = pacerRef.current.step({
+      now,
+      audible: live ? now - heardRef.current.remote < HANGOVER_MS : own,
+      // Realtime says when an answer starts and stops being heard.
+      finished: !live && Boolean(turn) && (heardResponsesRef.current.has(turn.responseId) || Boolean(turn.incomplete)),
+      waiting: !live && Boolean(playing) && !own,
+      turn: turn && {
+        id: turn.id || `assistant-${index}`,
+        text,
+        marks: live ? turn.marks : estimatedMarks(text, speedRef.current),
+        updatedAt: turn.updatedAt,
+        done: !live && !turn.streaming,
+        ownClock: !live,
+      },
+    });
+    if (turns === shownRef.current.turns && shown === shownRef.current.shown) return;
+    shownRef.current.turns = turns;
+    shownRef.current.shown = shown;
+    setTranscript(
+      turns
+        .map((t, i) => (i === index ? { ...t, text: text.slice(0, shown), streaming: shown < text.length } : t))
+        .filter((t) => t.text.trim())
+    );
+  }
+
+  /** GPT-Live sends no "started" or "stopped" events, so who is talking comes from the sound itself. */
+  function showWhoTalks(now) {
+    const trailie = now - heardRef.current.remote < HANGOVER_MS;
+    const visitor = !trailie && !userMutedRef.current && now - heardRef.current.mic < HANGOVER_MS;
+    const activity = trailie ? 'speaking' : visitor ? 'listening' : 'connected';
+    levelSourceRef.current = trailie ? 'remote' : 'mic';
+    if (waitUntilRef.current && now > waitUntilRef.current) {
+      waitUntilRef.current = 0;
+      setResponsePending(false);
+      setThinkingStartedAt(null);
+    }
+    if (activity === shownRef.current.activity) return;
+    shownRef.current.activity = activity;
+    setIsTrailieSpeaking(trailie);
+    setStatus(activity);
+    if (trailie) {
+      waitUntilRef.current = 0;
+      setResponsePending(false);
+      setThinkingStartedAt(null);
+    }
+    if (trailie) bumpIdleTimer();
+  }
+
   function startAnalyserLoop() {
     if (analyserRafRef.current) return;
     const tick = () => {
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (prefersReduced) {
-        setAudioLevel(0);
-        analyserRafRef.current = requestAnimationFrame(tick);
-        return;
-      }
+      const now = Date.now();
+      const mic = loudness(analyserRef.current);
+      const remote = loudness(remoteAnalyserRef.current);
+      if (mic > AUDIBLE_LEVEL) heardRef.current.mic = now;
+      if (remote > AUDIBLE_LEVEL) heardRef.current.remote = now;
 
-      let level = 0;
-      const useRemote = levelSourceRef.current === 'remote' && remoteAnalyserRef.current;
-      const analyser = useRemote ? remoteAnalyserRef.current : analyserRef.current;
-      if (analyser) {
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
-        }
-        level = Math.min(1, Math.sqrt(sum / data.length) * 3.2);
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const level = prefersReduced || levelSourceRef.current === 'none' ? 0 : levelSourceRef.current === 'remote' ? remote : mic;
+      setAudioLevel((prev) => {
+        const next = prev * 0.6 + level * 0.4;
+        return next < 0.001 ? 0 : next;
+      });
+
+      if (dcRef.current?.readyState === 'open') {
+        if (engineRef.current === 'live') showWhoTalks(now);
+        showTranscript(now);
       }
-      setAudioLevel((prev) => prev * 0.6 + level * 0.4);
       analyserRafRef.current = requestAnimationFrame(tick);
     };
     analyserRafRef.current = requestAnimationFrame(tick);
@@ -193,18 +302,32 @@ export default function useRealtimeVoice() {
   }
 
   function cleanupMedia() {
-    if (dcRef.current) {
-      try {
-        dcRef.current.close();
-      } catch (_) {}
-      dcRef.current = null;
+    // Whatever Trailie had said is worth reading, even if the call ends mid-sentence.
+    if (turnsRef.current.length) setTranscript(turnsRef.current.filter((t) => t.text.trim()).map((t) => ({ ...t, streaming: false })));
+    const pc = pcRef.current;
+    const dc = dcRef.current;
+    const goodbye = engineRef.current === 'live' && dc?.readyState === 'open';
+    if (pc) {
+      pc.onconnectionstatechange = null;
+      pc.ontrack = null;
     }
-    if (pcRef.current) {
+    if (dc) {
+      dc.onopen = null;
+      dc.onmessage = null;
       try {
-        pcRef.current.close();
+        if (goodbye) dc.send(JSON.stringify({ type: 'session.close' }));
       } catch (_) {}
-      pcRef.current = null;
     }
+    const hangUp = () => {
+      try {
+        dc?.close();
+        pc?.close();
+      } catch (_) {}
+    };
+    if (goodbye) setTimeout(hangUp, CLOSE_GRACE_MS);
+    else hangUp();
+    dcRef.current = null;
+    pcRef.current = null;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -218,6 +341,16 @@ export default function useRealtimeVoice() {
     activeFnCallRef.current = null;
     responseActiveRef.current = false;
     toolTokenRef.current = null;
+    playingRef.current = null;
+    answerOverRef.current = false;
+    toolsRunningRef.current = 0;
+    waitUntilRef.current = 0;
+    limitRef.current?.timers?.forEach(clearTimeout);
+    limitRef.current = null;
+    if (stoppedTimerRef.current) {
+      clearTimeout(stoppedTimerRef.current);
+      stoppedTimerRef.current = null;
+    }
     if (micCooldownRef.current) {
       clearTimeout(micCooldownRef.current);
       micCooldownRef.current = null;
@@ -231,6 +364,33 @@ export default function useRealtimeVoice() {
   function cleanup() {
     stopAnalyser();
     cleanupMedia();
+  }
+
+  /** The call ended without the visitor ending it. */
+  function endedWith(message) {
+    connectGenRef.current += 1;
+    const limit = limitRef.current;
+    const outOfTime = Boolean(limit?.endsAt) && Date.now() >= limit.endsAt;
+    cleanup();
+    setIsTrailieSpeaking(false);
+    clearToolActivity();
+    setResponsePending(false);
+    setThinkingStartedAt(null);
+    setTimeLimit(outOfTime ? { minutes: limit.seconds / 60, guest: limit.guest, over: true } : null);
+    setError(outOfTime ? 'Time limit reached' : message);
+    setStatus('error');
+  }
+
+  /** Starts the clock once the call is open. The server ends the call too, a little later. */
+  function startClock() {
+    const limit = limitRef.current;
+    if (!limit || limit.endsAt) return;
+    const ms = limit.seconds * 1000;
+    limit.endsAt = Date.now() + ms;
+    limit.timers = [
+      setTimeout(() => setTimeLimit({ minutes: limit.seconds / 60, guest: limit.guest, over: false }), ms - WARN_BEFORE_MS),
+      setTimeout(() => endedWith('Time limit reached'), ms),
+    ];
   }
 
   useEffect(() => {
@@ -263,15 +423,21 @@ export default function useRealtimeVoice() {
     setToolCallInfo(null);
   }
 
-  async function executeFunctionCall(callId, fnName, fnArgs) {
-    // Checking state starts only when we actually execute with validated args.
+  function showTool(name, args) {
     setIsToolCalling(true);
-    setToolName(fnName);
-    setToolArgs(fnArgs && typeof fnArgs === 'object' ? fnArgs : {});
+    setToolName(name);
+    setToolArgs(args && typeof args === 'object' ? args : {});
     setToolStartedAt(Date.now());
-    setToolCallInfo(fnName);
+    setToolCallInfo(name);
+  }
+
+  async function executeFunctionCall(callId, fnName, fnArgs) {
+    const gen = connectGenRef.current;
+    toolsRunningRef.current += 1;
+    showTool(fnName, fnArgs);
     if (!bargeInRef.current) setMicTracksEnabled(false);
 
+    let output;
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (toolTokenRef.current) {
@@ -290,60 +456,126 @@ export default function useRealtimeVoice() {
       });
 
       const data = await res.json().catch(() => ({}));
-      const output =
-        res.ok
-          ? data.result || data.error || 'No data returned'
-          : data.error || `Tool failed (${res.status})`;
-
-      const dc = dcRef.current;
-      if (dc && dc.readyState === 'open') {
-        dc.send(
-          JSON.stringify({
-            type: 'conversation.item.create',
-            item: {
-              type: 'function_call_output',
-              call_id: callId,
-              output: typeof output === 'string' ? output : JSON.stringify(output),
-            },
-          })
-        );
-        markResponsePending();
-        dc.send(JSON.stringify({ type: 'response.create' }));
-      }
+      output = res.ok
+        ? data.result || data.error || 'No data returned'
+        : data.error || `Tool failed (${res.status})`;
     } catch (err) {
       console.error('[Voice] Function call execution failed:', err.message);
-      const dc = dcRef.current;
-      if (dc && dc.readyState === 'open') {
-        dc.send(
-          JSON.stringify({
-            type: 'conversation.item.create',
-            item: {
-              type: 'function_call_output',
-              call_id: callId,
-              output: `Error fetching data: ${err.message}`,
-            },
-          })
-        );
-        markResponsePending();
-        dc.send(JSON.stringify({ type: 'response.create' }));
-      }
-    } finally {
-      // Leave Checking as soon as the lookup finishes; Thinking covers the wait for audio.
+      output = `This lookup failed: ${err.message}`;
+    }
+
+    if (connectGenRef.current !== gen) return; // the call ended meanwhile
+    toolsRunningRef.current -= 1;
+    const dc = dcRef.current;
+    if (dc && dc.readyState === 'open') {
+      dc.send(
+        JSON.stringify({
+          type: 'conversation.item.create',
+          item: {
+            type: 'function_call_output',
+            call_id: callId,
+            output: typeof output === 'string' ? output : JSON.stringify(output),
+          },
+        })
+      );
+    }
+    // Several lookups for one question: answer once, when the last one is in.
+    if (toolsRunningRef.current > 0) return;
+    if (dc && dc.readyState === 'open') {
+      markResponsePending();
+      dc.send(JSON.stringify({ type: 'response.create' }));
+    }
+    // Leave Checking as soon as the lookup finishes; Thinking covers the wait for audio.
+    clearToolActivity();
+  }
+
+  /** Realtime: Trailie's turn is over once OpenAI is done and the voice has stopped. */
+  function endAnswer() {
+    if (stoppedTimerRef.current) clearTimeout(stoppedTimerRef.current);
+    stoppedTimerRef.current = null;
+    answerOverRef.current = false;
+    responseActiveRef.current = false;
+    playingRef.current = null;
+    setResponsePending(false);
+    setThinkingStartedAt(null);
+    setIsTrailieSpeaking(false);
+    clearToolActivity();
+    levelSourceRef.current = 'mic';
+    bumpIdleTimer();
+
+    if (micCooldownRef.current) clearTimeout(micCooldownRef.current);
+    micCooldownRef.current = setTimeout(() => {
+      micCooldownRef.current = null;
+      setMicTracksEnabled(true);
+      setStatus('connected');
+    }, bargeInRef.current ? 200 : MIC_COOLDOWN_MS);
+  }
+
+  /** Realtime: the browser has played an answer to its end, or it was cut off. */
+  function voiceStopped() {
+    const playing = playingRef.current;
+    if (!playing) return;
+    playingRef.current = null;
+    heardResponsesRef.current.add(playing.responseId);
+    const spoken = turnsRef.current
+      .filter((t) => t.role === 'assistant' && t.responseId === playing.responseId && !t.incomplete)
+      .reduce((sum, t) => sum + t.text.length, 0);
+    speedRef.current = learnSpeed(speedRef.current, spoken, Date.now() - playing.startedAt);
+    setIsTrailieSpeaking(false);
+    levelSourceRef.current = 'mic';
+    if (answerOverRef.current) endAnswer();
+  }
+
+  /** GPT-Live runs the lookups itself and reports each step; this shows what is being checked. */
+  function showLiveStep(event) {
+    const item = event?.item;
+    const lookup = item?.type === 'mcp_call' || item?.type === 'web_search_call';
+    if (event?.type === 'response.output_item.added' && lookup) {
+      showTool(item.type === 'web_search_call' ? 'web_search' : item.name, {});
+    } else if (event?.type === 'response.mcp_call_arguments.done') {
+      try {
+        setToolArgs(JSON.parse(event.arguments || '{}'));
+      } catch (_) {}
+    } else if (event?.type === 'response.output_item.done') {
+      if (lookup) clearToolActivity();
+      sourcesRef.current = [...sourcesRef.current, ...sourcesFrom(item)];
+      addSources();
+    } else if (['response.completed', 'response.failed', 'response.incomplete'].includes(event?.type)) {
       clearToolActivity();
+      waitUntilRef.current = Date.now() + ANSWER_WAIT_MS;
     }
   }
 
+  /** Web pages behind an answer go under it, or wait for it to start. */
+  function addSources() {
+    const turns = attachSources(turnsRef.current, sourcesRef.current);
+    if (!turns) return;
+    turnsRef.current = turns;
+    sourcesRef.current = [];
+  }
+
   const connect = useCallback(
-    async (parkCode = null) => {
+    async (parkCode = null, { backup = false } = {}) => {
       const gen = ++connectGenRef.current;
       const stale = () => connectGenRef.current !== gen;
+      // A GPT-Live call that can't open goes to the backup once: the server never answers that with GPT-Live.
+      const neverOpened = () => Boolean(dcRef.current) && dcRef.current.readyState !== 'open';
+      const startBackup = () => connectRef.current(parkCode, { backup: true });
 
       try {
         cleanup();
+        engineRef.current = 'realtime'; // until the server says otherwise
         setStatus('connecting');
         setError(null);
         setAuthRequired(false);
         setPermissionDenied(false);
+        setTimeLimit(null);
+        turnsRef.current = [];
+        sourcesRef.current = [];
+        heardResponsesRef.current = new Set();
+        pacerRef.current = createCaptionPacer();
+        heardRef.current = { mic: 0, remote: 0 };
+        shownRef.current = { turns: null, shown: 0, activity: '' };
         setTranscript([]);
         setIsTrailieSpeaking(false);
         clearToolActivity();
@@ -354,46 +586,6 @@ export default function useRealtimeVoice() {
 
         const userLocation = await getCachedLocation();
         if (stale()) return;
-
-        const body = {};
-        if (parkCode) body.parkCode = parkCode;
-        // IANA zone so voice reads "today" on the traveler's calendar; the server validates it.
-        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (timeZone) body.timeZone = timeZone;
-        if (userLocation?.lat && userLocation?.lng) {
-          body.lat = userLocation.lat;
-          body.lng = userLocation.lng;
-        }
-        const headers = { 'Content-Type': 'application/json' };
-        const token =
-          typeof localStorage !== 'undefined' &&
-          (localStorage.getItem('token') || sessionStorage.getItem('token'));
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        const res = await fetch(`${API_URL}/ai/realtime-session`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(body),
-        });
-        if (stale()) return;
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          if (errData.authRequired) {
-            setAuthRequired(true);
-            setStatus('error');
-            setError(errData.error || 'Sign up to continue using Trailie Voice.');
-            return;
-          }
-          throw new Error(errData.error || `Failed to create session (${res.status})`);
-        }
-
-        const sessionData = await res.json();
-        const ephemeralKey = sessionData.value;
-        toolTokenRef.current = sessionData.toolToken || null;
-        const bargeIn = Boolean(sessionData.voiceMeta?.bargeIn);
-        bargeInRef.current = bargeIn;
-        setBargeInEnabled(bargeIn);
 
         const pc = new RTCPeerConnection();
         pcRef.current = pc;
@@ -406,6 +598,7 @@ export default function useRealtimeVoice() {
           try {
             await audioEl.setSinkId('default');
           } catch (_) {}
+          if (stale()) return;
         }
         audioRef.current = audioEl;
         audioEl.style.display = 'none';
@@ -436,7 +629,6 @@ export default function useRealtimeVoice() {
         }
         if (stale()) {
           stream.getTracks().forEach((t) => t.stop());
-          pc.close();
           return;
         }
         streamRef.current = stream;
@@ -450,6 +642,7 @@ export default function useRealtimeVoice() {
           if (!stale()) {
             setStatus('connected');
             bumpIdleTimer();
+            startClock();
           }
         };
 
@@ -457,45 +650,78 @@ export default function useRealtimeVoice() {
           if (handlerRef.current) handlerRef.current(e.data);
         };
 
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        if (stale()) {
-          pc.close();
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
+        await pc.setLocalDescription(await pc.createOffer());
+        await gatherAddresses(pc);
+        if (stale()) return;
 
-        const sdpRes = await fetch(REALTIME_API_URL, {
+        const body = { sdp: pc.localDescription.sdp };
+        if (backup) body.backup = true;
+        if (parkCode) body.parkCode = parkCode;
+        // IANA zone so voice reads "today" on the traveler's calendar; the server validates it.
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (timeZone) body.timeZone = timeZone;
+        if (userLocation?.lat && userLocation?.lng) {
+          body.lat = userLocation.lat;
+          body.lng = userLocation.lng;
+        }
+        const headers = { 'Content-Type': 'application/json' };
+        const token =
+          typeof localStorage !== 'undefined' &&
+          (localStorage.getItem('token') || sessionStorage.getItem('token'));
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const res = await fetch(`${API_URL}/ai/voice-session`, {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${ephemeralKey}`,
-            'Content-Type': 'application/sdp',
-          },
-          body: offer.sdp,
+          headers,
+          body: JSON.stringify(body),
         });
-        if (stale()) {
-          pc.close();
-          stream.getTracks().forEach((t) => t.stop());
-          return;
+        if (stale()) return;
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          if (errData.authRequired) {
+            setAuthRequired(true);
+            setStatus('error');
+            setError(errData.error || 'Sign up to continue using Trailie Voice.');
+            cleanup();
+            return;
+          }
+          throw new Error(errData.error || `Failed to create session (${res.status})`);
         }
 
-        if (!sdpRes.ok) {
-          throw new Error(`WebRTC SDP exchange failed (${sdpRes.status})`);
-        }
+        const sessionData = await res.json();
+        const live = sessionData.engine === 'live';
+        engineRef.current = live ? 'live' : 'realtime';
+        toolTokenRef.current = sessionData.toolToken || null;
+        limitRef.current = sessionData.limit ? { ...sessionData.limit } : null;
+        const bargeIn = Boolean(sessionData.voiceMeta?.bargeIn);
+        bargeInRef.current = bargeIn;
+        setBargeInEnabled(bargeIn);
 
-        const answerSdp = await sdpRes.text();
-        await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
+        if (stale()) return;
+
+        await pc.setRemoteDescription({ type: 'answer', sdp: sessionData.sdp });
+        startAnalyserLoop();
+
+        if (live) {
+          setTimeout(() => {
+            if (!stale() && neverOpened()) startBackup();
+          }, OPEN_WAIT_MS);
+        }
 
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-            setStatus('error');
-            setError('Connection lost');
-            cleanup();
+            if (live && neverOpened()) startBackup();
+            else endedWith('Connection lost');
           }
         };
       } catch (err) {
         if (stale()) return;
         console.error('[Voice] Connection error:', err.message);
+        if (engineRef.current === 'live' && dcRef.current) {
+          startBackup();
+          return;
+        }
         setStatus('error');
         setError(err.message || 'Connection error');
         cleanup();
@@ -503,16 +729,21 @@ export default function useRealtimeVoice() {
     },
     [bumpIdleTimer]
   );
+  useEffect(() => {
+    connectRef.current = connect;
+  }, [connect]);
 
   const disconnect = useCallback(() => {
     connectGenRef.current += 1;
     cleanup();
     setStatus('idle');
     setIsTrailieSpeaking(false);
-    setIsToolCalling(false);
-    setToolCallInfo(null);
+    clearToolActivity();
+    setResponsePending(false);
+    setThinkingStartedAt(null);
     setUserMuted(false);
     userMutedRef.current = false;
+    setTimeLimit(null);
     setPermissionDenied(false);
     setError(null);
     setAuthRequired(false);
@@ -545,6 +776,33 @@ export default function useRealtimeVoice() {
       const event = JSON.parse(raw);
 
       switch (event.type) {
+        // ---- GPT-Live ----
+        case 'session.input_transcript.delta':
+        case 'session.output_transcript.delta': {
+          bumpIdleTimer();
+          turnsRef.current = applyLiveTranscriptEvent(turnsRef.current, event);
+          if (sourcesRef.current.length) addSources();
+          break;
+        }
+
+        case 'session.delegation.created': {
+          setResponsePending(true);
+          setThinkingStartedAt(Date.now());
+          waitUntilRef.current = 0;
+          break;
+        }
+
+        case 'response.event': {
+          showLiveStep(event.event);
+          break;
+        }
+
+        case 'session.closed': {
+          endedWith(event.reason === 'connection_lost' ? 'Connection lost' : 'Call ended');
+          break;
+        }
+
+        // ---- Realtime, the backup ----
         case 'input_audio_buffer.speech_started': {
           bumpIdleTimer();
           if (userMutedRef.current) break;
@@ -566,6 +824,10 @@ export default function useRealtimeVoice() {
                 audioRef.current.play().catch(() => {});
               } catch (_) {}
             }
+            if (stoppedTimerRef.current) clearTimeout(stoppedTimerRef.current);
+            stoppedTimerRef.current = null;
+            answerOverRef.current = false;
+            voiceStopped();
           } else if (responseActiveRef.current) {
             break;
           }
@@ -587,6 +849,7 @@ export default function useRealtimeVoice() {
         }
 
         case 'input_audio_buffer.committed': {
+          turnsRef.current = applyVoiceTranscriptEvent(turnsRef.current, event);
           const speechDuration = speechStartRef.current ? Date.now() - speechStartRef.current : 0;
           speechStartRef.current = null;
 
@@ -616,12 +879,17 @@ export default function useRealtimeVoice() {
         case 'response.output_text.delta':
         case 'response.output_text.done':
         case 'response.cancelled': {
-          setTranscript((prev) => applyVoiceTranscriptEvent(prev, event));
+          turnsRef.current = applyVoiceTranscriptEvent(turnsRef.current, event);
           break;
         }
 
         case 'output_audio_buffer.started': {
           bumpIdleTimer();
+          playingRef.current = { responseId: event.response_id || null, startedAt: Date.now() };
+          if (answerOverRef.current) {
+            clearTimeout(stoppedTimerRef.current);
+            stoppedTimerRef.current = setTimeout(endAnswer, STOPPED_WAIT_MS);
+          }
           setIsTrailieSpeaking(true);
           clearToolActivity();
           setResponsePending(false);
@@ -635,9 +903,8 @@ export default function useRealtimeVoice() {
         }
 
         case 'output_audio_buffer.stopped':
-        case 'response.output_audio.done': {
-          setIsTrailieSpeaking(false);
-          levelSourceRef.current = 'mic';
+        case 'output_audio_buffer.cleared': {
+          voiceStopped();
           break;
         }
 
@@ -676,35 +943,32 @@ export default function useRealtimeVoice() {
           break;
         }
 
-        case 'response.output_item.done': {
-          break;
-        }
-
         case 'response.done': {
-          setTranscript((prev) => applyVoiceTranscriptEvent(prev, event));
-          // If a function call is still collecting args, keep pending — next turn continues.
-          if (activeFnCallRef.current) break;
+          turnsRef.current = applyVoiceTranscriptEvent(turnsRef.current, event);
+          // A lookup is under way: Trailie's turn goes on with its result.
+          const output = event.response?.output || [];
+          if (activeFnCallRef.current || toolsRunningRef.current || output.some((item) => item.type === 'function_call')) break;
 
-          responseActiveRef.current = false;
-          setResponsePending(false);
-          setThinkingStartedAt(null);
-          setIsTrailieSpeaking(false);
-          clearToolActivity();
-          levelSourceRef.current = 'mic';
-          bumpIdleTimer();
-
-          if (micCooldownRef.current) clearTimeout(micCooldownRef.current);
-          micCooldownRef.current = setTimeout(() => {
-            if (!bargeInRef.current) setMicTracksEnabled(true);
-            else if (!userMutedRef.current) setMicTracksEnabled(true);
-            micCooldownRef.current = null;
-            setStatus('connected');
-          }, bargeInRef.current ? 200 : MIC_COOLDOWN_MS);
+          // The words are ready before the voice has said them. Wait for the voice.
+          const id = event.response?.id || null;
+          const spoken = event.response?.status === 'completed' && output.some((item) => item.type === 'message');
+          if (playingRef.current || (spoken && !heardResponsesRef.current.has(id))) {
+            answerOverRef.current = true;
+            if (stoppedTimerRef.current) clearTimeout(stoppedTimerRef.current);
+            stoppedTimerRef.current = setTimeout(endAnswer, playingRef.current ? STOPPED_WAIT_MS : STARTED_WAIT_MS);
+          } else {
+            endAnswer();
+          }
           break;
         }
 
         case 'error': {
           const msg = event.error?.message || '';
+          if (engineRef.current === 'live') {
+            // A call that can't go on is closed with its own event.
+            console.warn('[Voice] GPT-Live:', msg);
+            break;
+          }
           if (msg.includes('active response') || msg.includes('already has') || msg.includes('cancelled')) {
             console.warn('[Voice] Non-fatal:', msg);
             break;
@@ -743,6 +1007,7 @@ export default function useRealtimeVoice() {
     error,
     authRequired,
     permissionDenied,
+    timeLimit,
     userMuted,
     bargeInEnabled,
     audioLevel,

@@ -14,9 +14,7 @@ describe('applyVoiceTranscriptEvent', () => {
       item_id: 'a1',
       delta: ' is nearby.',
     });
-    expect(state).toEqual([
-      { id: 'a1', role: 'assistant', text: 'Gateway Arch is nearby.', streaming: true },
-    ]);
+    expect(state[0]).toMatchObject({ id: 'a1', role: 'assistant', text: 'Gateway Arch is nearby.', streaming: true });
   });
 
   it('finalizes with the done transcript when longer than streamed text', () => {
@@ -117,5 +115,15 @@ describe('applyVoiceTranscriptEvent', () => {
     });
     expect(state[0].text).toBe(long);
     expect(state[0].text.endsWith('…')).toBe(false);
+  });
+
+  it('keeps the question above an answer that starts before its words arrive', () => {
+    const state = [
+      { type: 'input_audio_buffer.committed', item_id: 'q1' },
+      { type: 'response.output_audio_transcript.delta', item_id: 'a1', response_id: 'r1', delta: 'It is 54 degrees.' },
+      { type: 'conversation.item.input_audio_transcription.completed', item_id: 'q1', transcript: 'How warm is Zion?' },
+    ].reduce((list, event) => applyVoiceTranscriptEvent(list, event), []);
+    expect(state.map((m) => m.text)).toEqual(['How warm is Zion?', 'It is 54 degrees.']);
+    expect(state[1]).toMatchObject({ responseId: 'r1' });
   });
 });

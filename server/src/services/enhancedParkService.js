@@ -2,40 +2,10 @@ const axios = require('axios');
 const NodeCache = require('node-cache');
 const { getNpsService } = require('./npsService');
 const { safeCacheSet } = require('../utils/safeCacheSet');
+const { dailyForecast, fetchNwsDays, mergeDays } = require('./weatherOutlook');
 
 const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY;
 const OPENWEATHER_BASE = 'https://api.openweathermap.org/data/2.5';
-
-const FORECAST_MIN_SLOTS = 6; // of 8 a day: OpenWeather sends one reading every 3 hours
-
-/**
- * Daily highs and lows from OpenWeather's 3-hour readings, on the park's own
- * calendar. A day with too few readings (what is left of today, or the last
- * day) is left out: its high and low would not be that day's.
- */
-function dailyForecast(forecast) {
-  const readings = Array.isArray(forecast?.list) ? forecast.list : [];
-  const offsetSeconds = Number(forecast?.city?.timezone) || 0;
-  const days = new Map();
-  for (const reading of readings) {
-    const temp = reading?.main?.temp;
-    if (!Number.isFinite(reading?.dt) || !Number.isFinite(temp)) continue;
-    const local = new Date((reading.dt + offsetSeconds) * 1000);
-    const date = local.toISOString().slice(0, 10);
-    const day = days.get(date) || { temps: [], conditions: [] };
-    day.temps.push(temp);
-    const hour = local.getUTCHours();
-    const description = reading.weather?.[0]?.description;
-    if (description && hour >= 6 && hour < 21) day.conditions.push(description);
-    days.set(date, day);
-  }
-  return [...days].filter(([, day]) => day.temps.length >= FORECAST_MIN_SLOTS).map(([date, day]) => {
-    const counts = new Map();
-    for (const name of day.conditions) counts.set(name, (counts.get(name) || 0) + 1);
-    const description = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
-    return { date, highF: Math.round(Math.max(...day.temps)), lowF: Math.round(Math.min(...day.temps)), description };
-  });
-}
 
 class EnhancedParkService {
   constructor() {
@@ -176,6 +146,38 @@ class EnhancedParkService {
         throw error;
       }
     }
+  }
+
+  /** National Weather Service days for a U.S. point, or [] when it has none or doesn't answer. */
+  async getNwsDays(latitude, longitude) {
+    const lat = parseFloat(latitude);
+    const lon = parseFloat(longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return [];
+    const cacheKey = `nws-${lat.toFixed(3)},${lon.toFixed(3)}`;
+    const cached = this.getCachedData(cacheKey);
+    if (cached) return cached;
+    try {
+      const days = await fetchNwsDays(lat, lon);
+      this.setCachedData(cacheKey, days);
+      return days;
+    } catch (error) {
+      const status = error.response?.status || null;
+      console.warn('National Weather Service request failed', { status });
+      // Remembered for a while, so an outage or a place it doesn't cover isn't waited for each time.
+      safeCacheSet(this.cache, cacheKey, [], status === 404 ? 24 * 3600 : 120);
+      return [];
+    }
+  }
+
+  /** getWeatherData with the days ahead extended to about a week where the National Weather Service reaches. */
+  async getWeatherOutlook(parkOrLocation, options) {
+    const [weather, nwsDays] = await Promise.all([
+      this.getWeatherData(parkOrLocation, options),
+      this.getNwsDays(parkOrLocation.latitude, parkOrLocation.longitude),
+    ]);
+    // An estimate is dropped, not mixed with a real forecast.
+    if (weather.source === 'fallback' && nwsDays.length) return { current: null, forecast: mergeDays([], nwsDays) };
+    return { ...weather, forecast: mergeDays(weather.forecast, nwsDays) };
   }
 
   // Calculate seasonal averages from forecast data

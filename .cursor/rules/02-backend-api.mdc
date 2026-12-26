@@ -46,7 +46,8 @@ JWT: `JWT_SECRET`, `JWT_EXPIRE` (default 7d). Token generation: `utils/generateT
 ### `/api/ai`
 - `chat`, `chat-stream` — protect
 - `chat-anonymous`, `session-status/:anonymousId`, `providers-anonymous` — public
-- `realtime-session` — optionalAuth
+- `voice-session` — optionalAuth, starts a Talk to Trailie call
+- `realtime-session` — optionalAuth, the older way in, kept for pages already open
 - `voice-tool` — public callback
 - Feedback sub-router under `/api/ai/feedback` — protect
 

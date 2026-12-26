@@ -38,7 +38,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "What AI powers Trailie?",
-        "answer": "The current website planner uses OpenAI. Talk to Trailie uses OpenAI Realtime through a separate voice experience. The service handles model selection; you do not need to choose a model. Your request and relevant conversation or trip context are processed by AI services."
+        "answer": "The current website planner uses OpenAI. Talk to Trailie uses OpenAI’s voice models through a separate voice experience. The service handles model selection; you do not need to choose a model. Your request and relevant conversation or trip context are processed by AI services."
       },
       {
         "question": "Can Trailie book a hotel, restaurant, or permit?",
@@ -62,7 +62,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "How does voice work?",
-        "answer": "Talk to Trailie uses your microphone to send audio to OpenAI Realtime and can call park search, details, comparison, and event tools. Guests get 3 voice sessions per 24 hours; voice use is also limited to 10 sessions per hour. Microphone permission and an internet connection are required."
+        "answer": "Talk to Trailie uses your microphone to send audio to OpenAI and can look up park details, forecasts, alerts, road and trail conditions, things to do, events, and the web. Guests get 3 calls per 24 hours, up to 5 minutes each. With a free account, calls can last up to 10 minutes, and everyone is limited to 10 calls per hour. Microphone permission and an internet connection are required."
       }
     ]
   },

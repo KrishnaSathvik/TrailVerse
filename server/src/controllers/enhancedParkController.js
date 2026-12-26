@@ -148,7 +148,9 @@ exports.getParkWeather = async (req, res, next) => {
       });
     }
 
-    const weatherData = await enhancedParkService.getWeatherData(park, { includeForecast: true });
+    // ?outlook=week adds the later days for Trailie; the park pages don't wait for them.
+    const load = req.query?.outlook === 'week' ? 'getWeatherOutlook' : 'getWeatherData';
+    const weatherData = await enhancedParkService[load](park, { includeForecast: true });
 
     res.status(200).json({
       success: true,

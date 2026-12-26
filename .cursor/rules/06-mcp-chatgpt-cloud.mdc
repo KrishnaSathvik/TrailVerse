@@ -204,10 +204,10 @@ ChatGPT dev test: ngrok `8000` → paste `https://….ngrok.app/mcp` in ChatGPT 
 
 | Feature | Technology | Entry |
 |---------|------------|-------|
-| **Trailie Voice** | OpenAI Realtime API + WebRTC, 4 function tools | Website `VoiceButton` |
+| **Trailie Voice** | OpenAI GPT-Live over WebRTC (Realtime as backup), lookups from the MCP server | Website `VoiceButton` |
 | **MCP / ChatGPT** | FastMCP, 5 tools, HTML widgets | Render MCP server |
 
-Voice does **not** use MCP protocol. Documented in `mcp-server/README.md` second half.
+GPT-Live calls the MCP server for its lookups; the backup uses `/api/ai/voice-tool`. Documented in `docs/voice-chat-feature.md`.
 
 ---
 
