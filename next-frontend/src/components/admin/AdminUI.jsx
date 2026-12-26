@@ -3,13 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-
-export const adminCard = {
-  backgroundColor: 'var(--surface)',
-  borderWidth: '1px',
-  borderColor: 'var(--border)',
-  boxShadow: 'var(--shadow)',
-};
+import { AlertCircle, X } from '@components/icons';
 
 export function AdminLoading({ label = 'Loading…' }) {
   return (
@@ -19,197 +13,154 @@ export function AdminLoading({ label = 'Loading…' }) {
   );
 }
 
-export function AdminKpi({ label, value, hint, accent }) {
+/** One figure in an `.admin-stats` strip. */
+export function AdminKpi({ label, value, hint }) {
   return (
-    <div className="rounded-2xl p-4 sm:p-5" style={adminCard}>
-      <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>
-        {label}
-      </p>
-      <p className="text-2xl sm:text-3xl font-bold tabular-nums" style={{ color: accent || 'var(--text-primary)' }}>
-        {value}
-      </p>
-      {hint && (
-        <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>{hint}</p>
-      )}
+    <div className="min-w-0">
+      <p className="admin-stat__value">{value}</p>
+      <p className="admin-stat__label">{label}</p>
+      {hint && <p className="admin-stat__hint">{hint}</p>}
     </div>
   );
 }
 
 export function AdminSection({ title, description, action, children, className = '' }) {
   return (
-    <section className={`rounded-2xl overflow-hidden ${className}`} style={adminCard}>
+    <section className={className}>
       {(title || action) && (
-        <div
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-b"
-          style={{ borderColor: 'var(--border)' }}
-        >
+        <div className="admin-section__head">
           <div>
-            {title && (
-              <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{description}</p>
-            )}
+            {title && <h2 className="tv-h3">{title}</h2>}
+            {description && <p>{description}</p>}
           </div>
           {action}
         </div>
       )}
-      <div className="p-4 sm:p-6">{children}</div>
+      {children}
     </section>
   );
 }
 
 export function AdminTabs({ tabs, active, onChange }) {
   return (
-    <div
-      className="flex flex-wrap gap-2 p-1 rounded-xl w-full sm:w-auto"
-      style={{ backgroundColor: 'var(--surface-hover)', borderWidth: '1px', borderColor: 'var(--border)' }}
-    >
-      {tabs.map((tab) => {
-        const isActive = active === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => onChange(tab.id)}
-            className="px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap"
-            style={{
-              backgroundColor: isActive ? 'var(--accent-green)' : 'transparent',
-              color: isActive ? 'white' : 'var(--text-secondary)',
-            }}
-          >
-            {tab.label}
-            {typeof tab.count === 'number' && (
-              <span
-                className="ml-2 text-xs px-1.5 py-0.5 rounded-full"
-                style={{
-                  backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : 'var(--surface)',
-                  color: isActive ? 'white' : 'var(--text-tertiary)',
-                }}
-              >
-                {tab.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
+    <div className="tv-chips">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => onChange(tab.id)}
+          className="tv-chip"
+          aria-pressed={active === tab.id}
+        >
+          {tab.label}
+          {typeof tab.count === 'number' && <span className="tv-chip__count">{tab.count}</span>}
+        </button>
+      ))}
     </div>
   );
 }
 
-export function AdminSearchInput({ value, onChange, placeholder, icon: Icon }) {
+export function AdminSearchInput({ value, onChange, placeholder }) {
   return (
-    <div className="relative flex-1 min-w-[200px]">
-      {Icon && (
-        <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-      )}
-      <input
-        type="text"
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        className={`w-full ${Icon ? 'pl-10' : 'pl-4'} pr-4 py-2.5 rounded-xl outline-none text-sm transition`}
-        style={{
-          backgroundColor: 'var(--surface-hover)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)',
-        }}
-      />
-    </div>
-  );
-}
-
-export function AdminSelect({ value, onChange, options, className = '' }) {
-  return (
-    <select
+    <input
+      type="text"
       value={value}
       onChange={onChange}
-      className={`px-3 py-2.5 rounded-xl outline-none text-sm ${className}`}
-      style={{
-        backgroundColor: 'var(--surface-hover)',
-        borderWidth: '1px',
-        borderColor: 'var(--border)',
-        color: 'var(--text-primary)',
-      }}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value}>{opt.label}</option>
-      ))}
-    </select>
+      placeholder={placeholder}
+      aria-label={placeholder}
+      className="admin-field"
+    />
   );
 }
 
-export function AdminEmptyState({ icon: Icon, title, description, action }) {
+export function AdminEmptyState({ title, description, action }) {
   return (
-    <div className="text-center py-16 px-4">
-      {Icon && <Icon className="h-12 w-12 mx-auto mb-4 opacity-40" style={{ color: 'var(--text-tertiary)' }} />}
-      <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h3>
-      <p className="text-sm max-w-md mx-auto mb-6" style={{ color: 'var(--text-secondary)' }}>{description}</p>
+    <div className="admin-empty">
+      <h3 className="tv-h3">{title}</h3>
+      <p>{description}</p>
       {action}
     </div>
   );
 }
 
-export function AdminToolbar({ children }) {
+/** Pill with the status in words; the dot color only repeats it. */
+export function AdminBadge({ children, tone }) {
   return (
-    <div
-      className="flex flex-col lg:flex-row lg:items-center gap-3 p-4 rounded-2xl mb-6"
-      style={adminCard}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function AdminBadge({ children, tone = 'neutral' }) {
-  const tones = {
-    neutral: { bg: 'var(--surface-hover)', color: 'var(--text-secondary)' },
-    success: { bg: 'rgba(34, 197, 94, 0.15)', color: '#22c55e' },
-    warning: { bg: 'rgba(249, 115, 22, 0.15)', color: '#f97316' },
-    danger: { bg: 'rgba(239, 68, 68, 0.15)', color: '#ef4444' },
-    info: { bg: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' },
-    purple: { bg: 'rgba(168, 85, 247, 0.15)', color: '#a855f7' },
-  };
-  const t = tones[tone] || tones.neutral;
-  return (
-    <span
-      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold capitalize"
-      style={{ backgroundColor: t.bg, color: t.color }}
-    >
+    <span className="admin-badge" data-tone={tone === 'neutral' ? undefined : tone}>
       {children}
     </span>
   );
 }
 
 export function AdminIconButton({ onClick, title, children, tone = 'neutral' }) {
-  const hover = tone === 'danger' ? 'hover:bg-red-500/10 text-red-400' : 'hover:bg-white/5';
   return (
     <button
       type="button"
       onClick={onClick}
       title={title}
-      className={`p-2 rounded-xl transition ${hover}`}
-      style={{ color: tone === 'danger' ? undefined : 'var(--text-secondary)' }}
+      aria-label={title}
+      className={`admin-icon ${tone === 'danger' ? 'admin-danger' : ''}`}
     >
       {children}
     </button>
   );
 }
 
-export function AdminIconLink({ href, title, children, tone = 'neutral', target }) {
-  const hover = tone === 'danger' ? 'hover:bg-red-500/10 text-red-400' : 'hover:bg-white/5';
+export function AdminIconLink({ href, title, children, target }) {
   return (
-    <Link
-      href={href}
-      target={target}
-      title={title}
-      className={`p-2 rounded-xl transition inline-flex ${hover}`}
-      style={{ color: tone === 'danger' ? undefined : 'var(--text-secondary)' }}
-    >
+    <Link href={href} target={target} title={title} aria-label={title} className="admin-icon">
       {children}
     </Link>
+  );
+}
+
+export function AdminPager({ page, totalPages, onPrevious, onNext }) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="admin-pager">
+      <p className="admin-meta">Page {page} of {totalPages}</p>
+      <div className="flex gap-2">
+        <button type="button" onClick={onPrevious} disabled={page <= 1} className="tv-btn tv-btn--sm">Previous</button>
+        <button type="button" onClick={onNext} disabled={page >= totalPages} className="tv-btn tv-btn--sm">Next</button>
+      </div>
+    </div>
+  );
+}
+
+export function AdminFieldError({ children }) {
+  if (!children) return null;
+  return (
+    <p className="admin-error">
+      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** `onBackdrop` closes the dialog on a click outside it; leave it out to keep the dialog open. */
+export function AdminDialog({ title, subtitle, onClose, onBackdrop, children }) {
+  return (
+    <div className="admin-dialog" onClick={onBackdrop}>
+      <div
+        className="admin-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="admin-dialog__head">
+          <div className="min-w-0">
+            <h3 className="tv-h3">{title}</h3>
+            {subtitle && <p className="admin-meta break-all">{subtitle}</p>}
+          </div>
+          {onClose && (
+            <button type="button" onClick={onClose} className="admin-icon -mr-2 -mt-2" aria-label="Close">
+              <X className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }

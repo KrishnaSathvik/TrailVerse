@@ -1,18 +1,18 @@
 "use client";
 
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import Button from '@/components/common/Button';
-import { Home, Compass, Mountain } from '@components/icons';
+
+const HELP_LINKS = [
+  { title: 'Popular Parks', description: 'Explore our most visited destinations', link: '/explore' },
+  { title: 'Trailie', description: 'Get personalized recommendations', link: '/plan-ai' },
+  { title: 'Park Map', description: 'Find parks near you', link: '/map' },
+];
 
 const NotFound = () => {
-  const router = useRouter();
   const { isAuthenticated } = useAuth();
-  useTheme();
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -36,182 +36,49 @@ const NotFound = () => {
 
       <Header />
 
-      {/* Hero Section */}
-      <section className="relative w-full min-h-[80vh] flex items-center justify-center">
-        {/* Background Image */}
-        <div
-          className="absolute inset-0 w-full bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: 'url(/background4.png)',
-            filter: 'brightness(0.4)',
-            width: '100vw',
-            left: '50%',
-            marginLeft: '-50vw'
-          }}
-        />
-
-        {/* Gradient Overlay */}
-        <div
-          className="absolute inset-0 w-full bg-gradient-to-b from-black/20 via-black/40 to-black/60"
-          style={{
-            width: '100vw',
-            left: '50%',
-            marginLeft: '-50vw'
-          }}
-        />
-
-        {/* Content */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* 404 Badge */}
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 ring-1 backdrop-blur mb-8 bg-white/10 border-white/20"
-          >
-            <Mountain className="h-4 w-4 text-white" />
-            <span className="text-sm font-medium text-white">
-              Page Not Found
-            </span>
-          </div>
-
-          {/* Main Content */}
-          <h1 className="text-8xl sm:text-9xl font-light tracking-tighter leading-none mb-6 text-white">
-            404
-          </h1>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight mb-6 text-white">
-            Lost in the Wilderness?
-          </h2>
-
-          <p className="mx-auto mt-6 public-rich text-lg sm:text-xl leading-relaxed text-white/90 mb-12">
+      <main className="public-shell">
+        <section className="tv-section">
+          <p className="tv-eyebrow">Page Not Found</p>
+          <h1 className="tv-h1">404</h1>
+          <h2 className="tv-h1 tv-soft">Lost in the Wilderness?</h2>
+          <p className="tv-lead mt-6">
             The trail you&apos;re looking for seems to have disappeared.
             Don&apos;t worry—every explorer gets lost sometimes. Let&apos;s get you back on track.
           </p>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button
-              onClick={() => router.push('/')}
-              variant="secondary"
-              size="lg"
-              icon={Home}
-              className="backdrop-blur"
-            >
-              Go Home
-            </Button>
-
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
+            <Link href="/" className="tv-btn tv-btn--go">Go Home</Link>
             {isAuthenticated ? (
-              <Button
-                onClick={() => router.push('/explore')}
-                variant="secondary"
-                size="lg"
-                icon={Compass}
-                className="backdrop-blur"
-              >
-                Explore Parks
-              </Button>
+              <Link href="/explore" className="tv-more">Explore Parks</Link>
             ) : (
-              <Button
-                onClick={() => router.push('/signup')}
-                variant="secondary"
-                size="lg"
-                icon={Compass}
-                className="backdrop-blur"
-              >
-                Get Started
-              </Button>
+              <Link href="/signup" className="tv-more">Get Started</Link>
             )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Help Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: 'var(--bg-primary)' }}>
-        <div className="max-w-4xl mx-auto">
-          <div className="rounded-3xl p-8 sm:p-12 backdrop-blur text-center"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              boxShadow: 'var(--shadow)'
-            }}
-          >
-            <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Need Help Finding Your Way?
-            </h3>
-            <p className="text-base sm:text-lg mb-8 public-rich mx-auto"
-              style={{ color: 'var(--text-secondary)' }}
-            >
+        <section className="tv-section tv-duo">
+          <div className="mb-6">
+            <h3 className="tv-h3">Need Help Finding Your Way?</h3>
+            <p className="mt-2 max-w-[34rem]" style={{ color: 'var(--text-tertiary)' }}>
               Check out our most popular destinations or plan your next adventure with Trailie.
             </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                {
-                  title: 'Popular Parks',
-                  description: 'Explore our most visited destinations',
-                  link: '/explore',
-                  icon: Mountain
-                },
-                {
-                  title: 'Trailie',
-                  description: 'Get personalized recommendations',
-                  link: '/plan-ai',
-                  icon: Compass
-                },
-                {
-                  title: 'Park Map',
-                  description: 'Find parks near you',
-                  link: '/map',
-                  icon: Home
-                }
-              ].map((item, index) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    className="group p-6 rounded-2xl transition-all duration-300"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--accent-green)';
-                      e.currentTarget.style.backgroundColor = 'var(--surface-active)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--border)';
-                      e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
-                    }}
-                  >
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl mb-4 transition-transform"
-                      style={{
-                        backgroundColor: 'var(--surface-active)',
-                        borderWidth: '1px',
-                        borderColor: 'var(--border)'
-                      }}
-                    >
-                      <Icon className="h-5 w-5" style={{ color: 'var(--text-primary)' }} />
-                    </div>
-                    <h4 className="text-lg font-semibold tracking-tight mb-2"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {item.title}
-                    </h4>
-                    <p className="text-sm leading-relaxed"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {item.description}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
           </div>
-        </div>
-      </section>
+          <div>
+            {HELP_LINKS.map((item) => (
+              <Link
+                key={item.link}
+                href={item.link}
+                className="group grid gap-x-8 gap-y-1 border-t py-5 sm:grid-cols-2"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <h4 className="text-lg font-medium group-hover:underline group-hover:underline-offset-4" style={{ color: 'var(--link)' }}>
+                  {item.title}
+                </h4>
+                <p style={{ color: 'var(--text-tertiary)' }}>{item.description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
 
       <Footer />
     </div>

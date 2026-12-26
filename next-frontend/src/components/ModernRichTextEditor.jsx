@@ -383,10 +383,10 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
 
         <div className="toolbar-group">
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 2 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2">
-            <span className="heading-label">H2</span>
+            H2
           </button>
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 3 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3">
-            <span className="heading-label">H3</span>
+            H3
           </button>
         </div>
 
@@ -520,7 +520,7 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
           <div className="preview-pane">
             <div className="preview-header">
               <h3>Preview</h3>
-              <button onClick={() => setShowPreview(false)} className="close-preview" title="Close Preview">
+              <button type="button" onClick={() => setShowPreview(false)} className="close-preview" title="Close Preview">
                 <X size={18} />
               </button>
             </div>
@@ -548,10 +548,10 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
             <Link size={16} />
           </button>
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 2 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2">
-            <span style={{ fontWeight: 500, fontSize: 14 }}>H2</span>
+            H2
           </button>
           <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 3 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3">
-            <span style={{ fontWeight: 500, fontSize: 14 }}>H3</span>
+            H3
           </button>
         </>,
         bubbleMenuEl

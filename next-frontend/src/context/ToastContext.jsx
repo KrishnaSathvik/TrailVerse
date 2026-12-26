@@ -1,5 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import Toast from '@/components/common/Toast';
 
 const ToastContext = createContext();
 
@@ -65,57 +66,13 @@ const ToastContainer = ({ toasts, removeToast }) => {
     <div className="pointer-events-none fixed top-4 right-4 z-[2000] space-y-2 max-w-[calc(100vw-2rem)] sm:max-w-none">
       {toasts.map(toast => (
         <Toast 
-          key={toast.id} 
-          toast={toast} 
-          onClose={() => removeToast(toast.id)} 
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          duration={0}
+          onClose={() => removeToast(toast.id)}
         />
       ))}
-    </div>
-  );
-};
-
-const Toast = ({ toast, onClose }) => {
-  const getToastStyles = (type) => {
-    switch (type) {
-      case 'success':
-        return {
-          backgroundColor: '#10b981',
-          color: 'white'
-        };
-      case 'error':
-        return {
-          backgroundColor: '#ef4444',
-          color: 'white'
-        };
-      case 'warning':
-        return {
-          backgroundColor: '#f59e0b',
-          color: 'white'
-        };
-      default:
-        return {
-          backgroundColor: '#3b82f6',
-          color: 'white'
-        };
-    }
-  };
-
-  return (
-    <div 
-      className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg backdrop-blur-xl min-w-[280px] max-w-md animate-slide-in"
-      style={getToastStyles(toast.type)}
-    >
-      <div className="flex-1 text-sm font-medium">
-        {toast.message}
-      </div>
-      <button
-        onClick={onClose}
-        className="hover:bg-white/10 rounded-lg p-1 transition"
-      >
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
     </div>
   );
 };

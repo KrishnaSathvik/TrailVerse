@@ -1,21 +1,149 @@
-/* Standalone reports share app widths and gutters, while retaining their artwork. */
-body[data-public-report] nav {
-  padding-inline: max(var(--public-gutter), calc((100vw - var(--public-shell-width)) / 2 + var(--public-gutter)));
+/* Shared look of the standalone report pages and the magazine: the site's colors, font, page edges,
+   header and footer. The head script adds .dark-mode from the site's saved theme. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
-body[data-public-report] :is(.section-content, .hero, .search-section, .page-shell, .main-card, .reservation-panel) {
-  box-sizing: border-box;
+:root {
+  color-scheme: light;
+  --bg: #FEFCF9;
+  --panel: #F4F1EC;
+  --raise: #FFFFFF;
+  --fill: rgba(111, 95, 63, 0.085);
+  --fill-hover: rgba(111, 95, 63, 0.14);
+  --border: rgba(45, 43, 40, 0.12);
+  --text: #1F1D1A;
+  --text-2: #4A4742;
+  --muted: #6B675F;
+  --soft: #8E8980;
+  --link: #047857;
+  --pill: #1F1D1A;
+  --pill-text: #FEFCF9;
+  --green: #047857;
+  --green-dark: #065F46;
+  --menu-shadow: 0 12px 40px rgba(0, 0, 0, 0.14);
+  /* Chart lines and bars: readable on the tan panel */
+  --chart-hot: #C2410C;
+  --chart-mid: #92600A;
+  --chart-cool: #0369A1;
+  --edge: max(var(--public-gutter), calc((100vw - var(--public-shell-width)) / 2 + var(--public-gutter)));
+}
+html.dark-mode {
+  color-scheme: dark;
+  --bg: #0A0E0F;
+  --panel: #14191B;
+  --raise: #1A2023;
+  --fill: rgba(255, 255, 255, 0.075);
+  --fill-hover: rgba(255, 255, 255, 0.13);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #F6F4F0;
+  --text-2: #C9CBCA;
+  --muted: #A3A8A8;
+  --soft: #7F8787;
+  --link: #34D399;
+  --pill: #F6F4F0;
+  --pill-text: #0A0E0F;
+  --menu-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --chart-hot: #F0805A;
+  --chart-mid: #E3B341;
+  --chart-cool: #6AB8D4;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Geist', Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { color: inherit; font: inherit; }
+h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5.4vw, 4.75rem); letter-spacing: -0.045em; line-height: 1.04; }
+strong, b { font-weight: 500; }
+:is(a, button, input, summary):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+/* Page edges, the same as .public-shell */
+body[data-public-report] :is(.section-content, .hero, .search-section, .main-card, .reservation-panel) {
+  width: 100%;
   max-width: var(--public-shell-width);
+  margin-inline: auto;
   padding-inline: var(--public-gutter);
 }
-body[data-public-report] :is(.body-text, .hero-subtitle, .hero-sub, .vs-lead, .rp-lead) { max-width: var(--public-reading-width); }
-body[data-public-report] :is(button, .nav-back, a.hero-pill) { min-height: var(--public-control-height); }
-body[data-public-report] .nav-back { display: inline-flex; align-items: center; font-size: 14px; }
-body[data-public-report="crowd"] .qp-btn { font-size: 14px; }
-body[data-public-report="crowd"] .qp-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }
-body[data-public-report="crowd"] .qp-btn { flex-shrink: 0; }
-body[data-public-report="crowd"] .monthly-table { overflow-x: auto; overscroll-behavior-x: contain; }
-body[data-public-report="crowd"] :is(.mt-header, .mt-row) { min-width: 1000px; grid-template-columns: 120px repeat(12, minmax(0, 1fr)); }
-body[data-public-report="crowd"] :is(.mt-header div, .mt-label, .mt-bar-val, .bar-month) { font-size: 14px; }
-body[data-public-report="crowd"] .mt-bar-wrap { height: 36px; }
-body[data-public-report="crowd"] .mt-bar { min-width: fit-content; }
-body[data-public-report="crowd"] .cal-cell { min-height: var(--public-control-height); }
+
+/* Header */
+body[data-public-report] > nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding-inline: var(--edge);
+  background: var(--bg);
+}
+.nav-brand { display: inline-flex; min-width: 0; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.nav-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  text-decoration: none;
+}
+.nav-logo::before {
+  content: '';
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: url('/brand/trailverse-logo-80.5ba3166e4f83.webp') center / contain no-repeat;
+}
+.nav-sep { width: 1px; height: 18px; background: var(--border); }
+.nav-title { color: var(--muted); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; }
+.nav-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-back:hover { background: var(--fill-hover); }
+@media (max-width: 640px) {
+  .nav-sep, .nav-title { display: none; }
+  .nav-back { padding-inline: 14px; }
+}
+@media (min-width: 1024px) {
+  body[data-public-report] > nav { min-height: 76px; }
+  .nav-logo::before { width: 40px; height: 40px; }
+}
+
+/* Footer: sources */
+:is(.source-line, .sources-bar) {
+  margin-top: var(--public-section-space);
+  padding: 28px var(--edge) 48px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+:is(.source-line, .sources-bar) a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

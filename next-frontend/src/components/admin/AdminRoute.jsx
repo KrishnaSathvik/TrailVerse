@@ -38,7 +38,7 @@ const AdminRoute = ({ children }) => {
 
   if (loading || !isAdminAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <div className="flex min-h-dvh items-center justify-center">
         <LoadingSpinner size="lg" text="Verifying admin access…" />
       </div>
     );

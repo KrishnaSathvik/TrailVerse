@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Plus, Edit, Trash2, Eye, FileText } from '@components/icons';
+import { RefreshCw, Edit, Trash2, Eye } from '@components/icons';
 import { useToast } from '@/context/ToastContext';
 import api from '@/services/api';
 import blogService from '@/services/blogService';
@@ -16,6 +16,7 @@ import {
   AdminBadge,
   AdminIconButton,
   AdminIconLink,
+  AdminPager,
 } from '@components/admin/AdminUI';
 import { useAdminDashboard } from '@/hooks/useAdminDashboard';
 
@@ -116,37 +117,27 @@ export default function AdminContentPage() {
       title="Content"
       subtitle="Blog CMS — drafts, scheduled posts, and published articles."
       actions={
-        <button
-          type="button"
-          onClick={fetchData}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
-          style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-        >
+        <button type="button" onClick={fetchData} className="tv-btn tv-btn--sm">
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       }
     >
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <AdminKpi label="Published" value={counts.published} accent="#22c55e" />
+      <div className="admin-stats">
+        <AdminKpi label="Published" value={counts.published} />
         <AdminKpi label="Drafts" value={counts.draft} />
-        <AdminKpi label="Scheduled" value={counts.scheduled} accent="#3b82f6" />
+        <AdminKpi label="Scheduled" value={counts.scheduled} />
         <AdminKpi label="Archived" value={counts.archived} />
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <AdminTabs
           tabs={tabs}
           active={statusTab}
           onChange={(id) => { setStatusTab(id); setPage(1); }}
         />
         {counts.scheduled > 0 && statusTab === 'scheduled' && (
-          <button
-            type="button"
-            onClick={handlePublishOverdue}
-            className="text-sm font-medium px-4 py-2 rounded-xl"
-            style={{ backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-          >
+          <button type="button" onClick={handlePublishOverdue} className="tv-btn tv-btn--sm">
             Publish overdue
           </button>
         )}
@@ -155,88 +146,61 @@ export default function AdminContentPage() {
       <AdminSection
         title={STATUS_TABS.find((t) => t.id === statusTab)?.label || 'Posts'}
         description={`${filteredPosts.length} post${filteredPosts.length === 1 ? '' : 's'} in this view`}
-        action={
-          <Link href="/blog" className="text-sm font-medium text-forest-400 hover:text-forest-300">
-            View public blog →
-          </Link>
-        }
+        action={<Link href="/blog" className="tv-more">View public blog →</Link>}
       >
         {visible.length === 0 ? (
           <AdminEmptyState
-            icon={FileText}
             title="No posts in this view"
             description="Create a new article or switch to another status tab."
-            action={
-              <Link href="/admin/blog/new" className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}>
-                <Plus className="h-4 w-4" />
-                Write a post
-              </Link>
-            }
+            action={<Link href="/admin/blog/new" className="tv-btn tv-btn--sm">Write a post</Link>}
           />
         ) : (
-          <>
-            <div className="space-y-3">
-              {visible.map((post) => (
-                <article
-                  key={post._id}
-                  className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl transition hover:bg-white/[0.02]"
-                  style={{ backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)' }}
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h3 className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>{post.title}</h3>
-                      <AdminBadge tone={statusTone(post.status)}>{post.status}</AdminBadge>
-                      {post.featured && <AdminBadge tone="purple">Featured</AdminBadge>}
-                    </div>
-                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      {post.scheduledAt
-                        ? `Scheduled ${formatDate(post.scheduledAt)}`
-                        : post.publishedAt
-                          ? `Published ${formatDate(post.publishedAt)}`
-                          : `Created ${formatDate(post.createdAt)}`}
-                      {post.views != null && ` · ${post.views} views`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 sm:flex-shrink-0">
-                    {post.status === 'scheduled' && (
-                      <button
-                        type="button"
-                        onClick={() => handlePublishNow(post._id)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold mr-1"
-                        style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
-                      >
-                        Publish now
-                      </button>
-                    )}
-                    <AdminIconLink href={`/admin/blog/edit/${post._id}`} title="Edit">
-                      <Edit className="h-4 w-4" />
-                    </AdminIconLink>
-                    {post.status === 'published' && post.slug && (
-                      <AdminIconLink href={`/blog/${post.slug}`} title="View live" target="_blank">
-                        <Eye className="h-4 w-4" />
-                      </AdminIconLink>
-                    )}
-                    <AdminIconButton title="Delete" tone="danger" onClick={() => handleDelete(post._id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </AdminIconButton>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between mt-6 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
-                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                  Page {page} of {totalPages}
+          visible.map((post) => (
+            <article key={post._id} className="admin-row flex flex-col gap-2 min-[761px]:flex-row min-[761px]:items-center min-[761px]:gap-6">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-medium">{post.title}</h3>
+                <p className="admin-meta">
+                  {post.scheduledAt
+                    ? `Scheduled ${formatDate(post.scheduledAt)}`
+                    : post.publishedAt
+                      ? `Published ${formatDate(post.publishedAt)}`
+                      : `Created ${formatDate(post.createdAt)}`}
+                  {post.views != null && ` · ${post.views} views`}
                 </p>
-                <div className="flex gap-2">
-                  <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-1.5 rounded-lg text-sm disabled:opacity-40" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-primary)' }}>Previous</button>
-                  <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1.5 rounded-lg text-sm disabled:opacity-40" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-primary)' }}>Next</button>
-                </div>
               </div>
-            )}
-          </>
+              <div className="flex flex-wrap items-center gap-2 min-[761px]:justify-end">
+                <AdminBadge tone={statusTone(post.status)}>
+                  <span className="capitalize">{post.status}</span>
+                </AdminBadge>
+                {post.featured && <AdminBadge tone="featured">Featured</AdminBadge>}
+              </div>
+              <div className="flex items-center max-[760px]:-ml-3 min-[761px]:w-56 min-[761px]:justify-end">
+                {post.status === 'scheduled' && (
+                  <button type="button" onClick={() => handlePublishNow(post._id)} className="tv-btn tv-btn--sm mr-1">
+                    Publish now
+                  </button>
+                )}
+                <AdminIconLink href={`/admin/blog/edit/${post._id}`} title="Edit">
+                  <Edit className="h-5 w-5" />
+                </AdminIconLink>
+                {post.status === 'published' && post.slug && (
+                  <AdminIconLink href={`/blog/${post.slug}`} title="View live" target="_blank">
+                    <Eye className="h-5 w-5" />
+                  </AdminIconLink>
+                )}
+                <AdminIconButton title="Delete" tone="danger" onClick={() => handleDelete(post._id)}>
+                  <Trash2 className="h-5 w-5" />
+                </AdminIconButton>
+              </div>
+            </article>
+          ))
         )}
+        <AdminPager
+          page={page}
+          totalPages={totalPages}
+          onPrevious={() => setPage((p) => p - 1)}
+          onNext={() => setPage((p) => p + 1)}
+        />
       </AdminSection>
     </AdminShell>
   );
