@@ -462,3 +462,21 @@ def test_plan_trip_sends_official_park_name_not_the_raw_code():
     assert call["park_code"] == "arch"
     assert "Arches National Park" in call["message"]
     assert "for arch" not in call["message"]
+
+
+def test_crowd_note_says_where_each_level_comes_from():
+    from server.formatters import CROWD_COUNT_NOTE, CROWD_ESTIMATE_NOTE, format_compare
+
+    def park(name, source=None):
+        crowd = {"level": "Low", "source": source} if source else {"level": "Low"}
+        return {"parkCode": name[:4].lower(), "fullName": name, "crowdLevel": crowd}
+
+    def note(*parks):
+        _structured, text = format_compare({"data": list(parks)}, None)
+        return text[text.index("_Estimated crowds:"):]
+
+    counted, other = park("Zion", "visitor_counts"), park("Cedar Breaks")
+    assert CROWD_COUNT_NOTE in note(counted, park("Arches", "visitor_counts"))
+    assert CROWD_ESTIMATE_NOTE not in note(counted, park("Arches", "visitor_counts"))
+    assert CROWD_ESTIMATE_NOTE in note(other, park("Hovenweep"))
+    assert f"Zion: {CROWD_COUNT_NOTE}. Cedar Breaks: {CROWD_ESTIMATE_NOTE}" in note(counted, other)

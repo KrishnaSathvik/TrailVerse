@@ -3,6 +3,7 @@ const NodeCache = require('node-cache');
 const { getNpsService } = require('./npsService');
 const { safeCacheSet } = require('../utils/safeCacheSet');
 const { dailyForecast, fetchNwsDays, mergeDays } = require('./weatherOutlook');
+const { countedCrowdLevel, calendarBestTime } = require('../utils/crowdCalendar');
 
 const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY;
 const OPENWEATHER_BASE = 'https://api.openweathermap.org/data/2.5';
@@ -317,6 +318,9 @@ class EnhancedParkService {
 
   // Enhanced crowd level prediction
   async getCrowdLevel(park, date = new Date()) {
+    const counted = countedCrowdLevel(park.parkCode, date);
+    if (counted) return counted;
+
     const cacheKey = `crowd-${park.parkCode}-${date.toDateString()}`;
     const cached = this.getCachedData(cacheKey);
     if (cached) return cached;
@@ -518,6 +522,9 @@ class EnhancedParkService {
 
   // Best time to visit prediction
   async getBestTimeToVisit(park) {
+    const calendar = calendarBestTime(park.parkCode);
+    if (calendar) return calendar;
+
     const cacheKey = `best-time-${park.parkCode}`;
     const cached = this.getCachedData(cacheKey);
     if (cached) return cached;
@@ -988,8 +995,8 @@ class EnhancedParkService {
       return {
         ...park,
         weather: this.getFallbackWeatherData(park),
-        crowdLevel: this.getBasicCrowdLevel(park),
-        bestTimeToVisit: {
+        crowdLevel: countedCrowdLevel(park.parkCode) || this.getBasicCrowdLevel(park),
+        bestTimeToVisit: calendarBestTime(park.parkCode) || {
           months: ['April', 'May', 'September', 'October'],
           reasons: ['Moderate temperatures', 'Lower crowds'],
           crowdLevel: 'Moderate'

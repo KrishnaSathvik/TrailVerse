@@ -72,6 +72,8 @@ Best months are the lowest crowd scores between 3 and 7.5 (at least a quarter fe
 
 The script works out the best months once, for every place that shows them: the calendar (`bestMonths` in `park_data.js`), the "Best time" line and the "When is it busiest?" answer on park pages, and Compare (`bestTime` in `parkCrowdFacts.json`, site and server). It writes the busiest month, the 2025 visits, how busy each month is ("Crowds this month" on Compare and the home page), the reservation note and the "Good to know" line there too. The page that Sequoia and Kings Canyon share (`seki`) gets the months that suit both. Tests check that they match. Park pages keep the server's answer for a week, across deploys: after a server change to it, raise `v` in the planning request in `parks/[parkCode]/page.jsx` and clear the `park-planning` tag on Vercel. The scores in `server/src/utils/constraintEngine.js` are 2024 only and are used only by Trailie.
 
+The same script writes `server/src/data/parkCrowdScores.json`, which Trailie and the park comparison (ChatGPT, Claude and the iPhone app) read.
+
 ---
 
 ### Crowd score scale (legend)
