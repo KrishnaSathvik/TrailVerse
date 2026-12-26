@@ -8,41 +8,18 @@ const GuideCard = memo(({ guide, href, ctaLabel = 'Read guide →' }) => {
   const excerpt = guide.hubExcerpt ?? guide.metaDescription;
 
   return (
-    <Link
-      href={linkHref}
-      className="public-discovery-link group flex h-full min-w-0 flex-col rounded-xl border p-6"
-      style={{
-        borderColor: 'transparent',
-        backgroundColor: 'var(--surface)',
-        overflowWrap: 'anywhere',
-      }}
-    >
+    <Link href={linkHref} className="guide-card group">
       {guide.category ? (
-        <span
-          className="mb-4 inline-flex w-fit px-3 py-1 rounded-full text-xs font-semibold"
-          style={{
-            backgroundColor: 'var(--accent-green-light)',
-            color: 'var(--link)',
-          }}
-        >
+        <span className="mb-2 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
           {guide.category}
         </span>
       ) : null}
 
-      <h3
-        className="text-xl font-semibold leading-snug mb-3 group-hover:text-forest-500 transition"
-        style={{ color: 'var(--text-primary)' }}
-      >
-        {guide.title}
-      </h3>
+      <h3 className="tv-h3">{guide.title}</h3>
 
-      <p className="text-sm sm:text-base leading-relaxed flex-1" style={{ color: 'var(--text-secondary)' }}>
-        {excerpt}
-      </p>
+      <p className="guide-card__text">{excerpt}</p>
 
-      <span className="mt-5 text-sm font-semibold" style={{ color: 'var(--link)' }}>
-        {ctaLabel}
-      </span>
+      <span className="tv-more mt-2 group-hover:underline">{ctaLabel}</span>
     </Link>
   );
 });

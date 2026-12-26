@@ -2,93 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Clock } from '@components/icons';
-import BlogViewCount from '@/components/blog/BlogViewCount';
-import OptimizedImage from '@/components/common/OptimizedImage';
-import { blogCategoryLabel } from '@/lib/blogCategories';
+import { ArrowRight } from '@components/icons';
+import BlogCard from '@/components/blog/BlogCard';
 import blogService from '@/services/blogService';
 
-function RelatedPostRow({ post }) {
-  const categoryLabel = blogCategoryLabel(post.category);
-
-  return (
-    <li>
-      <Link
-        href={`/blog/${post.slug}`}
-        className="group flex items-start gap-4 py-5 sm:gap-5 sm:py-6 transition-opacity hover:opacity-90"
-      >
-        <div className="w-[5.5rem] h-[5.5rem] sm:w-28 sm:h-28 rounded-xl overflow-hidden flex-shrink-0 bg-[var(--surface-hover)]">
-          <OptimizedImage
-            src={post.featuredImage || post.imageUrl}
-            alt={post.title}
-            className="w-full h-full object-cover transition-transform duration-300"
-          />
-        </div>
-
-        <div className="min-w-0 flex-1 pt-0.5">
-          {categoryLabel ? (
-            <p
-              className="text-sm font-semibold mb-1.5"
-              style={{ color: 'var(--link)' }}
-            >
-              {categoryLabel}
-            </p>
-          ) : null}
-          <h3
-            className="text-base sm:text-lg font-semibold leading-snug line-clamp-2"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {post.title}
-          </h3>
-          {post.excerpt ? (
-            <p
-              className="text-sm mt-1.5 leading-relaxed line-clamp-2 hidden sm:block"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {post.excerpt}
-            </p>
-          ) : null}
-          <div
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs"
-            style={{ color: 'var(--text-tertiary)' }}
-          >
-            {post.readTime ? (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {post.readTime} min read
-              </span>
-            ) : null}
-            <BlogViewCount views={post.views} />
-          </div>
-        </div>
-
-        <ArrowRight
-          className="h-4 w-4 mt-1 flex-shrink-0 opacity-40 transition-all group-hover:opacity-100 group-hover:translate-x-0.5 hidden sm:block"
-          style={{ color: 'var(--link)' }}
-        />
-      </Link>
-    </li>
-  );
-}
-
 function RelatedPostsSkeleton() {
-  return (
-    <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-      {Array.from({ length: 3 }).map((_, index) => (
-        <li key={index} className="flex gap-4 py-5 sm:py-6 animate-pulse">
-          <div
-            className="w-[5.5rem] h-[5.5rem] sm:w-28 sm:h-28 rounded-xl flex-shrink-0"
-            style={{ backgroundColor: 'var(--surface-hover)' }}
-          />
-          <div className="flex-1 space-y-2 pt-1">
-            <div className="h-3 w-20 rounded-full" style={{ backgroundColor: 'var(--surface-hover)' }} />
-            <div className="h-5 w-full max-w-md rounded-lg" style={{ backgroundColor: 'var(--surface-hover)' }} />
-            <div className="h-4 w-32 rounded-lg hidden sm:block" style={{ backgroundColor: 'var(--surface-hover)' }} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
+  return Array.from({ length: 3 }).map((_, index) => (
+    <div key={index} className="animate-pulse" aria-hidden="true">
+      <div className="tv-pic mb-4" style={{ aspectRatio: '16 / 9' }} />
+      <div className="h-6 w-3/4 rounded-full" style={{ backgroundColor: 'var(--skeleton)' }} />
+    </div>
+  ));
 }
 
 export default function RelatedPosts({
@@ -129,43 +53,24 @@ export default function RelatedPosts({
   }
 
   return (
-    <section
-      className="pt-10"
-      style={{ borderTop: '1px solid var(--border)' }}
-      aria-labelledby="related-posts-heading"
-    >
-      <div className="flex items-baseline justify-between gap-4 mb-2">
-        <h2
-          id="related-posts-heading"
-          className="text-xl sm:text-2xl font-bold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          Keep reading
-        </h2>
+    <section className="tv-section" aria-labelledby="related-posts-heading">
+      <div className="tv-head">
+        <div>
+          <h2 id="related-posts-heading" className="tv-h2">
+            Keep reading
+          </h2>
+          <p className="tv-lead mt-3">More on this topic from TrailVerse</p>
+        </div>
         {!isPublic && !loading && (
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-1 text-sm font-semibold transition hover:opacity-80 flex-shrink-0"
-            style={{ color: 'var(--link)' }}
-          >
+          <Link href="/blog" className="tv-more">
             All articles
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
         )}
       </div>
-      <p className="text-sm mb-5 sm:mb-6" style={{ color: 'var(--text-secondary)' }}>
-        More on this topic from TrailVerse
-      </p>
-
-      {loading ? (
-        <RelatedPostsSkeleton />
-      ) : (
-        <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-          {relatedPosts.map((post) => (
-            <RelatedPostRow key={post._id} post={post} />
-          ))}
-        </ul>
-      )}
+      <div className="tv-grid tv-grid--3">
+        {loading ? <RelatedPostsSkeleton /> : relatedPosts.map((post) => <BlogCard key={post._id} post={post} />)}
+      </div>
     </section>
   );
 }

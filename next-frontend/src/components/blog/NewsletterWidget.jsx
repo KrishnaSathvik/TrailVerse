@@ -58,7 +58,7 @@ export default function NewsletterWidget({
   parkCode = null,
   embedded = false,
   hideIntro = false,
-  containerClassName = 'rounded-[2rem] p-6 sm:p-8',
+  containerClassName = 'tv-panel article-news',
 }) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('idle');
@@ -139,111 +139,67 @@ export default function NewsletterWidget({
     }
   };
 
-  const inputClass = embedded
-    ? 'rounded-xl px-4 py-2.5 text-sm sm:text-base flex-1 min-w-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-green)]'
-    : 'rounded-xl px-5 py-3.5 text-base flex-1 min-w-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-green)]';
-  const inputStyle = {
-    backgroundColor: embedded ? 'var(--surface)' : 'var(--bg-primary)',
-    color: 'var(--text-primary)',
-    border: '1px solid var(--border)',
-  };
-  const buttonClass = embedded
-    ? 'rounded-xl px-5 py-2.5 text-sm font-semibold whitespace-nowrap sm:flex-shrink-0 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--accent-green)]'
-    : 'public-action px-6 text-sm font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--accent-green)]';
+  const headingStyle = { color: 'var(--text-primary)' };
+  const textStyle = { color: 'var(--text-secondary)' };
 
   if (status === 'success') {
-    const successBody = (
-      <div role="status" aria-live="polite">
-        <h3 className={`font-bold ${embedded ? 'text-base' : 'text-lg'}`} style={{ color: 'var(--text-primary)' }}>
-          Check your inbox
-        </h3>
-        <p className="text-sm sm:text-base mt-1" style={{ color: 'var(--text-secondary)' }}>
-          {message}
-        </p>
-      </div>
-    );
-
-    if (embedded) return <div ref={rootRef}>{successBody}</div>;
-
     return (
-      <div ref={rootRef} className={containerClassName} style={{ backgroundColor: 'var(--surface)' }}>
-        {successBody}
+      <div ref={rootRef} className={containerClassName}>
+        <div role="status" aria-live="polite">
+          <h3 className="tv-h3">Check your inbox</h3>
+          <p className="mt-1" style={textStyle}>{message}</p>
+        </div>
       </div>
     );
   }
 
-  const form = (
-    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-      <label htmlFor={emailId} className="sr-only">Your email address</label>
-      <input
-        id={emailId}
-        type="email"
-        name="email"
-        required
-        autoComplete="email"
-        inputMode="email"
-        placeholder="Your email address"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        disabled={status === 'loading'}
-        aria-invalid={status === 'error'}
-        aria-describedby={status === 'error' ? errorId : undefined}
-        className={inputClass}
-        style={inputStyle}
-      />
-      <button
-        type="submit"
-        disabled={status === 'loading'}
-        aria-busy={status === 'loading'}
-        className={buttonClass}
-        style={{
-          backgroundColor: 'var(--accent-green)',
-          color: '#fff',
-          border: 'none',
-          cursor: status === 'loading' ? 'wait' : 'pointer',
-          opacity: status === 'loading' ? 0.7 : 1,
-        }}
-      >
-        {status === 'loading' ? copy.loading : copy.cta}
-      </button>
-    </form>
-  );
-
-  const formContent = (
-    <>
-      {!hideIntro && <div className={embedded ? 'mb-4' : 'mb-6'}>
-        {embedded ? (
-          <p className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-            {copy.title}
-          </p>
-        ) : (
-          <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-            {copy.title}
-          </h2>
-        )}
-        <p className={`leading-relaxed ${embedded ? 'text-sm' : 'text-sm sm:text-base mt-1'}`} style={{ color: 'var(--text-secondary)' }}>
-          {copy.body}
-        </p>
-      </div>}
-      {form}
-      <p className={`text-xs sm:text-sm ${embedded ? 'mt-3' : 'mt-4'}`} style={{ color: 'var(--text-secondary)' }}>
-        Free. Confirm by email. Unsubscribe anytime.
-      </p>
-      {status === 'error' && message ? (
-        <p id={errorId} role="alert" className="text-sm mt-2" style={{ color: 'var(--error, #ef4444)' }}>
-          {message}
-        </p>
-      ) : null}
-    </>
-  );
-
-  if (embedded) {
-    return <div ref={rootRef}>{formContent}</div>;
-  }
+  // A post already has its own headings, so its signup title stays a plain line.
+  const Title = embedded ? 'p' : 'h2';
 
   return (
-    <div ref={rootRef} className={containerClassName} style={{ backgroundColor: 'var(--surface)' }}>
-      {formContent}
+    <div ref={rootRef} className={containerClassName}>
+      {!hideIntro && (
+        <div className="article-news__intro">
+          <Title className="tv-h3" style={headingStyle}>{copy.title}</Title>
+          <p className="mt-2" style={textStyle}>{copy.body}</p>
+        </div>
+      )}
+      <div className="min-w-0">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+          <label htmlFor={emailId} className="sr-only">Your email address</label>
+          <input
+            id={emailId}
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder="Your email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={status === 'loading'}
+            aria-invalid={status === 'error'}
+            aria-describedby={status === 'error' ? errorId : undefined}
+            className="article-email"
+          />
+          <button
+            type="submit"
+            disabled={status === 'loading'}
+            aria-busy={status === 'loading'}
+            className="tv-btn tv-btn--go whitespace-nowrap disabled:cursor-wait disabled:opacity-70"
+          >
+            {status === 'loading' ? copy.loading : copy.cta}
+          </button>
+        </form>
+        <p className="mt-3 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+          Free. Confirm by email. Unsubscribe anytime.
+        </p>
+        {status === 'error' && message ? (
+          <p id={errorId} role="alert" className="mt-2 text-[0.9375rem]" style={{ color: 'var(--error-red)' }}>
+            {message}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
+import Headline from '@/components/common/Headline';
 import OptimizedImage from '@/components/common/OptimizedImage';
+import ArticleContents from '@/components/blog/ArticleContents';
 import BlogPostEngagement from '@/components/blog/BlogPostEngagement';
 import ShareButtons from '@/components/common/ShareButtons';
 import RelatedPosts from '@/components/blog/RelatedPosts';
@@ -13,37 +15,36 @@ import BlogViewCount from '@/components/blog/BlogViewCount';
 import { logBlogLinkClick, logBlogRead, logBlogView } from '@/utils/analytics';
 import { articleReadProgress, BLOG_READ_THRESHOLD, classifyBlogLink } from '@/lib/blogTelemetry';
 import { blogCategoryLabel } from '@/lib/blogCategories';
-import {
-  ARTICLE_BODY,
-  ARTICLE_CONTENT,
-  ARTICLE_DECK,
-  ARTICLE_HERO,
-  ARTICLE_STANDARD,
-  ARTICLE_TITLE,
-} from '@/lib/articleLayout';
 import { injectHeadingIdsIntoHtml, parseBlogHeadingsFromHtml } from '@/utils/blogHeadings';
+import { blogContents, presentBlogHtml } from '@/utils/blogPresentation';
 import { enhanceBlogTablesInHtml } from '@/utils/blogTables';
 import { linkifyParkNamesHtml, linkifyUrlsHtml } from '@/utils/parkLinkifier';
 import { insertIntroLink } from '@/lib/blogIntroLink';
-import { Calendar, Clock, ArrowLeft, BookOpen } from '@components/icons';
+import { ArrowLeft } from '@components/icons';
 import '@/styles/blog-prose.css';
 
 const blogViewSessionKey = (slug) => `tv-blog-view:${slug}`;
 
+const BackToBlog = () => (
+  <Link href="/blog" className="article-back">
+    <ArrowLeft className="h-4 w-4" />
+    Back to Blog
+  </Link>
+);
+
 const BlogPostSkeleton = () => (
   <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
     <Header />
-    <div className={ARTICLE_STANDARD}>
-      <div className="h-5 w-28 rounded-full animate-pulse mb-8" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="h-8 w-24 rounded-full animate-pulse mb-6" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="h-12 max-w-2xl rounded-2xl animate-pulse mb-4" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="h-6 max-w-xl rounded-2xl animate-pulse mb-10" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="h-56 rounded-2xl animate-pulse mb-6 w-full" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="h-40 rounded-2xl animate-pulse mb-8 w-full" style={{ backgroundColor: 'var(--surface)' }} />
-      <div className="space-y-4 w-full">
+    <div className="public-shell animate-pulse py-10" aria-hidden="true">
+      <div className="article-bone h-14 max-w-3xl" />
+      <div className="article-bone mt-4 h-14 max-w-xl" />
+      <div className="tv-pic article-cover mt-10" />
+      <div className="tv-duo">
+        <div className="article-main space-y-4">
           {Array.from({ length: 7 }).map((_, index) => (
-            <div key={index} className="h-6 rounded-2xl animate-pulse" style={{ backgroundColor: 'var(--surface)' }} />
+            <div key={index} className="article-bone h-6" />
           ))}
+        </div>
       </div>
     </div>
   </div>
@@ -52,29 +53,14 @@ const BlogPostSkeleton = () => (
 const BlogPostNotFound = () => (
   <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
     <Header />
-    <div className="public-rich px-4 sm:px-6 lg:px-8 py-8 sm:py-20 text-center">
-      <div
-        className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center"
-        style={{ backgroundColor: 'var(--surface)' }}
-      >
-        <BookOpen className="h-9 w-9" style={{ color: 'var(--text-secondary)' }} />
-      </div>
-      <h1 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
+    <div className="public-shell tv-section">
+      <h1 className="tv-h1 tv-h1--text">
         This story isn&apos;t available
       </h1>
-      <p className="text-lg mb-8" style={{ color: 'var(--text-secondary)' }}>
+      <p className="tv-lead mt-5 mb-7">
         The post may have moved, been unpublished, or the link is incomplete.
       </p>
-      <Link
-        href="/blog"
-        className="inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold transition"
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)'
-        }}
-      >
+      <Link href="/blog" className="tv-btn">
         <ArrowLeft className="h-4 w-4" />
         Back to Blog
       </Link>
@@ -151,19 +137,13 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
   }, [post?.slug, post?._id, post?.title, post?.category]);
 
   const headings = useMemo(() => parseBlogHeadingsFromHtml(post?.content || ''), [post?.content]);
-  const contentWithHeadingIds = useMemo(
-    () => insertIntroLink(
-      linkifyParkNamesHtml(linkifyUrlsHtml(injectHeadingIdsIntoHtml(post?.content || '', headings)), slug),
-      trailieAsk
-    ),
-    [headings, post?.content, slug, trailieAsk]
-  );
-
-  const [renderedContent, setRenderedContent] = useState('');
-
-  useLayoutEffect(() => {
-    setRenderedContent(enhanceBlogTablesInHtml(contentWithHeadingIds));
-  }, [contentWithHeadingIds]);
+  const contents = useMemo(() => blogContents(headings), [headings]);
+  // Same string on server and client, so tables and timed stops never shift after load.
+  const contentHtml = useMemo(() => {
+    const withIds = injectHeadingIdsIntoHtml(post?.content || '', headings);
+    const presented = enhanceBlogTablesInHtml(presentBlogHtml(withIds));
+    return insertIntroLink(linkifyParkNamesHtml(linkifyUrlsHtml(presented), slug), trailieAsk);
+  }, [headings, post?.content, slug, trailieAsk]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -242,93 +222,69 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
 
-      <div className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-transparent">
-        <div
-          className="h-full transition-all duration-150 ease-out"
-          style={{
-            width: `${readingProgress}%`,
-            backgroundColor: 'rgba(34, 197, 94, 0.85)'
-          }}
-        />
-      </div>
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 z-50 h-0.5"
+        style={{ width: `${readingProgress}%`, backgroundColor: 'var(--link)' }}
+      />
 
-      <article ref={articleRef} className={ARTICLE_STANDARD}>
-        <header className={ARTICLE_HERO} style={{ borderColor: 'var(--border)' }}>
-          <Link href="/blog" className="inline-flex items-center gap-2 mb-6 text-sm font-medium transition hover:opacity-80" style={{ color: 'var(--text-secondary)' }}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to Blog
-          </Link>
+      <article ref={articleRef} className="public-shell">
+        <header className="article-top">
+          <BackToBlog />
 
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <span className="inline-block px-3 py-1 rounded-full text-sm font-semibold" style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}>
-              {blogCategoryLabel(post.category)}
-            </span>
-          </div>
-
-          <h1 className={ARTICLE_TITLE} style={{ color: 'var(--text-primary)' }}>
-            {post.title}
+          <h1 className="tv-h1 tv-h1--text">
+            <Headline text={post.title} />
           </h1>
 
-          {post.excerpt && (
-            <p className={`${ARTICLE_DECK} mb-6`} style={{ color: 'var(--text-secondary)' }}>
-              {post.excerpt}
-            </p>
-          )}
+          <div className="tv-duo article-top__row">
+            {post.excerpt && <p className="article-deck">{post.excerpt}</p>}
 
-          <div
-            className="flex flex-col gap-4 text-sm sm:flex-row sm:items-center sm:justify-between"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <span className="font-medium" style={{ color: 'var(--text-primary)' }}>By {(post.author && post.author !== 'Admin') ? post.author : 'Krishna'}</span>
-              {displayDate ? (
-                <div className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /><span>{displayDate}</span></div>
-              ) : null}
-              <div className="flex items-center gap-1.5"><Clock className="h-4 w-4" /><span>{post.readTime} min read</span></div>
-              <BlogViewCount views={post.views} className="flex items-center gap-1.5" />
-            </div>
-            <div className="flex-shrink-0">
-              <ShareButtons
-                url={`https://www.nationalparksexplorerusa.com/blog/${post.slug}`}
-                title={post.title}
-                description={post.excerpt}
-                image={post.featuredImage}
-                type="article"
-                blogPost={{
-                  slug: post.slug,
-                  title: post.title,
-                  excerpt: post.excerpt,
-                  author: post.author,
-                  category: post.category,
-                  publishedAt: post.publishedAt,
-                  readTime: post.readTime,
-                  featuredImage: post.featuredImage,
-                  content: post.content,
-                }}
-              />
+            <div className="article-by">
+              <ul>
+                <li className="font-medium" style={{ color: 'var(--text-primary)' }}>By {(post.author && post.author !== 'Admin') ? post.author : 'Krishna'}</li>
+                <li>{blogCategoryLabel(post.category)}</li>
+                {displayDate ? <li>{displayDate}</li> : null}
+                <li>{post.readTime} min read</li>
+                <li className="empty:hidden"><BlogViewCount views={post.views} /></li>
+              </ul>
+              <div className="shrink-0">
+                <ShareButtons
+                  url={`https://www.nationalparksexplorerusa.com/blog/${post.slug}`}
+                  title={post.title}
+                  description={post.excerpt}
+                  image={post.featuredImage}
+                  type="article"
+                  blogPost={{
+                    slug: post.slug,
+                    title: post.title,
+                    excerpt: post.excerpt,
+                    author: post.author,
+                    category: post.category,
+                    publishedAt: post.publishedAt,
+                    readTime: post.readTime,
+                    featuredImage: post.featuredImage,
+                    content: post.content,
+                  }}
+                />
+              </div>
             </div>
           </div>
         </header>
 
         {post.featuredImage && (
-          <div className="mb-10 overflow-hidden rounded-2xl">
-            <OptimizedImage src={post.featuredImage} alt={post.title} className="w-full aspect-[16/9] object-cover" />
+          <div className="tv-pic article-cover">
+            <OptimizedImage src={post.featuredImage} alt={post.title} />
           </div>
         )}
 
-        <div className={ARTICLE_CONTENT}>
-          <div className={ARTICLE_BODY}>
-            <div
-              className="blog-prose w-full"
-              style={{ color: 'var(--text-primary)' }}
-              dangerouslySetInnerHTML={{ __html: renderedContent || contentWithHeadingIds }}
-            />
-
-            <BlogPostEngagement post={post} onPostUpdate={setPost} />
-
-            <RelatedPosts currentPostId={post._id} category={post.category} tags={post.tags || []} />
-          </div>
+        <div className="tv-duo">
+          {contents.length > 0 && <ArticleContents items={contents} />}
+          <div className="article-main blog-prose" dangerouslySetInnerHTML={{ __html: contentHtml }} />
         </div>
+
+        <BlogPostEngagement post={post} onPostUpdate={setPost} />
+
+        <RelatedPosts currentPostId={post._id} category={post.category} tags={post.tags || []} />
       </article>
 
       <Footer />

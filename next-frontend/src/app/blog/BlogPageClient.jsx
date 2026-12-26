@@ -2,20 +2,10 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import {
-  X,
-  Clock,
-  BookOpen,
-  Star,
-  ChevronLeft,
-  ChevronRight,
-  Eye
-} from '@components/icons';
-import OptimizedImage from '@/components/common/OptimizedImage';
+import { ArrowRight, ChevronLeft, ChevronRight } from '@components/icons';
 import BlogCard from '@/components/blog/BlogCard';
-import BlogViewCount from '@/components/blog/BlogViewCount';
 import Button from '@/components/common/Button';
+import PageTop from '@/components/common/PageTop';
 import blogService from '@/services/blogService';
 import NewsletterWidget from '@/components/blog/NewsletterWidget';
 import BlogCategoryNav from '@/components/blog/BlogCategoryNav';
@@ -24,52 +14,29 @@ import { reportHref } from '@/lib/reportLinks';
 
 const ARCHIVE_PAGE_SIZE = 9;
 
-const HubSkeleton = () => (
-  <div className="space-y-14">
-    {[0, 1].map((section) => (
-      <div key={section}>
-        <div className="h-8 w-48 rounded-2xl animate-pulse mb-6" style={{ backgroundColor: 'var(--surface)' }} />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-xl h-[26rem] animate-pulse" style={{ backgroundColor: 'var(--surface)' }} />
-          <div className="rounded-xl h-[26rem] animate-pulse" style={{ backgroundColor: 'var(--surface)' }} />
-        </div>
+const CardsSkeleton = ({ count, className }) => (
+  <div className={`tv-grid ${className} animate-pulse pb-14`} aria-hidden="true">
+    {Array.from({ length: count }).map((_, index) => (
+      <div key={index}>
+        <div className="tv-pic mb-4" style={{ aspectRatio: '16 / 9' }} />
+        <div className="article-bone h-6 w-3/4" />
       </div>
     ))}
   </div>
 );
 
-const ArchiveSkeleton = () => (
-  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-    {Array.from({ length: 6 }).map((_, index) => (
-      <div key={index} className="rounded-2xl h-80 animate-pulse" style={{ backgroundColor: 'var(--surface)' }} />
-    ))}
-  </div>
-);
-
-const FeaturedLeadCard = ({ post, badge = 'Featured Story' }) => (
-  <Link
-    href={`/blog/${post.slug}`}
-    className="group relative min-h-[22rem] sm:min-h-[26rem] rounded-xl overflow-hidden block"
-    style={{
-      backgroundColor: 'var(--bg-secondary)',
-      borderWidth: '1px',
-      borderColor: 'var(--border)'
-    }}
-  >
-    <OptimizedImage src={post.featuredImage} alt={post.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
-    <div className="relative h-full flex flex-col justify-end p-6 sm:p-8">
-      <span className="inline-flex w-fit px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-white mb-4">
-        {badge}
-      </span>
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-3 sm:mb-4 public-content">{post.title}</h2>
-      <p className="text-white/80 text-sm sm:text-base md:text-lg public-content line-clamp-3 mb-4 sm:mb-6">{post.excerpt}</p>
-      <div className="flex items-center gap-4 text-sm text-white/80">
-        <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{post.readTime} min</span>
-        <BlogViewCount views={post.views} className="flex items-center gap-1" />
-      </div>
+/** A TrailVerse report, as one full-width row. */
+const ReportRow = ({ href, label, title, text, action }) => (
+  <a href={href} className="article-row group">
+    <div className="min-w-0">
+      <p className="text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>{label}</p>
+      <h3 className="tv-h3 mt-1">{title}</h3>
+      <p className="mt-1.5" style={{ color: 'var(--text-secondary)' }}>{text}</p>
     </div>
-  </Link>
+    <span className="tv-more shrink-0 group-hover:underline">
+      {action} <ArrowRight className="h-4 w-4" />
+    </span>
+  </a>
 );
 
 const BLOG_PATH = '/blog';
@@ -173,240 +140,152 @@ const BlogContent = ({ initialData }) => {
   return (
     <>
       <Suspense fallback={null}><BlogQueryState onTagChange={onTagChange} /></Suspense>
-      <section className="relative overflow-hidden border-b py-5 sm:py-8" style={{ borderColor: 'var(--border)' }}>
-        <div className="relative z-10 public-shell">
-          <div>
-            <div
-              className="public-eyebrow"
-            >
-              <BookOpen className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} />
-              <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Stories & Guides
-              </span>
-            </div>
+      <PageTop
+        eyebrow="Stories & Guides"
+        title="Travel Journal"
+        description={<>Expert guides, travel tips, and inspiring stories from America&apos;s national parks.</>}
+      />
 
-            <h1 className="public-page-title mb-4" style={{ color: 'var(--text-primary)' }}>
-              Travel Journal
-            </h1>
-            <p className="public-page-intro" style={{ color: 'var(--text-secondary)' }}>
-              Expert guides, travel tips, and inspiring stories from America&apos;s national parks.
-            </p>
+      <div className="public-shell pb-16">
+        {categories.length > 0 && (
+          <div className="mb-10 lg:mb-14">
+            <BlogCategoryNav categories={categories} activeId={null} />
           </div>
+        )}
 
-          {categories.length > 0 && (
-            <div className="mt-8">
-              <BlogCategoryNav categories={categories} activeId={null} />
-            </div>
-          )}
-        </div>
-      </section>
+        {loading ? (
+          <CardsSkeleton count={showArchive ? 6 : 4} className={showArchive ? 'tv-grid--3' : ''} />
+        ) : (
+          <>
+            {!showArchive && heroFeaturedPosts.length > 0 && (
+              <section className="mb-14 lg:mb-20">
+                <div className="tv-head">
+                  <h2 className="tv-h2">Featured <span className="tv-soft">Stories</span></h2>
+                </div>
+                <div className="tv-grid">
+                  {heroFeaturedPosts.map((post) => (
+                    <BlogCard key={post._id} post={post} />
+                  ))}
+                </div>
+              </section>
+            )}
 
-      <section className="pb-24">
-        <div className="public-shell">
-          {loading ? (
-            showArchive ? <ArchiveSkeleton /> : <HubSkeleton />
-          ) : (
-            <>
-              {!showArchive && heroFeaturedPosts.length > 0 && (
-                <div className="mb-14">
-                  <div className="flex items-center gap-2 mb-6">
-                    <Star className="h-5 w-5" style={{ color: 'var(--accent-blue)' }} />
-                    <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                      Featured Stories
-                    </h2>
-                  </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {heroFeaturedPosts.map((post) => (
-                      <FeaturedLeadCard key={post._id} post={post} />
+            {!showArchive && popularPosts.length > 0 && (
+              <section className="mb-14 lg:mb-20">
+                <div className="tv-head">
+                  <h2 className="tv-h2">Popular <span className="tv-soft">Posts</span></h2>
+                  <p style={{ color: 'var(--text-tertiary)' }}>Most-read stories right now.</p>
+                </div>
+                <div className="tv-grid">
+                  {popularPosts.map((post) => (
+                    <BlogCard key={post._id} post={post} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <div ref={resultsAnchorRef} className="scroll-mt-24" />
+
+            {showArchive && selectedTag && (
+              <div className="mb-8 flex flex-wrap items-center gap-2">
+                <span style={{ color: 'var(--text-secondary)' }}>Filtered by tag:</span>
+                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>#{selectedTag}</span>
+                <Button
+                  onClick={() => {
+                    shouldScrollToResultsRef.current = true;
+                    clearTagFilter();
+                  }}
+                  size="sm"
+                  className="ml-2"
+                >
+                  Clear filter
+                </Button>
+              </div>
+            )}
+
+            {showArchive && (
+              error ? (
+                <div className="py-12">
+                  <h3 className="tv-h3">Something went wrong</h3>
+                  <p className="mt-2 mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
+                  <Button onClick={() => window.location.reload()} variant="secondary" size="md">Try Again</Button>
+                </div>
+              ) : posts.length > 0 ? (
+                <>
+                  <div className="tv-grid tv-grid--3 mb-12">
+                    {posts.map((post) => (
+                      <BlogCard key={post._id} post={post} />
                     ))}
                   </div>
-                </div>
-              )}
 
-              {!showArchive && popularPosts.length > 0 && (
-                <div className="mb-14">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Eye className="h-5 w-5" style={{ color: 'var(--link)' }} />
-                    <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                      Popular Posts
-                    </h2>
-                  </div>
-                  <p className="text-sm sm:text-base mb-6" style={{ color: 'var(--text-secondary)' }}>
-                    Most-read stories right now.
-                  </p>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {popularPosts.map((post) => (
-                      <FeaturedLeadCard key={post._id} post={post} badge="Popular" />
-                    ))}
-                  </div>
-                </div>
-              )}
+                  {totalPages > 1 && (
+                    <div className="mb-14 flex flex-wrap items-center gap-2">
+                      <Button
+                        onClick={() => setCurrentPage((previous) => previous - 1)}
+                        disabled={currentPage === 1}
+                        variant="secondary"
+                        size="sm"
+                        aria-label="Previous page"
+                        icon={ChevronLeft}
+                      />
 
-              <div ref={resultsAnchorRef} />
-
-              {showArchive && selectedTag && (
-                <div className="mb-6 flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-                    Filtered by tag:
-                  </span>
-                  <span
-                    className="px-3 py-1 rounded-full text-sm font-medium"
-                    style={{ backgroundColor: 'var(--surface-active)', color: 'var(--text-primary)' }}
-                  >
-                    #{selectedTag}
-                  </span>
-                  <Button
-                    onClick={() => {
-                      shouldScrollToResultsRef.current = true;
-                      clearTagFilter();
-                    }}
-                    variant="ghost"
-                    size="sm"
-                    className="text-sm underline"
-                  >
-                    Clear filter
-                  </Button>
-                </div>
-              )}
-
-              {showArchive && (
-                error ? (
-                  <div className="text-center py-24">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-4">
-                      <X className="h-8 w-8 text-red-600" />
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Something went wrong</h3>
-                    <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
-                    <Button onClick={() => window.location.reload()} variant="secondary" size="md">Try Again</Button>
-                  </div>
-                ) : posts.length > 0 ? (
-                  <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-12">
-                      {posts.map((post) => (
-                        <BlogCard key={post._id} post={post} />
+                      {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                        <button
+                          key={page}
+                          type="button"
+                          onClick={() => {
+                            setCurrentPage(page);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          aria-current={currentPage === page ? 'page' : undefined}
+                          className="tv-chip"
+                        >
+                          {page}
+                        </button>
                       ))}
+
+                      <Button
+                        onClick={() => setCurrentPage((previous) => previous + 1)}
+                        disabled={currentPage === totalPages}
+                        variant="secondary"
+                        size="sm"
+                        aria-label="Next page"
+                        icon={ChevronRight}
+                      />
                     </div>
+                  )}
+                </>
+              ) : (
+                <div className="py-12">
+                  <p className="tv-h3">No articles found</p>
+                  <p className="mt-2" style={{ color: 'var(--text-secondary)' }}>Browse by category above or clear the tag filter.</p>
+                </div>
+              )
+            )}
+          </>
+        )}
 
-                    {totalPages > 1 && (
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          onClick={() => setCurrentPage((previous) => previous - 1)}
-                          disabled={currentPage === 1}
-                          variant="secondary"
-                          size="sm"
-                          aria-label="Previous page"
-                          icon={ChevronLeft}
-                        />
-
-                        {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                          <button
-                            key={page}
-                            onClick={() => {
-                              setCurrentPage(page);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            className={`px-4 py-2 rounded-full text-sm font-semibold transition ${currentPage === page ? 'ring-2' : ''}`}
-                            style={{
-                              backgroundColor: currentPage === page ? 'var(--surface-active)' : 'var(--surface)',
-                              borderWidth: '1px',
-                              borderColor: currentPage === page ? 'var(--border-hover)' : 'var(--border)',
-                              color: 'var(--text-primary)',
-                              boxShadow: currentPage === page ? 'var(--shadow-lg)' : 'var(--shadow)'
-                            }}
-                          >
-                            {page}
-                          </button>
-                        ))}
-
-                        <Button
-                          onClick={() => setCurrentPage((previous) => previous + 1)}
-                          disabled={currentPage === totalPages}
-                          variant="secondary"
-                          size="sm"
-                          aria-label="Next page"
-                          icon={ChevronRight}
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="text-center py-24">
-                    <BookOpen className="h-16 w-16 mx-auto mb-4" style={{ color: 'var(--icon-travel)' }} />
-                    <p className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>No articles found</p>
-                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Browse by category above or clear the tag filter.</p>
-                  </div>
-                )
-              )}
-            </>
-          )}
-
-          <a
+        <div className="border-b border-[var(--border)]">
+          <ReportRow
             href={reportHref('/reports/national-parks-2025.html')}
-            className="block mt-12 border-t py-6 transition group"
-            style={{
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex-1">
-                <span
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold mb-2"
-                  style={{ color: 'var(--accent-blue)' }}
-                >
-                  Data Investigation
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  America&apos;s Parks Are Being Loved to Death
-                </h3>
-                <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-                  323 million visits. A $23B repair bill. 10 parks absorb half the crowd. Explore the data.
-                </p>
-              </div>
-              <span
-                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold group-hover:gap-2 transition-all"
-                style={{ color: 'var(--accent-blue)' }}
-              >
-                Read Report <ChevronRight className="h-4 w-4" />
-              </span>
-            </div>
-          </a>
-
-          <a
+            label="Data Investigation"
+            title={<>America&apos;s Parks Are Being Loved to Death</>}
+            text="323 million visits. A $23B repair bill. 10 parks absorb half the crowd. Explore the data."
+            action="Read Report"
+          />
+          <ReportRow
             href={reportHref('/reports/when-to-go.html')}
-            className="block mt-4 border-t py-6 transition group"
-            style={{
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex-1">
-                <span
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold mb-2"
-                  style={{ color: 'var(--accent-blue)' }}
-                >
-                  Interactive Tool
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  When to Go. Without the Crowd.
-                </h3>
-                <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-                  Month-by-month crowd levels, shoulder season windows, and permit info for all 64 national parks.
-                </p>
-              </div>
-              <span
-                className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold group-hover:gap-2 transition-all"
-                style={{ color: 'var(--accent-blue)' }}
-              >
-                View Calendar <ChevronRight className="h-4 w-4" />
-              </span>
-            </div>
-          </a>
-
-          <div className="mt-6 mb-8">
-            <NewsletterWidget source="blog-listing" />
-          </div>
+            label="Interactive Tool"
+            title="When to Go. Without the Crowd."
+            text="Month-by-month crowd levels, shoulder season windows, and permit info for all 64 national parks."
+            action="View Calendar"
+          />
         </div>
-      </section>
+
+        <div className="mt-12">
+          <NewsletterWidget source="blog-listing" />
+        </div>
+      </div>
     </>
   );
 };

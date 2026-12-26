@@ -1,4 +1,4 @@
-import InfoPageHeader from '@/components/info/InfoPageHeader';
+import PageTop from '@/components/common/PageTop';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import GuideCard from '@/components/guides/GuideCard';
@@ -60,42 +60,46 @@ export default function GuidesHubPage() {
       <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <Header />
 
-        <main className="info-page">
-          <InfoPageHeader eyebrow="Planning Guides" icon="BookOpen" iconColor="var(--icon-travel)" title="National Park Planning Guides" description={<>
+        <main>
+          <PageTop
+            title="National Park Planning Guides"
+            soft="Planning Guides"
+            description={<>
                 Still sorting out how to plan? Read the articles on tools, reservations, maps, and
                 AI planning. Already know the trip you want—couples, fall color, quiet weekends, kids,
                 dogs? Open a list under Parks by vibe: a short answer up top, eight parks we spell out,
                 then a ranked grid with a line on why each one fits.
-              </>} />
+              </>}
+          />
 
-          <section className="info-section">
-            <div className="w-full">
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                Planning &amp; tools
+          <section className="public-shell pb-10">
+            <div className="tv-head">
+              <h2 className="tv-h2">
+                Planning <span className="tv-soft">&amp; tools</span>
               </h2>
-              <div className="info-card-grid">
-                {GUIDES.map((guide) => (
-                  <GuideCard key={guide.slug} guide={guide} />
-                ))}
-              </div>
+            </div>
+            <div className="tv-grid tv-grid--3">
+              {GUIDES.map((guide) => (
+                <GuideCard key={guide.slug} guide={guide} />
+              ))}
             </div>
           </section>
 
-          <section className="info-section">
-            <div className="w-full">
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                Parks by vibe
+          <section className="public-shell tv-section">
+            <div className="tv-head">
+              <h2 className="tv-h2">
+                Parks <span className="tv-soft">by vibe</span>
               </h2>
-              <div className="info-card-grid">
-                {INTENT_LANDINGS.map((landing) => (
-                  <GuideCard
-                    key={landing.path}
-                    guide={landing}
-                    href={landing.path}
-                    ctaLabel="See ranked parks →"
-                  />
-                ))}
-              </div>
+            </div>
+            <div className="tv-grid tv-grid--3">
+              {INTENT_LANDINGS.map((landing) => (
+                <GuideCard
+                  key={landing.path}
+                  guide={landing}
+                  href={landing.path}
+                  ctaLabel="See ranked parks →"
+                />
+              ))}
             </div>
           </section>
         </main>

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
+import PageTop from '@/components/common/PageTop';
 import NewsletterWidget from '@/components/blog/NewsletterWidget';
 import BlogCard from '@/components/blog/BlogCard';
 import BlogCategoryNav from '@/components/blog/BlogCategoryNav';
@@ -78,47 +79,46 @@ export default async function BlogCategoryPage({ params }) {
       <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <Header />
         <main>
-          <section className="py-5 sm:py-8">
-            <div className="public-shell">
-              <nav className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-                <Link href="/" style={{ color: 'var(--text-secondary)' }}>Home</Link>
-                <span className="mx-2">/</span>
-                <Link href="/blog" style={{ color: 'var(--text-secondary)' }}>Blog</Link>
-                <span className="mx-2">/</span>
+          <PageTop
+            back={(
+              <nav aria-label="Breadcrumb" className="article-crumbs">
+                <Link href="/">Home</Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/blog">Blog</Link>
+                <span aria-hidden="true">/</span>
                 <span style={{ color: 'var(--text-primary)' }}>{cat.name}</span>
               </nav>
-              <h1 className="public-page-title mb-4" style={{ color: 'var(--text-primary)' }}>
-                {cat.name}
-              </h1>
-              <p className="public-page-intro mb-6" style={{ color: 'var(--text-secondary)' }}>
-                {cat.description}
-              </p>
-              <p className="text-sm mb-8" style={{ color: 'var(--text-tertiary)' }}>
-                {posts.length} {posts.length === 1 ? 'article' : 'articles'}
-              </p>
+            )}
+            title={cat.name}
+            description={cat.description}
+          >
+            <p className="mt-3 text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+              {posts.length} {posts.length === 1 ? 'article' : 'articles'}
+            </p>
+          </PageTop>
 
-              <BlogCategoryNav categories={navCategories} activeId={category} />
+          <div className="public-shell pb-16">
+            <BlogCategoryNav categories={navCategories} activeId={category} />
 
-              {posts.length === 0 ? (
-                <div className="text-center py-16 mt-10">
-                  <p className="text-lg mb-4" style={{ color: 'var(--text-secondary)' }}>
-                    No articles in this category yet — check back soon.
-                  </p>
-                  <Link href="/blog" className="public-action public-action-primary px-6 text-sm font-semibold">Browse all articles</Link>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-10">
-                  {posts.map((post) => (
-                    <BlogCard key={post._id || post.slug} post={post} />
-                  ))}
-                </div>
-              )}
-
-              <div className="mt-12">
-                <NewsletterWidget source="blog-category" category={category} />
+            {posts.length === 0 ? (
+              <div className="py-12">
+                <p className="mb-6 text-lg" style={{ color: 'var(--text-secondary)' }}>
+                  No articles in this category yet — check back soon.
+                </p>
+                <Link href="/blog" className="tv-btn tv-btn--go">Browse all articles</Link>
               </div>
+            ) : (
+              <div className="tv-grid tv-grid--3 mt-10">
+                {posts.map((post) => (
+                  <BlogCard key={post._id || post.slug} post={post} />
+                ))}
+              </div>
+            )}
+
+            <div className="mt-14">
+              <NewsletterWidget source="blog-category" category={category} />
             </div>
-          </section>
+          </div>
         </main>
         <Footer />
       </div>

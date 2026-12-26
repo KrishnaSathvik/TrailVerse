@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import blogService from '../../services/blogService';
 
-const LikeFavorite = ({ post, onUpdate, isPublic = false, embedded = false }) => {
+const LikeFavorite = ({ post, onUpdate }) => {
   const { user } = useAuth();
   const { showToast } = useToast();
   const [isLiked, setIsLiked] = useState(false);
@@ -81,59 +81,17 @@ const LikeFavorite = ({ post, onUpdate, isPublic = false, embedded = false }) =>
   // Always show likes/comments, but disable interaction for non-logged-in users
 
   return (
-    <div className={`flex items-center gap-2 ${embedded ? '' : 'mb-6'}`}>
-      <button
-        onClick={handleLike}
-        disabled={loading}
-        className={`flex items-center gap-1.5 rounded-lg font-medium transition disabled:opacity-50 disabled:cursor-not-allowed ${
-          embedded ? 'px-3 py-2 text-sm' : 'px-6 py-3 rounded-xl font-semibold gap-2'
-        }`}
-        style={{
-          backgroundColor: isLiked ? 'color-mix(in srgb, var(--error-red) 12%, transparent)' : 'transparent',
-          color: isLiked ? 'var(--error-red)' : 'var(--text-secondary)',
-          border: '1px solid',
-          borderColor: isLiked ? 'color-mix(in srgb, var(--error-red) 35%, var(--border))' : 'var(--border)',
-        }}
-      >
-        <Heart
-          size={embedded ? 16 : 18}
-          weight={isLiked ? 'fill' : 'regular'}
-        />
-        <span>{likesCount}</span>
-        {embedded ? (
-          <span>Love</span>
-        ) : (
-          <span className="hidden sm:inline">
-            {likesCount === 1 ? 'Like' : 'Likes'}
-          </span>
-        )}
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={handleLike} disabled={loading} aria-pressed={isLiked} className="tv-btn tv-btn--sm disabled:opacity-50">
+        <Heart size={18} weight={isLiked ? 'fill' : 'regular'} style={isLiked ? { color: 'var(--error-red)' } : undefined} />
+        <span>Love</span>
+        <span style={{ color: 'var(--text-tertiary)' }}>{likesCount}</span>
       </button>
 
-      <button
-        onClick={handleFavorite}
-        disabled={loading}
-        className={`flex items-center gap-1.5 rounded-lg font-medium transition disabled:opacity-50 disabled:cursor-not-allowed ${
-          embedded ? 'px-3 py-2 text-sm' : 'px-6 py-3 rounded-xl font-semibold gap-2'
-        }`}
-        style={{
-          backgroundColor: isFavorited ? 'color-mix(in srgb, var(--accent-blue) 12%, transparent)' : 'transparent',
-          color: isFavorited ? 'var(--accent-blue)' : 'var(--text-secondary)',
-          border: '1px solid',
-          borderColor: isFavorited ? 'color-mix(in srgb, var(--accent-blue) 35%, var(--border))' : 'var(--border)',
-        }}
-      >
-        <Bookmark
-          size={embedded ? 16 : 18}
-          weight={isFavorited ? 'fill' : 'regular'}
-        />
-        <span>{favoritesCount}</span>
-        {embedded ? (
-          <span>Save</span>
-        ) : (
-          <span className="hidden sm:inline">
-            {favoritesCount === 1 ? 'Favorite' : 'Favorites'}
-          </span>
-        )}
+      <button type="button" onClick={handleFavorite} disabled={loading} aria-pressed={isFavorited} className="tv-btn tv-btn--sm disabled:opacity-50">
+        <Bookmark size={18} weight={isFavorited ? 'fill' : 'regular'} style={isFavorited ? { color: 'var(--link)' } : undefined} />
+        <span>Save</span>
+        <span style={{ color: 'var(--text-tertiary)' }}>{favoritesCount}</span>
       </button>
     </div>
   );

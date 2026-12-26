@@ -45,8 +45,8 @@ export default function ItinerariesPage() {
     <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\u003c')}</script>
     <Header />
     <main>
-      <PublicPageHero eyebrow="Planned with Trailie" icon="Route" iconColor="var(--icon-trailie)" title="Sample itineraries for your next trip" description="Real trips planned with Trailie. Browse one, explore the itinerary and map, then make your own version." />
-      <div className="public-shell min-w-0 pb-12 sm:pb-16">
+      <PublicPageHero eyebrow="Planned with Trailie" title="Sample itineraries for your next trip" soft="for your next trip" description="Real trips planned with Trailie. Browse one, explore the itinerary and map, then make your own version." />
+      <div className="public-shell min-w-0 pb-16">
         <ItineraryCatalog samples={PUBLIC_ITINERARIES} />
       </div>
     </main>

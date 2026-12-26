@@ -42,19 +42,16 @@ function BlogSubscribeToastInner() {
 
   return (
     <div
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-medium shadow-xl flex items-center gap-3"
-      style={{
-        backgroundColor: toast.type === 'success' ? '#06B569' : '#ef4444',
-        color: '#fff',
-        maxWidth: '90vw',
-      }}
+      role={toast.type === 'success' ? 'status' : 'alert'}
+      className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-[22px] py-2 pr-2 pl-5 text-[0.9375rem] font-medium"
+      style={{ backgroundColor: 'var(--pill)', color: 'var(--pill-text)' }}
     >
       <span>{toast.message}</span>
       <button
         type="button"
         onClick={() => setToast(null)}
-        className="opacity-70 hover:opacity-100"
-        style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}
+        aria-label="Close"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg opacity-80 hover:opacity-100"
       >
         &times;
       </button>
