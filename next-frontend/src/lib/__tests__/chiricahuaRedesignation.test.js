@@ -86,8 +86,9 @@ describe('Chiricahua redesignation', () => {
 
   it('has crowd calendar data alongside the other national parks', () => {
     expect(hasCrowdCalendar({ parkCode: 'chir' })).toBe(true);
-    expect(Object.keys(parkCrowdFacts)).toHaveLength(64);
-    expect(parkCrowdFacts.chir).toMatchObject({ state: 'Arizona', permitSystem: 'None required' });
+    // 64 parks, and one more entry for the page that Sequoia and Kings Canyon share
+    expect(Object.keys(parkCrowdFacts)).toHaveLength(65);
+    expect(parkCrowdFacts.chir).toMatchObject({ peakMonth: 'March', bestTime: 'May' });
   });
 
   it('links both the new and former park names to the new park page', () => {

@@ -12,6 +12,7 @@ import { stateListLabel } from '@/utils/stateNames';
 import { getFeedDateKey } from '@/utils/dailyFeedDate';
 import { LANDING_SECTION } from '@/lib/landingLayout';
 import { logCtaClick } from '@/utils/analytics';
+import { monthCrowds } from '@/lib/crowdCalendar';
 
 export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
   const feedDate = getFeedDateKey();
@@ -47,9 +48,10 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
     : null;
 
   const park = feed?.parkOfDay;
+  const crowds = monthCrowds(park?.parkCode);
   const parkFacts = [
     park?.bestTime ? `Best: ${park.bestTime}` : null,
-    park?.crowdLevel ? `Crowds: ${park.crowdLevel}` : null,
+    crowds ? `Crowds in ${new Date().toLocaleString('en-US', { month: 'long' })}: ${crowds}` : null,
   ].filter(Boolean).join(' · ');
 
   return (

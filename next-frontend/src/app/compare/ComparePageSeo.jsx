@@ -26,7 +26,7 @@ export function CompareExplainer() {
       <div>
         <h2>Crowds &amp; Best Times</h2>
         <p>
-          Compare visitor crowd levels by season, peak hours, and holiday weekends so you can pick the quietest window for your trip.
+          See how busy each national park usually is this month, and the best months for fewer people, from National Park Service visitor numbers.
         </p>
       </div>
       <div>

@@ -59,7 +59,7 @@ const PARK_HIGHLIGHTS = {
   glac: 'Going-to-the-Sun Road',
   grca: 'South Rim viewpoints along Desert View Drive',
   grte: 'Jenny Lake and Mormon Row',
-  grsm: 'Cades Cove and Clingmans Dome',
+  grsm: 'Cades Cove and Kuwohi',
   havo: 'Kīlauea caldera viewpoints',
   jotr: 'Skull Rock and Keys View',
   olym: 'Hurricane Ridge',
@@ -342,7 +342,8 @@ function buildPeakCrowdAnswer(shortName, park, parkCode, bestTime, alertCount) {
   const timingFollowUp = getTimingFollowUp(park, parkCode, alertCount);
 
   if (peakMonth) {
-    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${parkCrowdFacts[parkCode].bestTime}.${visitsLine}${timingFollowUp.suffix}`;
+    const { bestTime: calendarMonths, goodToKnow } = parkCrowdFacts[parkCode];
+    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${calendarMonths}.${goodToKnow ? ` ${goodToKnow}` : ''}${visitsLine}${timingFollowUp.suffix}`;
   }
 
   const reasons = bestTime?.reasons?.slice(0, 2).join('; ');

@@ -61,12 +61,12 @@ const TIER_A_HOOKS = {
   'glacier-national-park': 'Going-to-the-Sun Road timing, lake shuttles, and bear-country prep are top priorities.',
   'black-canyon-of-the-gunnison-national-park': 'Sheer canyon rims, steep overlooks, and limited guardrails reward careful pacing.',
   'death-valley-national-park': 'Extreme heat, remote fuel stops, and starry winter nights define the experience.',
-  'arches-national-park': 'Delicate Arch at sunset, timed entry windows, and Moab lodging logistics drive itineraries.',
+  'arches-national-park': 'Delicate Arch at sunset, summer heat, and Moab lodging logistics drive itineraries.',
   'canyonlands-national-park': 'Island in the Sky overlooks and White Rim planning attract most first-time visitors.',
   'big-bend-national-park': 'River canyons, borderland drives, and long distances between trailheads require buffer time.',
-  'crater-lake-national-park': 'Rim drives, boat tours, and deep snow closures vary sharply by month.',
+  'crater-lake-national-park': 'Rim Drive views and deep snow closures vary sharply by month.',
   'glacier-bay-national-park-and-preserve': 'Boat tours, wildlife viewing, and Alaska weather windows dominate access.',
-  'rocky-mountain-national-park': 'Timed entry, Trail Ridge Road, and elk rut seasons affect every itinerary.',
+  'rocky-mountain-national-park': 'Summer timed entry, Trail Ridge Road, and elk rut seasons affect every itinerary.',
   'wrangell-st-elias-national-park-and-preserve': 'America\'s largest park rewards flightseeing, bush planes, and multi-day logistics.',
   'capitol-reef-national-park': 'Waterpocket Fold scenery, orchard harvests, and Utah Mighty 5 road trips pair well.',
   'bryce-canyon-national-park': 'Hoodoo amphitheaters, sunrise viewpoints, and high-elevation cold nights surprise many visitors.',
@@ -104,7 +104,7 @@ export function buildParkPageTitle(park) {
   const slug = parkToSlug(name);
 
   if (slug === 'glacier-national-park') {
-    return 'Glacier National Park 2026: Crowd Calendar, Going-to-the-Sun & Alerts | TrailVerse';
+    return 'Glacier National Park: Crowd Calendar, Going-to-the-Sun & Alerts | TrailVerse';
   }
 
   if (hasCrowdCalendar(park)) {
@@ -120,7 +120,7 @@ export function buildParkMetaDescription(park, parkSlug) {
   const hook = TIER_A_HOOKS[slug] || 'Check live alerts, maps, fees, and seasonal tips before you go.';
   const name = park.fullName;
   if (slug === 'glacier-national-park') {
-    return 'Plan Glacier National Park in 2026 — Going-to-the-Sun Road timing, crowd calendar, live NPS alerts, and Trailie itineraries. Best months, permits, and how to avoid peak crowds.';
+    return 'Plan Glacier National Park — Going-to-the-Sun Road timing, crowd calendar, live NPS alerts, and Trailie itineraries. Best months, permits, and how to avoid peak crowds.';
   }
   if (isTierAPark(slug)) {
     const crowdPhrase = hasCrowdCalendar(park)

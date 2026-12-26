@@ -40,7 +40,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Death Valley National Park',
         label: 'Death Valley, California & Nevada',
         description:
-          'Gold-tier dark sky status and surreal foregrounds — Mesquite Flat dunes, Badwater salt flats, and Zabriskie Point for compositional variety. Summer is closed for good reasons; October through April is the astro season. Wind, sand, and remote roads mean spare tires and extra water are not optional.',
+          'Gold-tier dark sky status and surreal foregrounds — Mesquite Flat dunes, Badwater salt flats, and Zabriskie Point for compositional variety. Summer heat here can be deadly, so November through March is the season for it. Wind, sand, and remote roads mean spare tires and extra water are not optional.',
       },
       {
         parkCode: 'cany',
@@ -147,7 +147,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Zion National Park',
         label: 'Zion, Utah',
         description:
-          'Weeping Rock, Riverside Walk, and Emerald Pools deliver canyon drama on short legs — the Narrows is for older kids who can handle cold water and footing. Mandatory shuttle season means timing matters; go early. Summer heat on the canyon floor is oppressive; spring break and fall break are kinder.',
+          'Weeping Rock, Riverside Walk, and Emerald Pools deliver canyon drama on short legs — the Narrows is for older kids who can handle cold water and footing. Mandatory shuttle season means timing matters; go early. Summer heat on the canyon floor is oppressive and spring break is crowded; November is kinder on both counts.',
       },
       {
         parkCode: 'arch',
@@ -161,7 +161,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Mount Rainier National Park',
         label: 'Mount Rainier, Washington',
         description:
-          'Paradise visitor center meadows in summer — paved paths, wildflowers, and snow patches kids can touch without a backcountry plan. Grove of the Patriarchs trail is a favorite for scale and boardwalk safety. Rain and fog hide the mountain often; have a backup plan in Seattle or Tacoma.',
+          'Paradise visitor center meadows in summer — paved paths, wildflowers, and snow patches kids can touch without a backcountry plan. The Grove of the Patriarchs trail is closed for construction until further notice, so pick a short loop at Paradise instead. Rain and fog hide the mountain often; have a backup plan in Seattle or Tacoma.',
       },
       {
         parkCode: 'cuva',
@@ -226,7 +226,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Yosemite National Park',
         label: 'Yosemite, California',
         description:
-          'Tunnel View, Yosemite Valley, and Glacier Point (when open) are the orientation hits — waterfalls in spring, granite walls year-round. Reservation systems and parking stress peak in summer; shoulder seasons are the smart first visit for many people.',
+          'Tunnel View, Yosemite Valley, and Glacier Point (when open) are the orientation hits — waterfalls in spring, granite walls year-round. Parking stress peaks in summer, so April and May are the smart first visit for many people, though Glacier Point and Tioga roads are usually still closed then.',
       },
       {
         parkCode: 'zion',
@@ -271,7 +271,7 @@ export const EXTENDED_INTENT_LANDINGS = [
       },
       {
         q: 'Do first-time visitors need reservations?',
-        a: 'Park-wide entrance reservations are uncommon in 2026 — Yosemite and Arches no longer require them — but Rocky Mountain still uses timed entry in peak season, some parks need summit or corridor tickets (e.g. Cadillac at Acadia), and campgrounds or hike permits (Half Dome) still book on Recreation.gov. Check the Permits tab on each park page before you go.',
+        a: 'Few parks ask you to book just to drive in. Yosemite and Arches dropped that in 2026, while Rocky Mountain kept timed entry from late May to mid-October. Some roads need a booking (Cadillac Summit at Acadia), and so do campgrounds and some hikes (Half Dome). Rules can change each year. Check the Permits tab on each park page before you go.',
       },
       {
         q: 'How many days does a first park trip need?',
@@ -433,7 +433,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Big Bend National Park',
         label: 'Big Bend, Texas',
         description:
-          'The warm winter escape — Chisos Basin hikes in shirt sleeves while the rest of the country freezes, plus Rio Grande canyon light and dark skies. Peak season for the park is actually winter; reserve lodging in Terlingua and Study Butte early. Cold snaps happen; do not assume shorts every day.',
+          'The warm winter escape — Chisos Basin hikes in shirt sleeves while the rest of the country freezes, plus Rio Grande canyon light and dark skies. March is the busiest month and the winter holidays fill up too, so reserve lodging in Terlingua and Study Butte early. Cold snaps happen; do not assume shorts every day.',
       },
       {
         parkCode: 'deva',
@@ -453,11 +453,11 @@ export const EXTENDED_INTENT_LANDINGS = [
     faq: [
       {
         q: 'Which national parks are open in winter?',
-        a: 'Most parks remain open year-round at some level, but many close high-elevation roads (Glacier, Tioga, Trail Ridge) from fall through spring. Desert parks — Death Valley, Big Bend, Joshua Tree — peak in winter; mountain parks shift to snow sports or limited access.',
+        a: 'Most parks remain open year-round at some level, but many close high-elevation roads (Glacier, Tioga, Trail Ridge) from fall through spring. Desert parks like Death Valley, Big Bend, and Joshua Tree are at their most comfortable in winter and busiest in March; mountain parks shift to snow sports or limited access.',
       },
       {
         q: 'Is winter a good time to avoid crowds?',
-        a: 'Yes at most mountain parks outside holiday weeks — summer congestion drops sharply. Exceptions include ski-gateway parks, Big Bend and Death Valley in winter, and Yellowstone snowcoach season which books ahead.',
+        a: 'Yes at most mountain parks outside holiday weeks — summer congestion drops sharply. Desert parks like Big Bend and Death Valley stay fairly busy in winter, and Yellowstone snowcoach tours book ahead.',
       },
       {
         q: 'What gear do I need for winter park visits?',
@@ -505,7 +505,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'Sugarlands and Oconaluftee visitor centers, Clingmans Dome observation tower (steep paved ramp), and Cades Cove loop by car — big Smokies scenery with multiple low-effort options. Crowds in summer; accessibility does not mean empty parking. Check temporary closures on the loop road.',
+          'Sugarlands and Oconaluftee visitor centers, Kuwohi observation tower (steep paved ramp), and Cades Cove loop by car — big Smokies scenery with multiple low-effort options. Crowds in summer; accessibility does not mean empty parking. Check temporary closures on the loop road.',
       },
       {
         parkCode: 'acad',

@@ -5,9 +5,9 @@
 <link rel="canonical" href="https://www.nationalparksexplorerusa.com/reports/when-to-go.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>National Park Crowd Calendar — TrailVerse</title>
-<meta name="description" content="Month-by-month crowd levels, shoulder season windows, and 2026 permit notes for all 64 U.S. national parks. Based on NPS IRMA visitor statistics.">
+<meta name="description" content="See how busy each of the 64 U.S. national parks is month by month, the best months for fewer people, and what you need to reserve. Based on National Park Service visitor numbers.">
 <meta property="og:title" content="National Park Crowd Calendar — TrailVerse">
-<meta property="og:description" content="Month-by-month crowd levels, shoulder season windows, and 2026 permit notes for all 64 U.S. national parks. Based on NPS IRMA visitor statistics.">
+<meta property="og:description" content="See how busy each of the 64 U.S. national parks is month by month, the best months for fewer people, and what you need to reserve. Based on National Park Service visitor numbers.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.nationalparksexplorerusa.com/reports/when-to-go.html">
 <meta property="og:image" content="https://www.nationalparksexplorerusa.com/og-image-trailverse.jpg">
@@ -273,6 +273,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
     <h3 id="answer-line"></h3>
     <p id="answer-text"></p>
     <p id="answer-skipped" hidden></p>
+    <p id="answer-open" hidden></p>
     <p class="answer-note" id="answer-note"></p>
   </section>
 
@@ -298,7 +299,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
   <p>Arrive before 7 am or after 4 pm, go midweek if you can, and have a second stop in mind. The visitor numbers above are averages from 2021 to 2025, so they do not show this change.</p>
   <div class="changes-lists">
     <div>
-      <h3>No reservation to drive in</h3>
+      <h3>No reservation to drive in during 2026</h3>
       <ul>
         <li><button type="button" class="rp-park-link" data-code="ARCH">Arches</button><span>Used timed entry from 2022 to 2025. The Fiery Furnace still needs a permit or a tour ticket.</span></li>
         <li><button type="button" class="rp-park-link" data-code="GLAC">Glacier</button><span>None in 2027 either. The Logan Pass shuttle needs a ticket, and parking there has a time limit while the shuttle runs.</span></li>
@@ -322,7 +323,7 @@ html.dark-mode { --c1: #2A5A47; --c2: #33735A; --c3: #3C8E6F; --c4: #46AA85; --c
 </section>
 
 <div class="source-line">
-  Data: <a href="https://irma.nps.gov/Stats/" target="_blank" rel="noopener">NPS Visitor Use Statistics (IRMA)</a>, monthly recreation visits averaged over 2021 to 2025. The 2025 totals match our <a href="/reports/national-parks-2025.html">2025 park report</a>. Reservation, heat and storm notes checked December 26, 2026.
+  Data: <a href="https://irma.nps.gov/Stats/" target="_blank" rel="noopener">NPS Visitor Use Statistics (IRMA)</a>, monthly recreation visits averaged over 2021 to 2025. The 2025 totals match our <a href="/reports/national-parks-2025.html">2025 park report</a>. Reservation, weather and closure notes checked December 26, 2026.
 </div>
 </main>
 
@@ -403,9 +404,8 @@ const LEVELS = ['Almost empty', 'Very quiet', 'Quiet', 'Moderate', 'Busy', 'Very
 // Only one month is the busiest, also where a second one rounds to the same score
 const levelIn = (park, i) => (park.scores[i] === 10 && i !== getPeakMonth(park) ? 5 : level(park.scores[i]));
 
-// Months left out for heat or storms
-const isSkipped = (park, i) => park.skipMonths?.[i] === 1;
-const skippedMonths = park => park.skipMonths.flatMap((skip, i) => (skip ? [i] : []));
+// Months left out for heat, storms or closed roads, each with its reason
+const skipFor = (park, i) => (park.skips || []).find(skip => skip.months.includes(i));
 
 // Busiest and quietest go by the visits, because scores are rounded and can tie
 const getPeakMonth = park => park.raw.indexOf(Math.max(...park.raw));
@@ -449,11 +449,11 @@ function answerFor(park) {
   text += empty.length
     ? `No visits are recorded ${monthRuns(empty)}.`
     : `${MONTHS_FULL[quiet]} is the quietest, with about ${fmt(park.raw[quiet])}${park.raw[quiet] < 1000 ? ' visits' : ''}.`;
-  const skipped = park.skipMonths ? `We leave out ${monthRuns(skippedMonths(park)).replace(/^(from|in) /, '')} because of ${park.skipFor}. ${park.skipWhy}` : '';
+  const skipped = (park.skips || []).map((skip, i) => `We ${i ? 'also ' : ''}leave out ${monthRuns(skip.months).replace(/^(from|in) /, '')} because of ${skip.for}. ${skip.why}`).join(' ');
   // The emptiest months are left out too, unless the park has none or one of them is the answer
-  const skipsEmpty = park.scores.some((s, i) => s < 3 && !isSkipped(park, i)) && !picks.includes(quiet);
+  const skipsEmpty = park.scores.some((s, i) => s < 3 && !skipFor(park, i)) && !picks.includes(quiet);
   const note = (skipsEmpty ? `We ${skipped ? 'also ' : ''}leave out the emptiest months, when more of a park can be closed. ` : '')
-    + (skipped ? 'Check the weather and what is open before you go.' : 'This goes by visitor numbers only, so check the weather and what is open.');
+    + (skipped || park.openNote ? 'Check the weather and what is open before you go.' : 'This goes by visitor numbers only, so check the weather and what is open.');
   return { picks, peak, text, skipped, note };
 }
 
@@ -469,7 +469,8 @@ function monthDetail(park, i) {
   else if (i === getPeakMonth(park)) text = 'The busiest month of the year. Arrive before 7 am or after 4 pm to miss the worst of it.';
   else if (score > 8) text = 'Close to the peak. Popular trails and parking fill up, so start early.';
   else text = `Quieter than ${MONTHS_FULL[getPeakMonth(park)]}, but you will still have company.`;
-  if (isSkipped(park, i)) text += ` We leave this month out because of ${park.skipFor}. ${park.skipWhy}`;
+  const skip = skipFor(park, i);
+  if (skip) text += ` We leave this month out because of ${skip.for}. ${skip.why}`;
   const facts = raw === 0 ? '' : `About ${raw.toLocaleString('en-US')} visits, a crowd score of ${score.toFixed(1)} out of 10. `;
   return facts + text + (booking ? ` ${booking}.` : '');
 }
@@ -585,6 +586,8 @@ function renderPark(code) {
   $('answer-text').textContent = answer.text;
   $('answer-skipped').hidden = !answer.skipped;
   $('answer-skipped').textContent = answer.skipped;
+  $('answer-open').hidden = !park.openNote;
+  $('answer-open').textContent = park.openNote ? `Good to know: ${park.openNote}` : '';
   $('answer-note').textContent = answer.note;
 
   renderMonths(code, park);
@@ -689,7 +692,8 @@ document.addEventListener('click', event => { if (!event.target.closest('.search
 // Default load: Zion
 window.addEventListener('DOMContentLoaded',()=>{
   const params = new URLSearchParams(window.location.search);
-  const parkParam = (params.get('park') || '').toUpperCase();
+  // The page that Sequoia and Kings Canyon share asks for both under one code
+  const parkParam = (params.get('park') || '').toUpperCase().replace('SEKI', 'SEQU');
   const code = PARKS[parkParam] ? parkParam : 'ZION';
   renderPark(code);
   tvTrack('crowd_calendar_view', { parkCode: code });

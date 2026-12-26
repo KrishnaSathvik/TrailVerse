@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { buildCompareRows, compareParkName, isSameRow } from '../compareFacts';
 
 const zion = {
@@ -52,23 +53,30 @@ describe('compare facts', () => {
     expect(rowsFor([noWeather, brca], { ...settled, isLoading: true }).weather.cells[0].status).toBe('loading');
   });
 
-  it('does not pass off stand-in crowds, facilities or a failed parking request as facts', () => {
+  it('does not pass off stand-in facilities or a failed parking request as facts', () => {
     const park = {
       ...zion,
-      crowdLevel: { level: 'High', source: 'basic_model' },
       facilities: {
         visitorCenters: { count: 1, locations: ['Main Visitor Center'] },
         camping: { count: 1, locations: ['Main Campground'] },
       },
     };
     const rows = rowsFor([park, brca], { isLoading: false, parkingFailedByCode: { zion: true, brca: true } });
-    ['crowds', 'facilities', 'parking'].forEach((key) => expect(rows[key].cells[0].status).toBe('failed'));
+    ['facilities', 'parking'].forEach((key) => expect(rows[key].cells[0].status).toBe('failed'));
   });
 
   it('takes best months from the crowd calendar, like park pages, and says so when a park has none', () => {
     const elsewhere = { ...zion, parkCode: 'xxxx', bestTimeToVisit: { months: ['March'] } };
     const { bestMonths: row } = rowsFor([zion, { ...zion, parkCode: 'deva' }, elsewhere]);
-    expect(row.cells.map((cell) => cell.value)).toEqual(['March, November to December', 'November to January', 'Not listed']);
+    expect(row.cells.map((cell) => cell.value)).toEqual(['November to December', 'November to January', 'Not listed']);
+  });
+
+  it('takes crowds from the calendar’s visitor numbers, never from the API’s estimate', () => {
+    const elsewhere = { ...zion, parkCode: 'xxxx' };
+    const { crowds: row } = rowsFor([zion, elsewhere]);
+    expect(row.label).toBe('Crowds this month');
+    expect(row.cells[0]).toEqual({ status: 'ok', value: parkCrowdFacts.zion.monthCrowds[new Date().getMonth()] });
+    expect(row.cells[1].value).toBe('Not listed');
   });
 
   it('marks a row as the same only when every loaded value matches', () => {

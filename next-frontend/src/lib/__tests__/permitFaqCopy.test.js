@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { buildPermitFaqAnswer } from '../permitFaqCopy';
 
 describe('permitFaqCopy', () => {
@@ -11,19 +12,20 @@ describe('permitFaqCopy', () => {
       ],
       hasPermitsTab: true,
     });
-    expect(answer).toMatch(/timed entry/i);
+    expect(answer).toMatch(/Going into the cavern needs a timed ticket/);
     expect(answer).toMatch(/Permits tab/i);
     expect(answer).not.toMatch(/No park-wide entry reservation is required/);
   });
 
-  it('uses authoritative override when live RIDB is empty', () => {
+  it('says the calendar note when live RIDB is empty', () => {
     const answer = buildPermitFaqAnswer({
       shortName: 'Yosemite',
       parkCode: 'yose',
       permits: [],
       hasPermitsTab: false,
     });
-    expect(answer).toMatch(/No park-wide timed entry in 2026/i);
+    expect(answer).toMatch(/^You could drive in without a reservation in 2026\./);
+    expect(answer).not.toMatch(/Permits tab/);
   });
 
   it('filters stale park-wide timed entry when authoritative says none', () => {
@@ -36,8 +38,19 @@ describe('permitFaqCopy', () => {
       ],
       hasPermitsTab: true,
     });
-    expect(answer).toMatch(/No park-wide timed entry in 2026/i);
+    expect(answer).toMatch(/^You could drive in without a reservation in 2026\./);
     expect(answer).toMatch(/Fiery Furnace Permit/i);
     expect(answer).not.toMatch(/Arches National Park Timed Entry/);
+  });
+
+  it('gives every park the crowd calendar’s own reservation note, with or without live permits', () => {
+    for (const [code, { reservations }] of Object.entries(parkCrowdFacts)) {
+      const ask = (permits) => buildPermitFaqAnswer({ shortName: 'Test', parkCode: code, permits });
+      expect(ask([]), code).toMatch(/website before you book travel\.$/);
+      for (const answer of [ask([]), ask([{ name: 'Wilderness Permit', type: 'Permit' }]), ask([{}])]) {
+        expect(answer.startsWith(`${reservations} `), code).toBe(true);
+        expect(answer, code).not.toMatch(/undefined/);
+      }
+    }
   });
 });

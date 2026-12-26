@@ -249,7 +249,7 @@ const BlogContent = ({ initialData }) => {
             href={reportHref('/reports/national-parks-2025.html')}
             label="Data Investigation"
             title={<>America&apos;s Parks Are Being Loved to Death</>}
-            text="323 million visits. A $23B repair bill. 10 parks absorb half the crowd. Explore the data."
+            text="323 million visits. A $23B repair bill. 10 national parks take half the crowd. Explore the data."
             action="Read Report"
           />
           <ReportRow

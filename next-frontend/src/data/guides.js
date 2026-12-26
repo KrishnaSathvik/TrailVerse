@@ -108,7 +108,7 @@ export const GUIDES = [
         id: 'verdict',
         heading: 'Bottom line',
         paragraphs: [
-          'If you want one free site to browse the full park catalog, compare parks with live weather and crowd signals, and draft AI itineraries, TrailVerse is the most complete free planner available. It does not try to replace NPS.gov, Recreation.gov, or AllTrails — it connects them, so you spend less time gathering information and more time planning the trip.',
+          'If you want one free site to browse the full park catalog, compare parks on live weather and usual crowds, and draft AI itineraries, TrailVerse is the most complete free planner available. It does not try to replace NPS.gov, Recreation.gov, or AllTrails — it connects them, so you spend less time gathering information and more time planning the trip.',
         ],
       },
     ],
@@ -688,7 +688,7 @@ export const GUIDES = [
       'Pick two to four parks and read weather, crowds, and facilities in one table — then jump to park pages or Trailie.',
     category: 'How-to',
     quickAnswer:
-      'Open /compare on TrailVerse, add up to four parks with search or a preset (Zion vs Bryce, Yellowstone vs Grand Teton), and scroll one table for overview, weather, crowd level, facilities, accessibility, best time to visit, parking, and top activities. Share the URL with ?parks=code1,code2 so your travel group sees the same stack. When you pick a winner, use Quick Actions to open the full park page or start a Trailie plan.',
+      'Open /compare on TrailVerse, add up to four parks with search or a preset (Zion vs Bryce, Yellowstone vs Grand Teton), and scroll one table for the entrance fee, best time to visit, crowds this month, weather, top activities, facilities, parking, hours, and the nearby city. Share the URL with ?parks=code1,code2 so your travel group sees the same stack. When you pick a winner, use Quick Actions to open the full park page or start a Trailie plan.',
     updatedAt: '2026-06-01',
     sections: [
       {
@@ -715,16 +715,16 @@ export const GUIDES = [
         table: {
           headers: ['Row', 'Use it to…'],
           rows: [
-            ['Overview', 'Skim description, state, and how you typically reach the park'],
-            ['Ratings & Reviews', 'See community ratings when visitors have reviewed the site on TrailVerse'],
-            ['Weather', 'Compare current conditions and seasonal context'],
-            ['Facilities', 'Count campgrounds, lodging, and other on-site amenities at a glance'],
-            ['Accessibility', 'Contrast accessibility-related facilities between parks'],
-            ['Best Time to Visit', 'See seasonal guidance side by side'],
-            ['Crowd Level', 'Compare modeled crowd level and confidence — useful for picking dates'],
-            ['Parking & Access', 'Entrance fees and parking summary with a link to the full park page'],
-            ['Top Activities', 'See which activities NPS lists for each park'],
-            ['Quick Actions', 'Open the park page or start Trailie with that park pre-selected'],
+            ['Entrance fee', 'Compare what each park charges, usually per vehicle'],
+            ['Best time to visit', 'See the months with fewer people, the same ones as our crowd calendar'],
+            ['Crowds this month', 'See how busy the park usually is in the current month, from National Park Service visitor numbers'],
+            ['Weather now', 'Compare current conditions'],
+            ['Top activities', 'See which activities NPS lists for each park'],
+            ['Facilities', 'Count visitor centers and campgrounds'],
+            ['Parking', 'See the parking lots NPS lists for each park'],
+            ['Hours', 'Check opening hours'],
+            ['Nearby city', 'See the town most people use as a base'],
+            ['About', 'Read a short description of each park'],
           ],
         },
       },
