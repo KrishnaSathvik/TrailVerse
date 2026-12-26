@@ -824,10 +824,10 @@ export const PLANNING_GUIDES_2027 = [
         table: {
           headers: ['Park', 'Where to fly'],
           rows: [
-            [ARCH, 'Moab (CNY) is nearest, with a few flights a day. Grand Junction (GJT) is the backup, and Salt Lake City (SLC) has the most flights'],
+            [ARCH, 'Moab (CNY) is nearest, with one to three flights a day, fewest in January and February. Grand Junction (GJT) is the backup, and Salt Lake City (SLC) has the most flights'],
             [BIBE, 'Midland (MAF) is nearest. El Paso (ELP) is the backup. Both are long drives'],
             [BRCA, 'Las Vegas (LAS), especially with Zion. Cedar City (CDC) is small but close'],
-            [CANY, 'Moab (CNY) is nearest, with a few flights a day. Grand Junction (GJT) is the backup, and Salt Lake City (SLC) has the most flights'],
+            [CANY, 'Moab (CNY) is nearest, with one to three flights a day, fewest in January and February. Grand Junction (GJT) is the backup, and Salt Lake City (SLC) has the most flights'],
             [CARE, 'Salt Lake City (SLC). Grand Junction (GJT) is the backup'],
             [CAVE, 'El Paso (ELP). Midland (MAF) is the backup'],
             [CHIR, 'Tucson (TUS). Phoenix (PHX) has more flights'],
