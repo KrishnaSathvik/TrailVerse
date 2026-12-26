@@ -54,7 +54,7 @@ const SAMPLES = [
     path: '/chatgpt',
     expect: 'strong',
     titleIncludes: 'ChatGPT',
-    h1Includes: 'TrailVerse for ChatGPT',
+    h1Includes: 'Trailie Trip Planner for ChatGPT',
     bodyAny: ['ChatGPT', '470', 'plan'],
   },
   {
