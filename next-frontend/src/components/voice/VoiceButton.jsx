@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { X } from '@components/icons';
+import { Microphone, X } from '@components/icons';
+import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
 import { useVoiceSession } from '@/context/VoiceSessionContext';
 import VoiceDock from './VoiceDock';
 import VoiceImmersive from './VoiceImmersive';
@@ -55,7 +56,6 @@ export default function VoiceButton() {
 
   const sessionOpen = uiMode !== 'closed';
   const suppressHint = hidden || pathname === '/' || sessionOpen;
-  const compact = scrolled;
 
   useEffect(() => {
     if (hintTimerRef.current) {
@@ -127,13 +127,11 @@ export default function VoiceButton() {
   return (
     <>
       {showHint && uiMode === 'closed' && (
-        <div
-          className={`trailie-voice-hint${compact ? ' trailie-voice-hint--compact' : ''}${away ? ' is-away' : ''}`}
-        >
-          <span className="leading-snug">
+        <div className="trailie-voice-hint">
+          <span>
             {parkCode
-              ? 'Ask Trailie for tips, weather, or trip ideas — hands-free'
-              : 'Talk to Trailie while you browse'}
+              ? 'Ask Trailie about weather, tips or trip ideas. No typing.'
+              : 'Ask Trailie out loud while you browse.'}
           </span>
           <button
             type="button"
@@ -141,31 +139,22 @@ export default function VoiceButton() {
               e.stopPropagation();
               dismissHint();
             }}
-            className="inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-full transition hover:opacity-70"
-            style={{ color: 'var(--text-tertiary)' }}
+            className="trailie-icon-btn trailie-icon-btn--plain"
             aria-label="Dismiss"
           >
-            <X size={14} />
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {uiMode === 'closed' && (
         <div
-          className={`trailie-voice-launcher-host${compact ? ' is-compact' : ''}${away ? ' is-away' : ''}`}
+          className={`trailie-voice-launcher-host${scrolled ? ' is-compact' : ''}${away ? ' is-away' : ''}`}
         >
-          <button
-            type="button"
-            className={`trailie-voice-launcher${compact ? ' is-compact' : ''}`}
-            aria-label="Talk to Trailie"
-            onClick={openVoice}
-          >
-            <span className="trailie-voice-launcher-icon" aria-hidden="true">
-              <span className="trailie-voice-launcher-wave">
-                <i /><i /><i /><i /><i />
-              </span>
-            </span>
-            <span className="trailie-voice-launcher-label">Talk to Trailie</span>
+          <button type="button" className="trailie-voice-launcher" aria-label="Talk to Trailie" onClick={openVoice}>
+            <TrailieAvatar className="!h-11 !w-11" />
+            <span className="trailie-voice-launcher__label">Talk to Trailie</span>
+            <Microphone className="h-5 w-5" />
           </button>
         </div>
       )}

@@ -1,0 +1,236 @@
+/* Talk to Trailie: the button, the card beside the page and the full-screen call.
+   Shared pieces (buttons, headlines, round icon buttons) live in ../look.css and trailie.css. */
+
+/* ---------- Button ---------- */
+.trailie-voice-launcher-host {
+  position: fixed;
+  z-index: 70;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transition: transform 0.28s ease;
+}
+.trailie-voice-launcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 6px 20px 6px 6px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.trailie-voice-launcher svg { color: var(--link); }
+.trailie-voice-launcher:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.trailie-voice-launcher__label { max-width: 9rem; overflow: hidden; transition: max-width 0.28s ease, margin 0.28s ease, opacity 0.2s ease; }
+/* Scrolled: Trailie and the microphone only. The label comes back on hover or keyboard focus. */
+.trailie-voice-launcher-host.is-compact:not(:hover, :focus-within) .trailie-voice-launcher__label { max-width: 0; margin-right: -10px; opacity: 0; }
+.trailie-voice-hint {
+  position: fixed;
+  z-index: 70;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: calc(max(20px, env(safe-area-inset-bottom, 0px)) + 68px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 22rem;
+  padding: 10px 8px 10px 20px;
+  border-radius: 24px;
+  background: var(--raise);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* Phones and tablets: slides away while reading, comes back on scroll up or at the page end.
+   The tip would cover text there; the More menu names Trailie instead. */
+@media (max-width: 1023px) {
+  .trailie-voice-hint { display: none; }
+  .trailie-voice-launcher-host.is-away { visibility: hidden; transform: translateY(7rem); }
+}
+@media (max-width: 640px) {
+  .trailie-voice-launcher-host { right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .trailie-voice-launcher__label { display: none; }
+}
+
+/* ---------- Card beside the page; a sheet on phones ---------- */
+.trailie-voice-dock {
+  position: fixed;
+  z-index: 80;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  width: 408px;
+  max-height: min(72dvh, 540px);
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--raise);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+}
+@media (max-width: 767px) {
+  .trailie-voice-dock {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: min(54dvh, 380px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-radius: 28px 28px 0 0;
+  }
+}
+/* A phone on its side: use the height there is, so Mute and End always stay in view */
+@media (max-height: 500px) {
+  .trailie-voice-dock { max-height: calc(100dvh - 12px); }
+  .trailie-voice-dock .trailie-voice-head { padding-block: 12px 4px; }
+}
+:is(.trailie-voice-idle, .trailie-voice-gate) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.trailie-voice-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; }
+.trailie-voice-dock .trailie-voice-head { padding: 20px 20px 8px; }
+.trailie-voice-who { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.trailie-voice-name { overflow: hidden; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.trailie-voice-status { overflow: hidden; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.trailie-voice-status[data-live] { color: var(--link); }
+
+/* The answer. Its top and bottom edges fade, so cut-off lines read as "there is more". */
+.trailie-voice-reply {
+  --fade: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 24px;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  scrollbar-width: none;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  transition: opacity 0.2s;
+}
+.trailie-voice-reply::-webkit-scrollbar { display: none; }
+/* The next answer is on its way */
+.trailie-voice-reply[data-waiting] { opacity: 0.5; }
+
+.trailie-voice-idle { padding: 12px 24px 8px; }
+.trailie-voice-idle__label { margin-top: 14px; color: var(--text-tertiary); font-size: 0.9375rem; }
+.trailie-voice-idle li { margin-top: 6px; color: var(--text-primary); font-size: 1rem; line-height: 1.45; }
+.trailie-voice-error { padding: 12px 24px 4px; color: var(--text-secondary); font-size: 1rem; line-height: 1.5; }
+
+/* Mute, the sound, end */
+.trailie-voice-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; margin: 12px; padding: 6px; border-radius: 999px; background: var(--bg-secondary); }
+.trailie-voice-bar__sound { display: flex; min-width: 0; flex: 1; justify-content: center; overflow: hidden; }
+.trailie-voice-mute,
+.trailie-voice-end {
+  display: inline-flex;
+  min-height: 48px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.trailie-voice-mute { background: var(--button-filled-bg); color: var(--text-primary); }
+.trailie-voice-mute:hover { background: var(--button-filled-hover); }
+.trailie-voice-mute[aria-pressed='true'] { background: color-mix(in srgb, var(--error-red) 13%, transparent); color: var(--error-red); }
+.trailie-voice-end { background: var(--pill); color: var(--pill-text); }
+.trailie-voice-end:hover { background: color-mix(in srgb, var(--pill) 88%, var(--bg-primary)); }
+:is(.trailie-voice-mute, .trailie-voice-end, .trailie-voice-back):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* Two choices side by side: the call stopped, or the free chats are used */
+.trailie-voice-actions { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 20px 20px; }
+.trailie-voice-gate { padding-top: 8px; }
+.trailie-voice-gate > div:first-child { padding: 4px 24px 0; }
+.trailie-voice-gate__copy { margin-top: 6px; color: var(--text-tertiary); font-size: 1rem; line-height: 1.5; }
+
+/* ---------- Full screen: one centered column, like the written chat ---------- */
+.trailie-voice-full {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+:is(.trailie-voice-full > *:not(.trailie-voice-convo), .trailie-voice-convo > *) {
+  width: min(100% - 2 * var(--public-gutter), var(--read));
+  margin-inline: auto;
+}
+.trailie-voice-full .trailie-voice-head { padding-block: 16px; border-bottom: 1px solid var(--border); }
+.trailie-voice-back {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: var(--button-filled-bg);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.trailie-voice-back:hover { background: var(--button-filled-hover); }
+/* The whole width scrolls; the text keeps the column */
+.trailie-voice-convo { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }
+.trailie-voice-convo__column { padding-block: 32px 16px; }
+.trailie-voice-convo--empty { display: flex; }
+.trailie-voice-convo--empty > * { margin-block: auto; }
+.trailie-voice-ask { display: flex; justify-content: flex-end; margin-bottom: 28px; }
+.trailie-voice-ask > span:last-child {
+  max-width: min(36rem, 88%);
+  padding: 12px 20px;
+  border-radius: 22px;
+  background: var(--bg-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.trailie-voice-answer { margin-bottom: 36px; font-size: 1rem; line-height: 1.75; }
+.trailie-voice-answer > p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.trailie-voice-answer__who { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 500; line-height: 1.25; }
+.trailie-voice-idle--large { padding-inline: 0; }
+.trailie-voice-idle--large .trailie-voice-idle__label { margin-top: 32px; margin-bottom: 10px; font-size: 1rem; }
+.trailie-voice-idle--large li { margin: 0; padding: 15px 0; border-top: 1px solid var(--border); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.015em; }
+.trailie-voice-full .trailie-voice-bar { margin-block: 12px 20px; }
+.trailie-voice-full .trailie-voice-error { padding-inline: 0; }
+.trailie-voice-full .trailie-voice-actions { padding: 12px 0 20px; }
+.trailie-voice-full .trailie-voice-gate--large { margin-block: auto; padding-bottom: 12vh; }
+.trailie-voice-gate--large > div:first-child { padding-inline: 0; }
+.trailie-voice-gate--large .trailie-voice-gate__copy { margin-top: 14px; font-size: 1.0625rem; }
+.trailie-voice-gate--large .trailie-voice-actions { max-width: 26rem; padding-top: 28px; }
+@media (max-width: 640px) {
+  .trailie-voice-full .trailie-voice-name .tv-soft { display: none; }
+  .trailie-voice-back { width: 44px; justify-content: center; padding: 0; }
+  .trailie-voice-back span { display: none; }
+  .trailie-voice-full .trailie-voice-bar { margin-bottom: 14px; }
+}
+
+/* ---------- Motion ---------- */
+.trailie-voice-think-dots { display: inline-flex; height: 28px; align-items: center; justify-content: center; gap: 6px; }
+.trailie-voice-think-dots i { width: var(--dot-size, 6px); height: var(--dot-size, 6px); border-radius: 999px; background: var(--text-primary); opacity: 0.35; animation: trailie-voice-think 1.2s ease-in-out infinite; }
+.trailie-voice-think-dots i:nth-child(2) { animation-delay: 0.18s; }
+.trailie-voice-think-dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes trailie-voice-think {
+  0%, 80%, 100% { opacity: 0.28; transform: translateY(0); }
+  40% { opacity: 0.92; transform: translateY(-2px); }
+}
+.trailie-voice-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; background: var(--link); animation: trailie-voice-blink 1s steps(2, jump-none) infinite; }
+@keyframes trailie-voice-blink { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .trailie-voice-launcher-host, .trailie-voice-launcher__label, .trailie-voice-reply { transition: none; }
+  .trailie-voice-think-dots i, .trailie-voice-caret { animation: none; }
+  .trailie-voice-think-dots i { opacity: 0.55; }
+}
