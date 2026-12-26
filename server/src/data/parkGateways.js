@@ -30,7 +30,8 @@ const PARK_GATEWAYS = {
     { code: 'BOS', name: 'Boston Logan', role: 'alternative', note: 'Largest choice of flights; a long drive to the park' },
   ], towns: ['Bar Harbor, Maine', 'Ellsworth, Maine', 'Southwest Harbor, Maine'], access: 'drive', rentalCar: true },
   arch: { airports: [
-    { code: 'GJT', name: 'Grand Junction', role: 'primary', note: 'Nearest airport with regular service' },
+    { code: 'CNY', name: 'Moab', role: 'regional', note: 'Nearest airport, just north of Moab, with few flights' },
+    { code: 'GJT', name: 'Grand Junction', role: 'primary', note: 'More flight choices than Moab; a longer drive' },
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub; often cheaper, a longer drive' },
   ], towns: ['Moab, Utah'], access: 'drive', rentalCar: true },
   badl: { airports: [
@@ -56,7 +57,8 @@ const PARK_GATEWAYS = {
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub north of the park' },
   ], towns: ['Bryce Canyon City, Utah', 'Tropic, Utah', 'Panguitch, Utah'], access: 'drive', rentalCar: true },
   cany: { airports: [
-    { code: 'GJT', name: 'Grand Junction', role: 'primary', note: 'Nearest airport with regular service' },
+    { code: 'CNY', name: 'Moab', role: 'regional', note: 'Nearest airport, just north of Moab, with few flights' },
+    { code: 'GJT', name: 'Grand Junction', role: 'primary', note: 'More flight choices than Moab; a longer drive' },
     { code: 'SLC', name: 'Salt Lake City', role: 'alternative', note: 'Major hub; often cheaper, a longer drive' },
   ], towns: ['Moab, Utah', 'Monticello, Utah'], access: 'drive', rentalCar: true,
   note: 'Island in the Sky is reached from Moab and the Needles from Monticello; the districts are not connected by a road inside the park.' },
@@ -306,7 +308,8 @@ const PARK_GATEWAYS = {
   ], towns: ['West Yellowstone, Montana', 'Gardiner, Montana', 'Cody, Wyoming', 'Jackson, Wyoming'], access: 'drive', rentalCar: true,
   note: 'Most park roads close to cars from early November to spring; in winter only the north road to Cooke City stays open.' },
   yose: { airports: [
-    { code: 'FAT', name: 'Fresno Yosemite', role: 'primary', note: 'Nearest airport with regular service; best for the south entrance' },
+    { code: 'FAT', name: 'Fresno Yosemite', role: 'primary', note: 'More flight choices than Merced; best for the south entrance' },
+    { code: 'MCE', name: 'Merced', role: 'regional', note: 'Closer to Yosemite Valley than Fresno, with few flights' },
     { code: 'SFO', name: 'San Francisco', role: 'alternative', note: 'Most flights; a longer drive from the west' },
     { code: 'SMF', name: 'Sacramento', role: 'alternative', note: 'Alternative Northern California airport' },
     { code: 'RNO', name: 'Reno', role: 'alternative', note: 'East side via Tioga Road, which opens only in summer and fall' },
