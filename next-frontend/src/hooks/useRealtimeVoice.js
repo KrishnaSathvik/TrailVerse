@@ -143,7 +143,7 @@ export default function useRealtimeVoice() {
   const waitUntilRef = useRef(0); // GPT-Live: when an answer that never came stops being "Thinking"
   const sourcesRef = useRef([]); // web sources that arrived before their answer
   const heardRef = useRef({ mic: 0, remote: 0 }); // when each side was last audible
-  const shownRef = useRef({ key: '', activity: '' });
+  const shownRef = useRef({ turns: null, shown: 0, activity: '' });
 
   const bumpIdleTimer = useCallback(() => {
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -209,9 +209,9 @@ export default function useRealtimeVoice() {
         ownClock: !live,
       },
     });
-    const key = `${turns.length}|${index}|${shown}|${turn?.sources?.length || 0}|${turn?.incomplete ? 1 : 0}|${turns.map((t) => t.text.length).join()}`;
-    if (key === shownRef.current.key) return;
-    shownRef.current.key = key;
+    if (turns === shownRef.current.turns && shown === shownRef.current.shown) return;
+    shownRef.current.turns = turns;
+    shownRef.current.shown = shown;
     setTranscript(
       turns
         .map((t, i) => (i === index ? { ...t, text: text.slice(0, shown), streaming: shown < text.length } : t))
@@ -558,9 +558,13 @@ export default function useRealtimeVoice() {
     async (parkCode = null, { backup = false } = {}) => {
       const gen = ++connectGenRef.current;
       const stale = () => connectGenRef.current !== gen;
+      // A GPT-Live call that can't open goes to the backup once: the server never answers that with GPT-Live.
+      const neverOpened = () => Boolean(dcRef.current) && dcRef.current.readyState !== 'open';
+      const startBackup = () => connectRef.current(parkCode, { backup: true });
 
       try {
         cleanup();
+        engineRef.current = 'realtime'; // until the server says otherwise
         setStatus('connecting');
         setError(null);
         setAuthRequired(false);
@@ -571,7 +575,7 @@ export default function useRealtimeVoice() {
         heardResponsesRef.current = new Set();
         pacerRef.current = createCaptionPacer();
         heardRef.current = { mic: 0, remote: 0 };
-        shownRef.current = { key: '', activity: '' };
+        shownRef.current = { turns: null, shown: 0, activity: '' };
         setTranscript([]);
         setIsTrailieSpeaking(false);
         clearToolActivity();
@@ -699,21 +703,25 @@ export default function useRealtimeVoice() {
         await pc.setRemoteDescription({ type: 'answer', sdp: sessionData.sdp });
         startAnalyserLoop();
 
-        // A new-engine call that never opens goes to the backup once.
         if (live) {
           setTimeout(() => {
-            if (!stale() && dcRef.current && dcRef.current.readyState !== 'open') connectRef.current(parkCode, { backup: true });
+            if (!stale() && neverOpened()) startBackup();
           }, OPEN_WAIT_MS);
         }
 
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-            endedWith('Connection lost');
+            if (live && neverOpened()) startBackup();
+            else endedWith('Connection lost');
           }
         };
       } catch (err) {
         if (stale()) return;
         console.error('[Voice] Connection error:', err.message);
+        if (engineRef.current === 'live' && dcRef.current) {
+          startBackup();
+          return;
+        }
         setStatus('error');
         setError(err.message || 'Connection error');
         cleanup();
