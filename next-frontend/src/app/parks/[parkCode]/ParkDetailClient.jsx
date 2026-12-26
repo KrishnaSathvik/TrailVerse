@@ -80,17 +80,6 @@ const NEARBY_SEARCHES = [
   { label: 'Attractions', description: 'Nearby points of interest and landmarks', query: 'attractions', icon: Camera, color: 'var(--icon-discovery)' },
 ];
 
-/** Button gives its icon the text color; these keep a color of their own. */
-const withColor = (Icon, color) => {
-  const ColoredIcon = ({ style, ...props }) => (
-    <Icon {...props} style={{ ...style, color }} aria-hidden="true" />
-  );
-  return ColoredIcon;
-};
-const VisitIcon = withColor(MapPin, 'var(--icon-nature)');
-const VisitedIcon = withColor(MapPinCheck, 'var(--icon-nature)');
-const FavoriteIcon = withColor(Heart, 'var(--error-red)');
-
 /** Value in the key facts strip. Sentences get a smaller size than prices and numbers. */
 function StripValue({ children }) {
   const long = String(children).length > 22;
@@ -799,22 +788,24 @@ const ParkDetailInner = ({
             {!statesFitHeadline && <p className="tv-lead mt-4">{stateNames}</p>}
           </div>
 
-          <div className="park-actions">
+          <div className="park-actions tv-tiles">
             <Button
               onClick={handleMarkVisited}
               disabled={markingAsVisited || removingVisited}
               size="sm"
-              icon={isVisited ? VisitedIcon : VisitIcon}
+              icon={isVisited ? MapPinCheck : MapPin}
+              iconColor="var(--icon-nature)"
               style={isVisited ? { color: 'var(--link)' } : undefined}
               title={isVisited ? 'Remove from visited' : 'Mark as visited'}
             >
-              {isVisited ? 'Visited' : 'Mark as Visited'}
+              {isVisited ? 'Visited' : <>Mark <span className="max-[640px]:hidden">as </span>Visited</>}
             </Button>
             <Button
               onClick={handleSavePark}
               disabled={savingPark}
               size="sm"
-              icon={FavoriteIcon}
+              icon={Heart}
+              iconColor="var(--error-red)"
               iconWeight={isSaved ? 'fill' : 'regular'}
               style={isSaved ? { color: 'var(--link)' } : undefined}
               title={isSaved ? 'Remove from favorites' : 'Add to favorites'}

@@ -5,6 +5,7 @@ import { parkToSlug } from '@/utils/parkSlug';
 import { stateListLabel } from '@/utils/stateNames';
 import PhotoCard from '@/components/common/PhotoCard';
 import { PARK_CARD_SIZES } from '@/components/explore/parkCardSizes';
+import SeoBrowseLinks from '@/components/seo/SeoBrowseLinks';
 import ExploreSeoShell, { ExploreBrowseIndex } from '@/components/seo/ExploreSeoShell';
 import ExplorePageClient from './ExplorePageClient';
 import { getApiBaseUrl } from '@/lib/apiBase';
@@ -101,6 +102,7 @@ export default async function ExplorePage() {
             initialPaginatedData={initialPaginatedData}
             initialAllParksData={initialAllParksData}
             initialTotalSitesCount={totalSitesCount}
+            browseLinks={<SeoBrowseLinks fromPath="/explore" />}
           />
         </Suspense>
         <ExploreBrowseIndex />

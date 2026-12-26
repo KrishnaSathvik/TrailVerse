@@ -53,14 +53,16 @@ export default function TrailiePlanningCta({
           className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-3"
         >
           <Button href={resolvedPlanHref} variant="success" size="lg" className="w-full sm:w-auto">
-            {planLabel}
+            <span className="max-[400px]:hidden">{planLabel}</span>
+            <span className="min-[401px]:hidden">Plan with Trailie</span>
           </Button>
           <Link
             href={compareHref}
-            className="tv-btn max-sm:!px-4 max-sm:!text-[0.9375rem]"
+            className="tv-btn"
           >
             <Compare className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
-            {compareLabel}
+            <span className="max-[400px]:hidden">{compareLabel}</span>
+            <span className="min-[401px]:hidden">Compare parks</span>
           </Link>
           {showExplore ? (
             <Link

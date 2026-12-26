@@ -306,9 +306,10 @@ a[data-button-component="true"] * {
 
 /* Children pick up the variant color set on the button. The button itself
    keeps its own color — inherit !important here was overriding filled
-   variants (success/danger) so white labels rendered as body text. */
-button[data-button-component="true"] *,
-a[data-button-component="true"] * {
+   variants (success/danger) so white labels rendered as body text.
+   Icons are left out: they may have a color of their own. */
+button[data-button-component="true"] *:not(svg),
+a[data-button-component="true"] *:not(svg) {
   color: inherit !important;
 }
 

@@ -362,8 +362,6 @@ html.dark-mode {
   </nav>
 </header>
 
-<p class="report-back"><a href="/explore" data-tv-back-nav>← Back to Explore</a></p>
-
 <!-- HERO -->
 <div class="hero">
   <h1>When to go.<br><span>Without the crowd.</span></h1>
@@ -1051,7 +1049,6 @@ input.addEventListener('keydown',e=>{
   }
 });
 </script>
-<script src="/reports/report-back-nav.js"></script>
 <script src="/reports/site-chrome.js"></script>
 <script>
 // Default load: Zion
@@ -1061,14 +1058,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   const code = PARKS[parkParam] ? parkParam : 'ZION';
   renderPark(code, { scroll: false });
   tvTrack('crowd_calendar_view', { parkCode: code });
-
-  if (typeof initReportBackNav === 'function') {
-    const park = PARKS[parkParam];
-    initReportBackNav(park && parkParam ? {
-      parkSlug: park.slug || parkParam.toLowerCase(),
-      parkName: park.name
-    } : {});
-  }
 });
 </script>
 </body>

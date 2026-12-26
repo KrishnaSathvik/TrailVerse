@@ -29,7 +29,7 @@ import { countNationalParks, filterNationalParks } from '@/lib/nationalParks';
 const parksPerPage = 12;
 
 /** Rendered inside the page's Suspense boundary, whose fallback is the crawlable park list. */
-export default function ExplorePage({ initialPaginatedData, initialAllParksData, initialTotalSitesCount }) {
+export default function ExplorePage({ initialPaginatedData, initialAllParksData, initialTotalSitesCount, browseLinks }) {
   const pathname = usePathname();
   const router = useRouter();
   const returnPath = useReturnPath();
@@ -583,6 +583,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                 statesCount={statesLabelCount}
                 onToggleState={toggleStateFilter}
                 hint={filterHint}
+                browseLinks={browseLinks}
               />
             </div>
             <div className="flex gap-2 pt-3">

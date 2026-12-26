@@ -301,6 +301,7 @@ const ShareButtons = ({
           variant="secondary"
           size="sm"
           icon={Share2}
+          iconColor={heroOverlay ? undefined : 'var(--icon-discovery)'}
           className="w-full sm:w-auto sm:flex-shrink-0"
           style={heroOverlay ? { backgroundColor: 'rgba(255, 255, 255, 0.2)', color: '#fff' } : undefined}
           title={menuLabel}
@@ -322,6 +323,7 @@ const ShareButtons = ({
           onClick={() => openShareLink(link.name)}
           size="sm"
           icon={link.icon}
+          iconColor={link.color}
           title={`Share on ${link.name}`}
           style={iconButtonStyle}
         />
@@ -331,17 +333,19 @@ const ShareButtons = ({
         onClick={() => openMenuOrNativeShare(true)}
         size="sm"
         icon={Share2}
+        iconColor="var(--icon-nature)"
         title={supportsNativeShare ? 'Share to other apps' : 'More sharing options'}
         style={iconButtonStyle}
       />
 
-      <Button onClick={handleCopyLink} size="sm" icon={Link2} title="Copy link" style={iconButtonStyle} />
+      <Button onClick={handleCopyLink} size="sm" icon={Link2} iconColor="var(--icon-travel)" title="Copy link" style={iconButtonStyle} />
 
       {shouldShowPdf && (
         <Button
           onClick={handleSavePdf}
           size="sm"
           icon={Download}
+          iconColor="var(--icon-travel)"
           title="Save as PDF"
           disabled={isExportingPdf}
           style={iconButtonStyle}

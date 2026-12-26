@@ -60,7 +60,9 @@ export default function ParkPlanOverviewSection({
 
       <div className="park-plan__actions">
         <a href={planHref} onClick={onPlan} className="tv-btn tv-btn--go">
-          {planCta.button}
+          <span className="max-sm:hidden">{planCta.button}</span>
+          {/* Park names of any length stay on one line */}
+          <span className="sm:hidden">Plan with Trailie</span>
           <span className="tv-btn__arrow"><ArrowRight className="h-5 w-5" /></span>
         </a>
         <Link href={compareHref} onClick={handleCompare} className="tv-btn">

@@ -1,5 +1,4 @@
 import PageTop from '@/components/common/PageTop';
-import ExploreBrowseNav from './ExploreBrowseNav';
 import SeoBrowseLinks from './SeoBrowseLinks';
 import { EXPLORE_SEO_HEADLINE, exploreSeoSubtitle } from '@/lib/exploreSeoCopy';
 
@@ -15,13 +14,14 @@ export default function ExploreSeoShell({ nationalParksCount = 64, totalSitesCou
   );
 }
 
-/** Server-rendered links by state, activity, type and trip style, under the results. */
+/** Server-rendered links by state, activity, type and trip style, under the results.
+ * On phones CSS hides this copy; the Filters window shows the same links. */
 export function ExploreBrowseIndex() {
   return (
-    <div className="public-shell mt-14">
-      <ExploreBrowseNav>
+    <div className="public-shell browse-index-wide mt-14">
+      <div className="browse-index">
         <SeoBrowseLinks fromPath="/explore" />
-      </ExploreBrowseNav>
+      </div>
     </div>
   );
 }

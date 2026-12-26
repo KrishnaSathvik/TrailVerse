@@ -147,9 +147,6 @@ body[data-public-report] :is(.section-content, .hero, .search-section, .main-car
   .theme-pill { padding: 4px; }
   .theme-pill button { height: 44px; }
 }
-.report-back { padding: 20px var(--edge) 0; font-size: 0.9375rem; font-weight: 500; }
-.report-back a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration: none; }
-.report-back a:hover { color: var(--text); }
 
 .site-footer { padding: 44px var(--edge) 96px; border-top: 1px solid var(--border); font-size: 0.9375rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 38px; color: var(--muted); text-decoration: none; }

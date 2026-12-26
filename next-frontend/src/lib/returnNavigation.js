@@ -129,7 +129,7 @@ export function recallReturnPath(pathname) {
   return sanitizeFromPath(readReturnMemory()[to]);
 }
 
-/** Sanitize ?from= paths — mirrors public/reports/report-back-nav.js */
+/** Sanitize ?from= paths */
 export function sanitizeFromPath(from) {
   if (!from || typeof from !== 'string') return null;
   try {

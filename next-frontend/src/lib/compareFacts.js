@@ -131,17 +131,6 @@ function nearbyCityFact(park) {
   return town?.includes(',') ? fact(town) : NOT_LISTED;
 }
 
-function ratingFact(park) {
-  const reviews = park.reviews;
-  if (reviews === undefined) return null;
-  if (typeof reviews?.totalReviews !== 'number') return FAILED;
-  if (reviews.totalReviews === 0) return fact('No TrailVerse reviews yet');
-  if (typeof reviews.averageRating !== 'number') return FAILED;
-  return fact(
-    `${reviews.averageRating.toFixed(1)} from ${reviews.totalReviews} review${reviews.totalReviews === 1 ? '' : 's'}`
-  );
-}
-
 function aboutFact(park) {
   if (park.description === undefined) return null;
   const text = plainText(park.description);
@@ -176,7 +165,6 @@ export function buildCompareRows(parks, { isLoading, parkingByCode = {}, parking
     row('parking', 'Parking', (park) => parkingFact(parkingByCode[park.parkCode], parkingFailedByCode[park.parkCode])),
     row('hours', 'Hours', hoursFact),
     row('city', 'Nearby city', nearbyCityFact),
-    row('rating', 'Traveler rating', ratingFact),
     row('about', 'About', aboutFact),
   ];
 }

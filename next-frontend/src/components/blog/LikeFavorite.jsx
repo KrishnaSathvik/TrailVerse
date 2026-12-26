@@ -83,13 +83,13 @@ const LikeFavorite = ({ post, onUpdate }) => {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={handleLike} disabled={loading} aria-pressed={isLiked} className="tv-btn tv-btn--sm disabled:opacity-50">
-        <Heart size={18} weight={isLiked ? 'fill' : 'regular'} style={isLiked ? { color: 'var(--error-red)' } : undefined} />
+        <Heart size={18} weight={isLiked ? 'fill' : 'regular'} style={{ color: 'var(--error-red)' }} />
         <span>Love</span>
         <span style={{ color: 'var(--text-tertiary)' }}>{likesCount}</span>
       </button>
 
       <button type="button" onClick={handleFavorite} disabled={loading} aria-pressed={isFavorited} className="tv-btn tv-btn--sm disabled:opacity-50">
-        <Bookmark size={18} weight={isFavorited ? 'fill' : 'regular'} style={isFavorited ? { color: 'var(--accent-blue)' } : undefined} />
+        <Bookmark size={18} weight={isFavorited ? 'fill' : 'regular'} style={{ color: 'var(--accent-blue)' }} />
         <span>Save</span>
         <span style={{ color: 'var(--text-tertiary)' }}>{favoritesCount}</span>
       </button>

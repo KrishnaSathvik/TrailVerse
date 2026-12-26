@@ -21,10 +21,6 @@
 .park-photo img { object-position: 50% 38%; }
 @media (max-width: 640px) {
   .park-photo { aspect-ratio: 4 / 3; border-radius: 20px; }
-  .park-actions { gap: 6px; }
-  .park-actions > * { flex: 1 1 auto; }
-  .park-actions .ui-button { padding-inline: 10px !important; font-size: 0.875rem !important; }
-  .park-actions .ui-button svg { display: none; }
 }
 @media (min-width: 1000px) {
   .park-back { margin-top: 20px; }

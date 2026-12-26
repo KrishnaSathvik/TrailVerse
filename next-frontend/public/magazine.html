@@ -112,6 +112,10 @@
 <body>
 
 <a href="/" class="nav-back" target="_top">← Back to TrailVerse</a>
+<script>
+  /* Inside /magazine the site header is right above */
+  if (window.self !== window.top) document.querySelector('.nav-back').remove();
+</script>
 <div class="nav-hint">← / → · swipe · scroll</div>
 <div class="nav-counter" id="navCounter">01 / 21</div>
 

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BROWSE_HUB_CTA_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
+import { ChevronDown } from '@components/icons';
 import STATE_NAMES from '@/utils/stateNames';
 
 export function StateChecks({ states, selected, onToggle }) {
@@ -20,6 +21,7 @@ export default function ExploreFilterFields({
   statesCount,
   onToggleState,
   hint,
+  browseLinks,
 }) {
   return (
     <div className="browse-fields">
@@ -37,6 +39,15 @@ export default function ExploreFilterFields({
           {BROWSE_HUB_CTA_LABEL}
         </Link>
       </div>
+      {browseLinks && (
+        <details className="browse-index">
+          <summary>
+            <span>Browse by state, activity &amp; more</span>
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </summary>
+          {browseLinks}
+        </details>
+      )}
       <fieldset>
         <legend>States{statesCount === null ? '' : ` (${statesCount})`}</legend>
         <StateChecks states={states} selected={filters.states} onToggle={onToggleState} />

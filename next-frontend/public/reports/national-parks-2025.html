@@ -181,6 +181,7 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
   font-weight: 500;
   text-decoration: none;
 }
+@media (max-width: 400px) { .cta-btn { padding-inline: 16px; font-size: 0.9375rem; } }
 .cta-btn:hover { background: var(--green-dark); }
 .cta-btn--text { min-height: 44px; margin-top: 8px; padding: 0; background: none; color: var(--link); }
 .cta-btn--text:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
@@ -228,8 +229,6 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
         </div></div>
   </nav>
 </header>
-
-<p class="report-back"><a href="/explore" data-tv-back-nav>← Back to Explore</a></p>
 
 <!-- SCREEN 1: HERO -->
 <section id="hero">
@@ -837,12 +836,6 @@ ScrollTrigger.create({
   onEnter: () => gsap.to('.verdict-item', { opacity:1, x:0, duration:0.7, stagger:0.15, ease:'power2.out' })
 });
 </script>
-<script src="/reports/report-back-nav.js"></script>
 <script src="/reports/site-chrome.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  if (typeof initReportBackNav === 'function') initReportBackNav();
-});
-</script>
 </body>
 </html>

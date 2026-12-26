@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, Calendar, Car, Clock, DollarSign, Info, Landmark, MapPin, Mountain, Star, Sun, Users, X,
+  ArrowRight, Calendar, Car, Clock, DollarSign, Info, Landmark, MapPin, Mountain, Sun, Users, X,
 } from '@components/icons';
 import OptimizedImage from '@/components/common/OptimizedImage';
 import { compareParkName, truncateText } from '@/lib/compareFacts';
@@ -21,7 +21,6 @@ const ROW_ICONS = {
   parking: [Car, 'var(--icon-stop-transport)'],
   hours: [Clock, 'var(--icon-travel)'],
   city: [MapPin, 'var(--icon-nature)'],
-  rating: [Star, 'var(--icon-warning)'],
   about: [Info, 'var(--icon-discovery)'],
 };
 

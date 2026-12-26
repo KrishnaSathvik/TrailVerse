@@ -362,9 +362,11 @@ const EventsPage = ({ initialData }) => {
         soft="Events"
         description="Join ranger programs, workshops, festivals, and special events at national parks. Connect with nature and fellow adventurers."
       >
-        <p className="browse-note mt-3 flex items-start gap-2">
-          <CalendarDays className="mt-0.5 h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
-          {(futureSummary.count || 0).toLocaleString()} upcoming events across the national parks
+        <p className="browse-note mt-3 flex items-center gap-2">
+          <CalendarDays className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+          <span>
+            {(futureSummary.count || 0).toLocaleString()} upcoming events<span className="max-[420px]:hidden"> across the national parks</span>
+          </span>
         </p>
       </PageTop>
 
@@ -379,7 +381,7 @@ const EventsPage = ({ initialData }) => {
           />
         </div>
 
-        <div className="browse-layout">
+        <div className="browse-layout event-layout">
           <aside className="browse-rail browse-fields event-filters tv-rail tv-rail--sticky" aria-label="Event filters">
             <div className="event-filters__select">
               <select
@@ -401,9 +403,8 @@ const EventsPage = ({ initialData }) => {
               onClick={() => setShowFilters(value => !value)}
               className="tv-btn event-filters__toggle"
             >
-              {/* No room for it beside the count on narrow phones */}
-              <Filter className="hidden h-4 w-4 min-[480px]:block" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
-              Categories{activeFiltersCount > 0 && ` (${activeFiltersCount})`}
+              <Filter className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+              <span>Categories{activeFiltersCount > 0 && ` (${activeFiltersCount})`}</span>
               <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
 
@@ -436,7 +437,7 @@ const EventsPage = ({ initialData }) => {
 
           <div className="event-results min-w-0">
             <div className="browse-toolbar">
-              <div role="group" aria-label="Event view" className="browse-seg">
+              <div role="group" aria-label="Event view" className="browse-seg event-view">
                 {[
                   { key: 'grid', label: 'Grid', Icon: Grid },
                   { key: 'calendar', label: 'Calendar', Icon: CalendarDays },
@@ -447,13 +448,13 @@ const EventsPage = ({ initialData }) => {
                       style={key === 'calendar' && viewMode !== key ? { color: 'var(--icon-event)' } : undefined}
                       aria-hidden="true"
                     />
-                    {label}
+                    <span>{label}</span>
                   </button>
                 ))}
               </div>
 
               {(activeFiltersCount > 0 || searchTerm || selectedMonthOffset !== 0) && (
-                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Active event filters">
+                <div className="event-active flex flex-wrap items-center gap-2" role="group" aria-label="Active event filters">
                   {categories.filter(category => filters.categories.includes(category.id)).map(category => (
                     <button
                       key={category.id}

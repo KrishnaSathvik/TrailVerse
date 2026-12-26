@@ -12,6 +12,7 @@ const Button = ({
   icon: Icon,
   iconPosition = 'left',
   iconWeight,
+  iconColor = 'inherit',
   className = '',
   style = {},
   onClick,
@@ -154,7 +155,7 @@ const Button = ({
       weight={iconWeight}
       className="flex-shrink-0"
       style={{
-        color: 'inherit',
+        color: iconColor,
         flexShrink: 0
       }}
     />

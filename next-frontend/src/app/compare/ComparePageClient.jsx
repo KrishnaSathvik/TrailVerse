@@ -5,7 +5,7 @@ import '@/styles/look/compare.css';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Copy, Plus } from '@components/icons';
+import { Copy, Plus, X } from '@components/icons';
 import CompareParkPicker from '@/components/compare/CompareParkPicker';
 import CompareStart from '@/components/compare/CompareStart';
 import CompareTable from '@/components/compare/CompareTable';
@@ -188,21 +188,22 @@ export default function ComparePageClient({ initialParkCodes = NO_PARKS, landing
             </Link>
           ))}
         </SwipeRow>
-        <div className="cmp-tools__actions">
+        <div className="cmp-tools__actions tv-tiles">
           {selectedParks.length < COMPARE_MAX_PARKS && (
             <button type="button" className="tv-btn tv-btn--sm" onClick={() => setShowPicker(true)}>
-              <Plus className="h-4 w-4" aria-hidden />
+              <Plus className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden />
               Add park
             </button>
           )}
           {canCompare && (
             <button type="button" className="tv-btn tv-btn--sm" onClick={copyComparisonLink}>
-              <Copy className="h-4 w-4" aria-hidden />
+              <Copy className="h-5 w-5" style={{ color: 'var(--icon-travel)' }} aria-hidden />
               {linkCopied ? 'Link copied' : 'Copy link'}
             </button>
           )}
           {selectedParks.length > 0 && (
             <button type="button" className="tv-btn tv-btn--sm" onClick={() => changeParks([])}>
+              <X className="h-5 w-5" style={{ color: 'var(--icon-event)' }} aria-hidden />
               Clear all
             </button>
           )}
