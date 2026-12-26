@@ -1,5 +1,6 @@
 # Post-deploy SSR regression: first-response HTML vs route-tier expectations.
-# PRs require a successful preview for their exact head commit; main uses production.
+# PRs build and serve their own commit here, because Vercel builds only master and
+# preview/** branches (next-frontend/vercel.json); master uses production.
 
 name: SSR route audit
 
@@ -25,8 +26,6 @@ env:
 
 permissions:
   contents: read
-  deployments: read
-  statuses: read
 
 jobs:
   ssr-audit:
@@ -47,27 +46,32 @@ jobs:
       - name: Install frontend dependencies
         run: cd next-frontend && npm ci
 
-      - name: Wait for Vercel preview (pull requests)
+      - name: Build and serve this commit (pull requests)
         if: github.event_name == 'pull_request'
-        id: vercel-preview
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/ci/wait-for-vercel-preview.mjs
+          NEXT_PUBLIC_API_URL: https://trailverse.onrender.com/api
+        run: |
+          cd next-frontend
+          npm run build
+          nohup npm run start -- --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:3000/about && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/next.log"
+          exit 1
 
       - name: Resolve BASE_URL
         id: base
         env:
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_URL: ${{ inputs.base_url }}
-          VERCEL_URL: ${{ steps.vercel-preview.outputs.url }}
           VAR_URL: ${{ vars.SSR_AUDIT_BASE_URL }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$DISPATCH_URL" ]; then
             URL="$DISPATCH_URL"
           elif [ "$EVENT_NAME" = "pull_request" ]; then
-            [ -n "$VERCEL_URL" ] || { echo "Missing exact-commit preview" >&2; exit 1; }
-            URL="$VERCEL_URL"
+            URL="http://127.0.0.1:3000"
           elif [ -n "$VAR_URL" ]; then
             URL="$VAR_URL"
           else

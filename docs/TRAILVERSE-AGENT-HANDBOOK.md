@@ -89,6 +89,16 @@ npe-usa/
 | Email | Resend |
 | Deploy | Vercel (frontend), Render (backend + MCP) |
 
+### When Vercel builds
+
+Every Vercel build costs money, so `next-frontend/vercel.json` limits them:
+
+- `master` builds and goes live.
+- `preview/**` branches build a private copy. Name a branch `preview/<topic>` when someone wants to see a change first.
+- Every other branch builds nothing. The tests and the SSR audit run on GitHub and don't need a Vercel copy.
+
+Render deploys are separate and manual, for the server and for the MCP server.
+
 ### Global providers (`Providers.jsx`)
 
 - TanStack Query (5 min staleTime)

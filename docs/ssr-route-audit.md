@@ -20,8 +20,8 @@ Workflow: [`.github/workflows/ssr-audit.yml`](../.github/workflows/ssr-audit.yml
 
 | Trigger | `BASE_URL` |
 |---------|------------|
-| Push to `main` | Production (or repo variable `SSR_AUDIT_BASE_URL`) |
-| Pull request | Vercel preview URL when the preview check is ready; else production |
+| Push to `master` | Production (or repo variable `SSR_AUDIT_BASE_URL`) |
+| Pull request | A build of the pull request's own commit, served inside the job |
 | Manual | `workflow_dispatch` input `base_url` |
 
 Set **`SSR_AUDIT_BASE_URL`** in GitHub repo variables to override the production default.
