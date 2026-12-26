@@ -2,6 +2,23 @@ const crypto = require('crypto');
 const User = require('../models/User');
 
 /**
+ * Older accounts store `emailNotifications` as true/false, newer ones as
+ * { blogNotifications }. Both mean the same single switch.
+ */
+function blogEmailsOn(emailNotifications) {
+  return emailNotifications === true || emailNotifications?.blogNotifications === true;
+}
+
+/**
+ * Always write the object form. A stored `false` cannot be merged with the
+ * schema default, so every later save of that account (profile edit, password
+ * reset) fails.
+ */
+function blogEmailsUpdate(on) {
+  return { $set: { emailNotifications: { blogNotifications: on } } };
+}
+
+/**
  * Unsubscribe Service
  * Handles user unsubscribe preferences and email subscription management
  */
@@ -38,7 +55,7 @@ class UnsubscribeService {
       }
 
       return {
-        emailNotifications: user.emailNotifications,
+        blogNotifications: blogEmailsOn(user.emailNotifications),
         email: user.email
       };
     } catch (error) {
@@ -52,16 +69,15 @@ class UnsubscribeService {
    */
   async updateEmailPreferences(email, preferences) {
     try {
-      const updateData = {};
-      
-      // Update email notifications setting
-      if (preferences.emailNotifications !== undefined) {
-        updateData.emailNotifications = preferences.emailNotifications;
+      // Callers name the switch either way; never report success without saving it.
+      const requested = preferences.blogNotifications ?? preferences.emailNotifications;
+      if (typeof requested !== 'boolean') {
+        throw new Error('blogNotifications must be true or false');
       }
 
       const user = await User.findOneAndUpdate(
         { email },
-        { $set: updateData },
+        blogEmailsUpdate(requested),
         { returnDocument: 'after', select: 'email emailNotifications' }
       );
 
@@ -69,7 +85,7 @@ class UnsubscribeService {
         throw new Error('User not found');
       }
 
-      console.log(`📧 Updated email preferences for ${email}:`, updateData);
+      console.log(`📧 Updated email preferences for ${email}: blog emails ${requested ? 'on' : 'off'}`);
       return user;
     } catch (error) {
       console.error('Error updating email preferences:', error);
@@ -93,8 +109,7 @@ class UnsubscribeService {
       }
 
       // Turn off email notifications (affects all email types)
-      const updateData = { emailNotifications: false };
-      await User.findOneAndUpdate({ email }, { $set: updateData });
+      await User.findOneAndUpdate({ email }, blogEmailsUpdate(false));
       
       const message = `Successfully unsubscribed ${email} from all TrailVerse emails`;
       console.log(`📧 ${message}`);
@@ -121,11 +136,7 @@ class UnsubscribeService {
         throw new Error('User not found');
       }
 
-      const updateData = {
-        emailNotifications: true
-      };
-
-      await User.findOneAndUpdate({ email }, { $set: updateData });
+      await User.findOneAndUpdate({ email }, blogEmailsUpdate(true));
       
       console.log(`📧 Resubscribed ${email} to TrailVerse emails`);
       return {
@@ -171,12 +182,7 @@ class UnsubscribeService {
       }
 
       // For all other emails, check the single toggle
-      // emailNotifications can be boolean true OR object { blogNotifications: true }
-      if (user.emailNotifications === true) return true;
-      if (typeof user.emailNotifications === 'object' && user.emailNotifications !== null) {
-        return !!user.emailNotifications.blogNotifications;
-      }
-      return false;
+      return blogEmailsOn(user.emailNotifications);
     } catch (error) {
       console.error('Error checking email preferences:', error);
       return false; // Default to not sending if there's an error
