@@ -57,7 +57,7 @@ From top to bottom:
 
 1. **Headline and search**: type any park or state, or tap a popular park. Arrow keys and Enter work in the list.
 2. **The park**: name, state, 2025 visits, and the same photo as the top of its park page.
-3. **The answer**: the best months for fewer people, the busiest month and the quietest one. At 13 hot parks, a line says which months are left out for heat.
+3. **The answer**: the best months for fewer people, the busiest month and the quietest one. At 18 parks, a line says which months are left out for heat or storms.
 4. **Visitors each month**: one 12-month chart, soft to deep green. Rows on phones, columns from tablet up. Tap a month for its visits, crowd score (0 to 10) and advice; tap again to close. A dot marks months in which a seasonal booking is needed, and the line under the chart says for what.
 5. **Reservations**: the park's own rule in a line or two, and a button to its park page.
 6. **What changed in 2026**: parks that dropped the reservation to drive in, and parks that still need a booking. A park name opens that park.
@@ -68,7 +68,9 @@ The page is `next-frontend/public/reports/when-to-go.html`. Its data, `park_data
 - Reservation notes are in `RESERVATION_NOTES` in that script, each with the nps.gov page it was read on. The 2027 rules for Acadia, Arches, Mount Rainier, Rocky Mountain and Yosemite were not out on December 26, 2026.
 - Photos are listed in `scripts/when-to-go-photos.json`. The page asks for them in the sizes the park pages already use, so they share Vercel's photo cache.
 
-Best months are the lowest crowd scores between 3 and 8, without the months in which the park warns about heat. Those months are in `HEAT_NOTES` in the same script, each with its nps.gov page. The page says which months are left out and why, under the answer and in the tapped month. No other weather is counted, so hurricane season, snow and smoke are not.
+Best months are the lowest crowd scores between 3 and 8, without the months to avoid for heat or storms. Those months are in `SKIP_NOTES` in the same script, each with its nps.gov page. The page says which months are left out and why, under the answer and in the tapped month. If no month is left between 3 and 8, the answer is the quietest month that is not left out. Snow and smoke are not counted.
+
+The script works out the best months once, for every place that shows them: the calendar (`bestMonths` in `park_data.js`), the "Best time" line and the "When is it busiest?" answer on park pages, and Compare (`bestTime` in `parkCrowdFacts.json`, site and server). It writes the busiest month and the 2025 visits there too. Tests check that they match. Park pages keep the server's answer for a week, across deploys: after a server change to it, raise `v` in the planning request in `parks/[parkCode]/page.jsx` and clear the `park-planning` tag on Vercel. The scores in `server/src/utils/constraintEngine.js` are 2024 only and are used only by Trailie.
 
 ---
 

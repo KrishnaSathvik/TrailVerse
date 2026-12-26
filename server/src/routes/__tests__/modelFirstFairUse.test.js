@@ -373,8 +373,12 @@ describe('spend alerts are observability only', () => {
     const { token, user, principal } = await signedIn();
     for (let i = 0; i < 5; i++) {
       expect((await send(token, '/chat', { message: `Turn ${i}`, clientTurnId: `ct-${i}` })).status).toBe(200);
-      expect(await waitFor(async () => ((await TrailieSpendDaily.findOne({ scope: 'aggregate' }).lean())?.turns || 0) === i + 1)).toBe(true);
+      // This user's own row: spend is recorded after the reply, so the previous test's last turn can still land in the
+      // aggregate row here and push it past an exact count.
+      expect(await waitFor(async () => ((await TrailieSpendDaily.findOne({ scope: 'user', principalHash: principal }).lean())?.turns || 0) === i + 1)).toBe(true);
     }
+    expect(await waitFor(async () => ((await TrailieSpendDaily.findOne({ scope: 'aggregate' }).lean())?.turns || 0) >= 5)).toBe(true);
+    expect(await waitFor(() => mockEmitAlert.mock.calls.some(([a]) => a.scope === 'aggregate' && a.metric === 'cost'))).toBe(true);
     const alerts = mockEmitAlert.mock.calls.map(([a]) => a);
     expect(alerts.filter(a => a.scope === 'user' && a.metric === 'cost')).toHaveLength(1);
     expect(alerts.filter(a => a.scope === 'aggregate' && a.metric === 'cost')).toHaveLength(1);

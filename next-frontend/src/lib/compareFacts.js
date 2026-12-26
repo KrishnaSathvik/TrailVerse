@@ -1,4 +1,4 @@
-import PARK_CROWD_SCORES from '@/data/parkCrowdScores.json';
+import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import { formatParkFeeCost, pickPrimaryEntranceFee } from '@/utils/parkVisitInfoUtils';
@@ -14,11 +14,6 @@ import { summarizeCompareParking } from '@/utils/parkingUtils';
 export const LOADING = { status: 'loading', value: 'Loading…' };
 export const FAILED = { status: 'failed', value: 'Couldn’t load' };
 export const NOT_LISTED = { status: 'none', value: 'Not listed' };
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
 
 const fact = (value, note) => (note ? { status: 'ok', value, note } : { status: 'ok', value });
 
@@ -36,20 +31,6 @@ export function compareParkName(fullName) {
     .trim() || fullName || '';
 }
 
-/** ['March','April','May','September'] → "March to May, September". Runs over the new year too. */
-export function monthRanges(months = []) {
-  const picked = MONTHS.map((month) => months.includes(month));
-  if (picked.every(Boolean)) return 'January to December';
-  const ranges = [];
-  MONTHS.forEach((month, index) => {
-    if (!picked[index] || picked[(index + 11) % 12]) return;
-    let end = index;
-    while (picked[(end + 1) % 12]) end += 1;
-    ranges.push(end === index ? month : `${month} to ${MONTHS[end % 12]}`);
-  });
-  return ranges.join(', ');
-}
-
 function feeFact(park) {
   const fees = park.entranceFees;
   if (fees === undefined) return null;
@@ -61,15 +42,9 @@ function feeFact(park) {
   return fact(cost.replace(/\.00$/, ''), cost === 'Free' ? null : note);
 }
 
-/** Open months with some visitors but no peak, the same rule as "Best time" on park pages. */
-export function bestMonths(parkCode) {
-  const scores = PARK_CROWD_SCORES[parkCode?.toLowerCase()] || [];
-  const peak = Math.max(...scores);
-  return MONTHS.filter((_, index) => scores[index] >= 2 && scores[index] <= 7 && scores[index] < peak);
-}
-
+/** The crowd calendar's best months, the same as "Best time" on park pages. */
 function bestMonthsFact(park) {
-  const months = monthRanges(bestMonths(park.parkCode));
+  const months = parkCrowdFacts[park.parkCode?.toLowerCase()]?.bestTime;
   return months ? fact(months) : NOT_LISTED;
 }
 
