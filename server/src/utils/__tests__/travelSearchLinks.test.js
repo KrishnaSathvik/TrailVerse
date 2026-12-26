@@ -354,3 +354,33 @@ describe('audit fixes, Dec 19', () => {
       .toContain('ss=Chesapeake%20%26%20Ohio%20Canal');
   });
 });
+
+// Order follows the airports guide (next-frontend/src/data/planningGuides2027.js).
+describe('small airports next to Arches, Canyonlands and Yosemite', () => {
+  test.each([
+    ['arch', ['CNY', 'GJT', 'SLC'], ['CNY', 'GJT', 'SLC'], 'GJT'],
+    ['cany', ['CNY', 'GJT', 'SLC'], ['CNY', 'GJT', 'SLC'], 'GJT'],
+    // Merced has no rental cars at the airport, so it gets no car search.
+    ['yose', ['FAT', 'MCE', 'SFO'], ['FAT', 'SFO'], 'FAT'],
+  ])('%s offers flights to %j and cars at %j, with %s still the main gateway', (code, airports, cars, main) => {
+    const links = buildTravelSearchLinks({ park: { parkCode: code }, planningState: {} });
+    expect(links.flights.map(f => f.airportCode)).toEqual(airports);
+    expect(links.rentalCars.map(c => c.airportCode)).toEqual(cars);
+    expect(links.flights.filter(f => f.role === 'primary').map(f => f.airportCode)).toEqual([main]);
+  });
+
+  test('both have flights all year, so no travel month drops them', () => {
+    for (const [code, airport] of [['arch', 'CNY'], ['cany', 'CNY'], ['yose', 'MCE']]) {
+      for (const travelMonth of ['January', 'April', 'July', 'October']) {
+        const links = buildTravelSearchLinks({ park: { parkCode: code }, planningState: { dates: { travelMonth } } });
+        expect(links.flights.map(f => f.airportCode)).toContain(airport);
+      }
+    }
+  });
+
+  test('only one airport per park is called the nearest', () => {
+    for (const code of ['arch', 'cany', 'yose']) {
+      expect(PARK_GATEWAYS[code].airports.filter(a => /nearest/i.test(a.note)).length).toBeLessThanOrEqual(1);
+    }
+  });
+});
