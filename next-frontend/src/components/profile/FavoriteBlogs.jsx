@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { BookOpen, Heart, Calendar, Clock, User } from '@components/icons';
+import { BookOpen, Calendar, Clock, Heart, User } from '@components/icons';
+import Spinner from '../common/Spinner';
+import { ProfileEmpty } from './ProfilePanel';
 import blogService from '../../services/blogService';
 import { useToast } from '../../context/ToastContext';
 import { useWebSocket } from '../../hooks/useWebSocket';
@@ -126,143 +128,58 @@ const FavoriteBlogs = ({ onCountChange }) => {
   };
 
   if (loading && (!blogs || blogs.length === 0)) {
-    return (
-      <div className="text-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 mx-auto mb-4" style={{ borderColor: 'var(--accent-green)' }}></div>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading your favorite blogs...</p>
-      </div>
-    );
+    return <p className="profile-wait"><Spinner size={24} />Loading your favorite blogs...</p>;
   }
 
   if (!blogs || blogs.length === 0) {
     return (
-      <div className="text-center py-12">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
-          style={{ backgroundColor: 'var(--surface-hover)' }}
-        >
-          <BookOpen className="h-8 w-8" style={{ color: 'var(--text-tertiary)' }} />
-        </div>
-        <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-          No favorite blogs yet
-        </h3>
-        <p style={{ color: 'var(--text-secondary)' }}>
-          Start exploring our blog posts and favorite the ones you love!
-        </p>
-      </div>
+      <ProfileEmpty icon={BookOpen} iconColor="var(--icon-discovery)" title="No favorite blogs yet">
+        Start exploring our blog posts and favorite the ones you love!
+      </ProfileEmpty>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {(blogs || []).map((blog) => (
-        <div
-          key={blog._id}
-          className="group rounded-2xl overflow-hidden backdrop-blur hover:shadow-lg transition-all duration-200"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderWidth: '1px',
-            borderColor: 'var(--border)'
-          }}
-        >
-          <div className="flex flex-col lg:flex-row gap-5">
-            {/* Blog Image */}
+    <>
+      <div className="profile-rows profile-rows--wide">
+        {blogs.map((blog) => (
+          <article key={blog._id} className="profile-post">
             {blog.featuredImage && (
-              <div className="relative lg:w-56 lg:flex-shrink-0 h-48 lg:h-auto overflow-hidden">
-                <Link href={`/blog/${blog.slug}`}>
-                  <Image
-                    src={blog.featuredImage}
-                    alt={blog.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 224px"
-                    className="object-cover rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl group-hover:scale-105 transition-transform duration-300"
-                  />
-                </Link>
-              </div>
-            )}
-
-            {/* Blog Content */}
-            <div className="flex-1 min-w-0 p-5 lg:py-5 lg:pr-5 lg:pl-0">
-              <div className="flex items-start justify-between gap-4 mb-2">
-                <div className="flex-1 min-w-0">
-                  {blog.category && (
-                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2"
-                      style={{
-                        backgroundColor: 'var(--surface-hover)',
-                        color: 'var(--text-tertiary)'
-                      }}
-                    >
-                      {blogCategoryLabel(blog.category)}
-                    </span>
-                  )}
-                  <Link href={`/blog/${blog.slug}`}>
-                    <h4 className="text-lg font-semibold mb-1 group-hover:text-forest-500 transition-colors line-clamp-2"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {blog.title}
-                    </h4>
-                  </Link>
+              <Link href={`/blog/${blog.slug}`} className="block" tabIndex={-1} aria-hidden="true">
+                <div className="tv-pic">
+                  <Image src={blog.featuredImage} alt="" fill sizes="(max-width: 640px) 100vw, 240px" />
                 </div>
-
-                {/* Remove button */}
-                <button
-                  onClick={() => handleRemoveFavorite(blog._id)}
-                  className="flex-shrink-0 p-2 rounded-full bg-red-500/90 hover:bg-red-600 text-white transition-all duration-200 hover:scale-105"
-                  title="Remove from favorites"
-                >
-                  <Heart className="h-4 w-4" weight="fill" />
-                </button>
-              </div>
-
-              {/* Excerpt */}
-              {(blog.excerpt || blog.description) && (
-                <p className="text-sm line-clamp-2 mb-3" style={{ color: 'var(--text-secondary)' }}>
-                  {blog.excerpt || blog.description}
-                </p>
-              )}
-
-              {/* Footer metadata */}
-              <div className="flex flex-wrap items-center gap-4 text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                {(blog.publishedAt || blog.createdAt) && (
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5" />
-                    {formatDate(blog.publishedAt || blog.createdAt)}
-                  </span>
-                )}
-                {blog.readTime && (
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {blog.readTime}
-                  </span>
-                )}
-                {blog.author?.name && (
-                  <span className="flex items-center gap-1">
-                    <User className="h-3.5 w-3.5" />
-                    {blog.author.name}
-                  </span>
-                )}
-              </div>
+              </Link>
+            )}
+            <div className="min-w-0">
+              <h4 className="tv-h3"><Link href={`/blog/${blog.slug}`}>{blog.title}</Link></h4>
+              {(blog.excerpt || blog.description) && <p className="profile-post__text">{blog.excerpt || blog.description}</p>}
+              <p className="profile-meta">
+                {blog.category && <span>{blogCategoryLabel(blog.category)}</span>}
+                {(blog.publishedAt || blog.createdAt) && <span><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />{formatDate(blog.publishedAt || blog.createdAt)}</span>}
+                {blog.readTime && <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />{blog.readTime}</span>}
+                {blog.author?.name && <span><User className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{blog.author.name}</span>}
+              </p>
             </div>
-          </div>
-        </div>
-      ))}
+            <button
+              type="button"
+              onClick={() => handleRemoveFavorite(blog._id)}
+              className="profile-icon" style={{ color: 'var(--error)' }}
+              title="Remove from favorites"
+              aria-label="Remove from favorites"
+            >
+              <Heart className="h-5 w-5" weight="fill" />
+            </button>
+          </article>
+        ))}
+      </div>
 
-      {/* Load More Button */}
       {hasMore && (
-        <div className="text-center mt-8">
-          <button
-            onClick={loadMore}
-            disabled={loading}
-            className="px-6 py-3 rounded-xl font-semibold transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{
-              backgroundColor: 'var(--accent-green)',
-              color: 'white'
-            }}
-          >
-            {loading ? 'Loading...' : 'Load More'}
-          </button>
-        </div>
+        <button type="button" onClick={loadMore} disabled={loading} className="tv-btn mt-8 disabled:cursor-not-allowed disabled:opacity-50">
+          {loading ? 'Loading...' : 'Load More'}
+        </button>
       )}
-    </div>
+    </>
   );
 };
 

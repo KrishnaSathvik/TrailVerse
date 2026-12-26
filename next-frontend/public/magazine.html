@@ -4,425 +4,118 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrailVerse — Issue 01</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+(function(){function apply(){try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark-mode',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches))}catch(e){}}apply();window.addEventListener('storage',apply)})();
+</script>
+<link rel="stylesheet" href="/responsive-layout.css">
+<link rel="stylesheet" href="/responsive-reports.css">
 <style>
-  :root {
-    --ink: #1a1a18;
-    --paper: #f5f1e8;
-    --rule: rgba(26, 26, 24, 0.22);
-    --wash: rgba(26, 26, 24, 0.04);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
-    background: var(--paper); color: var(--ink);
-    font-family: 'Source Serif 4', Georgia, serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  .magazine { width: 100vw; height: 100vh; height: 100dvh; position: relative; overflow: hidden; }
+  /* Swiped pages: a fixed bar on top, page dots at the bottom, everything on the site's page edges */
+  html, body, .magazine { width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+  .magazine { position: relative; }
   .track {
-    display: flex; height: 100vh; height: 100dvh; width: 2100vw;
+    display: flex; width: 2100vw; height: 100%;
     transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
     will-change: transform;
   }
   .page {
-    width: 100vw; height: 100vh; height: 100dvh; flex-shrink: 0;
-    position: relative; overflow: hidden;
-    display: flex; flex-direction: column;
-    background: var(--paper); color: var(--ink);
+    position: relative; display: flex; flex: none; flex-direction: column;
+    width: 100vw; height: 100%; padding: 76px var(--edge) 84px;
+    overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: var(--bg);
   }
+  .rule-top, .rule-bottom, .folio, .ghost-number, .m-center { display: none; }
+  a { color: inherit; }
 
-  .page .rule-top, .page .rule-bottom {
-    position: absolute; left: 4vw; right: 4vw; height: 1px; background: var(--rule);
-  }
-  .page .rule-top { top: 3.2vh; }
-  .page .rule-bottom { bottom: 3.2vh; }
-
-  .masthead {
-    position: absolute; top: 3.2vh; left: 4vw; right: 4vw;
-    display: flex; justify-content: space-between; align-items: center;
-    padding-top: 1.4vh;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.78vw); letter-spacing: 0.18em;
-    text-transform: uppercase; font-weight: 400; opacity: 0.72;
-  }
-  .masthead .m-center { letter-spacing: 0.32em; }
-
-  .folio { display: none; }
-
-  .cover { padding: 6vh 5vw 10vh; justify-content: space-between; background: var(--paper); }
-  .cover-top {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.85vw); letter-spacing: 0.24em;
-    text-transform: uppercase; opacity: 0.82;
-  }
-  .cover-top .issue { text-align: right; line-height: 1.8; }
-  .cover-top .issue span { display: block; }
-  .cover-wordmark {
-    font-family: 'Playfair Display', serif; font-weight: 900;
-    font-size: 13vw; line-height: 0.88; letter-spacing: -0.04em;
-    margin-top: 2vh; margin-bottom: 4vh;
-  }
-  .cover-wordmark em {
-    font-style: italic; font-weight: 400; font-size: 0.4em;
-    display: block; margin-top: 1.2vh; letter-spacing: -0.01em; opacity: 0.72;
-  }
-  .cover-tagline {
-    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
-    font-size: 3.4vw; line-height: 1.18; max-width: 62vw;
-    opacity: 0.9; margin-bottom: 8vh;
-  }
-  .cover-bottom {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.8vw); letter-spacing: 0.22em;
-    text-transform: uppercase; opacity: 0.82;
-  }
-  .cover-bottom .features { max-width: 38vw; line-height: 2.1; letter-spacing: 0.28em; }
-  .cover-bottom .features span { display: block; }
-  .cover-mark {
-    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
-    font-size: 1.4vw; letter-spacing: 0.04em; text-transform: none;
-    opacity: 0.72; margin-top: 2vh;
-  }
-  .cover-link {
-    color: inherit; text-decoration: none;
-    border-bottom: 1px solid rgba(26, 26, 24, 0.4);
-    padding-bottom: 2px; transition: border-color 0.2s ease;
-  }
-  .cover-link:hover { border-bottom-color: var(--ink); }
-
-  .spread {
-    flex: 1; display: grid; grid-template-columns: 55fr 45fr;
-    padding: 9vh 4vw 8vh; gap: 4vw; align-items: stretch;
-    overflow: hidden;
-  }
-  .spread-left {
-    position: relative; display: flex; flex-direction: column;
-    justify-content: flex-start; padding-right: 2vw;
-  }
-  .ghost-number { display: none; }
-  .cat-tag {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.88vw); letter-spacing: 0.32em;
-    text-transform: uppercase; font-weight: 500;
-    position: relative; z-index: 2; margin-bottom: 3.2vh;
-    display: flex; align-items: center; gap: 1vw;
-  }
-  .cat-tag::before {
-    content: ''; width: 2.4vw; height: 1px; background: var(--ink);
-  }
-  .headline {
-    font-family: 'Playfair Display', serif; font-weight: 500;
-    font-size: 5.4vw; line-height: 0.96; letter-spacing: -0.025em;
-    margin-bottom: 4.2vh; position: relative; z-index: 2; max-width: 46vw;
-  }
-  .headline em { font-style: italic; font-weight: 400; }
-  .route {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(13px, 1.05vw); letter-spacing: 0.08em;
-    margin-bottom: 4vh; position: relative; z-index: 2; opacity: 0.78;
-  }
-  .route::before { content: '→  '; opacity: 0.6; }
-  .description {
-    font-family: 'Source Serif 4', serif;
-    font-size: max(15px, 1.3vw); line-height: 1.42;
-    max-width: 44vw; font-weight: 400;
-    position: relative; z-index: 2; margin-bottom: 2vh; opacity: 0.88;
-  }
-  .description .dropcap {
-    font-family: 'Playfair Display', serif; float: left;
-    font-size: 5em; line-height: 0.82; font-weight: 700;
-    margin-right: 0.18em; margin-top: 0.08em; margin-bottom: -0.06em;
-  }
-  .spread-right {
-    display: flex; flex-direction: column; justify-content: center;
-    border-left: 1px solid var(--rule); padding-left: 3vw;
-  }
-  .metric-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.78vw); letter-spacing: 0.3em;
-    text-transform: uppercase; margin-bottom: 2.6vh; opacity: 0.62;
-  }
-  .metric {
-    font-family: 'Playfair Display', serif; font-weight: 600;
-    font-size: 7vw; line-height: 0.88; letter-spacing: -0.03em;
-    margin-bottom: 2.4vh;
-  }
-  .metric em {
-    font-style: italic; font-weight: 400; font-size: 0.42em;
-    display: block; margin-top: 0.6vh; letter-spacing: -0.01em; opacity: 0.72;
-  }
-  .metric .small {
-    display: block; font-family: 'IBM Plex Mono', monospace;
-    font-weight: 400; font-size: 0.16em; letter-spacing: 0.3em;
-    text-transform: uppercase; margin-top: 1.4vh; opacity: 0.6;
-  }
-  .context-tag {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.88vw); letter-spacing: 0.3em;
-    text-transform: uppercase; padding-bottom: 2vh; margin-bottom: 4vh;
-    border-bottom: 1px solid var(--rule);
-    display: inline-block; align-self: flex-start;
-  }
-  .callout {
-    border-left: 4px solid var(--ink); background: var(--wash);
-    padding: 3vh 2.4vw 3vh 2.4vw;
-  }
-  .callout .callout-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.76vw); letter-spacing: 0.3em;
-    text-transform: uppercase; margin-bottom: 2vh; opacity: 0.7;
-    display: flex; align-items: center; gap: 0.7vw;
-  }
-  .callout .callout-label::before {
-    content: '§'; font-family: 'Playfair Display', serif;
-    font-size: 1.6em; opacity: 0.7;
-  }
-  .callout p {
-    font-family: 'Source Serif 4', serif; font-style: italic;
-    font-size: max(16px, 1.45vw); line-height: 1.45; font-weight: 400;
-    letter-spacing: -0.005em; opacity: 0.82;
-  }
-
-  .back { padding: 6vh 5vw 10vh; justify-content: space-between; background: var(--paper); }
-  .back-top {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.85vw); letter-spacing: 0.24em;
-    text-transform: uppercase; opacity: 0.82;
-  }
-  .back-end {
-    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
-    font-size: 11vw; line-height: 0.92; letter-spacing: -0.025em;
-    margin-top: 5vh; margin-bottom: 2vh;
-  }
-  .back-url {
-    font-family: 'Playfair Display', serif; font-weight: 500;
-    font-size: 3.6vw; line-height: 1.1; letter-spacing: -0.02em;
-    margin-bottom: 2vh; opacity: 0.94;
-  }
-  .back-url a {
-    color: inherit; text-decoration: none;
-    border-bottom: 1px solid rgba(26, 26, 24, 0.3);
-    padding-bottom: 4px; transition: border-color 0.2s ease;
-  }
-  .back-url a:hover { border-bottom-color: var(--ink); }
-  .back-contact {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(12px, 0.95vw); letter-spacing: 0.2em;
-    text-transform: uppercase; opacity: 0.78; margin-bottom: 8vh;
-  }
-  .back-bottom {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.78vw); letter-spacing: 0.22em;
-    text-transform: uppercase; opacity: 0.82; line-height: 2.1;
-  }
-  .back-bottom .col b {
-    font-weight: 500; opacity: 1; display: block;
-    margin-bottom: 1.2vh; letter-spacing: 0.32em;
-  }
-  .back-bottom .col span { display: block; opacity: 0.72; }
-  .asterism {
-    font-family: 'Playfair Display', serif; font-size: 1.8vw;
-    letter-spacing: 0.6em; text-align: center; opacity: 0.35; margin: 2vh 0;
-  }
-
-  .nav-dots {
-    position: fixed; bottom: 2.2vh; left: 50%;
-    transform: translateX(-50%); display: flex; gap: 0.6vw;
-    z-index: 100; padding: 0.8vh 1.4vw; border-radius: 999px;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    background: rgba(26, 26, 24, 0.04);
-    border: 1px solid rgba(26, 26, 24, 0.15);
-  }
-  .dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    border: 1px solid var(--ink); background: transparent;
-    cursor: pointer; padding: 0; transition: all 0.3s ease; opacity: 0.5;
-  }
-  .dot.active { background: var(--ink); opacity: 1; transform: scale(1.25); }
-  .dot:hover { opacity: 0.9; }
+  /* Bar */
+  .nav-back { position: fixed; top: 14px; left: var(--edge); z-index: 101; }
   .nav-counter {
-    position: fixed; top: 2.4vh; right: 2.4vw;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.82vw); letter-spacing: 0.24em;
-    text-transform: uppercase; z-index: 100; opacity: 0.78; color: var(--ink);
+    position: fixed; top: 14px; right: var(--edge); z-index: 100;
+    color: var(--muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; line-height: 44px;
   }
   .nav-hint {
-    position: fixed; top: 2.4vh; left: 2.4vw;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.72vw); letter-spacing: 0.24em;
-    text-transform: uppercase; z-index: 100; opacity: 0.55; color: var(--ink);
+    position: fixed; top: 14px; left: 50%; z-index: 100; transform: translateX(-50%);
+    color: var(--muted); font-size: 0.9375rem; line-height: 44px; white-space: nowrap;
     transition: opacity 0.6s ease;
   }
   body.has-navigated .nav-hint { opacity: 0; pointer-events: none; }
-  .nav-back {
-    position: fixed; top: 6.5vh; right: 2.4vw;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, 0.78vw); letter-spacing: 0.18em;
-    text-transform: uppercase; z-index: 101;
-    color: var(--ink); opacity: 0.6; text-decoration: none;
-    padding: 5px 12px; border: 1px solid var(--rule); border-radius: 4px;
-    transition: opacity 0.2s ease, border-color 0.2s ease;
+  .masthead { color: var(--muted); font-size: 0.9375rem; }
+
+  /* Dots */
+  .nav-dots {
+    position: fixed; bottom: 16px; left: 50%; z-index: 100; transform: translateX(-50%);
+    display: flex; max-width: calc(100vw - 2 * var(--public-gutter)); padding: 0 8px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    border-radius: 999px; background: var(--panel);
   }
-  .nav-back:hover { opacity: 1; border-color: var(--ink); }
+  .nav-dots::-webkit-scrollbar { display: none; }
+  .dot { display: grid; flex: 0 0 44px; place-items: center; height: 48px; border: 0; background: none; cursor: pointer; }
+  .dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--soft); }
+  .dot:hover::after { background: var(--text); }
+  .dot.active::after { width: 24px; border-radius: 999px; background: var(--link); }
+  .dot:focus-visible { outline-offset: -4px; }
 
-  /* =========================================================
-     MOBILE (≤768px) — stack spread, shrink type, tighten padding
-     ========================================================= */
-  @media (max-width: 768px) {
-    /* Allow vertical scroll on each page when content overflows */
-    .page {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* COVER */
-    .cover { padding: 4vh 6vw 5vh; }
-    .cover-top {
-      font-size: 10px; letter-spacing: 0.2em;
-    }
-    .cover-wordmark {
-      font-size: 18vw; margin-top: 2vh; margin-bottom: 2vh;
-    }
-    .cover-wordmark em { font-size: 0.32em; margin-top: 0.5vh; }
-    .cover-tagline {
-      font-size: 5.5vw; line-height: 1.22; max-width: 100%; margin-bottom: 3vh;
-    }
-    .cover-bottom {
-      flex-direction: column; align-items: flex-start; gap: 2.5vh;
-    }
-    .cover-bottom .features {
-      max-width: 100%; line-height: 1.8; letter-spacing: 0.22em;
-      font-size: 10px;
-    }
-    .cover-bottom > div:last-child {
-      text-align: left !important; line-height: 1.8;
-    }
-    .cover-mark {
-      font-size: 4vw; letter-spacing: 0.02em; margin-top: 0.5vh;
-    }
-
-    /* SPREAD — stack 55/45 into one column */
-    .spread {
-      grid-template-columns: 1fr;
-      padding: 9vh 6vw 12vh; gap: 5vh;
-    }
-    .spread-left { padding-right: 0; }
-    .spread-right {
-      border-left: none; padding-left: 0;
-      border-top: 1px solid var(--rule); padding-top: 4vh;
-      justify-content: flex-start;
-    }
-
-    .cat-tag {
-      font-size: 11px; letter-spacing: 0.26em; margin-bottom: 2.4vh;
-    }
-    .cat-tag::before { width: 6vw; }
-
-    .headline {
-      font-size: 9vw; line-height: 1.02; margin-bottom: 3vh;
-      max-width: 100%;
-    }
-
-    .route {
-      font-size: 12px; margin-bottom: 3vh;
-    }
-
-    .description {
-      font-size: 16px; line-height: 1.5; max-width: 100%;
-    }
-    .description .dropcap {
-      font-size: 3.4em; line-height: 0.82;
-      margin-right: 0.14em; margin-top: 0.06em;
-    }
-
-    .callout {
-      padding: 2.6vh 5vw;
-    }
-    .callout .callout-label {
-      font-size: 10px; letter-spacing: 0.24em;
-    }
-    .callout p {
-      font-size: 15px; line-height: 1.45;
-    }
-
-    /* MASTHEAD + FOLIO */
-    .masthead, .folio {
-      font-size: 9px; letter-spacing: 0.14em;
-      left: 6vw; right: 6vw;
-    }
-    .masthead .m-center { letter-spacing: 0.18em; }
-    /* Hide center label on mobile — masthead is cramped */
-    .masthead .m-center { display: none; }
-
-    /* RULES */
-    .page .rule-top, .page .rule-bottom {
-      left: 6vw; right: 6vw;
-    }
-
-    /* BACK COVER */
-    .back { padding: 5vh 6vw 8vh; }
-    .back-top {
-      font-size: 10px; letter-spacing: 0.2em;
-    }
-    .back-end {
-      font-size: 18vw; margin-top: 4vh; margin-bottom: 1vh;
-    }
-    .back-url { font-size: 6.8vw; margin-bottom: 2vh; }
-    .back-contact {
-      font-size: 15px !important; margin-bottom: 5vh !important;
-      line-height: 1.4 !important;
-    }
-    .back-bottom {
-      grid-template-columns: 1fr !important; gap: 4vh !important;
-      font-size: 11px; letter-spacing: 0.18em; line-height: 2;
-    }
-    .back-bottom .col:last-child { text-align: left !important; }
-    .back-bottom .col b { letter-spacing: 0.22em; }
-    .asterism { font-size: 5vw; }
-
-    /* NAV */
-    .nav-counter {
-      top: 1.8vh; right: 4vw;
-      font-size: 10px; letter-spacing: 0.18em;
-    }
-    .nav-hint {
-      top: 1.8vh; left: 4vw;
-      font-size: 9px; letter-spacing: 0.16em;
-    }
-    .nav-back {
-      top: 5vh; right: 4vw;
-      font-size: 9px; letter-spacing: 0.14em;
-      padding: 4px 10px;
-    }
-    .nav-dots {
-      bottom: 1.4vh; padding: 6px 10px; gap: 6px;
-    }
-    .dot { width: 6px; height: 6px; }
+  /* Covers */
+  .cover, .back { justify-content: space-between; gap: 28px; }
+  :is(.cover-top, .back-top) { color: var(--muted); font-size: 0.9375rem; }
+  :is(.cover-wordmark, .back-end) {
+    font-size: clamp(3.5rem, min(13vw, 23vh), 11rem); font-weight: 500;
+    letter-spacing: -0.06em; line-height: 0.95;
   }
+  .cover-wordmark em { display: block; margin-top: 0.3em; color: var(--soft); font-size: 0.32em; font-style: normal; letter-spacing: -0.045em; line-height: 1.05; }
+  .cover-tagline { margin-top: 20px; color: var(--muted); font-size: clamp(1.0625rem, 1.6vw, 1.375rem); line-height: 1.4; }
+  .cover-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; font-size: 0.9375rem; }
+  .features { color: var(--muted); line-height: 1.6; }
+  .features span { display: block; }
+  .cover-bottom > :last-child { text-align: right; }
+  .cover-mark { color: var(--muted); }
+  :is(.cover-link, .back-url a, .back-bottom a) { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .asterism { margin-block: 8px 12px; color: var(--soft); letter-spacing: 0.3em; }
+  .back-url { font-size: clamp(1.25rem, 3vw, 2.25rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.2; }
+  .back-contact { margin-top: 12px; color: var(--muted); font-size: 1.0625rem; }
+  .back-bottom { font-size: 1rem; }
+  .back-bottom :is(b, span) { display: block; }
+  .back-bottom span { margin-top: 4px; }
 
-  /* Small phones — squeeze further */
-  @media (max-width: 420px) {
-    .cover-wordmark { font-size: 24vw; }
-    .cover-tagline { font-size: 6.5vw; }
-    .headline { font-size: 10vw; }
-    .back-end { font-size: 20vw; }
-    .back-url { font-size: 7.5vw; }
+  /* Pages: headline and text left, why it matters right */
+  .spread { display: grid; flex: 1; align-content: center; gap: 28px 72px; padding-block: 16px; }
+  .cat-tag { margin-bottom: 14px; font-size: 1rem; font-weight: 500; }
+  .headline { font-size: clamp(2.25rem, min(4.6vw, 9vh), 4.25rem); }
+  .headline em { color: var(--soft); font-style: normal; }
+  .description { max-width: 44rem; margin-top: 24px; color: var(--text-2); font-size: clamp(1.0625rem, 1.25vw, 1.1875rem); line-height: 1.55; }
+  .callout { padding: 22px; border-radius: 24px; background: var(--panel); }
+  .callout-label { margin-bottom: 8px; color: var(--muted); font-size: 0.9375rem; }
+  .callout p { font-size: 1.125rem; letter-spacing: -0.01em; line-height: 1.5; }
+
+  @media (min-width: 761px) {
+    .callout { padding: 32px; }
+  }
+  @media (min-width: 1000px) {
+    .masthead { position: absolute; top: 14px; left: calc(var(--edge) + 206px); line-height: 44px; }
+    .spread { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; }
+    .callout p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); }
+  }
+  @media (max-height: 680px) and (min-width: 1000px) {
+    .description { margin-top: 16px; font-size: 1rem; }
+    .callout p { font-size: 1.0625rem; }
+  }
+  @media (max-width: 760px) {
+    /* The hint sits above the dots, clear of the bar */
+    .nav-hint { top: auto; bottom: 66px; line-height: 32px; }
+    .page { padding-bottom: 104px; }
+    .spread { align-content: start; }
+    .cover-bottom { flex-direction: column; align-items: flex-start; }
+    .cover-bottom > :last-child { text-align: left; }
   }
 </style>
-<link rel="stylesheet" href="/responsive-layout.css">
-<link rel="stylesheet" href="/responsive-magazine.css">
 </head>
 <body>
 
 <a href="/" class="nav-back" target="_top">← Back to TrailVerse</a>
+<script>
+  /* Inside /magazine the site header is right above */
+  if (window.self !== window.top) document.querySelector('.nav-back').remove();
+</script>
 <div class="nav-hint">← / → · swipe · scroll</div>
 <div class="nav-counter" id="navCounter">01 / 21</div>
 
@@ -447,7 +140,7 @@
           <span>— Browse by Activity · Planning Guides</span>
           <span>— ChatGPT App · Claude · Blog</span>
         </div>
-        <div style="text-align:right; line-height:2.1">
+        <div>
           <div class="cover-mark">Plan your next park at</div>
           <div><a class="cover-link" href="https://www.nationalparksexplorerusa.com" target="_blank" rel="noopener">www.nationalparksexplorerusa.com</a></div>
         </div>
@@ -767,11 +460,11 @@
         <div class="spread-left">
           <div class="ghost-number">17</div>
           <div class="cat-tag">ChatGPT App</div>
-          <h1 class="headline">TrailVerse <em>inside ChatGPT.</em></h1>
-          <p class="description"><span class="dropcap">I</span>nstall the TrailVerse app from the ChatGPT App Directory and plan from the chat you already use. Plan trips, pull live park details, compare parks, search the catalog, and find ranger events — all with current National Park Service data, weather, and alerts, not outdated guesses. Keep the conversation going: say "add day four" or "swap Zion for Bryce" and it builds on what you already planned. Itineraries, park cards, and comparison tables show up right inside the chat.</p>
+          <h1 class="headline">Trailie Trip Planner <em>inside ChatGPT.</em></h1>
+          <p class="description"><span class="dropcap">I</span>nstall Trailie Trip Planner from the ChatGPT App Directory and plan from the chat you already use. Plan trips, pull live park details, compare parks, search the catalog, and find ranger events — all with current National Park Service data, weather, and alerts, not outdated guesses. Keep the conversation going: say "add day four" or "swap Zion for Bryce" and it builds on what you already planned. Itineraries, park cards, and comparison tables show up right inside the chat.</p>
         </div>
         <div class="spread-right">
-          <div class="callout"><div class="callout-label">Why this matters</div><p>Most AI park advice ages the day it is written. TrailVerse in ChatGPT looks up live information first — the same data you get on the website.</p></div>
+          <div class="callout"><div class="callout-label">Why this matters</div><p>Most AI park advice ages the day it is written. Trailie Trip Planner looks up live information first — the same data you get on the website.</p></div>
         </div>
       </div>
       <div class="folio"><div>17</div><div>ChatGPT App</div></div>
@@ -826,10 +519,10 @@
         <div class="back-end">Go outside.</div>
         <div class="asterism">* * *</div>
         <div class="back-url"><a href="https://www.nationalparksexplorerusa.com" target="_blank" rel="noopener">www.nationalparksexplorerusa.com</a></div>
-        <div class="back-contact" style="opacity:0.62; text-transform:none; letter-spacing:0.04em; font-family:'Playfair Display', serif; font-style:italic; font-size:max(15px, 1.2vw);">Plan a trip. Compare four parks. Read what the map is trying to tell you.</div>
+        <div class="back-contact">Plan a trip. Compare four parks. Read what the map is trying to tell you.</div>
       </div>
-      <div class="back-bottom" style="grid-template-columns: 1fr; text-align: center;">
-        <div class="col"><b>Happy Trails</b><span><a href="mailto:hello@nationalparksexplorerusa.com" style="color:inherit; text-decoration:none; border-bottom:1px solid rgba(26,26,24,0.25); padding-bottom:1px;">hello@nationalparksexplorerusa.com</a></span><span><a href="https://www.instagram.com/trailverseapp/" target="_blank" rel="noopener" style="color:inherit; text-decoration:none; border-bottom:1px solid rgba(26,26,24,0.25); padding-bottom:1px;">@trailverseapp</a></span></div>
+      <div class="back-bottom">
+        <div class="col"><b>Happy Trails</b><span><a href="mailto:hello@nationalparksexplorerusa.com">hello@nationalparksexplorerusa.com</a></span><span><a href="https://www.instagram.com/trailverseapp/" target="_blank" rel="noopener">@trailverseapp</a></span></div>
       </div>
       <div class="rule-bottom"></div>
     </section>

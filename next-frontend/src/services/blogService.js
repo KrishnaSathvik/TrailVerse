@@ -199,7 +199,7 @@ class BlogService {
     return result.data;
   }
 
-  async getRelatedPosts(currentPostId, category, tags = [], limit = 3) {
+  async getRelatedPosts(currentPostId, category, tags = [], limit = 4) {
     try {
       // First try to fetch posts with the same category and tags
       const params = {

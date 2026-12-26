@@ -10,6 +10,7 @@ import VoiceImmersive from './VoiceImmersive';
 const VOICE_HINT_DISMISSED_KEY = 'trailie-voice-hint-dismissed';
 const LEGACY_VOICE_HINT_SESSION_KEY = 'trailie-voice-hint';
 const SCROLL_COMPACT_THRESHOLD = 48;
+const SCROLL_DIRECTION_STEP = 6;
 
 function isVoiceHintDismissed() {
   if (typeof window === 'undefined') return false;
@@ -46,6 +47,10 @@ export default function VoiceButton() {
 
   const [showHint, setShowHint] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Phones and tablets: tucked away so it never sits on text people are reading.
+  // Scrolling up or reaching the end of the page brings it back (CSS applies it below 1024px).
+  const [away, setAway] = useState(true);
+  const lastScrollRef = useRef(0);
   const hintTimerRef = useRef(null);
 
   const sessionOpen = uiMode !== 'closed';
@@ -72,13 +77,23 @@ export default function VoiceButton() {
 
   useEffect(() => {
     setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
+    setAway(true);
+    lastScrollRef.current = window.scrollY;
   }, [pathname]);
 
   useEffect(() => {
     if (hidden || sessionOpen) return undefined;
     let ticking = false;
     const syncScroll = () => {
-      setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
+      const y = window.scrollY;
+      const isPastTop = y > SCROLL_COMPACT_THRESHOLD;
+      const isAtEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+      const delta = y - lastScrollRef.current;
+      setScrolled(isPastTop);
+      if (!isPastTop) setAway(true);
+      else if (isAtEnd) setAway(false);
+      else if (Math.abs(delta) >= SCROLL_DIRECTION_STEP) setAway(delta > 0);
+      if (Math.abs(delta) >= SCROLL_DIRECTION_STEP) lastScrollRef.current = y;
     };
     const onScroll = () => {
       if (ticking) return;
@@ -113,7 +128,7 @@ export default function VoiceButton() {
     <>
       {showHint && uiMode === 'closed' && (
         <div
-          className={`trailie-voice-hint${compact ? ' trailie-voice-hint--compact' : ''}`}
+          className={`trailie-voice-hint${compact ? ' trailie-voice-hint--compact' : ''}${away ? ' is-away' : ''}`}
         >
           <span className="leading-snug">
             {parkCode
@@ -126,7 +141,7 @@ export default function VoiceButton() {
               e.stopPropagation();
               dismissHint();
             }}
-            className="inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-md transition hover:opacity-70"
+            className="inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-full transition hover:opacity-70"
             style={{ color: 'var(--text-tertiary)' }}
             aria-label="Dismiss"
           >
@@ -137,7 +152,7 @@ export default function VoiceButton() {
 
       {uiMode === 'closed' && (
         <div
-          className={`trailie-voice-launcher-host${compact ? ' is-compact' : ''}`}
+          className={`trailie-voice-launcher-host${compact ? ' is-compact' : ''}${away ? ' is-away' : ''}`}
         >
           <button
             type="button"

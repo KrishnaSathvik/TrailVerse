@@ -26,6 +26,12 @@ const User = require('../src/models/User');
 const fs = require('fs');
 const path = require('path');
 
+// Accounts with emails turned off: true/false on older accounts, an object on newer ones
+const OPTED_OUT = [
+  { emailNotifications: false },
+  { 'emailNotifications.blogNotifications': false }
+];
+
 // Parse command line arguments
 const args = process.argv.slice(2);
 const options = {
@@ -118,11 +124,11 @@ async function sendToAllUsers() {
     const totalUsers = await User.countDocuments();
     const verifiedUsers = await User.countDocuments({ isEmailVerified: true });
     const adminUsers = await User.countDocuments({ role: 'admin' });
-    const unsubscribed = await User.countDocuments({ emailNotifications: false });
+    const unsubscribed = await User.countDocuments({ $or: OPTED_OUT });
     const eligibleUsers = await User.countDocuments({
       isEmailVerified: true,
       role: { $ne: 'admin' },
-      emailNotifications: { $ne: false }
+      $nor: OPTED_OUT
     });
 
     console.log('📈 User Statistics:');
@@ -141,7 +147,7 @@ async function sendToAllUsers() {
     const users = await User.find({
       isEmailVerified: true,
       role: { $ne: 'admin' },
-      emailNotifications: { $ne: false }
+      $nor: OPTED_OUT
     })
     .select('_id email firstName name isEmailVerified role')
     .limit(options.limit)

@@ -2,11 +2,8 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  Mail, CheckCircle, XCircle, ArrowLeft, Bell, BellOff
-} from '@components/icons';
+import { ArrowLeft, BellOff, CheckCircle, Mail, XCircle } from '@components/icons';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import Button from '@/components/common/Button';
 import InfoPageHeader from '@/components/info/InfoPageHeader';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { logEvent } from '@/utils/analytics';
@@ -171,12 +168,6 @@ const UnsubscribeContent = () => {
     }));
   };
 
-  const statusIcon = messageType === 'success'
-    ? <CheckCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-green)' }} />
-    : messageType === 'error'
-      ? <XCircle className="h-5 w-5 shrink-0" style={{ color: 'var(--error)' }} />
-      : null;
-
   const handleEmailSubmit = (e) => {
     e.preventDefault();
     const trimmed = emailInput.trim();
@@ -189,108 +180,120 @@ const UnsubscribeContent = () => {
 
   if (loading) {
     return (
-      <div className="info-width flex items-center justify-center py-24">
+      <div className="public-shell flex items-center justify-center py-24">
         <LoadingSpinner size="md" text="Loading email preferences…" />
       </div>
     );
   }
 
   const status = message ? (
-    <div
-      className="info-panel mb-6 flex items-start gap-3"
+    <p
+      className="mb-6 flex items-start gap-2.5 text-[1.0625rem] font-medium"
       role={messageType === 'error' ? 'alert' : 'status'}
-      style={{ borderColor: messageType === 'error' ? 'var(--error)' : 'var(--accent-green)' }}
+      style={{ color: messageType === 'error' ? 'var(--error)' : 'var(--link)' }}
     >
-      {statusIcon}
-      <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{message}</p>
-    </div>
+      {messageType === 'error'
+        ? <XCircle className="mt-0.5 h-5 w-5" aria-hidden="true" />
+        : <CheckCircle className="mt-0.5 h-5 w-5" aria-hidden="true" />}
+      {message}
+    </p>
   ) : null;
 
   if (!email) {
     return (
       <>
-        <InfoPageHeader eyebrow="Email Preferences" icon="Mail" iconColor="var(--icon-discovery)"
+        <InfoPageHeader
+          eyebrow="TrailVerse emails"
+          icon="Mail"
+          iconColor="var(--icon-discovery)"
           title="Email Preferences"
+          soft="Preferences"
           description="Enter your email address to manage your TrailVerse subscriptions."
-        >
-          {status}
-          <form className="max-w-md" onSubmit={handleEmailSubmit}>
-            <label htmlFor="email-input" className="mb-2 block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Email address
-            </label>
-            <input
-              id="email-input"
-              type="email"
-              required
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border px-4 text-base"
-              style={{
-                borderColor: 'var(--border)',
-                backgroundColor: 'var(--bg-primary)',
-                color: 'var(--text-primary)',
-              }}
-            />
-            <Button type="submit" icon={Mail} className="mt-4">
-              Manage preferences
-            </Button>
-          </form>
-        </InfoPageHeader>
+        />
+        <section className="public-shell">
+          <div className="tv-panel tv-read">
+            {status}
+            <form onSubmit={handleEmailSubmit}>
+              <label htmlFor="email-input" className="info-field-label">
+                Email address
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="email-input"
+                  type="email"
+                  required
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="you@example.com"
+                  className="info-field info-field--pill sm:flex-1"
+                />
+                <button type="submit" className="tv-btn tv-btn--go">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                  Manage preferences
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
       </>
     );
   }
 
-  const rowButton = { flexDirection: 'row', flexWrap: 'nowrap', whiteSpace: 'nowrap', width: '100%', maxWidth: '20rem' };
-
   return (
-    <InfoPageHeader eyebrow="Email Preferences" icon="Mail" iconColor="var(--icon-discovery)"
-      title="Email Preferences"
-      description={<>Manage your TrailVerse email subscriptions for <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{email}</span>.</>}
-    >
-      {status}
-      <div className="max-w-md">
-        <div className="flex items-center justify-between gap-4 border-b py-4" style={{ borderColor: 'var(--border)' }}>
-          <div>
-            <p id="blog-notifications-label" className="font-semibold" style={{ color: 'var(--text-primary)' }}>Blog notifications</p>
-            <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
-              New posts about parks, travel, and TrailVerse updates.
-            </p>
+    <>
+      <InfoPageHeader
+        eyebrow="TrailVerse emails"
+        icon="Mail"
+        iconColor="var(--icon-discovery)"
+        title="Email Preferences"
+        soft="Preferences"
+        description={<>Manage your TrailVerse email subscriptions for <span className="break-words font-medium" style={{ color: 'var(--text-primary)' }}>{email}</span>.</>}
+      />
+      <section className="public-shell">
+        <div className="tv-read">
+        <div className="tv-panel">
+          {status}
+          <div className="flex items-center justify-between gap-6 border-b pb-6" style={{ borderColor: 'var(--border)' }}>
+            <div>
+              <p id="blog-notifications-label" className="tv-h3">Blog notifications</p>
+              <p className="info-small mt-1">
+                New posts about parks, travel, and TrailVerse updates.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handlePreferenceChange('blogNotifications')}
+              aria-pressed={preferences.blogNotifications}
+              aria-labelledby="blog-notifications-label"
+              className="info-switch"
+            >
+              <span />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => handlePreferenceChange('blogNotifications')}
-            aria-pressed={preferences.blogNotifications}
-            aria-labelledby="blog-notifications-label"
-            className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full"
-            style={{ backgroundColor: preferences.blogNotifications ? 'var(--accent-green)' : 'var(--border)', minHeight: '1.75rem', minWidth: '3rem' }}
-          >
-            <span
-              className="block h-5 w-5 rounded-full bg-white shadow-sm"
-              style={{ transform: preferences.blogNotifications ? 'translateX(22px)' : 'translateX(4px)' }}
-            />
-          </button>
+          <p className="info-small mt-5">
+            Welcome, verification, and password reset emails stay on. Those are one-time messages for your account.
+          </p>
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button type="button" onClick={handleUpdatePreferences} disabled={submitting} className="tv-btn tv-btn--go disabled:opacity-60">
+              <CheckCircle className="h-5 w-5" aria-hidden="true" />
+              Save preferences
+            </button>
+            <button type="button" onClick={() => handleUnsubscribe('all')} disabled={submitting} className="tv-btn disabled:opacity-60" style={{ color: 'var(--error)' }}>
+              <BellOff className="h-5 w-5" aria-hidden="true" />
+              Unsubscribe from all
+            </button>
+            <button type="button" onClick={handleResubscribe} disabled={submitting} className="tv-btn disabled:opacity-60">
+              Resubscribe
+            </button>
+          </div>
         </div>
-        <p className="mt-4 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
-          Welcome, verification, and password reset emails stay on. Those are one-time messages for your account.
-        </p>
-        <div className="mt-6 flex flex-col items-start gap-3">
-          <Button onClick={handleUpdatePreferences} disabled={submitting} icon={CheckCircle} style={rowButton}>
-            Save preferences
-          </Button>
-          <Button onClick={() => handleUnsubscribe('all')} disabled={submitting} variant="danger" icon={BellOff} style={rowButton}>
-            Unsubscribe from all
-          </Button>
-          <button type="button" onClick={handleResubscribe} disabled={submitting} className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            Resubscribe
-          </button>
-          <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to TrailVerse
-          </a>
+        <a href="/" className="tv-more mt-5">
+          <ArrowLeft className="h-4 w-4" />
+          Back to TrailVerse
+        </a>
         </div>
-      </div>
-    </InfoPageHeader>
+      </section>
+    </>
   );
 };
 

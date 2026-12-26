@@ -57,4 +57,15 @@ const STATE_NAMES = {
   VI: 'U.S. Virgin Islands'
 };
 
+/** "UT,AZ" → "Utah, Arizona". Unknown codes stay as they are. */
+export function stateListLabel(states) {
+  if (typeof states !== 'string') return '';
+  return states
+    .split(',')
+    .map((code) => code.trim())
+    .filter(Boolean)
+    .map((code) => STATE_NAMES[code] || code)
+    .join(', ');
+}
+
 export default STATE_NAMES;

@@ -6,10 +6,9 @@ import CommentSection from '@/components/blog/CommentSection';
 import LikeFavorite from '@/components/blog/LikeFavorite';
 import NewsletterWidget from '@/components/blog/NewsletterWidget';
 
-const SECTION_DIVIDER = 'pt-8 border-t';
-
 /**
- * Post footer — three sections: engage (like/save/comment), author, newsletter.
+ * Post footer: tags, like, save, comments and the author line up with the text;
+ * the newsletter closes the page in a panel.
  */
 export default function BlogPostEngagement({ post, onPostUpdate }) {
   const router = useRouter();
@@ -17,45 +16,39 @@ export default function BlogPostEngagement({ post, onPostUpdate }) {
   const tags = post.tags?.length ? post.tags : [];
 
   return (
-    <footer className="public-reading mt-12 pt-10 space-y-0" style={{ borderTop: '1px solid var(--border)' }}>
-      {/* 1 — Like, save, comment */}
-      <section className="space-y-5" aria-label="Engage with this post">
-        <LikeFavorite post={post} onUpdate={onPostUpdate} embedded />
+    <footer>
+      <div className="tv-read">
+          <section aria-label="Engage with this post">
+            {tags.length > 0 && (
+              <div className="article-tags">
+                {tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => router.push(`/blog?tag=${encodeURIComponent(tag)}`)}
+                    className="hover:text-[var(--text-primary)]"
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-x-3 gap-y-2">
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => router.push(`/blog?tag=${encodeURIComponent(tag)}`)}
-                className="text-sm transition hover:opacity-80"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                #{tag}
-              </button>
-            ))}
-          </div>
-        )}
+            <LikeFavorite post={post} onUpdate={onPostUpdate} />
 
-        <div className="pt-5" style={{ borderTop: '1px solid var(--border)' }}>
-          <CommentSection postId={post._id} embedded unified />
-        </div>
-      </section>
+            <div className="article-divider">
+              <CommentSection postId={post._id} />
+            </div>
+          </section>
 
-      {/* 2 — Author */}
-      {showAuthor ? (
-        <section className={SECTION_DIVIDER} style={{ borderColor: 'var(--border)' }} aria-label="About the author">
-          <AuthorBioCard author={post.author} embedded />
-        </section>
-      ) : null}
+          {showAuthor ? (
+            <section className="article-divider" aria-label="About the author">
+              <AuthorBioCard author={post.author} />
+            </section>
+ ) : null}
+      </div>
 
-      {/* 3 — Newsletter */}
-      <section
-        className={SECTION_DIVIDER}
-        style={{ borderColor: 'var(--border)' }}
-        aria-label="Where Next? newsletter signup"
-      >
+      <section className="tv-read mt-14 lg:mt-18" aria-label="Where Next? newsletter signup">
         <NewsletterWidget source="blog-footer" sourceDetail={post.category} category={post.category} embedded />
       </section>
     </footer>

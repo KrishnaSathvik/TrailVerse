@@ -183,34 +183,88 @@ const ShareButtons = ({
   };
 
   const shareLinks = [
-    { name: 'Facebook', icon: Facebook, color: 'hover:bg-blue-600' },
-    { name: 'Twitter', icon: Twitter, color: 'hover:bg-sky-500' },
-    { name: 'Instagram', icon: Instagram, color: 'hover:bg-pink-600' },
-    { name: 'LinkedIn', icon: Share2, color: 'hover:bg-blue-700' },
-    { name: 'WhatsApp', icon: Share2, color: 'hover:bg-green-600' },
-    { name: 'Reddit', icon: Share2, color: 'hover:bg-orange-600' },
-    { name: 'Email', icon: Mail, color: 'hover:bg-gray-600' },
+    { name: 'Facebook', icon: Facebook, color: 'var(--icon-discovery)' },
+    { name: 'Twitter', icon: Twitter, color: 'var(--icon-water)' },
+    { name: 'Instagram', icon: Instagram, color: 'var(--icon-event)' },
+    { name: 'LinkedIn', icon: Share2, color: 'var(--icon-discovery)' },
+    { name: 'WhatsApp', icon: Share2, color: 'var(--icon-success)' },
+    { name: 'Reddit', icon: Share2, color: 'var(--icon-event)' },
+    { name: 'Email', icon: Mail, color: 'var(--icon-trailie)' },
   ];
 
   const supportsNativeShare = typeof navigator !== 'undefined' && navigator.share;
   const isCompactShareMenu = type === 'park' || type === 'article' || type === 'itinerary';
-  const pdfButtonLabel = isExportingPdf ? 'Exporting...' : 'Save as PDF';
+  const closeMenu = () => setShowMoreOptions(false);
+  const openShareLink = (name) => window.open(getShareUrl(name), '_blank', 'noopener,noreferrer');
 
-  const pdfButton = shouldShowPdf ? (
-    <Button
-      onClick={async () => {
-        await handleSavePdf();
-        setShowMoreOptions(false);
-      }}
-      variant="ghost"
-      size="sm"
-      icon={Download}
-      className="w-full justify-start"
-      disabled={isExportingPdf}
+  const linkItems = (links) => links.map((link) => ({
+    label: link.name,
+    icon: link.icon,
+    color: link.color,
+    onSelect: () => openShareLink(link.name),
+  }));
+
+  const renderMenu = (menuLabel, items) => (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      onClick={closeMenu}
     >
-      {pdfButtonLabel}
-    </Button>
-  ) : null;
+      <div
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-[28px] p-3"
+        style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={menuLabel}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="mb-2 flex items-start justify-between gap-4 pl-4 pt-3">
+          <div>
+            <h3 className="tv-h3">{menuLabel}</h3>
+            <p className="text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+              Choose how to share
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={closeMenu}
+            className="-mt-2 grid h-11 w-11 flex-shrink-0 place-items-center rounded-full hover:bg-[var(--surface)]"
+            style={{ color: 'var(--text-tertiary)' }}
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {items.map(({ label, icon: Icon, color, onSelect, disabled }) => (
+          <button
+            key={label}
+            type="button"
+            disabled={disabled}
+            onClick={async () => {
+              await onSelect();
+              closeMenu();
+            }}
+            className="header-menu__item disabled:opacity-60"
+          >
+            <Icon className="h-5 w-5 flex-shrink-0" style={{ color }} aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const openMenuOrNativeShare = async (tryNative) => {
+    if (tryNative && supportsNativeShare) {
+      try {
+        await handleNativeShare();
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    setShowMoreOptions(!showMoreOptions);
+  };
 
   if (isCompactShareMenu) {
     const isArticleStyle = type === 'article' || type === 'itinerary';
@@ -222,361 +276,83 @@ const ShareButtons = ({
         : type === 'itinerary'
           ? 'Share This Itinerary'
           : 'Share This Park';
-    const heroButtonStyle = heroOverlay
-      ? {
-          backgroundColor: 'rgba(255, 255, 255, 0.12)',
-          borderWidth: '1px',
-          borderColor: 'rgba(255, 255, 255, 0.35)',
-          color: '#fff',
-        }
-      : {
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-        };
+
+    const items = [
+      ...(supportsNativeShare || !isArticleStyle
+        ? [{ label: 'Share via...', icon: Share2, color: 'var(--icon-nature)', onSelect: handleNativeShare }]
+        : []),
+      { label: 'Copy link', icon: Link2, color: 'var(--icon-travel)', onSelect: handleCopyLink },
+      ...linkItems(shareLinks.filter((link) => ['Facebook', 'Twitter', 'Email'].includes(link.name))),
+      ...(shouldShowPdf
+        ? [{
+            label: isExportingPdf ? 'Exporting...' : 'Save as PDF',
+            icon: Download,
+            color: 'var(--icon-travel)',
+            onSelect: handleSavePdf,
+            disabled: isExportingPdf,
+          }]
+        : []),
+    ];
 
     return (
-      <div className={`flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center ${heroOverlay ? 'shrink-0' : ''}`}>
-        <div className="relative w-full sm:w-auto sm:flex-shrink-0">
-          <Button
-            onClick={async () => {
-              if (!isArticleStyle && supportsNativeShare) {
-                try {
-                  await handleNativeShare();
-                  return;
-                } catch (error) {
-                  if (error.name === 'AbortError') {
-                    return;
-                  }
-                }
-              }
-              setShowMoreOptions(!showMoreOptions);
-            }}
-            variant="secondary"
-            size="sm"
-            icon={Share2}
-            className="backdrop-blur w-full sm:w-auto sm:flex-shrink-0"
-            style={heroButtonStyle}
-            title={menuLabel}
-          >
-            {buttonLabel}
-          </Button>
-
-          {showMoreOptions && isArticleStyle && (
-            <div
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-              onClick={() => setShowMoreOptions(false)}
-            >
-              <div
-                className="relative w-full max-w-sm overflow-hidden rounded-3xl shadow-2xl"
-                style={{
-                  backgroundColor: 'var(--bg-primary)',
-                  border: '1px solid var(--border)',
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center justify-between px-6 pt-6 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-10 w-10 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
-                    >
-                      <Share2 className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-                        {menuLabel}
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                        Choose how to share
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setShowMoreOptions(false)}
-                    className="flex h-10 w-10 items-center justify-center rounded-2xl transition-colors"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '1px solid var(--border)',
-                    }}
-                  >
-                    <X className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  </button>
-                </div>
-
-                <div style={{ height: '1px', backgroundColor: 'var(--border)' }} />
-
-                <div className="p-4 flex flex-col gap-1">
-                  {supportsNativeShare && (
-                    <Button
-                      onClick={async () => {
-                        await handleNativeShare();
-                        setShowMoreOptions(false);
-                      }}
-                      variant="ghost"
-                      size="sm"
-                      icon={Share2}
-                      className="w-full justify-start"
-                    >
-                      Share via...
-                    </Button>
-                  )}
-
-                  <Button
-                    onClick={() => {
-                      handleCopyLink();
-                      setShowMoreOptions(false);
-                    }}
-                    variant="ghost"
-                    size="sm"
-                    icon={Link2}
-                    className="w-full justify-start"
-                  >
-                    Copy link
-                  </Button>
-
-                  {shareLinks
-                    .filter((link) => ['Facebook', 'Twitter', 'Email'].includes(link.name))
-                    .map((link) => {
-                      const Icon = link.icon;
-                      return (
-                        <Button
-                          key={link.name}
-                          onClick={() => {
-                            window.open(getShareUrl(link.name), '_blank', 'noopener,noreferrer');
-                            setShowMoreOptions(false);
-                          }}
-                          variant="ghost"
-                          size="sm"
-                          icon={Icon}
-                          className="w-full justify-start"
-                        >
-                          {link.name}
-                        </Button>
-                      );
-                    })}
-
-                  {shouldShowPdf && (
-                    <>
-                      <div style={{ height: '1px', backgroundColor: 'var(--border)', margin: '4px 0' }} />
-                      {pdfButton}
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {showMoreOptions && !isArticleStyle && (
-            <>
-              <div
-                className="absolute right-0 mt-2 w-56 rounded-2xl p-2 z-50"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderWidth: '1px',
-                  borderColor: 'var(--border)',
-                  boxShadow: 'var(--shadow-lg)',
-                }}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="px-3 py-2 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--text-tertiary)' }}>
-                    {menuLabel}
-                  </p>
-                </div>
-
-                <Button
-                  onClick={async () => {
-                    if (supportsNativeShare) {
-                      await handleNativeShare();
-                    } else {
-                      handleCopyLink();
-                    }
-                    setShowMoreOptions(false);
-                  }}
-                  variant="ghost"
-                  size="sm"
-                  icon={Share2}
-                  className="w-full justify-start mb-1 mt-1"
-                >
-                  Share via...
-                </Button>
-
-                <Button
-                  onClick={() => {
-                    handleCopyLink();
-                    setShowMoreOptions(false);
-                  }}
-                  variant="ghost"
-                  size="sm"
-                  icon={Link2}
-                  className="w-full justify-start mb-1"
-                >
-                  Copy link
-                </Button>
-
-                {shareLinks
-                  .filter((link) => ['Facebook', 'Twitter', 'Email'].includes(link.name))
-                  .map((link) => {
-                    const Icon = link.icon;
-                    return (
-                      <Button
-                        key={link.name}
-                        onClick={() => {
-                          window.open(getShareUrl(link.name), '_blank', 'noopener,noreferrer');
-                          setShowMoreOptions(false);
-                        }}
-                        variant="ghost"
-                        size="sm"
-                        icon={Icon}
-                        className="w-full justify-start mb-1"
-                      >
-                        {link.name}
-                      </Button>
-                    );
-                  })}
-
-                {pdfButton}
-              </div>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setShowMoreOptions(false)}
-                style={{ cursor: 'pointer' }}
-              />
-            </>
-          )}
-        </div>
+      <div className={`w-full sm:w-auto sm:flex-shrink-0 ${heroOverlay ? 'shrink-0' : ''}`}>
+        <Button
+          onClick={() => openMenuOrNativeShare(!isArticleStyle)}
+          variant="secondary"
+          size="sm"
+          icon={Share2}
+          iconColor={heroOverlay ? undefined : 'var(--icon-discovery)'}
+          className="w-full sm:w-auto sm:flex-shrink-0"
+          style={heroOverlay ? { backgroundColor: 'rgba(255, 255, 255, 0.2)', color: '#fff' } : undefined}
+          title={menuLabel}
+        >
+          {buttonLabel}
+        </Button>
+        {showMoreOptions && renderMenu(menuLabel, items)}
       </div>
     );
   }
 
+  const iconButtonStyle = { width: 44, padding: 0 };
+
   return (
-    <div className="flex items-center gap-1 sm:gap-2 flex-wrap sm:flex-nowrap relative">
-      {shareLinks.slice(0, 3).map((link) => {
-        const Icon = link.icon;
-        return (
-          <Button
-            key={link.name}
-            onClick={() => {
-              window.open(getShareUrl(link.name), '_blank', 'noopener,noreferrer');
-            }}
-            variant="secondary"
-            size="sm"
-            icon={Icon}
-            title={`Share on ${link.name}`}
-            className="backdrop-blur flex-shrink-0"
-            style={{
-              padding: '0.5rem',
-              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              borderWidth: '1px',
-              borderColor: 'rgba(255, 255, 255, 0.3)',
-            }}
-          />
-        );
-      })}
-
-      <div className="relative flex-shrink-0">
+    <div className="flex flex-wrap items-center gap-2">
+      {shareLinks.slice(0, 3).map((link) => (
         <Button
-          onClick={async () => {
-            if (supportsNativeShare) {
-              try {
-                await handleNativeShare();
-                return;
-              } catch (error) {
-                if (error.name === 'AbortError') {
-                  return;
-                }
-              }
-            }
-            setShowMoreOptions(!showMoreOptions);
-          }}
-          variant="secondary"
+          key={link.name}
+          onClick={() => openShareLink(link.name)}
           size="sm"
-          icon={Share2}
-          title={supportsNativeShare ? 'Share to other apps' : 'More sharing options'}
-          className="backdrop-blur flex-shrink-0"
-          style={{
-            padding: '0.5rem',
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            borderWidth: '1px',
-            borderColor: 'rgba(255, 255, 255, 0.3)',
-          }}
+          icon={link.icon}
+          iconColor={link.color}
+          title={`Share on ${link.name}`}
+          style={iconButtonStyle}
         />
-
-        {showMoreOptions && (
-          <div
-            className="absolute right-0 mt-2 p-2 rounded-lg backdrop-blur z-50 min-w-[150px]"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              boxShadow: 'var(--shadow-lg)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {shareLinks.slice(3).map((link) => {
-              const Icon = link.icon;
-              return (
-                <Button
-                  key={link.name}
-                  onClick={() => {
-                    window.open(getShareUrl(link.name), '_blank', 'noopener,noreferrer');
-                    setShowMoreOptions(false);
-                  }}
-                  variant="ghost"
-                  size="sm"
-                  icon={Icon}
-                  title={`Share on ${link.name}`}
-                  className="w-full justify-start mb-1"
-                >
-                  {link.name}
-                </Button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {showMoreOptions && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setShowMoreOptions(false)}
-          style={{ cursor: 'pointer' }}
-        />
-      )}
+      ))}
 
       <Button
-        onClick={handleCopyLink}
-        variant="secondary"
+        onClick={() => openMenuOrNativeShare(true)}
         size="sm"
-        icon={Link2}
-        title="Copy link"
-        className="backdrop-blur flex-shrink-0"
-        style={{
-          padding: '0.5rem',
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
-          borderWidth: '1px',
-          borderColor: 'rgba(255, 255, 255, 0.3)',
-        }}
+        icon={Share2}
+        iconColor="var(--icon-nature)"
+        title={supportsNativeShare ? 'Share to other apps' : 'More sharing options'}
+        style={iconButtonStyle}
       />
+
+      <Button onClick={handleCopyLink} size="sm" icon={Link2} iconColor="var(--icon-travel)" title="Copy link" style={iconButtonStyle} />
 
       {shouldShowPdf && (
         <Button
           onClick={handleSavePdf}
-          variant="secondary"
           size="sm"
           icon={Download}
+          iconColor="var(--icon-travel)"
           title="Save as PDF"
           disabled={isExportingPdf}
-          className="backdrop-blur flex-shrink-0"
-          style={{
-            padding: '0.5rem',
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            borderWidth: '1px',
-            borderColor: 'rgba(255, 255, 255, 0.3)',
-          }}
+          style={iconButtonStyle}
         />
       )}
+
+      {showMoreOptions && renderMenu('More sharing options', linkItems(shareLinks.slice(3)))}
     </div>
   );
 };

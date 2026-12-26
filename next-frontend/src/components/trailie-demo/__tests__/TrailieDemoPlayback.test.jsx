@@ -1,22 +1,22 @@
 /**
  * Render-level guards for /trailie-demo.
  *
- * Playback is timer-driven, so these tests drive fake timers rather than
- * waiting. Nothing here touches the network: the fixture is static and the page
- * makes zero provider calls by construction — asserted explicitly below.
+ * The page shows recorded conversations. Nothing here touches the network: the
+ * fixture is static and the page makes zero provider calls by construction,
+ * asserted explicitly below.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import TrailieInteractiveDemo, { SCENARIOS } from '../TrailieInteractiveDemo';
-import TrailieDemoPlaybackStage from '../TrailieDemoPlaybackStage';
+import DemoConversation from '../DemoConversation';
 import TrailieDemoCta from '../TrailieDemoCta';
 import DemoAnswerProse from '../DemoAnswerProse';
+import { logDemoStarted } from '@/utils/analytics';
 import { toDemoTrailieResponseModel } from '@/lib/trailieResponseModel';
 import { normalizeTrailiePresentation } from '@/lib/normalizeTrailiePresentation';
 import TrailieResponse from '@/components/trailie-response/TrailieResponse';
 
-// Optional park imagery stays offline in playback tests.
-vi.mock('@/hooks/useTripImagery', () => ({ default: () => [] }));
+vi.mock('@/utils/analytics', async (importOriginal) => ({ ...(await importOriginal()), logDemoStarted: vi.fn() }));
 
 const ITINERARY_PLAN = {
   parkName: 'Zion National Park',
@@ -25,75 +25,105 @@ const ITINERARY_PLAN = {
     { dayNumber: 2, label: 'Easy walks', stops: [{ name: 'Pa’rus Trail', startTime: '09:00' }] },
   ],
 };
+const zion = (turn = {}) => ({
+  id: 's',
+  label: 'Itinerary',
+  chatTitle: 'Zion weekend',
+  turns: [{ question: 'Plan Zion', prose: 'Here you go.', plan: ITINERARY_PLAN, presentationKind: 'itinerary', liveData: { nps: true }, ...turn }],
+});
+const byId = (id) => SCENARIOS.find((item) => item.id === id);
+const FOLLOWS = Node.DOCUMENT_POSITION_FOLLOWING;
+const isAfter = (first, second) => Boolean(first.compareDocumentPosition(second) & FOLLOWS);
 
-/** Explicitly advance each question; time alone must never reveal follow-ups. */
-function runPlaybackToCompletion() {
-  for (let turn = 0; turn < 3; turn += 1) {
-    act(() => { vi.advanceTimersByTime(120000); });
-    const next = screen.queryByRole('button', { name: 'Next question' });
-    if (!next) break;
-    act(() => next.click());
+function withDialog(run) {
+  HTMLDialogElement.prototype.showModal = vi.fn(function showModal() { this.setAttribute('open', ''); });
+  const close = vi.fn(function close() { this.removeAttribute('open'); });
+  HTMLDialogElement.prototype.close = close;
+  try { run(close); } finally {
+    delete HTMLDialogElement.prototype.showModal;
+    delete HTMLDialogElement.prototype.close;
   }
 }
 
-describe('TrailieDemoPlaybackStage', () => {
+describe('DemoConversation', () => {
   afterEach(cleanup);
 
-  it('offers one action panel for the latest trip in a multi-trip conversation', () => {
-    const scenario = SCENARIOS.find(item => item.id === 'wildlife');
-    render(<TrailieDemoPlaybackStage scenario={scenario} completedTurns={scenario.turns} showMessagePane />);
-    expect(screen.getAllByRole('button', { name: /plan my version/i })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Explore this sample' })).toHaveLength(1);
-    expect(screen.getAllByRole('group', { name: 'When' })).toHaveLength(1);
+  it.each(SCENARIOS.map((item) => [item.id, item]))('shows every question and answer of %s in order, then its trip, then one customization box', (_id, scenario) => {
+    render(<DemoConversation scenario={scenario} />);
     const answers = screen.getAllByLabelText('Assistant message');
-    expect(answers.at(-1).compareDocumentPosition(screen.getByRole('region', { name: 'Make this trip yours' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const questions = scenario.turns.map((turn) => screen.getByText(turn.question));
+    expect(answers).toHaveLength(3);
+    questions.forEach((question, index) => {
+      expect(isAfter(question, answers[index])).toBe(true);
+      if (index) expect(isAfter(answers[index - 1], question)).toBe(true);
+    });
+    const trip = screen.getAllByRole('region', { name: 'The finished trip' });
+    const yours = screen.getAllByRole('region', { name: 'Make this trip yours' });
+    expect(trip).toHaveLength(1);
+    expect(yours).toHaveLength(1);
+    expect(isAfter(answers.at(-1), trip[0])).toBe(true);
+    expect(isAfter(trip[0], yours[0])).toBe(true);
+    expect(yours[0].closest('.demo-chat')).toBeNull();
+    expect(screen.getAllByRole('button', { name: /plan my version/i })).toHaveLength(1);
     expect(screen.queryByText('Trip updated')).not.toBeInTheDocument();
   });
 
-  it('waits for every follow-up before offering customization', () => {
-    const scenario = SCENARIOS.find(item => item.id === 'wildlife');
-    const { rerender } = render(<TrailieDemoPlaybackStage scenario={scenario} completedTurns={scenario.turns.slice(0, 1)} showMessagePane />);
-    expect(screen.queryByRole('region', { name: 'Make this trip yours' })).not.toBeInTheDocument();
-    rerender(<TrailieDemoPlaybackStage scenario={scenario} completedTurns={scenario.turns.slice(0, 2)} showMessagePane />);
-    expect(screen.queryByRole('region', { name: 'Make this trip yours' })).not.toBeInTheDocument();
-    rerender(<TrailieDemoPlaybackStage scenario={scenario} completedTurns={scenario.turns} showMessagePane />);
-    expect(screen.getByRole('region', { name: 'Make this trip yours' })).toBeInTheDocument();
+  it('lists the days of the final trip and marks the ones a follow-up changed', () => {
+    const changedDays = (id) => {
+      render(<DemoConversation scenario={byId(id)} />);
+      const rows = within(screen.getByRole('region', { name: 'The finished trip' })).getAllByRole('listitem');
+      const changed = rows.filter((row) => within(row).queryByText('Changed')).map((row) => rows.indexOf(row) + 1);
+      cleanup();
+      return [rows.length, changed];
+    };
+    expect(changedDays('st-john')).toEqual([3, [2]]);
+    expect(changedDays('road-trip')).toEqual([5, [3]]);
+    expect(changedDays('chicago')).toEqual([3, [1]]);
+    expect(changedDays('wildlife')).toEqual([4, [1, 3, 4]]);
+    expect(changedDays('choose-park')).toEqual([4, []]);
   });
 
-  it('renders an itinerary card for a turn with a captured plan', () => {
-    render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Itinerary', chatTitle: 'Zion weekend' }}
-        completedTurns={[{
-          question: 'Plan Zion',
-          prose: 'Here you go.',
-          plan: ITINERARY_PLAN,
-          presentationKind: 'itinerary',
-          liveData: {},
-        }]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={null}
-        showMessagePane
-      />
-    );
+  it('shows a long answer in part until asked, with the full text already in the page', () => {
+    render(<DemoConversation scenario={byId('choose-park')} />);
+    const answer = screen.getAllByLabelText('Assistant message')[0];
+    const hiddenText = within(answer).getByText(/That’s the detail most likely to change my choice/);
+    expect(hiddenText).not.toBeVisible();
+    const more = within(answer).getByRole('button', { name: 'Read full answer' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    act(() => more.click());
+    expect(hiddenText).toBeVisible();
+    act(() => within(answer).getByRole('button', { name: 'Show less' }).click());
+    expect(hiddenText).not.toBeVisible();
+  });
 
-    const card = screen.getByLabelText('Trip created');
+  it('gives a short answer no fold', () => {
+    render(<DemoConversation scenario={byId('road-trip')} />);
+    const short = screen.getAllByLabelText('Assistant message')[2];
+    expect(within(short).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps the notes saved with a new trip behind its full answer', () => {
+    render(<DemoConversation scenario={byId('st-john')} />);
+    const answers = screen.getAllByLabelText('Assistant message');
+    expect(within(answers[0]).getByText('Before you go')).not.toBeVisible();
+    act(() => within(answers[0]).getByRole('button', { name: 'Read full answer' }).click());
+    expect(within(answers[0]).getByText('Before you go')).toBeVisible();
+    expect(within(answers[1]).queryByText('Before you go')).not.toBeInTheDocument();
+  });
+
+  it('keeps stop details in the workspace, not the chat', () => {
+    render(<DemoConversation scenario={zion()} />);
+    const card = screen.getByRole('region', { name: 'The finished trip' });
     expect(within(card).getByText('Scenic drive')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Explore this sample' })).toBeInTheDocument();
-    // Chat confirms day purpose; stop details live in the workspace.
-    expect(within(card).queryByText('Riverside Walk')).not.toBeInTheDocument();
+    expect(screen.queryByText('Riverside Walk')).not.toBeInTheDocument();
+    expect(screen.queryByText('At a glance')).not.toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Fall' })).toBeEnabled();
-    expect(screen.getByText('Here you go.')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Assistant message')).getByText('Here you go.')).toBeInTheDocument();
   });
 
-  it('opens the captured trip in the public workspace and closes without navigation', () => {
-    const show = vi.fn(function () { this.setAttribute('open', ''); });
-    HTMLDialogElement.prototype.showModal = show;
-    const close = vi.fn(function () { this.removeAttribute('open'); });
-    HTMLDialogElement.prototype.close = close;
-    render(<TrailieDemoPlaybackStage scenario={{ label: 'Zion' }} completedTurns={[{ question: 'Plan Zion', prose: 'Ready.', plan: ITINERARY_PLAN, presentationKind: 'itinerary' }]} showMessagePane />);
-    act(() => screen.getByRole('button', { name: 'Explore this sample' }).click());
+  it('opens the captured trip in the public workspace and closes without navigation', () => withDialog((close) => {
+    render(<DemoConversation scenario={zion()} />);
+    act(() => screen.getByRole('button', { name: 'Open the full trip' }).click());
     const dialog = screen.getByRole('dialog', { name: 'Sample trip' });
     expect(within(dialog).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     expect(within(dialog).queryByLabelText('Trip at a glance')).not.toBeInTheDocument();
@@ -105,86 +135,18 @@ describe('TrailieDemoPlaybackStage', () => {
     expect(dialog.querySelector('a[href*="/plan-ai/"]')).toBeNull();
     act(() => within(dialog).getByRole('button', { name: 'Close sample trip' }).click());
     expect(close).toHaveBeenCalled();
-    delete HTMLDialogElement.prototype.showModal; delete HTMLDialogElement.prototype.close;
-  });
+  }));
 
-  it('routes completed demo turns through the shared Trailie response renderer', () => {
-    render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Itinerary', chatTitle: 'Zion weekend' }}
-        completedTurns={[{
-          question: 'Plan Zion',
-          prose: 'Here is a low-exposure canyon weekend.',
-          plan: ITINERARY_PLAN,
-          presentationKind: 'itinerary',
-          liveData: { nps: true },
-        }]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={null}
-        showMessagePane
-      />
-    );
-
-    expect(screen.getByLabelText('Assistant message')).toBeInTheDocument();
-    expect(screen.getByLabelText('Trip created')).toBeInTheDocument();
-    expect(screen.getByText('Scenic drive')).toBeInTheDocument();
-    expect(screen.queryByText('Riverside Walk')).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Fall' })).toBeEnabled();
-    expect(screen.queryByText('At a glance')).not.toBeInTheDocument();
-  });
-
-  it('renders no itinerary card for a conversation turn', () => {
-    render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Compare', chatTitle: 'Yosemite vs Sequoia' }}
-        completedTurns={[{ question: 'Which one?', prose: 'Sequoia.', plan: null, liveData: {} }]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={null}
-        showMessagePane
-      />
-    );
-
-    expect(screen.queryByLabelText('Trip itinerary')).not.toBeInTheDocument();
+  it('invents no trip for a conversation without a captured plan', () => {
+    render(<DemoConversation scenario={zion({ question: 'Which one?', prose: 'Sequoia.', plan: null })} />);
     expect(screen.getByText('Sequoia.')).toBeInTheDocument();
-  });
-
-  it('shows the spoken intro before the itinerary card', () => {
-    render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Itinerary', chatTitle: 'Zion weekend' }}
-        completedTurns={[]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={{
-          question: 'Plan Zion',
-          prose: 'Start with the canyon, then keep the second day easy.',
-          plan: ITINERARY_PLAN,
-          presentationKind: 'itinerary',
-          liveData: {},
-          beat: 'intro',
-        }}
-        showMessagePane
-      />
-    );
-
-    expect(screen.getByText('Start with the canyon, then keep the second day easy.')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Trip itinerary')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'The finished trip' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Make this trip yours' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /plan your trip/i })).toBeInTheDocument();
   });
 
   it('exposes no engineering internals in the rendered output', () => {
-    const { container } = render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Itinerary', chatTitle: 'Zion weekend' }}
-        completedTurns={[{ question: 'Plan Zion', prose: 'Here you go.', plan: ITINERARY_PLAN, liveData: { nps: true } }]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={null}
-        showMessagePane
-      />
-    );
-
+    const { container } = render(<DemoConversation scenario={zion()} />);
     const text = container.textContent;
     for (const forbidden of ['claude', 'sonnet', 'responseId', 'revision', 'hash', 'token', 'provider', 'itinerary_ready']) {
       expect({ forbidden, found: text.toLowerCase().includes(forbidden.toLowerCase()) }).toEqual({
@@ -194,20 +156,10 @@ describe('TrailieDemoPlaybackStage', () => {
     }
   });
 
-  it('does not advertise live-data machinery on sample answers', () => {
-    render(
-      <TrailieDemoPlaybackStage
-        scenario={{ id: 's', label: 'Itinerary', chatTitle: 'Zion weekend' }}
-        completedTurns={[{ question: 'Plan Zion', prose: 'Here you go.', plan: ITINERARY_PLAN, liveData: { nps: true } }]}
-        isTyping={false}
-        typedQuestion=""
-        activeTurn={null}
-        showMessagePane
-      />
-    );
-
+  it('says the answers are recorded and does not advertise live-data machinery', () => {
+    render(<DemoConversation scenario={zion()} />);
     expect(within(screen.getByLabelText('Assistant message')).getByText('Trailie')).toBeInTheDocument();
-    expect(screen.getByText('Sample conversation')).toBeInTheDocument();
+    expect(screen.getByText('Sample conversation · Recorded answers')).toBeInTheDocument();
     expect(screen.queryByText('Example using live park data · Conditions change')).not.toBeInTheDocument();
     expect(screen.queryByText('Checked live info')).not.toBeInTheDocument();
     expect(screen.queryByText('Live park data')).not.toBeInTheDocument();
@@ -280,8 +232,8 @@ describe('TrailieInteractiveDemo', () => {
   let fetchSpy;
 
   beforeEach(() => {
-    vi.useFakeTimers();
     localStorage.clear();
+    logDemoStarted.mockClear();
     fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
       throw new Error('the demo must never make a network request');
     });
@@ -289,12 +241,11 @@ describe('TrailieInteractiveDemo', () => {
 
   afterEach(() => {
     cleanup();
-    vi.useRealTimers();
     fetchSpy.mockRestore();
   });
 
   it('renders a tab per existing scenario, in order', () => {
-    render(<TrailieInteractiveDemo autoPlay={false} />);
+    render(<TrailieInteractiveDemo />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual([
       'Choose a park',
@@ -305,96 +256,63 @@ describe('TrailieInteractiveDemo', () => {
     ]);
   });
 
-  it('makes zero provider calls during playback', () => {
+  it('shows the first conversation right away with zero provider calls', () => {
     render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
+    for (const turn of SCENARIOS[0].turns) expect(screen.getByText(turn.question)).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Assistant message')).toHaveLength(3);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('plays the first scenario through to its answer', () => {
+  it('replaces the conversation when switching topics and folds its answers again', () => {
     render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
-    expect(screen.getByText(SCENARIOS[0].turns[0].question)).toBeInTheDocument();
-  });
+    act(() => screen.getAllByRole('button', { name: 'Read full answer' })[0].click());
+    act(() => screen.getAllByRole('tab')[2].click());
 
-  it('resets playback when switching scenarios', () => {
-    render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
-    const firstQuestion = SCENARIOS[0].turns[0].question;
-    expect(screen.getByText(firstQuestion)).toBeInTheDocument();
-
-    act(() => {
-      screen.getAllByRole('tab')[2].click();
-    });
-
-    // The previous scenario's transcript is gone immediately on switch.
-    expect(screen.queryByText(firstQuestion)).not.toBeInTheDocument();
+    expect(screen.queryByText(SCENARIOS[0].turns[0].question)).not.toBeInTheDocument();
     expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
-
-    runPlaybackToCompletion();
+    expect(screen.getByRole('tabpanel', { name: SCENARIOS[2].label })).toBeInTheDocument();
     expect(screen.getByText(SCENARIOS[2].turns[0].question)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show less' })).not.toBeInTheDocument();
   });
 
-  it('shows the captured Shenandoah itinerary after discovery and comparison', () => {
+  it('logs a demo start for the first topic and for each topic opened', () => {
     render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
-    const card = screen.getByLabelText('Trip created');
-    expect(card).toBeInTheDocument();
+    expect(logDemoStarted.mock.calls).toEqual([['choose-park']]);
+    act(() => screen.getAllByRole('tab')[3].click());
+    act(() => screen.getAllByRole('tab')[3].click());
+    expect(logDemoStarted.mock.calls).toEqual([['choose-park'], ['st-john']]);
+  });
+
+  it('opens on the topic the visitor last had open', () => {
+    const first = render(<TrailieInteractiveDemo />);
+    act(() => screen.getAllByRole('tab')[4].click());
+    first.unmount();
+    render(<TrailieInteractiveDemo />);
+    expect(screen.getAllByRole('tab')[4]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(SCENARIOS[4].turns[0].question)).toBeInTheDocument();
+  });
+
+  it('ignores a cache saved by the old playback', () => {
+    localStorage.setItem('trailie_demo_scenario_cache', JSON.stringify({ v: 'v2-playback-v14-x', scenarios: { wildlife: [{}] }, lastActiveIndex: 2 }));
+    render(<TrailieInteractiveDemo />);
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the captured Shenandoah itinerary after discovery and comparison', () => withDialog(() => {
+    render(<TrailieInteractiveDemo />);
+    const card = screen.getByRole('region', { name: 'The finished trip' });
     expect(screen.queryByText(/not mapped/)).not.toBeInTheDocument();
     // Stop details belong in the workspace, not the chat confirmation.
     expect(within(card).queryByText(/Stony Man Trail/)).not.toBeInTheDocument();
-    HTMLDialogElement.prototype.showModal = function showModal() { this.setAttribute('open', ''); };
-    HTMLDialogElement.prototype.close = function close() { this.removeAttribute('open'); };
-    act(() => screen.getByRole('button', { name: 'Explore this sample' }).click());
+    act(() => within(card).getByRole('button', { name: 'Open the full trip' }).click());
     const dialog = screen.getByRole('dialog', { name: 'Sample trip' });
     act(() => within(dialog).getByRole('tab', { name: 'Day 4' }).click());
     expect(within(dialog).getAllByText(/Stony Man Trail/).length).toBeGreaterThan(0);
-    delete HTMLDialogElement.prototype.showModal;
-    delete HTMLDialogElement.prototype.close;
-  });
-
-  it('restores a partial conversation paused, then advances only on request', () => {
-    const first = render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
-    const key = 'trailie_demo_scenario_cache';
-    const cache = JSON.parse(localStorage.getItem(key));
-    cache.scenarios[SCENARIOS[0].id] = cache.scenarios[SCENARIOS[0].id].slice(0, 1);
-    localStorage.setItem(key, JSON.stringify(cache));
-    first.unmount();
-    render(<TrailieInteractiveDemo />);
-    act(() => { vi.advanceTimersByTime(120000); });
-    expect(screen.getByText(SCENARIOS[0].turns[0].question)).toBeInTheDocument();
-    expect(screen.queryByText(SCENARIOS[0].turns[1].question)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next question' })).toBeInTheDocument();
-    runPlaybackToCompletion();
-    for (const turn of SCENARIOS[0].turns) {
-      expect(screen.getByText(turn.question)).toBeInTheDocument();
-    }
-  });
-
-  it('waits indefinitely between questions and a click reveals only the next turn', () => {
-    render(<TrailieInteractiveDemo />);
-    act(() => { vi.advanceTimersByTime(120000); });
-    expect(screen.getAllByLabelText('Assistant message')).toHaveLength(1);
-    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(3600000); });
-    expect(screen.queryByText(SCENARIOS[0].turns[1].question)).not.toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: 'Next question' }).click());
-    expect(screen.queryByRole('button', { name: 'Next question' })).not.toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(120000); });
-    expect(screen.getAllByLabelText('Assistant message')).toHaveLength(2);
-    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: 'Next question' }).click());
-    act(() => { vi.advanceTimersByTime(120000); });
-    expect(screen.getAllByLabelText('Assistant message')).toHaveLength(3);
-    expect(screen.queryByRole('button', { name: 'Next question' })).not.toBeInTheDocument();
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
+  }));
 
   it('hands local preferences and the sample itinerary to a new trip without changing the fixture', () => {
     const before = JSON.stringify(SCENARIOS);
     render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
     // No change yet → no version to plan.
     expect(screen.getByRole('button', { name: /plan my version/i })).toBeDisabled();
     for (const name of ['Fall', 'Couple', 'Scenic + relaxed']) {
@@ -418,8 +336,7 @@ describe('TrailieInteractiveDemo', () => {
     window.innerWidth = width;
     window.dispatchEvent(new Event('resize'));
     const { container } = render(<TrailieInteractiveDemo />);
-    runPlaybackToCompletion();
     expect(container.querySelector('[role="tablist"]')).toBeInTheDocument();
-    expect(screen.getAllByText(SCENARIOS[0].chatTitle).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: SCENARIOS[0].chatTitle })).toBeInTheDocument();
   });
 });

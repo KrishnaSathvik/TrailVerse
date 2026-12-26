@@ -10,8 +10,6 @@ export default function DemoTripActions({ plan, onOpen }) {
   const days = plan.days?.length || 0;
   const outline = tripOutline(plan, (day, i) => getSharedDayHeading(day, i).title || day.title || (day.stops || []).map(s => s.name).filter(Boolean).join(', '));
   return (
-    <div className="mt-8">
-      <PlanYourVersion title={title} days={days} outline={outline} onExplore={onOpen ? () => onOpen('itinerary') : null} />
-    </div>
+    <PlanYourVersion className="mt-8" title={title} days={days} outline={outline} onExplore={onOpen ? () => onOpen('itinerary') : null} />
   );
 }

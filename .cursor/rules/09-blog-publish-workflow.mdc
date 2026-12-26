@@ -25,7 +25,7 @@ When the user asks to **publish a draft**, **ship astro + park guide**, **bump v
    - `publishedAt` — per date rule or user date (preserve time from sibling guide if sensible)
    - `scheduledAt: null`
    - `featured: true` — when user asks to feature (common for new park + astro)
-   - **`notificationSentAt: new Date()`** at save time → **no subscriber emails** (controller skips if already set)
+   - **`notificationSentAt: new Date()`** at save time → **no emails**, to accounts or newsletter signups (controller skips if already set)
 3. **Never** rely on admin publish alone for “no email” unless `notificationSentAt` is preset before first `published` save.
 
 ## View counts — gradual only for new posts

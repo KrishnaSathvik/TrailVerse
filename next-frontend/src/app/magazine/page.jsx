@@ -1,5 +1,6 @@
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
+import PageTop from '@/components/common/PageTop';
 import Link from 'next/link';
 
 export const metadata = {
@@ -27,55 +28,30 @@ export const metadata = {
 
 export default function MagazinePage() {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <main className="flex flex-1 flex-col">
-      <section
-        className="shrink-0 border-b py-3"
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <div className="public-shell flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="public-page-title mb-3">
-              TrailVerse Magazine — Issue 01
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Spring 2026 · 21 spreads — Trailie, Voice, map, browse by activity, planning guides,
-              crowd calendar, ChatGPT, Claude, and the full park toolkit.
+      <main className="info-main">
+        <PageTop
+          title="TrailVerse Magazine — Issue 01"
+          description="Spring 2026 · 21 spreads — Trailie, Voice, map, browse by activity, planning guides, crowd calendar, ChatGPT, Claude, and the full park toolkit."
+          actions={<Link href="/magazine.html" className="tv-btn">Read full screen</Link>}
+        />
+
+        <div className="public-shell">
+          <noscript>
+            <p className="info-small mb-4">
+              <a href="/magazine.html">
+                View TrailVerse Magazine (static HTML)
+              </a>
             </p>
-          </div>
-          <Link
-            href="/magazine.html"
-            className="public-action public-action-secondary shrink-0 px-4 text-sm font-semibold"
-            style={{ color: 'var(--accent-green)' }}
-          >
-            Read full screen
-          </Link>
+          </noscript>
+
+          <iframe
+            src="/magazine.html"
+            title="TrailVerse Magazine — Issue 01"
+            className="info-reader"
+          />
         </div>
-      </section>
-
-      <noscript>
-        <p className="px-4 py-3 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
-          <a href="/magazine.html" className="font-semibold underline">
-            View TrailVerse Magazine (static HTML)
-          </a>
-        </p>
-      </noscript>
-
-      <iframe
-        src="/magazine.html"
-        title="TrailVerse Magazine — Issue 01"
-        className="min-h-[80dvh] flex-1"
-        style={{
-          width: '100%',
-          border: 'none',
-          display: 'block',
-        }}
-      />
       </main>
       <Footer />
     </div>

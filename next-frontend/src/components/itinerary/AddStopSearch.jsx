@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { iconTint, stopTypeColor } from '@/lib/iconSemantics';
+import { stopTypeColor } from '@/lib/iconSemantics';
 import { Search, X, MapPin, Mountain, Tent, Home, Utensils, Clock, ChevronLeft, Plus } from '@components/icons';
 import Spinner from '../common/Spinner';
 import { getApiBaseUrl } from '../../lib/apiBase';
@@ -166,41 +166,22 @@ export default function AddStopSearch({ onSelect, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="trailie-modal animate-fade-in"
       onClick={onClose}
     >
       {/* Modal */}
       <div
-        className="relative w-full max-w-lg overflow-hidden rounded-3xl shadow-2xl animate-scale-up"
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)'
-        }}
+        className="trailie-modal__card !max-w-lg overflow-hidden animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div
-          className="border-b px-5 py-4 sm:px-6"
-          style={{
-            borderColor: 'var(--border)',
-            background: 'linear-gradient(180deg, rgba(67, 160, 106, 0.05) 0%, rgba(255,255,255,0) 100%)'
-          }}
+          className="px-5 pb-4 pt-5 sm:px-6"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div
-                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-                style={{
-                  backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                  color: 'var(--accent-green)'
-                }}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Stop
-              </div>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl" style={{ color: 'var(--text-primary)' }}>
+              <p className="text-[0.9375rem] text-[var(--text-tertiary)]">Add Stop</p>
+              <h2 className="tv-h3 mt-1">
                 {selectedPark ? `Choose from ${selectedPark.fullName}` : 'Add a stop to your day'}
               </h2>
               <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
@@ -217,12 +198,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl transition-colors"
-              style={{
-                color: 'var(--text-secondary)',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--border)'
-              }}
+              className="trailie-icon-btn"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -239,14 +215,10 @@ export default function AddStopSearch({ onSelect, onClose }) {
                 <button
                   key={id}
                   onClick={() => handleTypeChange(id)}
-                  className="flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-medium transition-all duration-200"
-                  style={{
-                    backgroundColor: isActive ? iconTint(color) : 'var(--surface-hover)',
-                    border: isActive ? `2px solid ${color}` : '2px solid var(--border)',
-                    color: 'var(--text-secondary)',
-                  }}
+                  aria-pressed={isActive}
+                  className="trailie-choice flex-col !gap-1.5 !px-2 !text-sm"
                 >
-                  <Icon className="h-4 w-4" style={{ color }} />
+                  <Icon className="h-4 w-4" style={isActive ? undefined : { color }} aria-hidden="true" />
                   {label}
                 </button>
               );
@@ -262,7 +234,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           {isCustomEntry ? (
             /* Custom name input for lodging, food, custom */
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {selectedType === 'food' ? 'Restaurant Name' :
@@ -283,13 +255,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     selectedType === 'lodging' ? 'e.g. El Tovar Hotel, Canyon Lodge' :
                     'e.g. Scenic Viewpoint, Gas Station'
                   }
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl text-sm font-medium outline-none transition"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="trailie-field !pl-12 !pr-4"
                 />
               </div>
             </div>
@@ -315,21 +281,13 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     const config = SUB_RESOURCE_TYPES[selectedType];
                     const name = item[config.nameField] || item.name || item.title || 'Unnamed';
                     const TypeIcon = STOP_TYPES.find(t => t.id === selectedType)?.Icon || MapPin;
-                    const typeColor = STOP_TYPES.find(t => t.id === selectedType)?.color;
                     return (
                       <button
                         key={item.id || i}
                         onClick={() => handleSelectSubResource(item)}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150 hover:scale-[1.01]"
-                        style={{
-                          backgroundColor: 'var(--surface-hover)',
-                          border: '1px solid var(--border)',
-                        }}
+                        className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-[var(--bg-secondary)] px-4 py-3 text-left hover:bg-[var(--bg-tertiary)]"
                       >
-                        <div className="flex items-center justify-center h-8 w-8 rounded-lg flex-shrink-0"
-                          style={{ backgroundColor: iconTint(typeColor) }}>
-                          <TypeIcon className="h-4 w-4" style={{ color: typeColor }} />
-                        </div>
+                        <TypeIcon className="h-4 w-4 flex-shrink-0" style={{ color: stopTypeColor(selectedType) }} aria-hidden="true" />
                         <span className="flex-1 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                           {name}
                         </span>
@@ -347,7 +305,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
 
               {/* Fallback: custom name */}
               <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-tertiary)' }}
                 >
                   Or type a custom name
@@ -358,21 +316,12 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     onChange={e => setCustomName(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') handleAddCustom(); }}
                     placeholder="Custom stop name..."
-                    className="flex-1 text-sm px-4 py-3 rounded-xl outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: '1px solid var(--border)',
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field flex-1"
                   />
                   <button
                     onClick={handleAddCustom}
                     disabled={!customName.trim()}
-                    className="px-4 py-3 rounded-xl text-sm font-semibold transition disabled:opacity-40"
-                    style={{
-                      backgroundColor: 'var(--accent-green)',
-                      color: '#fff'
-                    }}
+                    className="tv-btn tv-btn--go disabled:opacity-40"
                   >
                     Add
                   </button>
@@ -382,7 +331,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           ) : (
             /* Park search input (for park/trail/camp/vc types) */
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {needsSubResource ? 'Search a park first' : 'Search parks'}
@@ -396,13 +345,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder={needsSubResource ? 'Type a park name to find its trails, camps...' : 'Type a park name...'}
-                  className="w-full pl-12 pr-10 py-3.5 rounded-xl text-sm font-medium outline-none transition"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="trailie-field !pl-12 !pr-10"
                   onKeyDown={e => e.key === 'Escape' && onClose()}
                 />
                 {isSearching && (
@@ -419,28 +362,21 @@ export default function AddStopSearch({ onSelect, onClose }) {
                     <button
                       key={park.parkCode}
                       onClick={() => handleSelectPark(park)}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-150 hover:scale-[1.01]"
-                      style={{
-                        backgroundColor: 'var(--surface-hover)',
-                        border: '1px solid var(--border)',
-                      }}
+                      className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-[var(--bg-secondary)] px-4 py-3 text-left hover:bg-[var(--bg-tertiary)]"
                     >
-                      <div className="flex items-center justify-center h-8 w-8 rounded-lg flex-shrink-0"
-                        style={{ backgroundColor: 'rgba(67, 160, 106, 0.1)' }}>
-                        <MapPin className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
-                      </div>
+                      <MapPin className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--icon-stop-park)' }} aria-hidden="true" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                           {park.fullName}
                         </p>
                         {park.states && (
-                          <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
+                          <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
                             {park.states}
                           </p>
                         )}
                       </div>
                       {needsSubResource && (
-                        <span className="text-xs font-medium flex-shrink-0" style={{ color: 'var(--accent-green)' }}>
+                        <span className="text-sm font-medium flex-shrink-0" style={{ color: 'var(--link)' }}>
                           Select &rarr;
                         </span>
                       )}
@@ -467,32 +403,20 @@ export default function AddStopSearch({ onSelect, onClose }) {
           <div className="flex items-center gap-4 mb-4">
             <Clock className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Start</label>
+              <label className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Start</label>
               <input
                 type="time"
                 value={startTime}
                 onChange={e => setStartTime(e.target.value)}
-                className="text-sm px-3 py-2 rounded-lg outline-none"
-                style={{
-                  backgroundColor: 'var(--surface-hover)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text-primary)',
-                  colorScheme: 'dark',
-                }}
+                className="trailie-field !w-auto !min-h-11 !px-3"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Duration</label>
+              <label className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Duration</label>
               <select
                 value={duration}
                 onChange={e => setDuration(e.target.value)}
-                className="text-sm px-3 py-2 rounded-lg outline-none appearance-none cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--surface-hover)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text-primary)',
-                  colorScheme: 'dark',
-                }}
+                className="trailie-field !w-auto !min-h-11 !px-3 appearance-none cursor-pointer"
               >
                 <option value="">--</option>
                 {DURATION_OPTIONS.map(opt => (
@@ -506,12 +430,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
           <div className="flex items-center justify-end gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium transition"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-secondary)'
-              }}
+              className="tv-btn tv-btn--sm"
             >
               Cancel
             </button>
@@ -519,11 +438,7 @@ export default function AddStopSearch({ onSelect, onClose }) {
               <button
                 onClick={handleAddCustom}
                 disabled={!customName.trim()}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold transition disabled:opacity-40"
-                style={{
-                  backgroundColor: 'var(--accent-green)',
-                  color: '#fff'
-                }}
+                className="tv-btn tv-btn--sm tv-btn--go disabled:opacity-40"
               >
                 <span className="flex items-center gap-2">
                   <Plus className="h-4 w-4" />

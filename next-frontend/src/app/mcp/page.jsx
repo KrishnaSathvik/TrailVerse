@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import IntegrationDetails from '@/components/info/IntegrationDetails';
 import { INTEGRATION_CAPABILITIES } from '@/data/integrationCapabilities';
-import InfoPageHeader, { InfoSectionLabel } from '@/components/info/InfoPageHeader';
+import InfoPageHeader from '@/components/info/InfoPageHeader';
+import { InfoChapter, InfoChapters, InfoEnd, InfoRow } from '@/components/info/InfoLayout';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import IconGlyph from '@/components/common/IconGlyph';
 import {
   McpConnectorCopyButton,
   TrackedCtaLink,
@@ -50,336 +50,159 @@ const examplePrompts = [
 
 const MCP_URL = 'https://mcp.nationalparksexplorerusa.com/mcp';
 
-
 export default function MCPPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
 
-      <main className="info-page">
-        {/* Hero */}
-        <InfoPageHeader eyebrow="Integrations" icon="Globe" iconColor="var(--icon-discovery)" title="TrailVerse for Claude" description={<>
-              Connect Claude to live National Park Service data for all 470+ NPS sites &mdash; plus
-              day-by-day trip planning for US destinations beyond the NPS catalog.
-            </>}>
-            <TrackedCtaLink
-              channel={DIST_CHANNEL}
-              ctaId="hero_install"
-              label="Install in Claude"
-              href={CLAUDE_PLUGIN_URL}
-              className="public-action public-action-secondary gap-2 px-6 text-sm font-semibold"
-            >
-              <Image src="/brand/claude.svg" alt="" width={24} height={24} unoptimized className="rounded bg-white p-0.5" />
-              Install in Claude
-            </TrackedCtaLink>
+      <main className="info-main">
+        <InfoPageHeader
+          icon="Globe"
+          iconColor="var(--icon-discovery)"
+          eyebrow="Integrations"
+          title="TrailVerse for Claude"
+          soft="for Claude"
+          description={<>
+            Connect Claude to live National Park Service data for all 470+ NPS sites &mdash; plus
+            day-by-day trip planning for US destinations beyond the NPS catalog.
+          </>}
+        >
+          <TrackedCtaLink
+            channel={DIST_CHANNEL}
+            ctaId="hero_install"
+            label="Install in Claude"
+            href={CLAUDE_PLUGIN_URL}
+            className="tv-btn tv-btn--go"
+          >
+            <Image src="/brand/claude.svg" alt="" width={24} height={24} unoptimized className="rounded bg-white p-0.5" />
+            Install in Claude
+          </TrackedCtaLink>
         </InfoPageHeader>
 
-        {/* Eight tools for your trip — 8 Tool Cards */}
-        <section className="info-section">
-          <div className="w-full">
-            <div className="mb-8">
-              <InfoSectionLabel>Live NPS Data &amp; US Planning</InfoSectionLabel>
-              <h2
-                className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Eight tools for your trip
-              </h2>
-              <p className="text-lg public-content" style={{ color: 'var(--text-secondary)' }}>
-                Eight MCP tools on the same server as the ChatGPT app. Park details, search, compare,
-                events, booking links, live conditions, and things to do cover the <strong>NPS catalog</strong>; Plan a trip also works for{' '}
-                <strong>state parks, cities, and road trips</strong> using relevant sources when available. Coverage varies, and generated details need checking.
-              </p>
-            </div>
-
-            <div className="info-card-grid">
+        <InfoChapters>
+          <InfoChapter
+            id="tools"
+            title="Eight tools for your trip"
+            soft="for your trip"
+            lead={<>
+              Eight MCP tools on the same server as the ChatGPT app. Park details, search, compare,
+              events, booking links, live conditions, and things to do cover the <strong>NPS catalog</strong>; Plan a trip also works for{' '}
+              <strong>state parks, cities, and road trips</strong> using relevant sources when available. Coverage varies, and generated details need checking.
+            </>}
+          >
+            <div className="info-rows">
               {tools.map((tool) => (
-                <div
-                  key={tool.title}
-                  className="info-panel space-y-4"
-                  style={{
-                    borderColor: 'var(--border)',
-                  }}
-                >
-                  <div className="info-icon">
-                    <IconGlyph name={tool.icon} className="h-6 w-6 text-current" />
-                  </div>
-                  <h3
-                    className="text-xl font-semibold mb-3"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {tool.description}
-                  </p>
-                </div>
+                <InfoRow key={tool.title} icon={tool.icon} title={tool.title}>
+                  <p>{tool.description}</p>
+                </InfoRow>
               ))}
             </div>
-          </div>
-        </section>
+          </InfoChapter>
 
-        {/* Install */}
-        <section id="install" className="info-section scroll-mt-20">
-          <div className="w-full">
-            <div className="mb-8">
-              <InfoSectionLabel>Setup</InfoSectionLabel>
-              <h2
-                className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Connect TrailVerse
-              </h2>
+          <InfoChapter id="install" title="Connect TrailVerse" soft="TrailVerse">
+            <div className="info-text mb-8">
+              <p>The quickest way is the <a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">public Trailie plugin in Claude&rsquo;s directory</a>, which adds TrailVerse as a connector for you. To do it yourself, add it as a custom connector or in Claude Code, as below.</p>
+              <p>Setup labels and access can change. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Claude’s official connector guide</a> has the current instructions. No TrailVerse account or personal API key is required.</p>
             </div>
 
-            <p className="mb-4 text-sm text-[var(--text-secondary)]">The quickest way is the <a className="underline" href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">public Trailie plugin in Claude&rsquo;s directory</a>, which adds TrailVerse as a connector for you. To do it yourself, add it as a custom connector or in Claude Code, as below.</p>
-            <p className="mb-6 text-sm text-[var(--text-secondary)]">Setup labels and access can change. <a className="underline" href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Claude’s official connector guide</a> has the current instructions. No TrailVerse account or personal API key is required.</p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Claude.ai */}
-              <div
-                className="info-panel"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderWidth: '1px',
-                  borderColor: 'var(--border)',
-                }}
-              >
-                <h3
-                  className="text-xl font-semibold mb-2"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Claude.ai
-                </h3>
-                <p className="text-sm mb-6" style={{ color: 'var(--text-tertiary)' }}>
-                  Claude web and desktop
-                </p>
-
-                <ol className="space-y-4">
-                  {[
-                    <>Open <strong>Customize</strong> &rarr; <strong>Connectors</strong></>,
-                    <>Choose <strong>Add</strong>, then <strong>Add custom connector</strong></>,
-                    <>Name: <strong>TrailVerse</strong>, URL: paste from below</>,
-                    <>Complete setup, then enable TrailVerse for the conversation. Managed workspaces may require an owner to add it first.</>,
-                  ].map((step, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span
-                        className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                        style={{ backgroundColor: 'var(--accent-green)' }}
-                      >
-                        {i + 1}
-                      </span>
-                      <span className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                        {step}
-                      </span>
-                    </li>
-                  ))}
+            <div>
+              <InfoRow title="Claude.ai" sub="Claude web and desktop">
+                <ol className="info-steps">
+                  <li>Open <strong>Customize</strong> &rarr; <strong>Connectors</strong></li>
+                  <li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong></li>
+                  <li>Name: <strong>TrailVerse</strong>, URL: paste from below</li>
+                  <li>Complete setup, then enable TrailVerse for the conversation. Managed workspaces may require an owner to add it first.</li>
                 </ol>
-                <p className="text-xs mt-4" style={{ color: 'var(--text-tertiary)' }}>
-                  Claude currently supports remote custom connectors on Free and paid plans; Free is limited to one custom connector. Workspace permissions can restrict access. See the official setup guide above.
-                </p>
-
-                <div
-                  className="mt-6 rounded-lg px-4 py-3 font-mono text-sm select-all"
-                  style={{
-                    backgroundColor: 'var(--bg-tertiary)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {MCP_URL}
-                </div>
-                <McpConnectorCopyButton
-                  mcpUrl={MCP_URL}
-                  className="mt-3 public-action public-action-secondary gap-2 px-5 text-sm font-semibold"
-                >
+                <div className="info-code">{MCP_URL}</div>
+                <McpConnectorCopyButton mcpUrl={MCP_URL} className="tv-btn tv-btn--sm">
                   Copy connector URL
                 </McpConnectorCopyButton>
-              </div>
-
-              {/* Claude Code */}
-              <div
-                className="info-panel"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderWidth: '1px',
-                  borderColor: 'var(--border)',
-                }}
-              >
-                <h3
-                  className="text-xl font-semibold mb-2"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Claude Code
-                </h3>
-                <p className="text-sm mb-6" style={{ color: 'var(--text-tertiary)' }}>
-                  CLI
+                <p className="info-small">
+                  Claude currently supports remote custom connectors on Free and paid plans; Free is limited to one custom connector. Workspace permissions can restrict access. See the official setup guide above.
                 </p>
+              </InfoRow>
 
-                <p className="text-sm mb-4 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Run this command in your terminal to add TrailVerse as a user-scoped MCP server:
-                </p>
-
-                <div
-                  className="rounded-lg px-4 py-3 font-mono text-sm select-all overflow-x-auto"
-                  style={{
-                    backgroundColor: 'var(--bg-tertiary)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  claude mcp add --transport http trailverse {MCP_URL} --scope user
-                </div>
-
-                <p className="text-sm mt-6 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <InfoRow title="Claude Code" sub="CLI">
+                <p>Run this command in your terminal to add TrailVerse as a user-scoped MCP server:</p>
+                <div className="info-code">claude mcp add --transport http trailverse {MCP_URL} --scope user</div>
+                <p>
                   Tool availability depends on the scope you choose when adding the server and your Claude Code permissions.
                   You can verify with:
                 </p>
-
-                <div
-                  className="mt-3 rounded-lg px-4 py-3 font-mono text-sm select-all"
-                  style={{
-                    backgroundColor: 'var(--bg-tertiary)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  claude mcp list
-                </div>
-              </div>
+                <div className="info-code">claude mcp list</div>
+              </InfoRow>
             </div>
 
-            <p className="text-left text-sm mt-8" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="info-small">
               TrailVerse tool usage is rate-limited; your host app’s access rules also apply. Save trips and use the Plan Workspace on{' '}
               <TrackedCtaLink
                 channel={DIST_CHANNEL}
                 ctaId="install_plan_ai"
-                label="TrailVerse.com"
+                label="TrailVerse"
                 href="/plan-ai"
-                className="underline underline-offset-2"
-                style={{ color: 'var(--text-secondary)' }}
               >
-                TrailVerse.com
+                TrailVerse
               </TrackedCtaLink>
               . Using ChatGPT instead?{' '}
               <TrackedCtaLink
                 channel={DIST_CHANNEL}
                 ctaId="cross_link_chatgpt"
-                label="Open the TrailVerse ChatGPT app"
+                label="Open Trailie Trip Planner for ChatGPT"
                 href="/chatgpt"
-                className="underline underline-offset-2"
-                style={{ color: 'var(--text-secondary)' }}
               >
-                Open the TrailVerse ChatGPT app
+                Open Trailie Trip Planner for ChatGPT
               </TrackedCtaLink>
             </p>
-          </div>
-        </section>
+          </InfoChapter>
 
-        {/* Example Prompts */}
-        <section className="info-section">
-          <div className="w-full">
-            <div className="mb-8">
-              <InfoSectionLabel>Try It</InfoSectionLabel>
-              <h2
-                className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Example Prompts
-              </h2>
-              <p className="text-lg public-content" style={{ color: 'var(--text-secondary)' }}>
-                Once installed, try asking Claude any of these.
-              </p>
-            </div>
+          <InfoChapter id="example-prompts" title="Example Prompts" lead="Once installed, try asking Claude any of these.">
+            <ul className="info-prompts">
+              {examplePrompts.map((prompt) => <li key={prompt}>&ldquo;{prompt}&rdquo;</li>)}
+            </ul>
+          </InfoChapter>
 
-            <div className="info-card-grid">
-              {examplePrompts.map((prompt) => (
-                <div
-                  key={prompt}
-                  className="info-panel space-y-4"
-                  style={{
-                    borderColor: 'var(--border)',
-                  }}
-                >
-                  <p
-                    className="text-sm leading-relaxed italic"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    &ldquo;{prompt}&rdquo;
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+          <IntegrationDetails host="Claude" />
+        </InfoChapters>
 
-        {/* Privacy */}
-        <IntegrationDetails host="Claude" />
-
-        {/* Footer CTA */}
-        <section className="info-section">
-          <div className="w-full">
-            <div
-              className="info-panel space-y-4"
-              style={{
-                borderColor: 'var(--border)',
-              }}
+        <InfoEnd
+          as="h3"
+          title="Ready to explore?"
+          text={<>
+            Install TrailVerse in Claude — live NPS data from 470+ sites and trip planning for
+            US destinations beyond the NPS catalog.
+          </>}
+          note={<>
+            Using ChatGPT instead?{' '}
+            <TrackedCtaLink
+              channel={DIST_CHANNEL}
+              ctaId="footer_cross_link_chatgpt"
+              label="Open Trailie Trip Planner for ChatGPT"
+              href="/chatgpt"
             >
-              <h3
-                className="text-3xl font-bold mb-4"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Ready to explore?
-              </h3>
-              <p
-                className="text-base leading-7 mb-8"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Install TrailVerse in Claude — live NPS data from 470+ sites and trip planning for
-                US destinations beyond the NPS catalog.
-              </p>
-              <p className="text-sm mb-6" style={{ color: 'var(--text-tertiary)' }}>
-                Using ChatGPT instead?{' '}
-                <TrackedCtaLink
-                  channel={DIST_CHANNEL}
-                  ctaId="footer_cross_link_chatgpt"
-                  label="Open the TrailVerse ChatGPT app"
-                  href="/chatgpt"
-                  className="underline underline-offset-2"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Open the TrailVerse ChatGPT app
-                </TrackedCtaLink>
-              </p>
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                <TrackedCtaLink
-                  channel={DIST_CHANNEL}
-                  ctaId="footer_install"
-                  label="Install Now"
-                  href="#install"
-                  className="public-action public-action-secondary gap-2 px-6 text-sm font-semibold"
-                >
-                  <Image src="/brand/claude.svg" alt="" width={24} height={24} unoptimized className="rounded bg-white p-0.5" />
-                  Install Now
-                </TrackedCtaLink>
-                <TrackedCtaLink
-                  channel={DIST_CHANNEL}
-                  ctaId="footer_explore_parks"
-                  label="Explore Parks"
-                  href="/explore"
-                  className="public-action public-action-secondary px-6 text-sm font-semibold"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <IconGlyph name="Compass" className="h-4 w-4" />
-                    Explore Parks
-                  </span>
-                </TrackedCtaLink>
-              </div>
-            </div>
-          </div>
-        </section>
+              Open Trailie Trip Planner for ChatGPT
+            </TrackedCtaLink>
+          </>}
+        >
+          <TrackedCtaLink
+            channel={DIST_CHANNEL}
+            ctaId="footer_install"
+            label="Install Now"
+            href="#install"
+            className="tv-btn tv-btn--go"
+          >
+            <Image src="/brand/claude.svg" alt="" width={24} height={24} unoptimized className="rounded bg-white p-0.5" />
+            Install Now
+          </TrackedCtaLink>
+          <TrackedCtaLink
+            channel={DIST_CHANNEL}
+            ctaId="footer_explore_parks"
+            label="Explore Parks"
+            href="/explore"
+            className="tv-btn"
+          >
+            Explore Parks
+          </TrackedCtaLink>
+        </InfoEnd>
       </main>
 
       <Footer />

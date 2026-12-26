@@ -85,17 +85,18 @@ export const applyHeadingIdsToElement = (container, headings = []) => {
 export const injectHeadingIdsIntoHtml = (html = '', headings = []) => {
   if (!html || headings.length === 0) return html;
 
-  // Regex-based injection — works on both server and client
+  // Regex-based injection — works on both server and client.
+  // Empty headings are skipped, as in parseBlogHeadingsFromHtml, so ids stay on their own heading.
   let headingIndex = 0;
-  return html.replace(/<(h[1-4])(\s[^>]*)?\s*>/gi, (match, tag, attrs) => {
-    if (headingIndex >= headings.length) return match;
+  return html.replace(/<(h[1-4])(\s[^>]*)?\s*>([\s\S]*?<\/\1>)/gi, (match, tag, attrs, rest) => {
+    if (headingIndex >= headings.length || !rest.replace(/<[^>]+>/g, '').trim()) return match;
     const item = headings[headingIndex];
     headingIndex++;
     // If already has an id attribute, replace it; otherwise add one
     if (attrs && /id\s*=\s*["'][^"']*["']/i.test(attrs)) {
-      return `<${tag}${attrs.replace(/id\s*=\s*["'][^"']*["']/i, `id="${item.id}"`)}>`;
+      return `<${tag}${attrs.replace(/id\s*=\s*["'][^"']*["']/i, `id="${item.id}"`)}>${rest}`;
     }
-    return `<${tag}${attrs || ''} id="${item.id}">`;
+    return `<${tag}${attrs || ''} id="${item.id}">${rest}`;
   });
 };
 

@@ -36,7 +36,7 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
     return (
       <>
         <Header />
-        <p className="p-6">Could not load this trip. Sign in to the account that owns it.</p>
+        <p className="public-shell shell-read py-10 text-base text-[var(--text-secondary)]">Could not load this trip. Sign in to the account that owns it.</p>
       </>
     );
   }
@@ -55,12 +55,12 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
   };
 
   const actions = (
-    <div className="flex w-full flex-wrap gap-3 text-sm sm:w-auto">
-      <button className="min-h-11 text-[var(--accent-green)]" onClick={() => router.push(`/plan-ai/${tripId}?chat=true`)}>
+    <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+      <button className="tv-btn tv-btn--sm" onClick={() => router.push(`/plan-ai/${tripId}?chat=true`)}>
         ← Back to chat
       </button>
       <button
-        className="min-h-11 px-2 text-[var(--text-secondary)]"
+        className="tv-btn tv-btn--sm disabled:opacity-50"
         onClick={exportPdf}
         disabled={exporting || isDirty || saveState === 'saving'}
       >
@@ -70,18 +70,18 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
   );
 
   const editor = (
-    <section className="mt-8 border-t border-[var(--border)] pt-4">
+    <section className="mt-10 border-t border-[var(--border)] pt-6">
       <button
-        className="min-h-11 text-sm font-semibold text-[var(--text-secondary)]"
+        className="tv-btn tv-btn--sm"
         aria-expanded={editing}
         onClick={() => setEditing(!editing)}
       >
         {editing ? 'Done editing' : 'Edit trip'}
       </button>
-      {saveState === 'saving' && <span role="status" className="ml-3 text-xs">Saving…</span>}
+      {saveState === 'saving' && <span role="status" className="ml-3 text-sm">Saving…</span>}
       {editing && (
-        <div className="space-y-6">
-          <p className="text-sm text-[var(--text-secondary)]">
+        <div className="mt-6 space-y-6">
+          <p className="text-base text-[var(--text-secondary)]">
             Add places by name — TrailVerse resolves them on the server. Ask Trailie in chat for pinless experiences or conversational edits.
           </p>
           <div ref={addPlaceRef}>
@@ -99,7 +99,6 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
               day={day}
               dayIndex={i}
               allDays={days}
-              isLastDay={false}
               onRequestAddStop={requestAddStop}
               onRemoveStop={removeStop}
               onUpdateStop={updateStop}
@@ -108,10 +107,9 @@ export default function PlanWorkspace({ tripId, view = 'itinerary' }) {
               addDay={addDay}
               tripId={tripId}
               router={router}
-              dayColor="var(--accent-green)"
             />
           ))}
-          <button className="min-h-11 text-sm text-[var(--accent-green)]" onClick={addDay}>
+          <button className="tv-btn tv-btn--sm" onClick={addDay}>
             + Add day
           </button>
         </div>

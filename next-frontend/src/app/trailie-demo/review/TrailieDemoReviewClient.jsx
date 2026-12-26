@@ -97,7 +97,7 @@ export default function TrailieDemoReviewClient() {
               {scenario.turns.map((turn, turnIndex) => (
                 <div key={`${scenario.id}-${turnIndex}`} className="min-w-0">
                   <p
-                    className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em]"
+                    className="mb-1.5 text-sm font-semibold"
                     style={{ color: 'var(--text-tertiary)' }}
                   >
                     {turnIndex === 0 ? 'Turn 1' : `Turn ${turnIndex + 1} — paste into composer`}
@@ -137,7 +137,7 @@ export default function TrailieDemoReviewClient() {
       </ol>
 
       <footer className="pt-2">
-        <Link href="/trailie-demo" className="text-sm font-medium" style={{ color: 'var(--accent-green)' }}>
+        <Link href="/trailie-demo" className="text-sm font-medium" style={{ color: 'var(--link)' }}>
           ← Back to the public demo
         </Link>
       </footer>

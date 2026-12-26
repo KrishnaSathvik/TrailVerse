@@ -59,7 +59,7 @@ export default function MobileMapLayout() {
     return (
       <div className="public-map min-h-screen" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <Header />
-        <div className="flex h-[calc(100dvh-64px)] lg:h-[calc(100dvh-68px)] items-center justify-center">
+        <div className="flex h-[calc(100dvh-var(--site-header-height))] items-center justify-center">
           <div className="text-center">
             <LoadingSpinner size="lg" text="Loading parks…" />
           </div>
@@ -72,7 +72,7 @@ export default function MobileMapLayout() {
     <div className="public-map min-h-screen" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
       <Header />
 
-      <div className="relative h-[calc(100dvh-64px)] lg:h-[calc(100dvh-68px)] overflow-hidden">
+      <div className="relative h-[calc(100dvh-var(--site-header-height))] overflow-hidden">
         <MapCanvas
           parks={allParks}
           places={allPlaces}
@@ -97,7 +97,6 @@ export default function MobileMapLayout() {
         <div className="absolute inset-x-3 top-3 z-20">
           <div className="mx-auto w-full max-w-sm">
             <MapLegend
-              isDark={isDark}
               showNationalParks={showNationalParks}
               onToggleNationalParks={() => setShowNationalParks((value) => !value)}
               showOtherSites={showOtherSites}
@@ -108,8 +107,7 @@ export default function MobileMapLayout() {
               showCampgrounds={showCampgrounds}
               onToggleCampgrounds={() => setShowCampgrounds((value) => !value)}
               campgroundCount={allCampgrounds.length}
-              compact
-              className="mb-1.5"
+              className="mb-2"
             />
             <ParkSearch
               query={mapState.searchQuery}

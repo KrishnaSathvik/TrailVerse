@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, Compare, MapPin } from '@components/icons';
+import { Compare, MapPin } from '@components/icons';
 import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
 import Button from '@/components/common/Button';
 import { buildIntentPlanAiHref } from '@/lib/intentPlanAi';
@@ -28,34 +28,21 @@ export default function TrailiePlanningCta({
 
   return (
     <section
-      className={`rounded-2xl overflow-hidden ${className}`.trim()}
-      style={{
-        backgroundColor: 'var(--surface)',
-        borderWidth: '1px',
-        borderColor: 'var(--border)',
-      }}
+      className={`tv-panel ${className}`.trim()}
       aria-labelledby="trailie-planning-cta-heading"
     >
-      <div className="p-4 sm:p-5 lg:p-6">
         <div className="flex items-start gap-3 min-w-0">
           <TrailieAvatar className="!h-11 !w-11 sm:!h-12 sm:!w-12 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p
-              className="text-[11px] font-semibold uppercase tracking-[0.2em]"
-              style={{ color: 'var(--accent-green)' }}
-            >
-              Trailie
-            </p>
+            <p className="text-[0.9375rem] text-[var(--text-tertiary)]">Trailie</p>
             <h2
               id="trailie-planning-cta-heading"
-              className="text-lg sm:text-xl font-semibold mt-0.5 leading-snug"
-              style={{ color: 'var(--text-primary)' }}
+              className="tv-h3 mt-0.5"
             >
               {title}
             </h2>
             <p
-              className="text-sm mt-1.5 leading-relaxed"
-              style={{ color: 'var(--text-secondary)' }}
+              className="mt-1.5 max-w-[44rem] text-base leading-relaxed text-[var(--text-secondary)]"
             >
               {body}
             </p>
@@ -63,43 +50,30 @@ export default function TrailiePlanningCta({
         </div>
 
         <div
-          className="mt-4 pt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-3"
-          style={{ borderTopWidth: '1px', borderColor: 'var(--border)' }}
+          className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-3"
         >
-          <Button
-            href={resolvedPlanHref}
-            variant="secondary"
-            size="md"
-            icon={Calendar}
-            className="w-full sm:w-auto sm:min-w-[220px]"
-            style={{
-              backgroundColor: 'var(--accent-green)',
-              color: '#fff',
-              borderColor: 'transparent',
-            }}
-          >
-            {planLabel}
+          <Button href={resolvedPlanHref} variant="success" size="lg" className="w-full sm:w-auto">
+            <span className="max-[400px]:hidden">{planLabel}</span>
+            <span className="min-[401px]:hidden">Plan with Trailie</span>
           </Button>
           <Link
             href={compareHref}
-            className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition hover:opacity-80 sm:justify-start"
-            style={{ color: 'var(--text-secondary)' }}
+            className="tv-btn"
           >
-            <Compare className="h-4 w-4 shrink-0" />
-            {compareLabel}
+            <Compare className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+            <span className="max-[400px]:hidden">{compareLabel}</span>
+            <span className="min-[401px]:hidden">Compare parks</span>
           </Link>
           {showExplore ? (
             <Link
               href={exploreHref}
-              className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition hover:opacity-80 sm:justify-start"
-              style={{ color: 'var(--text-secondary)' }}
+              className="tv-btn"
             >
-              <MapPin className="h-4 w-4 shrink-0" />
+              <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
               Explore parks
             </Link>
           ) : null}
         </div>
-      </div>
     </section>
   );
 }

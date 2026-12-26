@@ -7,37 +7,14 @@ import blogService from '@/services/blogService';
 import imageUploadService from '@/services/imageUploadService';
 import ModernRichTextEditor from '@components/ModernRichTextEditor';
 import AdminShell from '@components/admin/AdminShell';
-import { AdminLoading, AdminSection, AdminBadge } from '@components/admin/AdminUI';
+import { AdminLoading, AdminSection, AdminBadge, AdminFieldError, AdminIconButton } from '@components/admin/AdminUI';
 import { BLOG_CATEGORIES, normalizeBlogCategory } from '@/lib/blogCategories';
 import { AUTOSAVE_TARGET, resolveAutosaveTarget, toAutosavePayload } from '@/lib/blogAutosave';
 import OptimizedImage from '@components/common/OptimizedImage';
-import {
-  Save,
-  Send,
-  Upload,
-  X,
-  Plus,
-  AlertCircle,
-  Check,
-  Clock,
-  Trash2,
-  Eye,
-  ArrowLeft,
-} from '@components/icons';
+import LoadingSpinner from '@components/common/LoadingSpinner';
+import { Upload, X } from '@components/icons';
 import Link from 'next/link';
 import '@/app/admin/blog/ModernBlogEditor.css';
-
-const inputStyle = {
-  backgroundColor: 'var(--surface-hover)',
-  borderWidth: '1px',
-  borderColor: 'var(--border)',
-  color: 'var(--text-primary)',
-};
-
-const btnSecondary =
-  'inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-sm font-medium transition disabled:opacity-50';
-const btnPrimary =
-  'inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition disabled:opacity-50';
 
 const EMPTY_FORM = {
   title: '',
@@ -679,91 +656,58 @@ const BlogPostForm = ({ mode, postId }) => {
         aria-hidden="true"
       />
 
-      <Link
-        href="/admin/content"
-        className={`${btnSecondary} hidden sm:inline-flex`}
-        style={{ ...inputStyle, color: 'var(--text-secondary)' }}
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Content
-      </Link>
+      {(autoSaving || savingImage || lastSaved) && (
+        <span className="admin-meta mr-1">
+          {autoSaving || savingImage
+            ? (savingImage ? 'Saving image…' : 'Saving…')
+            : `${lastSavedTarget === AUTOSAVE_TARGET.LOCAL && isEditMode ? 'Saved locally' : 'Saved'} ${lastSaved.toLocaleTimeString()}`}
+        </span>
+      )}
+
+      <Link href="/admin/content" className="tv-btn tv-btn--sm">Content</Link>
 
       <button
         type="button"
         onClick={() => mdFileInputRef.current?.click()}
-        className={btnSecondary}
-        style={{ ...inputStyle, color: 'var(--text-secondary)' }}
+        className="tv-btn tv-btn--sm"
         title="Import a .md article file"
       >
-        <Upload className="h-4 w-4" />
-        <span className="hidden md:inline">Import .md</span>
+        Import .md
       </button>
-
-      {(autoSaving || savingImage || lastSaved) && (
-        <span
-          className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium"
-          style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-secondary)' }}
-        >
-          {autoSaving || savingImage ? (
-            <>
-              <Clock className="h-3.5 w-3.5 animate-spin" />
-              {savingImage ? 'Saving image…' : 'Saving…'}
-            </>
-          ) : (
-            <>
-              <Check className="h-3.5 w-3.5" style={{ color: 'var(--accent-green)' }} />
-              {lastSavedTarget === AUTOSAVE_TARGET.LOCAL && isEditMode ? 'Saved locally' : 'Saved'} {lastSaved.toLocaleTimeString()}
-            </>
-          )}
-        </span>
-      )}
 
       {isEditMode && formData.slug && (
         <Link
           href={`/blog/${formData.slug}`}
           target="_blank"
-          className={btnSecondary}
-          style={{ ...inputStyle, color: 'var(--text-secondary)' }}
+          className="tv-btn tv-btn--sm"
           title="Preview on site"
         >
-          <Eye className="h-4 w-4" />
-          <span className="hidden md:inline">Preview</span>
+          Preview
         </Link>
       )}
 
       {isEditMode && (
-        <button
-          type="button"
-          onClick={handleDelete}
-          className={`${btnSecondary} ${deleteConfirm ? 'ring-2 ring-red-400' : ''}`}
-          style={{ ...inputStyle, color: '#ef4444', borderColor: deleteConfirm ? '#ef4444' : 'var(--border)' }}
-          disabled={loading}
-        >
-          <Trash2 className="h-4 w-4" />
-          <span className="hidden sm:inline">{deleteConfirm ? 'Confirm' : 'Delete'}</span>
+        <button type="button" onClick={handleDelete} className="tv-btn tv-btn--sm admin-danger" disabled={loading}>
+          {deleteConfirm ? 'Confirm' : 'Delete'}
         </button>
       )}
 
       <button
         type="button"
         onClick={() => handleSubmit('draft')}
-        className={btnSecondary}
-        style={inputStyle}
+        className="tv-btn tv-btn--sm"
         disabled={loading || uploadingImage || savingImage}
       >
-        <Save className="h-4 w-4" />
-        <span className="hidden sm:inline">{isLivePost ? 'Unpublish' : 'Draft'}</span>
+        {isLivePost ? 'Unpublish' : 'Draft'}
       </button>
 
       <button
         type="button"
         onClick={() => handleSubmit('published')}
-        className={btnPrimary}
-        style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
+        className="tv-btn tv-btn--sm tv-btn--go"
         disabled={loading || uploadingImage || savingImage}
       >
-        {loading ? <span className="spinner-small" /> : <Send className="h-4 w-4" />}
-        <span>{loading ? 'Saving…' : isLivePost ? 'Update' : 'Publish'}</span>
+        {loading ? 'Saving…' : isLivePost ? 'Update' : 'Publish'}
       </button>
     </>
   );
@@ -774,10 +718,10 @@ const BlogPostForm = ({ mode, postId }) => {
       subtitle={isEditMode ? 'Update content, SEO, and publishing settings.' : 'Draft and publish a blog article for TrailVerse.'}
       actions={headerActions}
     >
-      <div className="flex flex-wrap items-center gap-2 mb-6">
+      <div className="mb-8 flex flex-wrap items-center gap-2">
         <AdminBadge tone={statusTone}>{statusLabel}</AdminBadge>
-        <AdminBadge tone="neutral">{wordCount} words</AdminBadge>
-        <AdminBadge tone="neutral">{Math.max(1, Math.ceil(wordCount / 200))} min read</AdminBadge>
+        <AdminBadge>{wordCount} words</AdminBadge>
+        <AdminBadge>{Math.max(1, Math.ceil(wordCount / 200))} min read</AdminBadge>
         {affiliateCount > 0 && (
           <AdminBadge tone="warning">
             {affiliateCount} affiliate placeholder{affiliateCount > 1 ? 's' : ''}
@@ -785,134 +729,107 @@ const BlogPostForm = ({ mode, postId }) => {
         )}
       </div>
 
-      <div className="blog-editor grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
-        <div className="space-y-6 min-w-0">
+      <div className="blog-editor">
+        <div className="blog-editor__stack">
           <AdminSection title="Title & URL" description="Headline and public slug">
-            <div className="space-y-4">
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                placeholder="Post title"
-                className={`title-input blog-title-input ${validationErrors.title ? 'error' : ''}`}
-                autoFocus={!isEditMode}
-              />
-              {validationErrors.title && (
-                <div className="validation-error">
-                  <AlertCircle size={16} />
-                  <span>{validationErrors.title}</span>
-                </div>
-              )}
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="Post title"
+              aria-label="Post title"
+              aria-invalid={Boolean(validationErrors.title)}
+              className="blog-title-input"
+              autoFocus={!isEditMode}
+            />
+            <AdminFieldError>{validationErrors.title}</AdminFieldError>
 
-              <div>
-                <label className="section-label">
-                  <span>URL slug</span>
-                  {isEditMode && (
-                    <span className="char-count" style={{ fontWeight: 400 }}>
-                      Slug changes 301-redirect the old URL
-                    </span>
-                  )}
-                </label>
-                <input
-                  type="text"
-                  name="slug"
-                  value={formData.slug}
-                  onChange={handleChange}
-                  placeholder={formData.title ? createSlug(formData.title) : 'auto-from-title'}
-                  className="w-full px-4 py-2.5 rounded-xl outline-none text-sm font-mono"
-                  style={inputStyle}
-                />
-                {formData.slug && (
-                  <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>
-                    /blog/{formData.slug}
-                  </p>
-                )}
-              </div>
+            <div className="mt-5">
+              <label className="admin-label" htmlFor="post-slug">
+                <span>URL slug</span>
+                {isEditMode && <span>Slug changes 301-redirect the old URL</span>}
+              </label>
+              <input
+                id="post-slug"
+                type="text"
+                name="slug"
+                value={formData.slug}
+                onChange={handleChange}
+                placeholder={formData.title ? createSlug(formData.title) : 'auto-from-title'}
+                className="admin-field"
+              />
+              {formData.slug && <p className="admin-meta mt-2 break-all">/blog/{formData.slug}</p>}
             </div>
           </AdminSection>
 
           <AdminSection title="Summary" description="Card excerpt and search snippet">
-            <div className="space-y-4">
-              <div>
-                <label className="section-label">
-                  <span>Excerpt</span>
-                  <span className="char-count">{formData.excerpt.length}/300</span>
-                </label>
-                <textarea
-                  name="excerpt"
-                  value={formData.excerpt}
-                  onChange={handleChange}
-                  placeholder="Brief summary for blog cards and social previews"
-                  className={`excerpt-input ${validationErrors.excerpt ? 'error' : ''}`}
-                  maxLength={300}
-                  rows={3}
-                />
-                {validationErrors.excerpt && (
-                  <div className="validation-error">
-                    <AlertCircle size={16} />
-                    <span>{validationErrors.excerpt}</span>
-                  </div>
-                )}
-              </div>
+            <label className="admin-label" htmlFor="post-excerpt">
+              <span>Excerpt</span>
+              <span>{formData.excerpt.length}/300</span>
+            </label>
+            <textarea
+              id="post-excerpt"
+              name="excerpt"
+              value={formData.excerpt}
+              onChange={handleChange}
+              placeholder="Brief summary for blog cards and social previews"
+              aria-invalid={Boolean(validationErrors.excerpt)}
+              className="admin-field"
+              maxLength={300}
+              rows={3}
+            />
+            <AdminFieldError>{validationErrors.excerpt}</AdminFieldError>
 
-              <div>
-                <label className="section-label">
-                  <span>Meta description</span>
-                  <span className="char-count">{formData.metaDescription.length}/160</span>
-                </label>
-                <textarea
-                  name="metaDescription"
-                  value={formData.metaDescription}
-                  onChange={handleChange}
-                  placeholder="Optional — shown in Google results"
-                  className="excerpt-input"
-                  maxLength={160}
-                  rows={2}
-                />
-                <label className="flex items-center gap-2 mt-3 text-sm cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
-                  <input type="checkbox" name="seoNoindex" checked={formData.seoNoindex} onChange={handleChange} />
-                  Hide from search engines (noindex)
-                </label>
-              </div>
+            <div className="mt-5">
+              <label className="admin-label" htmlFor="post-meta">
+                <span>Meta description</span>
+                <span>{formData.metaDescription.length}/160</span>
+              </label>
+              <textarea
+                id="post-meta"
+                name="metaDescription"
+                value={formData.metaDescription}
+                onChange={handleChange}
+                placeholder="Optional — shown in Google results"
+                className="admin-field"
+                maxLength={160}
+                rows={2}
+              />
+              <label className="blog-check">
+                <input type="checkbox" name="seoNoindex" checked={formData.seoNoindex} onChange={handleChange} />
+                Hide from search engines (noindex)
+              </label>
             </div>
           </AdminSection>
 
           <AdminSection
             title="Body"
             description="Main article content"
-            action={
-              affiliateCount > 0 ? (
-                <span className="text-xs font-medium" style={{ color: '#d97706' }}>
-                  Replace affiliate placeholders before publishing
-                </span>
-              ) : null
-            }
+            action={affiliateCount > 0 ? (
+              <span className="admin-meta">Replace affiliate placeholders before publishing</span>
+            ) : null}
           >
             <ModernRichTextEditor
               value={formData.content}
               onChange={(content) => updateFormField('content', content)}
               placeholder="Start writing…"
             />
-            {validationErrors.content && (
-              <div className="validation-error mt-3">
-                <AlertCircle size={16} />
-                <span>{validationErrors.content}</span>
-              </div>
-            )}
+            <AdminFieldError>{validationErrors.content}</AdminFieldError>
           </AdminSection>
-
         </div>
 
-        <aside className="space-y-6 xl:sticky xl:top-24">
+        <aside className="blog-editor__stack blog-editor__side">
           <AdminSection title="Featured image">
             {imagePreview ? (
-              <div className="image-preview">
-                <OptimizedImage src={imagePreview} alt="Featured" />
-                <div className="image-preview-actions">
-                  <label className="btn-change-image" title="Change image">
-                    <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
-                    <Upload size={16} />
+              <>
+                <div className="tv-pic aspect-[3/2]">
+                  <OptimizedImage src={imagePreview} alt="Featured" />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <label className="tv-btn tv-btn--sm cursor-pointer">
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
+                    Change image
                   </label>
                   <button
                     type="button"
@@ -920,26 +837,22 @@ const BlogPostForm = ({ mode, postId }) => {
                       setFormData((previous) => ({ ...previous, featuredImage: '' }));
                       setImagePreview(null);
                     }}
-                    className="btn-remove-image"
-                    title="Remove image"
+                    className="tv-btn tv-btn--sm admin-danger"
                   >
-                    <X size={16} />
+                    Remove image
                   </button>
                 </div>
-              </div>
+              </>
             ) : (
-              <label className="image-upload-area">
-                <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
+              <label className="blog-upload">
+                <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
                 {uploadingImage ? (
-                  <div className="uploading-state">
-                    <div className="spinner" />
-                    <span>Uploading…</span>
-                  </div>
+                  <LoadingSpinner size="md" text="Uploading…" />
                 ) : (
                   <>
-                    <Upload size={28} />
-                    <span className="upload-text">Upload image</span>
-                    <span className="upload-hint">PNG, JPG, GIF · up to 10MB</span>
+                    <Upload size={24} style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
+                    <span className="mt-2 font-medium">Upload image</span>
+                    <span className="admin-meta">PNG, JPG, GIF · up to 10MB</span>
                   </>
                 )}
               </label>
@@ -951,23 +864,20 @@ const BlogPostForm = ({ mode, postId }) => {
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className={`category-select ${validationErrors.category ? 'error' : ''}`}
+              aria-label="Category"
+              aria-invalid={Boolean(validationErrors.category)}
+              className="admin-field"
             >
               <option value="">Select category</option>
               {Object.entries(BLOG_CATEGORIES).map(([slug, meta]) => (
                 <option key={slug} value={slug}>{meta.name}</option>
               ))}
             </select>
-            {validationErrors.category && (
-              <div className="validation-error">
-                <AlertCircle size={14} />
-                <span>{validationErrors.category}</span>
-              </div>
-            )}
+            <AdminFieldError>{validationErrors.category}</AdminFieldError>
           </AdminSection>
 
           <AdminSection title="Tags">
-            <div className="tag-input-group">
+            <div className="mb-3 flex gap-2">
               <input
                 type="text"
                 value={newTag}
@@ -979,41 +889,42 @@ const BlogPostForm = ({ mode, postId }) => {
                   }
                 }}
                 placeholder="Add tag…"
-                className="tag-input"
+                aria-label="Add tag"
+                className="admin-field"
               />
-              <button type="button" onClick={handleAddTag} className="btn-add-tag" title="Add tag">
-                <Plus size={16} />
+              <button type="button" onClick={handleAddTag} className="tv-btn tv-btn--sm" style={{ minHeight: 48 }}>
+                Add tag
               </button>
             </div>
             {formData.tags.length > 0 ? (
-              <div className="tags-list">
+              <div className="flex flex-wrap gap-2">
                 {formData.tags.map((tag) => (
-                  <span key={tag} className="tag-item">
+                  <span key={tag} className="blog-tag">
                     {tag}
-                    <button type="button" onClick={() => handleRemoveTag(tag)} className="btn-remove-tag">
-                      <X size={14} />
-                    </button>
+                    <AdminIconButton title={`Remove ${tag}`} onClick={() => handleRemoveTag(tag)}>
+                      <X className="h-4 w-4" />
+                    </AdminIconButton>
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No tags yet</p>
+              <p className="admin-meta">No tags yet</p>
             )}
           </AdminSection>
 
           <AdminSection title="Publishing">
-            <label className="checkbox-label">
+            <label className="blog-check">
               <input type="checkbox" name="featured" checked={formData.featured} onChange={handleChange} />
               <span>Featured post</span>
             </label>
 
-            <label className="checkbox-label">
+            <label className="blog-check">
               <input type="checkbox" name="isScheduled" checked={formData.isScheduled} onChange={handleChange} />
               <span>Schedule for later</span>
             </label>
 
             {formData.isScheduled && (
-              <div className="schedule-input">
+              <>
                 <input
                   type="datetime-local"
                   name="scheduledAt"
@@ -1023,15 +934,12 @@ const BlogPostForm = ({ mode, postId }) => {
                     const n = new Date();
                     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}T${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
                   })()}
-                  className={validationErrors.scheduledAt ? 'error' : ''}
+                  aria-label="Schedule for later"
+                  aria-invalid={Boolean(validationErrors.scheduledAt)}
+                  className="admin-field mt-1"
                 />
-                {validationErrors.scheduledAt && (
-                  <div className="validation-error">
-                    <AlertCircle size={14} />
-                    <span>{validationErrors.scheduledAt}</span>
-                  </div>
-                )}
-              </div>
+                <AdminFieldError>{validationErrors.scheduledAt}</AdminFieldError>
+              </>
             )}
           </AdminSection>
         </aside>

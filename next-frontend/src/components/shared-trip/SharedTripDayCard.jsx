@@ -19,7 +19,7 @@ export default function SharedTripDayCard({ day, dayIndex }) {
       <ItineraryRequirements requirements={day.requirements} />
       <div>
         {stops.length === 0 ? (
-          <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No stops listed for this day.</p>
+          <p className="text-base" style={{ color: 'var(--text-tertiary)' }}>No stops listed for this day.</p>
         ) : (
           <ol className="m-0 list-none p-0">
             {stops.map((stop, index) => (

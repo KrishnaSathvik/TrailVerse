@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Navigation, ExternalLink, MapPin, AlertTriangle } from '@components/icons';
+import { ExternalLink, AlertTriangle, MapPin } from '@components/icons';
 import {
   buildEntranceMapsUrl,
   buildNpsDirectionsUrl,
@@ -36,79 +36,46 @@ const GettingThereSection = ({ park, showMapLinks = true, className = '' }) => {
 
   return (
     <section className={className || 'mt-0'} id="getting-around">
-      <h3
-        className="text-xl font-semibold mb-3 flex items-center gap-2"
-        style={{ color: 'var(--text-primary)' }}
-      >
-        <Navigation className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-        Getting here
-      </h3>
+      <h3 className="park-sub">Getting here</h3>
 
-      {intro && (
-        <p className="text-base leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
-          {intro}
-        </p>
-      )}
+      {intro && <p className="park-text">{intro}</p>}
 
       {hasAccessNotes && (
-        <div
-          className="mb-5 rounded-xl p-4"
-          style={{
-            backgroundColor: 'rgba(245, 158, 11, 0.08)',
-            borderWidth: '1px',
-            borderColor: 'rgba(245, 158, 11, 0.25)',
-          }}
-        >
-          <h4
-            className="text-sm font-semibold mb-2 flex items-center gap-2"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
-            Access notes
-          </h4>
-          <ul className="space-y-2 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {accessNotes.map((note, index) => (
-              <li key={index}>{note}</li>
-            ))}
-          </ul>
+        <div className="park-alert mt-6" data-tone="caution">
+          <AlertTriangle aria-hidden />
+          <div className="min-w-0">
+            <h4 className="font-medium" style={{ color: 'var(--text-primary)' }}>Access notes</h4>
+            <ul className="mt-1 space-y-2">
+              {accessNotes.map((note, index) => (
+                <li key={index} className="park-text">{note}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
 
       {hasEntrances && (
-        <div className="mb-5">
-          <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
+        <div className="mt-6">
+          <h4 className="mb-4 font-medium" style={{ color: 'var(--text-primary)' }}>
             Entrances &amp; addresses
           </h4>
-          <div className="space-y-3">
+          <div className="park-rows park-rows--tight">
             {entrances.map((entrance) => {
               const mapsUrl = showMapLinks ? buildEntranceMapsUrl(entrance.address) : null;
               return (
                 <div
                   key={`${entrance.label}|${entrance.address}`}
-                  className="rounded-xl p-4"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                  }}
+                  className="flex flex-wrap items-center justify-between gap-x-8"
                 >
-                  <p className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                    {entrance.label}
-                  </p>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {entrance.address}
-                  </p>
+                  <div className="min-w-0 flex-1 basis-64">
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{entrance.label}</p>
+                    <p className="park-small">{entrance.address}</p>
+                  </div>
                   {mapsUrl && (
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold hover:underline"
-                      style={{ color: 'var(--accent-blue, #3b82f6)' }}
-                    >
-                      <MapPin className="h-3.5 w-3.5" />
+                    <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="tv-more">
+                      <MapPin className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                       Open in Maps
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-4 w-4" />
                     </a>
                   )}
                 </div>
@@ -119,23 +86,15 @@ const GettingThereSection = ({ park, showMapLinks = true, className = '' }) => {
       )}
 
       {showMapLinks && npsDirectionsUrl && (
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={npsDirectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition hover:opacity-80"
-            style={{
-              backgroundColor: 'var(--surface-hover)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Official NPS directions
-          </a>
-        </div>
+        <a
+          href={npsDirectionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="tv-btn tv-btn--sm mt-5"
+        >
+          Official NPS directions
+          <ExternalLink className="h-4 w-4" />
+        </a>
       )}
     </section>
   );

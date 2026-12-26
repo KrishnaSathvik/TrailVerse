@@ -7,7 +7,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  MapPin, Calendar, CalendarDays, Users, AlertCircle, X, Clock, CheckCircle, Edit2,
+  Calendar, CalendarDays, Users, X, Clock, CheckCircle, Edit2,
   Share2,
   Download,
   RefreshCw,
@@ -3637,18 +3637,9 @@ ${[
       <div className="min-h-screen flex items-center justify-center" 
         style={{ backgroundColor: 'var(--bg-primary)' }}
       >
-        <div className="public-rich w-full px-3 sm:px-4 lg:px-6 xl:px-8">
-          <div className="rounded-2xl p-8 backdrop-blur text-center"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)'
-            }}
-          >
-            <AlertCircle className="h-16 w-16 mx-auto mb-4 text-red-400" />
-            <h3 className="text-2xl font-bold mb-2"
-              style={{ color: 'var(--text-primary)' }}
-            >
+        <div className="public-shell">
+          <div className="tv-panel">
+            <h3 className="tv-h3 mb-2">
               No AI Providers Available
             </h3>
             <p className="mb-6"
@@ -3658,18 +3649,7 @@ ${[
             </p>
             <button
               onClick={onBack}
-              className="px-6 py-3 rounded-xl font-semibold transition"
-              style={{
-                backgroundColor: 'var(--button-filled-bg)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-primary)'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.backgroundColor = 'var(--button-filled-hover)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.backgroundColor = 'var(--button-filled-bg)';
-              }}
+              className="tv-btn"
             >
               Go Back
             </button>
@@ -3759,8 +3739,8 @@ ${[
                     guestExhausted={isAnonymous && !canSendMore}
                     onRequireAccount={() => openGuestAuthGate({ reason: SIGNUP_PROMPT_REASONS.LIMIT_WITH_TRIP })}
                     footer={message.artifactStatus?.status === 'save_failed' ? (
-                      <p role="status" className="max-w-[var(--public-rich-width)] border-l-2 pl-3 text-sm leading-6 text-[var(--text-secondary)]"
-                        style={{ borderColor: 'color-mix(in srgb, #b7791f 55%, var(--border))' }}>
+                      <p role="status" className="max-w-[var(--public-rich-width)] border-l-2 pl-4 text-base leading-relaxed text-[var(--text-secondary)]"
+                        style={{ borderColor: 'var(--icon-warning)' }}>
                         {message.artifactStatus.notice || 'I answered your request, but couldn’t save the trip update.'}
                       </p>
                     ) : null}
@@ -3982,18 +3962,13 @@ ${[
                     type="button"
                     onClick={() => handleGenerateTripNotes(message)}
                     disabled={isGenerating || recoveringResponseId === message.responseId}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition hover:opacity-90 disabled:opacity-50"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      color: 'var(--text-secondary)',
-                      border: '1px solid var(--border)',
-                    }}
+                    className="tv-btn tv-btn--sm mt-3 disabled:opacity-50"
                   >
                     Generate trip notes
                   </button>
                 ) : null}
                 {recoveryNotice && recoveryNotice.responseId === message.responseId ? (
-                  <p className="mt-1.5 text-xs" style={{ color: 'var(--text-tertiary)' }} role="status">
+                  <p className="mt-1.5 text-sm" style={{ color: 'var(--text-tertiary)' }} role="status">
                     {recoveryNotice.message}
                   </p>
                 ) : null}
@@ -4005,7 +3980,7 @@ ${[
                 <div className="mx-auto w-full max-w-[var(--public-rich-width)] pt-1 sm:pt-2">
                   {isPersonalized && (
                     <p
-                      className="mb-2 text-xs leading-relaxed sm:mb-3 sm:text-sm"
+                      className="mb-3 text-[0.9375rem] leading-relaxed"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       {MY_RECOMMENDATIONS_PERSONALIZED_SUBTITLE} — or try asking:
@@ -4022,15 +3997,14 @@ ${[
                     subtitle={null}
                   />
                   {!isPersonalized && onOpenQuickFill && (
-                    <div className="mt-4 flex items-center gap-2 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+                    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem]" style={{ color: 'var(--text-secondary)' }}>
                       <span>Prefer a guided start?</span>
                       <button
                         type="button"
                         onClick={onOpenQuickFill}
-                        className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                        style={{ color: 'var(--accent-green)', '--tw-ring-color': 'var(--accent-green)' }}
+                        className="tv-more"
                       >
-                        {hasUsedQuickFill ? <Edit2 className="h-3.5 w-3.5" /> : <CalendarDays className="h-3.5 w-3.5" />}
+                        {hasUsedQuickFill ? <Edit2 className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />}
                         {hasUsedQuickFill ? 'Edit trip details' : 'Add trip details'}
                       </button>
                     </div>
@@ -4070,11 +4044,9 @@ ${[
       </div>
 
       {/* Composer — the primary interaction surface; utilities remain secondary. */}
-      <div className={`sticky bottom-0 z-20 flex-shrink-0 chat-input-area ${isWelcomeState ? '' : 'border-t'}`}
+      <div className={`sticky bottom-0 z-20 flex-shrink-0 chat-input-area ${isWelcomeState ? '' : 'chat-input-area--line'}`}
           style={{
-            backgroundColor: isWelcomeState ? 'transparent' : 'var(--bg-primary)',
-            borderColor: 'var(--border)',
-            boxShadow: isWelcomeState ? 'none' : '0 -8px 28px rgba(31, 41, 35, 0.04)',
+            backgroundColor: 'var(--bg-primary)',
             paddingBottom: 'env(safe-area-inset-bottom, 12px)'
           }}
         >
@@ -4083,13 +4055,7 @@ ${[
               <button
                 type="button"
                 onClick={scrollChatToBottom}
-                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium shadow-lg transition-all duration-200 hover:scale-105"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  color: 'var(--text-secondary)',
-                  border: '1px solid var(--border)',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                }}
+                className="pointer-events-auto tv-chip !bg-[var(--pill)] !text-[var(--pill-text)]"
                 aria-label={isGenerating ? 'Scroll to new reply' : 'Scroll to latest messages'}
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -4102,13 +4068,13 @@ ${[
           <div className="public-shell pb-1.5 pt-1.5 sm:pb-4 sm:pt-3">
           <div className="mx-auto w-full max-w-[var(--public-rich-width)]">
             {draftPreviewEnabled() && draftPreview?.status === 'generating' && (
-              <div className="mb-2 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2" aria-label="Draft preview availability">
-                <p role="status" className="min-w-0 text-xs leading-5 text-[var(--text-secondary)]">
-                  <span className="block font-semibold text-[var(--text-primary)]">{draftPreview.days.length ? `${draftPreview.days.length} ${draftPreview.days.length === 1 ? 'day' : 'days'} ready to preview` : 'Preparing draft preview'}</span>
+              <div className="mb-2 flex min-h-14 items-center justify-between gap-3 rounded-[20px] bg-[var(--bg-secondary)] px-5 py-2" aria-label="Draft preview availability">
+                <p role="status" className="min-w-0 text-sm leading-5 text-[var(--text-secondary)]">
+                  <span className="block font-medium text-[var(--text-primary)]">{draftPreview.days.length ? `${draftPreview.days.length} ${draftPreview.days.length === 1 ? 'day' : 'days'} ready to preview` : 'Preparing draft preview'}</span>
                   Not validated or saved
                 </p>
                 <button type="button" disabled={!draftPreview.days.length}
-                  className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-[var(--accent-green)] disabled:opacity-40"
+                  className="min-h-11 shrink-0 px-2 text-[0.9375rem] font-medium text-[var(--link)] disabled:opacity-40"
                   onClick={() => {
                     const day = draftPreviewRef.current?.querySelector('article');
                     if (!day) return;
@@ -4119,20 +4085,20 @@ ${[
               </div>
             )}
             {!isWelcomeState && showComposerToolbar && (
-            <div className="trailie-composer-utilities mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:mb-3 sm:gap-x-4 sm:gap-y-2">
+            <div className="trailie-composer-utilities mb-1.5 flex flex-wrap items-center gap-2 text-sm sm:mb-3">
                 {chatStatus && (
                   <div
-                    className="inline-flex min-w-0 max-w-full items-center text-[11px] font-medium leading-snug sm:text-xs"
+                    className="inline-flex min-w-0 max-w-full items-center text-sm font-medium leading-snug"
                     role="status"
                     aria-label="Trip save status"
                     data-testid={chatStatus.tone === 'sync-needed' ? 'sync-needed-status' : undefined}
                     style={{
                       color: chatStatus.tone === 'saved'
-                        ? '#15803d'
+                        ? 'var(--link)'
                         : chatStatus.tone === 'saving'
-                          ? '#b45309'
+                          ? 'var(--text-secondary)'
                           : chatStatus.tone === 'sync-needed'
-                            ? '#b91c1c'
+                            ? 'var(--error-red)'
                             : 'var(--text-secondary)',
                     }}
                   >
@@ -4143,17 +4109,11 @@ ${[
                   <button
                     type="button"
                     onClick={onOpenQuickFill}
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition hover:opacity-90 sm:px-3 sm:text-xs"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      color: 'var(--text-secondary)',
-                      border: '1px solid var(--border)'
-                    }}
                   >
                     {hasUsedQuickFill ? (
-                      <><Edit2 className="h-3.5 w-3.5" />Edit Trip Details</>
+                      <><Edit2 className="h-4 w-4" />Edit Trip Details</>
                     ) : (
-                      <><CalendarDays className="h-3.5 w-3.5" />Plan My Trip</>
+                      <><CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Plan My Trip</>
                     )}
                   </button>
                 )}
@@ -4161,15 +4121,9 @@ ${[
                   <button
                     onClick={handleShare}
                     disabled={isSharing}
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition hover:opacity-90 disabled:opacity-50 sm:px-3 sm:text-xs"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      color: 'var(--text-secondary)',
-                      border: '1px solid var(--border)'
-                    }}
                     title="Share this trip plan"
                   >
-                    <Share2 className="h-3.5 w-3.5" />
+                    <Share2 className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                     {isSharing ? 'Sharing...' : 'Share'}
                   </button>
                 )}
@@ -4177,29 +4131,17 @@ ${[
                   <>
                     <button
                       onClick={() => router.push(`/plan-ai/${currentTripId}/plan`)}
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition hover:opacity-90 sm:px-3 sm:text-xs"
-                      style={{
-                        backgroundColor: 'var(--surface)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--text-secondary)'
-                      }}
                       title="Open plan workspace"
                     >
-                      <span style={{ fontSize: '12px' }}>📋</span>
+                      <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-trailie)' }} aria-hidden="true" />
                       Plan
                     </button>
                     <button
                       onClick={handleExportPDF}
                       disabled={isExportingPDF}
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition hover:opacity-90 disabled:opacity-50 sm:px-3 sm:text-xs"
-                      style={{
-                        backgroundColor: 'var(--surface)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--text-secondary)'
-                      }}
                       title="Export trip as PDF"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
                       {isExportingPDF ? 'Exporting...' : 'PDF'}
                     </button>
                   </>
@@ -4256,7 +4198,7 @@ ${[
               />
             )}
             {isAnonymous && canSendMore && !isWelcomeState && messageCount > 0 && (
-              <p className="mb-1.5 text-right text-[11px] leading-none sm:text-xs" style={{ color: 'var(--text-tertiary)' }} aria-live="polite">
+              <p className="mb-2 text-right text-sm leading-tight" style={{ color: 'var(--text-tertiary)' }} aria-live="polite">
                 {anonymousMessagesRemaining} free {anonymousMessagesRemaining === 1 ? 'message' : 'messages'} remaining
               </p>
             )}
@@ -4275,10 +4217,10 @@ ${[
 
       {/* Park Input Modal */}
       {showParkInputModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="trailie-modal !z-50 !bg-transparent">
           {/* Backdrop */}
           <div 
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/55"
             onClick={() => {
               setShowParkInputModal(false);
               setParkInput('');
@@ -4286,44 +4228,18 @@ ${[
           />
           
           {/* Modal */}
-          <div className="relative w-full max-w-md mx-4 rounded-2xl"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              boxShadow: 'var(--shadow-xl)'
-            }}
+          <div className="trailie-modal__card"
           >
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--accent-green)' }}
-                  >
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                    Chat About Park
-                  </h2>
-                </div>
+                <h2 className="tv-h3">Chat About Park</h2>
                 <button
                   onClick={() => {
                     setShowParkInputModal(false);
                     setParkInput('');
                   }}
-                  className="p-2 rounded-lg transition"
-                  style={{
-                    color: 'var(--text-secondary)',
-                    backgroundColor: 'transparent'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                  }}
+                  className="trailie-icon-btn"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -4340,12 +4256,7 @@ ${[
                   value={parkInput}
                   onChange={(e) => setParkInput(e.target.value)}
                   placeholder="Enter park name (e.g., Yellowstone, Yosemite, Grand Canyon...)"
-                  className="w-full px-4 py-3 rounded-xl border text-sm"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="trailie-field"
                   onKeyPress={(e) => {
                     if (e.key === 'Enter' && parkInput.trim()) {
                       handleParkChat();
@@ -4360,24 +4271,14 @@ ${[
                       setShowParkInputModal(false);
                       setParkInput('');
                     }}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)',
-                      color: 'var(--text-primary)'
-                    }}
+                    className="tv-btn flex-1"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleParkChat}
                     disabled={!parkInput.trim()}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{
-                      backgroundColor: parkInput.trim() ? 'var(--accent-green)' : 'var(--surface-hover)',
-                      color: parkInput.trim() ? 'white' : 'var(--text-secondary)'
-                    }}
+                    className="tv-btn tv-btn--go flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Start Chat
                   </button>
@@ -4390,39 +4291,23 @@ ${[
 
       {/* Share Trip Modal */}
       {showShareModal && shareUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="trailie-modal !z-50 !bg-transparent">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/55"
             onClick={() => setShowShareModal(false)}
           />
           {/* Modal */}
           <div
-            className="relative w-full max-w-md mx-4 rounded-2xl"
-            style={{
-              backgroundColor: 'var(--surface)',
-              border: '1px solid var(--border)',
-              boxShadow: 'var(--shadow-xl)'
-            }}
+            className="trailie-modal__card"
           >
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: 'rgba(67, 160, 106, 0.12)', color: 'var(--accent-green)' }}
-                  >
-                    <Share2 className="h-5 w-5" />
-                  </div>
-                  <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                    Share Your Trip Plan
-                  </h2>
-                </div>
+                <h2 className="tv-h3">Share Your Trip Plan</h2>
                 <button
                   onClick={() => setShowShareModal(false)}
-                  className="p-2 rounded-lg transition"
-                  style={{ color: 'var(--text-secondary)' }}
+                  className="trailie-icon-btn"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -4430,19 +4315,16 @@ ${[
 
               {/* URL display */}
               <div
-                className="flex items-center gap-2 p-3 rounded-xl mb-4"
-                style={{ backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)' }}
+                className="mb-3 flex items-center gap-2 rounded-full bg-[var(--bg-secondary)] py-1.5 pl-5 pr-1.5"
               >
                 <p
-                  className="flex-1 text-sm truncate font-mono"
-                  style={{ color: 'var(--text-secondary)', fontSize: '12px' }}
+                  className="min-w-0 flex-1 truncate text-sm text-[var(--text-secondary)]"
                 >
                   {shareUrl}
                 </p>
                 <button
                   onClick={handleCopyShareUrl}
-                  className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                  style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
+                  className="tv-btn tv-btn--sm tv-btn--go flex-none"
                 >
                   Copy
                 </button>
@@ -4451,18 +4333,13 @@ ${[
               {/* Social copy */}
               <button
                 onClick={handleCopyForSocial}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition mb-4"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text-primary)'
-                }}
+                className="tv-btn mb-4 w-full"
               >
                 Copy for Social Media
               </button>
 
               {/* Info */}
-              <p className="text-xs text-center" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-sm text-center" style={{ color: 'var(--text-tertiary)' }}>
                 Anyone with this link can view your trip plan (read-only)
               </p>
             </div>

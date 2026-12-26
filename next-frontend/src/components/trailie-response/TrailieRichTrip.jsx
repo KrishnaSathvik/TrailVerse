@@ -18,7 +18,7 @@ function ImageStrip({ images, title }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img key={image.url} src={image.url} alt={image.alt || image.title || title} loading="lazy"
           onError={event => { event.currentTarget.hidden = true; }}
-          className={`w-full rounded-lg object-cover ${single ? 'aspect-[16/7]' : 'aspect-[4/3]'}`}
+          className={`w-full rounded-[16px] object-cover ${single ? 'aspect-[16/7]' : 'aspect-[4/3]'}`}
           style={{ backgroundColor: 'var(--surface-hover)' }} />
       ))}
     </div>
@@ -30,15 +30,15 @@ function DayPurposeList({ dayPurposes, updated, totalDays }) {
   return (
     <div className="min-w-0">
       {!updated && (
-        <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-tertiary)]">
+        <h4 className="text-base font-medium text-[var(--text-primary)]">
           Your {totalDays}-day trip
         </h4>
       )}
       <ol aria-label={updated ? 'Changed days' : 'Trip shape'} className={`${updated ? '' : 'mt-3'} divide-y divide-[var(--border)]`}>
         {dayPurposes.map((day) => (
-          <li key={`day-purpose-${day.dayNumber}`} className="py-3 first:pt-0 last:pb-0">
-            <p className="text-xs font-medium text-[var(--text-tertiary)]">Day {day.dayNumber}</p>
-            <p className="mt-0.5 text-[15px] font-semibold leading-snug">
+          <li key={`day-purpose-${day.dayNumber}`} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-2 py-3">
+            <p className="text-base leading-snug text-[var(--text-tertiary)]">Day {day.dayNumber}</p>
+            <p className="text-base font-medium leading-snug">
               {day.purpose || 'Open the trip for the full day plan'}
             </p>
           </li>
@@ -77,9 +77,9 @@ export default function TrailieRichTrip({
       data-blocks-rendered={[...model.blocks.filter(block => updated ? block === 'trip_artifact' && !example && onOpen : block !== 'trip_artifact' || onOpen), ...(adjust ? ['adjust_trip'] : [])].join(',')}
       className={`w-full min-w-0 text-[var(--text-primary)] ${updated ? '' : 'border-t pt-5'}`} style={{ borderColor: 'var(--border)' }}>
       {!updated && <>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-green)]" {...(current ? { role: 'status' } : {})}>{status}</p>
-      <h3 id={headingId} className="mt-2 text-xl font-semibold leading-tight sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>{title}</h3>
-      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+      <p className="text-[0.9375rem] text-[var(--text-tertiary)]" {...(current ? { role: 'status' } : {})}>{status}</p>
+      <h3 id={headingId} className="tv-h3 mt-1 !text-2xl">{title}</h3>
+      <p className="mt-1 text-base text-[var(--text-secondary)]">
         {plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}{!updated && bases ? <span className="break-words"> · {bases}</span> : null}
       </p>
 
@@ -88,7 +88,7 @@ export default function TrailieRichTrip({
       <div className="mt-6">
         <DayPurposeList dayPurposes={dayPurposes} updated={updated} totalDays={plan.days.length} />
         {flexibleCount > 0 && !updated && (
-          <p className="mt-3 text-xs leading-5 text-[var(--text-tertiary)]">
+          <p className="mt-3 text-sm leading-5 text-[var(--text-tertiary)]">
             {flexibleCount} flexible {flexibleCount === 1 ? 'experience stays' : 'experiences stay'} in the day plan — not missing map content.
           </p>
         )}
@@ -99,7 +99,7 @@ export default function TrailieRichTrip({
 
       {!updated && !!guidance.length && !guidanceInSupplement && (
         <section className="mt-6 border-t pt-5" style={{ borderColor: 'var(--border)' }} aria-label="Things to know">
-          <h4 className="text-base font-semibold">Things to know</h4>
+          <h4 className="tv-h3">Things to know</h4>
           <GuidanceList guidance={guidance} />
         </section>
       )}
@@ -114,7 +114,7 @@ export default function TrailieRichTrip({
       {onOpen && !example && (
         <div className="mt-6">
           <button type="button" onClick={() => { logItineraryOpened(); onOpen('itinerary'); }}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2 sm:w-auto">
+            className="tv-btn tv-btn--go w-full sm:w-auto">
             Open trip <span aria-hidden="true">→</span>
           </button>
         </div>

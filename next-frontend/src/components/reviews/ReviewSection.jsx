@@ -93,7 +93,7 @@ const ReviewSection = ({ parkCode, parkName, reviews = [] }) => {
           {isAuthenticated && !userReview && (
             <button
               onClick={handleWriteReview}
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
             >
               <Plus className="h-4 w-4 mr-2" />
               Write Review
@@ -124,7 +124,7 @@ const ReviewSection = ({ parkCode, parkName, reviews = [] }) => {
             {isAuthenticated && (
               <button
                 onClick={handleWriteReview}
-                className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Write First Review

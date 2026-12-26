@@ -20,18 +20,15 @@ export default function PlanAIShell({
   return (
     <div
       className="plan-ai-shell min-h-dvh flex flex-col"
-      style={{
-        background: 'linear-gradient(180deg, color-mix(in srgb, #d6c7a5 7%, var(--bg-primary)) 0%, var(--bg-primary) 30%)',
-      }}
+      style={{ background: 'var(--bg-primary)' }}
     >
       <Header />
       <main className="relative flex flex-1 flex-col">
         {showChromeBar && (
           <section
-            className="relative z-30 shrink-0 border-b py-2 sm:py-4"
+            className="relative z-30 shrink-0 chat-head--line py-2 sm:py-4"
             style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'color-mix(in srgb, var(--bg-primary) 92%, transparent)',
+              backgroundColor: 'var(--bg-primary)',
             }}
           >
             <div className="public-shell flex items-center justify-between gap-3 sm:gap-5">
@@ -39,24 +36,24 @@ export default function PlanAIShell({
                 <div className="min-w-0 flex-1">
                   {title && title !== 'Trailie' ? (
                     <p
-                      className="mb-0 text-xs font-semibold tracking-wide sm:mb-0.5"
-                      style={{ color: 'var(--accent-green)', fontFamily: 'var(--font-display)' }}
+                      className="mb-0 text-sm font-medium sm:mb-0.5"
+                      style={{ color: 'var(--text-tertiary)' }}
                     >
                       Trailie
                     </p>
                   ) : null}
                   {title ? (
                     <h1
-                      className="truncate text-lg font-semibold leading-tight sm:text-xl"
-                      style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+                      className="truncate text-lg font-medium leading-tight tracking-[-0.03em] sm:text-2xl"
+                      style={{ color: 'var(--text-primary)' }}
                     >
                       {title}
                     </h1>
                   ) : null}
                   {subtitle ? (
                     <p
-                      className="mt-0.5 line-clamp-1 text-xs leading-snug sm:text-sm"
-                      style={{ color: 'var(--text-secondary)' }}
+                      className="mt-0.5 line-clamp-1 text-sm leading-snug"
+                      style={{ color: 'var(--text-tertiary)' }}
                     >
                       {subtitle}
                     </p>

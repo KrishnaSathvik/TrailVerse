@@ -38,9 +38,9 @@ export default function AdminCommunityPage() {
 
   const kpis = useMemo(() => ([
     { label: 'Total', value: stats.total },
-    { label: 'Pending review', value: stats.pending, accent: stats.pending > 0 ? '#f97316' : undefined },
-    { label: 'Approved', value: stats.approved, accent: '#22c55e' },
-    { label: 'Featured', value: stats.featured, accent: '#eab308' },
+    { label: 'Pending review', value: stats.pending },
+    { label: 'Approved', value: stats.approved },
+    { label: 'Featured', value: stats.featured },
   ]), [stats]);
 
   return (
@@ -48,32 +48,22 @@ export default function AdminCommunityPage() {
       title="Community"
       subtitle="Review visitor testimonials before they appear on the site."
       actions={
-        <button
-          type="button"
-          onClick={refresh}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
-          style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-        >
+        <button type="button" onClick={refresh} className="tv-btn tv-btn--sm">
           <RefreshCw className="h-4 w-4" />
           Refresh
         </button>
       }
     >
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div className="admin-stats">
         {kpis.map((kpi) => (
-          <AdminKpi key={kpi.label} label={kpi.label} value={kpi.value} accent={kpi.accent} />
+          <AdminKpi key={kpi.label} label={kpi.label} value={kpi.value} />
         ))}
       </div>
 
       {stats.pending > 0 && (
-        <div
-          className="mb-6 px-4 py-3 rounded-xl text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-          style={{ backgroundColor: 'rgba(249, 115, 22, 0.1)', border: '1px solid rgba(249, 115, 22, 0.25)', color: 'var(--text-primary)' }}
-        >
+        <div className="admin-note">
           <span>{stats.pending} testimonial{stats.pending === 1 ? '' : 's'} waiting for approval</span>
-          <Link href="/testimonials" className="font-medium text-forest-400 hover:text-forest-300">
-            See public page →
-          </Link>
+          <Link href="/testimonials" className="tv-more">See public page →</Link>
         </div>
       )}
 

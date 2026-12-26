@@ -71,20 +71,19 @@ export default function MyRecommendationsButton({ onClick }) {
             id={infoId}
             role="dialog"
             aria-labelledby={`${infoId}-title`}
-            className="fixed z-[200] rounded-xl p-3 sm:p-4"
+            className="fixed z-[200] rounded-[20px] p-4"
             style={{
               top: position.top,
               left: position.left,
               width: position.width,
-              backgroundColor: 'var(--bg-primary)',
-              border: '1px solid var(--border)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 0 0 1px var(--border)',
+              backgroundColor: 'var(--raise)',
+              boxShadow: 'var(--shadow-xl)',
             }}
           >
             <div className="flex items-start justify-between gap-2">
               <p
                 id={`${infoId}-title`}
-                className="text-sm font-semibold leading-snug"
+                className="text-base font-medium leading-snug"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {MY_RECOMMENDATIONS_INFO.title}
@@ -92,14 +91,13 @@ export default function MyRecommendationsButton({ onClick }) {
               <button
                 type="button"
                 onClick={() => setInfoOpen(false)}
-                className="shrink-0 rounded-md p-0.5 transition hover:opacity-70"
-                style={{ color: 'var(--text-tertiary)' }}
+                className="trailie-icon-btn trailie-icon-btn--plain -mr-2 -mt-2"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-2 text-xs leading-relaxed sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               {MY_RECOMMENDATIONS_INFO.body}
             </p>
           </div>,
@@ -111,20 +109,15 @@ export default function MyRecommendationsButton({ onClick }) {
     <>
       <div ref={rootRef} className="relative inline-flex shrink-0">
         <div
-          className="inline-flex h-[var(--public-control-height,44px)] items-stretch overflow-hidden rounded-lg sm:rounded-xl"
-          style={{
-            backgroundColor: 'var(--button-filled-bg)',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow)',
-          }}
+          className="inline-flex h-[var(--public-control-height,44px)] items-stretch overflow-hidden rounded-full bg-[var(--button-filled-bg)]"
         >
           <button
             type="button"
             onClick={onClick}
-            className="inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs font-semibold leading-none transition sm:gap-2 sm:px-4 sm:text-sm"
+            className="inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap pl-4 pr-2 text-[0.9375rem] font-medium leading-none transition hover:bg-[var(--button-filled-hover)] sm:gap-2"
             style={{ color: 'var(--text-primary)', minHeight: 0 }}
           >
-            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight="fill" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
             <span className="hidden sm:inline">My Recommendations</span>
             <span className="sm:hidden">For Me</span>
           </button>
@@ -134,15 +127,14 @@ export default function MyRecommendationsButton({ onClick }) {
             aria-label="What are My Recommendations?"
             aria-expanded={infoOpen}
             aria-controls={infoId}
-            className="inline-flex h-full w-10 shrink-0 items-center justify-center border-l transition hover:opacity-80 sm:w-11"
+            className="inline-flex h-full w-11 shrink-0 items-center justify-center transition hover:bg-[var(--button-filled-hover)]"
             style={{
               minHeight: 0,
               minWidth: 0,
-              borderColor: 'var(--border)',
               color: 'var(--text-secondary)',
             }}
           >
-            <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, TrendingUp, Zap, Lightbulb } from '@components/icons';
+import { ArrowRight } from '@components/icons';
 
 const SuggestedPrompts = ({
   prompts,
@@ -10,26 +10,10 @@ const SuggestedPrompts = ({
   hideTitle = false,
 }) => {
   const defaultPrompts = [
-    {
-      icon: Sparkles,
-      text: "Make this trip less strenuous",
-      color: "text-purple-400"
-    },
-    {
-      icon: TrendingUp,
-      text: "Add more photography spots",
-      color: "text-blue-400"
-    },
-    {
-      icon: Zap,
-      text: "What should I pack?",
-      color: "text-yellow-400"
-    },
-    {
-      icon: Lightbulb,
-      text: "Show me Day 2 details",
-      color: "text-green-400"
-    }
+    'Make this trip less strenuous',
+    'Add more photography spots',
+    'What should I pack?',
+    'Show me Day 2 details',
   ];
 
   const promptsToShow = prompts || defaultPrompts;
@@ -39,22 +23,17 @@ const SuggestedPrompts = ({
   return (
     <div>
       {title && !hideTitle && (
-        <p
-          className="mb-1.5 text-xs font-medium sm:mb-3 sm:text-sm"
-          style={{ color: 'var(--text-secondary)' }}
-        >
+        <p className="mb-3 text-[0.9375rem] text-[var(--text-tertiary)]">
           {title}
         </p>
       )}
       {subtitle && (
-        <p className="-mt-1 mb-1.5 text-[11px] leading-snug sm:-mt-2 sm:mb-3 sm:text-xs"
-          style={{ color: 'var(--text-secondary)' }}
-        >
+        <p className="-mt-2 mb-3 text-sm text-[var(--text-tertiary)]">
           {subtitle}
         </p>
       )}
 
-      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
+      <div className="trailie-starters">
         {promptsToShow.map((prompt, index) => {
           const text = typeof prompt === 'object' ? prompt.text : prompt;
           const label = typeof prompt === 'object' ? (prompt.label || prompt.text) : prompt;
@@ -66,23 +45,10 @@ const SuggestedPrompts = ({
               onClick={() => onSelect(text)}
               aria-label={`Use prompt: ${label}`}
               title={text !== label ? text : undefined}
-              className={`trailie-starter-prompt group flex w-full items-start gap-3 border-b px-1 py-3 text-left text-sm font-medium leading-snug transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:px-0 sm:py-3.5 sm:text-[15px] ${hideOnMobile ? 'max-sm:hidden' : ''}`}
-              style={{
-                borderColor: 'var(--border)',
-                color: 'var(--text-primary)',
-                '--tw-ring-color': 'var(--accent-green)',
-              }}
+              className={`trailie-starter-prompt ${hideOnMobile ? 'max-sm:hidden' : ''}`}
             >
-              <span className="min-w-0 flex-1 break-words">
-                {label}
-              </span>
-              <span
-                aria-hidden="true"
-                className="mt-px shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                style={{ color: 'var(--accent-green)' }}
-              >
-                →
-              </span>
+              <span className="min-w-0 break-words">{label}</span>
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </button>
           );
         })}

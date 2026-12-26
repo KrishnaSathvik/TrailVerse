@@ -10,6 +10,7 @@ vi.mock('../../services/authService', () => ({
   default: {
     getCurrentUser: vi.fn(),
     getToken: vi.fn(),
+    restoreSessionCookie: vi.fn(),
     signup: vi.fn(),
     login: vi.fn(),
     logout: vi.fn(),
@@ -158,6 +159,15 @@ describe('AuthContext', () => {
     await waitFor(() => {
       expect(screen.getByTestId('loading')).toHaveTextContent('Not Loading');
     });
+    expect(authService.restoreSessionCookie).toHaveBeenCalledTimes(1);
+    expect(authService.restoreSessionCookie.mock.invocationCallOrder[0])
+      .toBeLessThan(authService.getMe.mock.invocationCallOrder[0]);
+  });
+
+  it('does not write a sign-in cookie for a visitor', async () => {
+    render(<AuthProvider><TestComponent /></AuthProvider>);
+    await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('Not Loading'));
+    expect(authService.restoreSessionCookie).not.toHaveBeenCalled();
   });
 
   it('delegates signup without authenticating the user', async () => {

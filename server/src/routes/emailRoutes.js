@@ -104,7 +104,7 @@ router.get('/unsubscribe', async (req, res) => {
       success: true,
       data: {
         email,
-        emailNotifications: preferences.emailNotifications,
+        emailNotifications: { blogNotifications: preferences.blogNotifications },
         tokenValid: token ? unsubscribeService.verifyUnsubscribeToken(token, email, type) : false
       }
     });
@@ -319,7 +319,8 @@ router.get('/preferences/:email', async (req, res) => {
 
     res.json({
       success: true,
-      data: preferences
+      // The profile page reads this as a plain on/off value
+      data: { email: preferences.email, emailNotifications: preferences.blogNotifications }
     });
   } catch (error) {
     console.error('Error getting email preferences:', error);
@@ -439,7 +440,10 @@ router.get('/preferences', async (req, res) => {
 
     res.json({
       success: true,
-      data: preferences
+      data: {
+        email: preferences.email,
+        emailNotifications: { blogNotifications: preferences.blogNotifications }
+      }
     });
   } catch (error) {
     console.error('Error getting email preferences:', error);

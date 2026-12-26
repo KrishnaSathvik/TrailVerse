@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import testimonialService from '../../services/testimonialService';
-import { Star, Send, User } from '@components/icons';
+import { Star } from '@components/icons';
 
 const emptyFormState = (name = '') => ({
   name,
@@ -105,144 +105,87 @@ const TestimonialForm = ({
     }
   };
 
-  const renderStars = () => (
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          type="button"
-          onClick={() => handleRatingChange(star)}
-          className="transition-colors"
-          aria-label={`Rate ${star} out of 5`}
-        >
-          <Star
-            weight={star <= formData.rating ? 'fill' : 'regular'}
-            className={`h-6 w-6 ${
-              star <= formData.rating ? 'text-yellow-400' : 'text-gray-300'
-            }`}
-          />
-        </button>
-      ))}
-      <span className="ml-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-        {formData.rating}/5
-      </span>
-    </div>
-  );
+  const fieldId = useId();
 
   return (
-    <div
-      className="rounded-2xl p-6 sm:p-8 "
-      style={{
-        backgroundColor: 'var(--surface)',
-        borderWidth: '1px',
-        borderColor: 'var(--border)'
-      }}
-    >
-      {showHeading && (
-        <h3 className="text-xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-          Share your experience
-        </h3>
-      )}
+    <div className="tv-panel">
+      {showHeading && <h3 className="tv-h3 mb-6">Share your experience</h3>}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-            <User className="h-4 w-4 inline mr-1" />
-            Name *
-          </label>
+          <label htmlFor={`${fieldId}-name`} className="info-field-label">Name *</label>
           <input
+            id={`${fieldId}-name`}
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 rounded-xl outline-none transition"
-            style={{
-              backgroundColor: 'var(--surface-hover)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              color: 'var(--text-primary)'
-            }}
+            className="info-field"
             placeholder="Your name"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-            Rating *
-          </label>
-          {renderStars()}
+        <div role="group" aria-labelledby={`${fieldId}-rating`}>
+          <p id={`${fieldId}-rating`} className="info-field-label !mb-0">Rating *</p>
+          <div className="-ml-2 flex items-center">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                onClick={() => handleRatingChange(star)}
+                className="grid h-11 w-11 place-items-center"
+                style={{ color: star <= formData.rating ? 'var(--icon-travel)' : 'var(--border-hover)' }}
+                aria-label={`Rate ${star} out of 5`}
+              >
+                <Star weight={star <= formData.rating ? 'fill' : 'regular'} className="h-6 w-6" />
+              </button>
+            ))}
+            <span className="info-small ml-2">{formData.rating}/5</span>
+          </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-            Your review *
-          </label>
+          <label htmlFor={`${fieldId}-content`} className="info-field-label">Your review *</label>
           <textarea
+            id={`${fieldId}-content`}
             name="content"
             value={formData.content}
             onChange={handleChange}
             required
             rows={5}
             maxLength={1000}
-            className="w-full px-4 py-3 rounded-xl outline-none resize-none transition"
-            style={{
-              backgroundColor: 'var(--surface-hover)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              color: 'var(--text-primary)'
-            }}
+            className="info-field resize-none"
             placeholder="How did TrailVerse help you plan or explore national parks? (at least 50 characters)"
           />
-          <div className="flex justify-between items-center mt-2">
-            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              At least 50 characters
-            </p>
-            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              {formData.content.length}/1000
-            </p>
+          <div className="info-small mt-2 flex items-center justify-between">
+            <p>At least 50 characters</p>
+            <p>{formData.content.length}/1000</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
             disabled={loading || formData.content.length < 50 || !formData.name.trim()}
-            className="public-action public-action-primary gap-2 px-6 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="tv-btn tv-btn--go disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 Submitting...
               </>
             ) : (
-              <>
-                <Send className="h-4 w-4" />
-                {initialData?._id ? 'Save changes' : 'Submit review'}
-              </>
+              initialData?._id ? 'Save changes' : 'Submit review'
             )}
           </button>
 
           {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-6 py-3 rounded-xl font-semibold transition"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                borderWidth: '1px',
-                borderColor: 'var(--border)',
-                color: 'var(--text-primary)'
-              }}
-            >
-              Cancel
-            </button>
+            <button type="button" onClick={onCancel} className="tv-btn">Cancel</button>
           )}
         </div>
 
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-          Reviews are moderated before they appear on the site.
-        </p>
+        <p className="info-small">Reviews are moderated before they appear on the site.</p>
       </form>
     </div>
   );

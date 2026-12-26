@@ -3,12 +3,11 @@ import NewsletterSignupSlot from './NewsletterSignupSlot';
 
 export default function NewsletterLanding() {
   return (
-    <section id="newsletter" className="where-next-newsletter scroll-mt-24" aria-labelledby="newsletter-heading">
-      <span className="where-next-launch">Coming soon</span>
-      <h2 id="newsletter-heading">More ideas for your next trip</h2>
-      <p className="where-next-description">Timely destinations, useful travel updates, and practical trip ideas. Get Where Next? in your inbox when it launches.</p>
+    <section id="newsletter" className="tv-panel scroll-mt-24" aria-labelledby="newsletter-heading">
+      <h2 id="newsletter-heading" className="tv-h3">More ideas for your next trip</h2>
+      <p className="info-small mb-5 mt-2">Get new TrailVerse posts by email: park guides, travel updates, and practical trip ideas.</p>
       <Suspense fallback={null}><NewsletterSignupSlot /></Suspense>
-      <p className="where-next-consent">Your destination pick and email signup are separate. Picking a place never subscribes you.</p>
+      <p className="info-small mt-5 border-t pt-4" style={{ borderColor: 'var(--border)' }}>Your destination pick and email signup are separate. Picking a place never subscribes you.</p>
     </section>
   );
 }

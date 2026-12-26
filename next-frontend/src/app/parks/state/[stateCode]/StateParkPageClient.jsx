@@ -20,33 +20,32 @@ export default function StateParkPageClient({ stateName, parks, intro, npsGuide,
   const returnPath = useMemo(() => buildReturnPath(pathname, query), [pathname, query]);
 
   return (
-    <div className="pb-24">
+    <div className="browse-page browse-page--read">
       {hydrated ? <StateSearchParamsBridge onChange={setQuery} /> : null}
-      <div className="public-shell pt-6">
-        <DiscoverHubHeader
-          backHref={DISCOVER_INDEX_BY_DIMENSION.state.href}
-          backLabel={DISCOVER_INDEX_BY_DIMENSION.state.label}
-          title={stateName}
-          intro={intro}
-          parkCount={parks.length}
-        />
-
+      <DiscoverHubHeader
+        backHref={DISCOVER_INDEX_BY_DIMENSION.state.href}
+        backLabel={DISCOVER_INDEX_BY_DIMENSION.state.label}
+        title={stateName}
+        intro={intro}
+        parkCount={parks.length}
+      />
+      <div className="public-shell">
         <DiscoverNpsGuideSection guide={npsGuide} />
 
-        <section id="state-all-parks">
-          <h2 className="text-xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-            All parks ({parks.length})
-          </h2>
+        <section id="state-all-parks" className="tv-section">
+          <div className="tv-head">
+            <h2 className="tv-h2">All parks ({parks.length})</h2>
+          </div>
           {loadError && parks.length === 0 ? (
-            <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
+            <p className="tv-lead">
               We could not load parks for {stateName} right now. Refresh the page to try again.
             </p>
           ) : parks.length === 0 ? (
-            <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
+            <p className="tv-lead">
               No National Park Service sites are listed for {stateName} right now.
             </p>
           ) : (
-            <div className="public-card-grid public-card-grid--four">
+            <div className="tv-grid">
               {parks.map((park) => (
                 <ParkCard key={park.parkCode} park={park} showReviews={false} fromPath={returnPath} />
               ))}

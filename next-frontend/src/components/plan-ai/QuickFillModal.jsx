@@ -3,10 +3,18 @@
 import React, { useState } from 'react';
 import {
   X, MapPin, Calendar, Users, ChevronDown,
-  ArrowRight, ArrowLeft, CalendarDays, Tent, Utensils
+  ArrowRight, ArrowLeft, Tent, Home
 } from '@components/icons';
-import Button from '@components/common/Button';
 import { touchFormField } from '@/lib/formDataProvenance';
+
+const INTEREST_COLORS = {
+  photography: 'var(--icon-discovery)',
+  camping: 'var(--icon-stop-camp)',
+  'scenic-drives': 'var(--icon-travel)',
+  'water-activities': 'var(--icon-water)',
+  stargazing: 'var(--icon-discovery)',
+  history: 'var(--icon-event)',
+};
 
 const QuickFillModal = ({
   isOpen,
@@ -50,44 +58,28 @@ const QuickFillModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="trailie-modal trailie-modal--sheet animate-fade-in"
       onClick={handleClose}
     >
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl shadow-2xl animate-scale-up"
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)'
-        }}
+        className="trailie-modal__card !max-w-2xl overflow-hidden animate-scale-up"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add trip details"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="border-b px-5 py-4 sm:px-6"
-          style={{
-            borderColor: 'var(--border)',
-            background: 'linear-gradient(180deg, rgba(67, 160, 106, 0.05) 0%, rgba(255,255,255,0) 100%)'
-          }}
+          className="px-5 pt-5 sm:px-8 sm:pt-8"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div
-                className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-                style={{
-                  backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                  color: 'var(--accent-green)'
-                }}
-              >
-                <CalendarDays className="h-3.5 w-3.5" />
-                Plan My Trip
-              </div>
-              <h2 className="mt-4 text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <p className="text-[0.9375rem] text-[var(--text-tertiary)]">Plan My Trip</p>
+              <h2 className="tv-h3 mt-1">
                 Add trip details fast
               </h2>
-              <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
+              <p className="mt-1 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 Fill in the trip basics once, then continue planning in chat.
               </p>
             </div>
@@ -95,12 +87,7 @@ const QuickFillModal = ({
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl transition-colors"
-              style={{
-                color: 'var(--text-secondary)',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--border)'
-              }}
+              className="trailie-icon-btn"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -118,7 +105,7 @@ const QuickFillModal = ({
             </div>
             <div className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--surface-hover)' }}>
               <div
-                className="h-full bg-forest-500 transition-all duration-500"
+                className="h-full bg-[var(--accent-green)] transition-all duration-500"
                 style={{ width: `${(step / totalSteps) * 100}%` }}
               />
             </div>
@@ -126,14 +113,14 @@ const QuickFillModal = ({
         </div>
 
         <div
-          className="max-h-[calc(90vh-190px)] overflow-y-auto px-5 py-6 sm:px-6 sm:py-7"
+          className="trailie-modal__body px-5 py-6 sm:px-8 sm:py-7"
           style={{ backgroundColor: 'var(--bg-primary)' }}
         >
         {/* Step 1: Park selector */}
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="tv-h3 mb-1">
                 Where do you want to go?
               </h3>
               <p style={{ color: 'var(--text-secondary)' }}>
@@ -142,14 +129,14 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Select National Park
               </label>
               <div className="relative">
                 <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--icon-nature)' }} aria-hidden="true"
                 />
                 <select
                   value={formData.parkCode}
@@ -164,13 +151,7 @@ const QuickFillModal = ({
                     }));
                   }}
                   disabled={parksLoading}
-                  className="w-full pl-12 pr-10 py-4 rounded-xl text-base font-medium outline-none transition cursor-pointer appearance-none disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="trailie-field !pl-12 !pr-10 cursor-pointer appearance-none disabled:opacity-50"
                 >
                   <option value="">
                     {parksLoading ? 'Loading national parks...' : 'Choose a national park...'}
@@ -193,7 +174,7 @@ const QuickFillModal = ({
         {step === 2 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="tv-h3 mb-1">
                 When are you traveling?
               </h3>
               <p style={{ color: 'var(--text-secondary)' }}>
@@ -203,67 +184,55 @@ const QuickFillModal = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Start Date
                 </label>
                 <div className="relative">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                    style={{ color: 'var(--text-tertiary)' }}
+                    style={{ color: 'var(--icon-event)' }} aria-hidden="true"
                   />
                   <input
                     type="date"
                     value={formData.startDate}
                     onChange={(e) => setFormData(touchFormField(formData, { startDate: e.target.value }))}
                     min={new Date().toISOString().split('T')[0]}
-                    className="w-full pl-12 pr-4 py-4 rounded-xl text-base font-medium outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)',
-                      color: 'var(--text-primary)'
-                    }}
+                    className="trailie-field !pl-12"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+                <label className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   End Date
                 </label>
                 <div className="relative">
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                    style={{ color: 'var(--text-tertiary)' }}
+                    style={{ color: 'var(--icon-event)' }} aria-hidden="true"
                   />
                   <input
                     type="date"
                     value={formData.endDate}
                     onChange={(e) => setFormData(touchFormField(formData, { endDate: e.target.value }))}
                     min={formData.startDate || new Date().toISOString().split('T')[0]}
-                    className="w-full pl-12 pr-4 py-4 rounded-xl text-base font-medium outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)',
-                      color: 'var(--text-primary)'
-                    }}
+                    className="trailie-field !pl-12"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-2"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Group Size
               </label>
               <div className="relative">
                 <Users className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--icon-discovery)' }} aria-hidden="true"
                 />
                 <input
                   type="number"
@@ -274,13 +243,7 @@ const QuickFillModal = ({
                   }}
                   min="1"
                   max="20"
-                  className="w-full pl-12 pr-4 py-4 rounded-xl text-base font-medium outline-none transition"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="trailie-field !pl-12"
                 />
               </div>
             </div>
@@ -291,7 +254,7 @@ const QuickFillModal = ({
         {step === 3 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="tv-h3 mb-1">
                 What are you interested in?
               </h3>
               <p style={{ color: 'var(--text-secondary)' }}>
@@ -308,16 +271,11 @@ const QuickFillModal = ({
                     key={interest.id}
                     type="button"
                     onClick={() => toggleInterest(interest.id)}
-                    className="flex flex-col items-center gap-2 rounded-xl px-3 py-4 text-sm font-medium transition-all duration-200"
-                    style={{
-                      backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
-                      border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                      color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
-                      boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
-                    }}
+                    aria-pressed={isSelected}
+                    className="trailie-choice flex-col !px-3 !py-4"
                   >
                     <div className="h-8 w-8 flex items-center justify-center">
-                      {Icon ? <Icon className="h-6 w-6" /> : null}
+                      {Icon ? <Icon className="h-6 w-6" style={isSelected ? undefined : { color: INTEREST_COLORS[interest.id] || 'var(--icon-nature)' }} aria-hidden="true" /> : null}
                     </div>
                     <span>{interest.label}</span>
                   </button>
@@ -331,7 +289,7 @@ const QuickFillModal = ({
         {step === 4 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="tv-h3 mb-1">
                 Final preferences
               </h3>
               <p style={{ color: 'var(--text-secondary)' }}>
@@ -340,7 +298,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Budget Level
@@ -353,13 +311,8 @@ const QuickFillModal = ({
                       key={level}
                       type="button"
                       onClick={() => setFormData(touchFormField(formData, { budget: level }))}
-                      className="rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200"
-                      style={{
-                        backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
-                        border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
-                        boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
-                      }}
+                      aria-pressed={isSelected}
+                      className="trailie-choice"
                     >
                       {level.charAt(0).toUpperCase() + level.slice(1)}
                     </button>
@@ -369,7 +322,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Fitness Level
@@ -382,13 +335,8 @@ const QuickFillModal = ({
                       key={level}
                       type="button"
                       onClick={() => setFormData(touchFormField(formData, { fitnessLevel: level }))}
-                      className="rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200"
-                      style={{
-                        backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
-                        border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
-                        boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
-                      }}
+                      aria-pressed={isSelected}
+                      className="trailie-choice"
                     >
                       {level.charAt(0).toUpperCase() + level.slice(1)}
                     </button>
@@ -398,7 +346,7 @@ const QuickFillModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-3 uppercase tracking-wider"
+              <label className="block text-sm font-medium mb-3"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Accommodation
@@ -406,21 +354,16 @@ const QuickFillModal = ({
               <div className="grid grid-cols-2 gap-3">
                 {['camping', 'lodging'].map((type) => {
                   const isSelected = formData.accommodation === type;
-                  const AccomIcon = type === 'camping' ? Tent : Utensils;
+                  const AccomIcon = type === 'camping' ? Tent : Home;
                   return (
                     <button
                       key={type}
                       type="button"
                       onClick={() => setFormData(touchFormField(formData, { accommodation: type }))}
-                      className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200"
-                      style={{
-                        backgroundColor: isSelected ? 'rgba(67, 160, 106, 0.15)' : 'var(--surface-hover)',
-                        border: isSelected ? '2px solid var(--accent-green)' : '2px solid var(--border)',
-                        color: isSelected ? 'var(--accent-green)' : 'var(--text-secondary)',
-                        boxShadow: isSelected ? '0 0 0 1px rgba(67, 160, 106, 0.2)' : 'none'
-                      }}
+                      aria-pressed={isSelected}
+                      className="trailie-choice"
                     >
-                      <AccomIcon className="h-4 w-4" />
+                      <AccomIcon className="h-4 w-4" style={isSelected ? undefined : { color: type === 'camping' ? 'var(--icon-stop-camp)' : 'var(--icon-stop-lodging)' }} aria-hidden="true" />
                       {type.charAt(0).toUpperCase() + type.slice(1)}
                     </button>
                   );
@@ -431,45 +374,23 @@ const QuickFillModal = ({
         )}
         </div>
 
-        {/* Navigation */}
-        <div className="flex items-center justify-between gap-3 border-t px-5 py-4 sm:px-6"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)' }}
-        >
-          <div className="flex items-center gap-3">
-            {step > 1 && (
-              <Button
-                onClick={handleBack}
-                variant="secondary"
-                size="md"
-                icon={ArrowLeft}
-              >
-                Back
-              </Button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={handleApply}
-              variant="primary"
-              size="md"
-              icon={ArrowRight}
-            >
-              Add to message
-            </Button>
-
-            {step < totalSteps && (
-              <Button
-                onClick={handleNext}
-                variant="secondary"
-                size="md"
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                Next
-              </Button>
-            )}
-          </div>
+        {/* Phones: Back and Next share a row, with the main action full width under them */}
+        <div className="trailie-modal__foot">
+          {step > 1 && (
+            <button type="button" onClick={handleBack} className="tv-btn">
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              Back
+            </button>
+          )}
+          {step < totalSteps && (
+            <button type="button" onClick={handleNext} className="tv-btn trailie-modal__next">
+              Next
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" onClick={handleApply} className="tv-btn tv-btn--go trailie-modal__apply">
+            Add to message
+          </button>
         </div>
       </div>
     </div>

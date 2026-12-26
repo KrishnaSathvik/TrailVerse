@@ -4,7 +4,7 @@ const CANONICAL = 'https://www.nationalparksexplorerusa.com/trailie-demo';
 
 const TITLE = 'Trailie Demo — Outdoor & National Park Trip Planning | TrailVerse';
 const DESCRIPTION =
-  'Explore five recorded Trailie conversations: park recommendations, Zion and Bryce planning, realistic road trips, and Yellowstone and Glacier itinerary refinements. No sign-in needed to watch.';
+  'Explore five recorded Trailie conversations: Acadia or Shenandoah, a Zion and Bryce road trip, Yellowstone wildlife, a changed day on St. John, and Chicago in December. No sign-in needed to watch.';
 
 export const metadata = {
   title: TITLE,

@@ -2,15 +2,18 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Calendar, MapPin, ExternalLink } from '@components/icons';
+import { ArrowRight, Calendar, ExternalLink } from '@components/icons';
 import DotSpinner from '@/components/common/DotSpinner';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ParkCard from '@/components/explore/ParkCard';
 import OptimizedImage from '@/components/common/OptimizedImage';
-import DiscoverPagination from './DiscoverPagination';
+import PhotoCard from '@/components/common/PhotoCard';
+import BrowsePager from '@/components/explore/BrowsePager';
+import DiscoverMediaCard from './DiscoverMediaCard';
 import { recordDiscoverVisit } from './RecentChips';
 import { useDiscoverDetail, useDiscoverParksPage } from '@/hooks/useDiscoverCatalog';
 import { parkToSlug } from '@/utils/parkSlug';
+import { stateListLabel } from '@/utils/stateNames';
 import { parkDetailHref, rememberReturnPath } from '@/lib/returnNavigation';
 import { useReturnPath } from '@/hooks/useReturnPath';
 import { htmlToPlainText } from '@/utils/htmlUtils';
@@ -91,61 +94,44 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
   };
 
   return (
-    <div className="pb-24">
-      <div className="public-shell pt-6">
-        <DiscoverHubHeader
-          backHref={DISCOVER_INDEX_BY_DIMENSION[dimension]?.href}
-          backLabel={DISCOVER_INDEX_BY_DIMENSION[dimension]?.label}
-          title={detail.title}
-          intro={detail.intro}
-          parkCount={detail.nps?.parkCount ?? pagination.total}
-        />
-
+    <div className="browse-page browse-page--read">
+      <DiscoverHubHeader
+        backHref={DISCOVER_INDEX_BY_DIMENSION[dimension]?.href}
+        backLabel={DISCOVER_INDEX_BY_DIMENSION[dimension]?.label}
+        title={detail.title}
+        intro={detail.intro}
+        parkCount={detail.nps?.parkCount ?? pagination.total}
+      />
+      <div className="public-shell">
         <DiscoverNpsGuideSection guide={detail.npsGuide} />
 
         <DiscoverAboutSection about={detail.about} />
 
         {detailFetching && !isFetched && !detail?.about && (
-          <p className="text-sm mb-6 flex items-center gap-2" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="browse-note flex items-center gap-2">
             <DotSpinner size={16} label="Loading NPS details" />
             Loading NPS details…
           </p>
         )}
 
         {detail.featured?.parks?.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              {detail.featured.title}
-            </h2>
-            <div className="flex gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2">
+          <section className="tv-section">
+            <div className="tv-head">
+              <h2 className="tv-h2">{detail.featured.title}</h2>
+            </div>
+            <div className="browse-five">
               {detail.featured.parks.map((park) => (
                 <Link
                   key={park.parkCode}
                   href={parkDetailHref(parkToSlug(park.fullName))}
                   onClick={() => rememberReturnPath(parkDetailHref(parkToSlug(park.fullName)), returnPath)}
-                  className="shrink-0 w-64 snap-start rounded-2xl overflow-hidden group lg:w-auto lg:min-w-[11rem] lg:flex-1 lg:basis-0"
-                  style={{
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    backgroundColor: 'var(--surface)'
-                  }}
+                  className="block min-w-0"
                 >
-                  <div className="relative h-36 overflow-hidden">
-                    <OptimizedImage
-                      src={park.images?.[0]?.url}
-                      alt={park.fullName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="p-3">
-                    <p className="font-semibold text-sm line-clamp-2" style={{ color: 'var(--text-primary)' }}>
-                      {park.fullName}
-                    </p>
-                    <p className="text-xs mt-1 flex items-center gap-1" style={{ color: 'var(--text-tertiary)' }}>
-                      <MapPin className="h-3 w-3" />
-                      {park.states}
-                    </p>
-                  </div>
+                  <PhotoCard
+                    media={<OptimizedImage src={park.images?.[0]?.url} alt={park.fullName} className="h-full w-full" />}
+                    title={park.fullName}
+                    soft={stateListLabel(park.states)}
+                  />
                 </Link>
               ))}
             </div>
@@ -153,11 +139,11 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
         )}
 
         {dimension !== 'type' && detail.programs?.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              Programs & experiences
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 items-stretch gap-4">
+          <section className="tv-section">
+            <div className="tv-head">
+              <h2 className="tv-h2">Programs & experiences</h2>
+            </div>
+            <div className="tv-grid">
               {detail.programs.map((program) => {
                 const park = programParkSlug(program.parkCode);
                 const parkHref = park
@@ -169,73 +155,41 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
                 const programText =
                   program.description ||
                   (program.shortDescription ? htmlToPlainText(program.shortDescription) : null);
-                const programImage = program.image || park?.images?.[0]?.url || null;
-                const programImageAlt = program.imageAlt || program.title;
+                const external = Boolean(program.url && !park);
 
                 return (
-                  <article
+                  <DiscoverMediaCard
                     key={program.id || program.title}
-                    className="flex h-full flex-col rounded-2xl overflow-hidden transition hover:-translate-y-0.5"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      borderWidth: '1px',
-                      borderColor: 'var(--border)'
-                    }}
+                    href={parkHref || '#'}
+                    onClick={rememberParkReturn}
+                    external={external}
+                    image={program.image || park?.images?.[0]?.url}
+                    imageAlt={program.imageAlt}
+                    title={program.title}
+                    meta={program.parkName}
                   >
-                    {programImage && (
-                      <Link
-                        href={parkHref || '#'}
-                        onClick={rememberParkReturn}
-                        target={program.url && !park ? '_blank' : undefined}
-                        rel={program.url && !park ? 'noopener noreferrer' : undefined}
-                        className="block shrink-0"
-                      >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden">
-                          <OptimizedImage
-                            src={programImage}
-                            alt={programImageAlt}
-                            className="absolute inset-0 w-full h-full object-cover"
-                          />
-                        </div>
-                      </Link>
-                    )}
-                    <div className="flex flex-1 flex-col p-4">
-                      <Link
-                        href={parkHref || '#'}
-                        onClick={rememberParkReturn}
-                        target={program.url && !park ? '_blank' : undefined}
-                        rel={program.url && !park ? 'noopener noreferrer' : undefined}
-                        className="block"
-                      >
-                        <p className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>
-                          {program.title}
-                        </p>
-                        {program.parkName && (
-                          <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>
-                            {program.parkName}
-                          </p>
-                        )}
-                      </Link>
-                      {programText && (
+                    {programText && (
+                      <div className="mt-2">
                         <ExpandableDescription
                           text={programText}
                           collapsedLines={4}
-                          className="text-sm leading-relaxed whitespace-pre-line"
+                          className="text-[0.9375rem] leading-relaxed whitespace-pre-line"
                         />
-                      )}
-                      <Link
-                        href={parkHref || program.url || '#'}
-                        onClick={rememberParkReturn}
-                        target={program.url && !park ? '_blank' : undefined}
-                        rel={program.url && !park ? 'noopener noreferrer' : undefined}
-                        className="inline-flex items-center gap-1 text-xs font-medium mt-auto pt-3"
-                        style={{ color: 'var(--accent-green)' }}
-                      >
-                        View
-                        <ExternalLink className="h-3 w-3" />
-                      </Link>
-                    </div>
-                  </article>
+                      </div>
+                    )}
+                    <Link
+                      href={parkHref || program.url || '#'}
+                      onClick={rememberParkReturn}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                      className="tv-more text-[0.9375rem]"
+                    >
+                      View
+                      {external
+                        ? <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                    </Link>
+                  </DiscoverMediaCard>
                 );
               })}
             </div>
@@ -243,74 +197,48 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
         )}
 
         {detail.relatedContent?.blogPosts?.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              Guides from TrailVerse
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <section className="tv-section">
+            <div className="tv-head">
+              <h2 className="tv-h2">Guides from TrailVerse</h2>
+            </div>
+            <div className="tv-grid">
               {detail.relatedContent.blogPosts.map((post) => (
-                <article
-                  key={post.slug}
-                  className="rounded-2xl overflow-hidden"
-                  style={{
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    backgroundColor: 'var(--surface)'
-                  }}
-                >
-                  <Link href={`/blog/${post.slug}`} className="block">
-                    {post.image && (
-                      <div className="relative h-40">
-                        <OptimizedImage src={post.image} alt={post.title} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <p className="font-semibold p-4 pb-0" style={{ color: 'var(--text-primary)' }}>
-                      {post.title}
-                    </p>
-                  </Link>
+                <DiscoverMediaCard key={post.slug} href={`/blog/${post.slug}`} image={post.image} title={post.title}>
                   {post.excerpt && (
-                    <div className="px-4 pb-4">
+                    <div className="mt-2">
                       <ExpandableDescription
                         text={post.excerpt}
                         collapsedChars={280}
-                        className="text-sm leading-relaxed whitespace-pre-line"
+                        className="text-[0.9375rem] leading-relaxed whitespace-pre-line"
                       />
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className="inline-block text-xs font-medium mt-2 hover:underline"
-                        style={{ color: 'var(--accent-green)' }}
-                      >
+                      <Link href={`/blog/${post.slug}`} className="tv-more text-[0.9375rem]">
                         Read full guide
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>
                   )}
-                </article>
+                </DiscoverMediaCard>
               ))}
             </div>
           </section>
         )}
 
         {detail.events?.length > 0 && (
-          <section className="mb-10">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
+          <section className="tv-section">
+            <div className="tv-head">
               <div>
-                <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Upcoming events
-                </h2>
-                <p className="text-sm mt-1 public-content" style={{ color: 'var(--text-secondary)' }}>
+                <h2 className="tv-h2">Upcoming events</h2>
+                <p className="tv-lead mt-3">
                   {eventsSectionSubtitle(dimension, detail.nps?.parkCount ?? pagination.total)}
                 </p>
               </div>
-              <Link
-                href="/events"
-                className="text-sm font-medium shrink-0 inline-flex items-center gap-1"
-                style={{ color: 'var(--accent-green)' }}
-              >
+              <Link href="/events" className="tv-more">
+                <Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                 Browse all events
-                <Calendar className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="event-grid">
               {detail.events.map((event) => (
                 <EventCard
                   key={event.id || `${event.title}-${event.parkCode}`}
@@ -325,20 +253,16 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
           </section>
         )}
 
-        <section id="discover-all-parks">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-            <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              All parks ({pagination.total})
-            </h2>
-            <label className="flex items-center gap-2 cursor-pointer text-sm">
+        <section id="discover-all-parks" className="tv-section scroll-mt-20">
+          <div className="tv-head">
+            <h2 className="tv-h2">All parks ({pagination.total})</h2>
+            <label className="browse-check">
               <input
                 type="checkbox"
                 checked={nationalParksOnly}
                 onChange={(e) => setNationalParksOnly(e.target.checked)}
-                className="rounded border-2 w-4 h-4 text-forest-500"
-                style={{ borderColor: 'var(--border)' }}
               />
-              <span style={{ color: 'var(--text-secondary)' }}>National parks only</span>
+              National parks only
             </label>
           </div>
 
@@ -347,24 +271,20 @@ export default function DiscoverDetailClient({ detail: initialDetail, dimension 
               <LoadingSpinner size="md" />
             </div>
           ) : parks.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)' }}>No parks match this filter.</p>
+            <p className="tv-lead">No parks match this filter.</p>
           ) : (
             <>
-              <div
-                className={`public-card-grid public-card-grid--four transition-opacity ${isFetching ? 'opacity-60' : ''}`}
-              >
+              <div className={`tv-grid transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
                 {parks.map((park) => (
                   <ParkCard key={park.parkCode} park={park} showReviews={false} fromPath={returnPath} />
                 ))}
               </div>
-              <DiscoverPagination
+              <BrowsePager
                 page={pagination.currentPage}
                 totalPages={pagination.pages}
-                total={pagination.total}
-                startIndex={pagination.startIndex}
-                endIndex={pagination.endIndex}
                 onPageChange={handlePageChange}
                 disabled={isFetching}
+                summary={`Showing ${pagination.startIndex}–${pagination.endIndex} of ${pagination.total} parks`}
               />
             </>
           )}

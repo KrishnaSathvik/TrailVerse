@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { Star, X } from '@components/icons';
-import Button from '../common/Button';
 
 export default function ParkReviewPromptDialog({
   isOpen,
@@ -33,67 +32,45 @@ export default function ParkReviewPromptDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="park-review-prompt-title"
     >
       <div
-        className="w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative"
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-        }}
+        className="relative w-full max-w-md rounded-3xl p-7 sm:p-8"
+        style={{ backgroundColor: 'var(--bg-primary)' }}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 transition-colors z-10"
+          className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full hover:bg-[var(--surface-hover)]"
           style={{ color: 'var(--text-secondary)' }}
           aria-label="Close"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="p-8 pt-10 text-center">
-          <div
-            className="mx-auto mb-5 h-14 w-14 rounded-2xl flex items-center justify-center"
-            style={{ backgroundColor: 'rgba(250, 204, 21, 0.15)' }}
-          >
-            <Star className="h-8 w-8" weight="fill" style={{ color: '#facc15' }} />
-          </div>
+        <Star className="mb-3 h-6 w-6" weight="fill" style={{ color: 'var(--icon-warning)' }} aria-hidden="true" />
+        <h2 id="park-review-prompt-title" className="park-sub pr-12">
+          How was {shortName}?
+        </h2>
+        <p className="park-text">
+          Leave a 30-second tip for the next visitor — parking, crowds, trails, or one thing you wish you&apos;d known.
+        </p>
 
-          <h2
-            id="park-review-prompt-title"
-            className="text-2xl font-bold tracking-tight mb-2"
-            style={{ color: 'var(--text-primary)' }}
+        <div className="mt-7 flex flex-col gap-1">
+          <button type="button" onClick={onLeaveTip} className="tv-btn tv-btn--go w-full">
+            Leave a quick tip
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-[0.9375rem] font-medium hover:underline"
+            style={{ color: 'var(--text-tertiary)' }}
           >
-            How was {shortName}?
-          </h2>
-          <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
-            Leave a 30-second tip for the next visitor — parking, crowds, trails, or one thing you wish you&apos;d known.
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              className="w-full"
-              onClick={onLeaveTip}
-            >
-              Leave a quick tip
-            </Button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm font-medium py-2 transition-colors hover:underline"
-              style={{ color: 'var(--text-tertiary)' }}
-            >
-              Maybe later
-            </button>
-          </div>
+            Maybe later
+          </button>
         </div>
       </div>
     </div>

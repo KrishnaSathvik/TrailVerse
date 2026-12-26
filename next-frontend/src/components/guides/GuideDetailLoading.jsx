@@ -7,16 +7,11 @@ export default function GuideDetailLoading() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
       <main className="public-shell py-12">
-        <div
-          className="public-content mb-10 rounded-[2rem] border px-5 py-8 sm:px-8 animate-pulse"
-          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-          aria-hidden="true"
-        >
-          <div className="h-4 w-28 rounded mb-6" style={{ backgroundColor: 'var(--surface-hover)' }} />
-          <div className="h-10 w-full rounded mb-4" style={{ backgroundColor: 'var(--surface-hover)' }} />
-          <div className="h-5 w-3/4 rounded" style={{ backgroundColor: 'var(--surface-hover)' }} />
+        <div className="tv-read animate-pulse" aria-hidden="true">
+          <div className="article-bone h-14" />
+          <div className="article-bone mt-4 h-14 max-w-md" />
         </div>
-        <div className="flex items-center justify-center py-20">
+        <div className="py-20">
           <LoadingSpinner size="lg" text="Loading guide…" />
         </div>
       </main>

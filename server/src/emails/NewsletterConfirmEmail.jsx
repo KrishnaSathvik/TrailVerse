@@ -51,7 +51,7 @@ const NewsletterConfirmEmail = ({
               </Text>
 
               <Text style={{ margin: '0 0 24px', fontSize: '15px', lineHeight: '1.6', color: '#111827' }}>
-                You&apos;re one click away from joining Where Next? by TrailVerse. Confirm your email to get one place worth going each week.
+                You&apos;re one click away from joining Where Next? by TrailVerse. Confirm your email and we&apos;ll send you each new post from the TrailVerse blog.
               </Text>
 
               {/* CTA */}

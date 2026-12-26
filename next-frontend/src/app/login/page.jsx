@@ -6,7 +6,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import Button from '@/components/common/Button';
 import AuthShell from '@/components/auth/AuthShell';
-import { Lock, Mail, Eye, EyeOff, CheckCircle, AlertCircle, Check } from '@components/icons';
+import { CheckField, TextField } from '@/components/auth/AuthFields';
+import { AlertCircle, CheckCircle } from '@/components/icons';
 import { logEvent } from '@/utils/analytics';
 
 const LoginContent = () => {
@@ -25,7 +26,6 @@ const LoginContent = () => {
     email: prefilledEmail || '', 
     password: '' 
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [showVerificationBanner, setShowVerificationBanner] = useState(verificationSent || false);
@@ -101,264 +101,96 @@ const LoginContent = () => {
     <AuthShell
       desktopTitle="Welcome back!"
       desktopDescription="Sign in to save your favorite parks, track visited sites, keep your Trailie chat, and pick up right where you left off."
-      mobileTitle="Sign in to your account"
-      mobileDescription="Save favorite parks, keep your Trailie chat, and pick up right where you left off."
+      formTitle="Sign in to your account"
+      formDescription="Continue planning trips, saving favorites, and tracking the parks you've explored."
+      prompt={<>Don&apos;t have an account? <Link href="/signup">Create one</Link></>}
     >
-            {authTransition.active && (
-              <div 
-                className="mb-6 p-4 rounded-xl border-2 flex items-start gap-3 animate-fade-in"
-                style={{
-                  backgroundColor: 'var(--surface-hover)',
-                  borderColor: 'var(--accent-green)',
-                }}
-              >
-                <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--accent-green)' }} />
-                <div className="flex-1">
-                  <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                    Saving your chat
-                  </h3>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    {authTransition.message}
-                  </p>
-                </div>
-              </div>
-            )}
+      {authTransition.active && (
+        <div className="acct-note">
+          <h3 className="flex items-start gap-2"><CheckCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />Saving your chat</h3>
+          <p>{authTransition.message}</p>
+        </div>
+      )}
 
-          {/* Verification Success Banner */}
-          {showVerificationBanner && (
-            <div 
-              className="mb-6 p-4 rounded-xl border-2 flex items-start gap-3 animate-fade-in"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                borderColor: 'var(--accent-green)',
-              }}
-            >
-              <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--accent-green)' }} />
-              <div className="flex-1">
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  {firstName ? `Welcome, ${firstName}!` : 'Account Created Successfully!'}
-                </h3>
-                <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
-                  We&apos;ve sent a verification email to <strong>{prefilledEmail}</strong>
-                </p>
-                <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>
-                  Please check your inbox and click the verification link to activate your account. 
-                  Then you can log in below.
-                </p>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleResendVerification}
-                    disabled={resendingEmail}
-                    className="text-xs font-medium hover:opacity-80 transition disabled:opacity-50"
-                    style={{ color: 'var(--accent-green)' }}
-                  >
-                    {resendingEmail ? 'Sending...' : 'Resend Email'}
-                  </button>
-                  <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>•</span>
-                  <button
-                    onClick={() => setShowVerificationBanner(false)}
-                    className="text-xs font-medium hover:opacity-80 transition"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+      {showVerificationBanner && (
+        <div className="acct-note">
+          <h3 className="flex items-start gap-2">
+            <CheckCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-success)' }} aria-hidden="true" />
+            {firstName ? `Welcome, ${firstName}!` : 'Account Created Successfully!'}
+          </h3>
+          <p>We&apos;ve sent a verification email to <strong>{prefilledEmail}</strong></p>
+          <p>
+            Please check your inbox and click the verification link to activate your account.
+            Then you can log in below.
+          </p>
+          <div className="acct-note__actions">
+            <button type="button" onClick={handleResendVerification} disabled={resendingEmail} className="tv-more disabled:opacity-50">
+              {resendingEmail ? 'Sending...' : 'Resend Email'}
+            </button>
+            <button type="button" onClick={() => setShowVerificationBanner(false)} className="tv-more">Dismiss</button>
+          </div>
+        </div>
+      )}
 
-          {/* Email Warning Banner */}
-          {showEmailWarning && (
-            <div 
-              className="mb-6 p-4 rounded-xl border-2 flex items-start gap-3 animate-fade-in"
-              style={{
-                backgroundColor: 'rgba(251, 191, 36, 0.1)',
-                borderColor: '#fbbf24',
-              }}
-            >
-              <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: '#fbbf24' }} />
-              <div className="flex-1">
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  {firstName ? `Welcome, ${firstName}!` : 'Account Created'}
-                </h3>
-                <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
-                  Your account was created successfully, but we had trouble sending the verification email.
-                </p>
-                <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>
-                  You can still log in below, but some features may be limited until your email is verified.
-                  If you need help, please contact support.
-                </p>
-                <button
-                  onClick={() => setShowEmailWarning(false)}
-                  className="text-xs font-medium hover:opacity-80 transition"
-                  style={{ color: '#fbbf24' }}
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          )}
+      {showEmailWarning && (
+        <div className="acct-note">
+          <h3 className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-5 w-5" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+            {firstName ? `Welcome, ${firstName}!` : 'Account Created'}
+          </h3>
+          <p>Your account was created successfully, but we had trouble sending the verification email.</p>
+          <p>
+            You can still log in below, but some features may be limited until your email is verified.
+            If you need help, please contact support.
+          </p>
+          <div className="acct-note__actions">
+            <button type="button" onClick={() => setShowEmailWarning(false)} className="tv-more">Dismiss</button>
+          </div>
+        </div>
+      )}
 
-          {/* Header */}
-          <div
-            className="hidden lg:block lg:mb-8 lg:rounded-none lg:border-0 lg:px-0 lg:py-0"
-            style={{
-              backgroundColor: 'transparent',
-              borderColor: 'transparent'
+      <form onSubmit={handleSubmit} className="acct-form">
+        <TextField
+          label="Email Address"
+          type="email"
+          icon="email"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          required
+          placeholder="Enter your email"
+        />
+        <TextField
+          label="Password"
+          type="password"
+          icon="password"
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          required
+          placeholder="Enter your password"
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <CheckField
+            checked={rememberMe}
+            onChange={(e) => {
+              console.log('Remember me checkbox clicked:', e.target.checked);
+              setRememberMe(e.target.checked);
             }}
           >
-            <h2 className="text-2xl font-semibold tracking-tight lg:text-4xl lg:mb-2" style={{ color: 'var(--text-primary)' }}>
-              Sign in to your account
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed lg:text-base" style={{ color: 'var(--text-secondary)' }}>
-              Continue planning trips, saving favorites, and tracking the parks you&apos;ve explored.
-            </p>
-            <p className="mt-3 text-sm lg:mt-2" style={{ color: 'var(--text-secondary)' }}>
-              Don&apos;t have an account?{' '}
-              <Link href="/signup" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
-                Create one
-              </Link>
-            </p>
-          </div>
+            Remember me
+          </CheckField>
+          <Link href="/forgot-password" className="tv-more">Forgot password?</Link>
+        </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                  placeholder="Enter your email"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl outline-none transition"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: 'var(--border)',
-                    borderWidth: '1px',
-                    color: 'var(--text-primary)'
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = 'var(--accent-green)';
-                    e.target.style.backgroundColor = 'var(--surface-active)';
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = 'var(--border)';
-                    e.target.style.backgroundColor = 'var(--surface-hover)';
-                  }}
-                />
-              </div>
-            </div>
+        <Button type="submit" disabled={loading} loading={loading} variant="success" size="lg" className="w-full">
+          {loading ? 'Signing in...' : 'Sign in'}
+        </Button>
+      </form>
 
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-medium mb-2 uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  required
-                  placeholder="Enter your password"
-                  className="w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: 'var(--border)',
-                    borderWidth: '1px',
-                    color: 'var(--text-primary)'
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = 'var(--accent-green)';
-                    e.target.style.backgroundColor = 'var(--surface-active)';
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = 'var(--border)';
-                    e.target.style.backgroundColor = 'var(--surface-hover)';
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5 transition"
-                  style={{ color: 'var(--text-tertiary)' }}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember & Forgot */}
-            <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <div className="relative flex items-center justify-center">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => {
-                      console.log('Remember me checkbox clicked:', e.target.checked);
-                      setRememberMe(e.target.checked);
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div 
-                    className="w-5 h-5 rounded border-2 transition-all flex items-center justify-center"
-                    style={{
-                      backgroundColor: rememberMe ? 'var(--accent-green)' : 'var(--surface-hover)',
-                      borderColor: rememberMe ? 'var(--accent-green)' : 'var(--border)'
-                    }}
-                  >
-                    {rememberMe && (
-                      <Check className="h-4 w-4 text-white stroke-[3]" />
-                    )}
-                  </div>
-                </div>
-                <span className="select-none group-hover:opacity-80 transition" style={{ color: 'var(--text-secondary)' }}>
-                  Remember me
-                </span>
-              </label>
-              <Link href="/forgot-password" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
-                Forgot password?
-              </Link>
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              disabled={loading}
-              loading={loading}
-              variant="primary"
-              size="lg"
-              className="w-full"
-            >
-              {loading ? 'Signing in...' : 'Sign in'}
-            </Button>
-          </form>
-
-
-          {/* Footer */}
-          <p className="text-center text-xs mt-6" style={{ color: 'var(--text-tertiary)' }}>
-            By signing in, you agree to our{' '}
-            <Link href="/terms" className="hover:opacity-80 transition" style={{ color: 'var(--text-secondary)' }}>
-              Terms
-            </Link> and{' '}
-            <Link href="/privacy" className="hover:opacity-80 transition" style={{ color: 'var(--text-secondary)' }}>
-              Privacy Policy
-            </Link>
-          </p>
-          <p className="mt-3 text-center text-sm lg:hidden" style={{ color: 'var(--text-secondary)' }}>
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="font-semibold hover:opacity-80 transition" style={{ color: 'var(--accent-green)' }}>
-              Create one
-            </Link>
-          </p>
+      <p className="acct-small">
+        By signing in, you agree to our <Link href="/terms">Terms</Link> and{' '}
+        <Link href="/privacy">Privacy Policy</Link>
+      </p>
     </AuthShell>
   );
 };

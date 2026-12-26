@@ -4,7 +4,7 @@ import Spinner from '../common/Spinner';
 import weatherService from '../../services/weatherService.ts';
 import { logWeatherWidgetUsage } from '../../utils/analytics';
 
-const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) => {
+const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName, onCurrentWeather }) => {
   const [weatherData, setWeatherData] = useState(null);
   const [forecastData, setForecastData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,13 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
 
         setWeatherData(currentWeather);
         setForecastData(forecast);
-        
+        if (Number.isFinite(currentWeather?.main?.temp)) {
+          onCurrentWeather?.({
+            temp: Math.round(currentWeather.main.temp),
+            condition: currentWeather.weather?.[0]?.description || '',
+          });
+        }
+
         // Log successful weather widget usage
         logWeatherWidgetUsage(_parkName || 'unknown', true);
       } catch (err) {
@@ -61,7 +67,8 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
 
   // Process weather data for display
   const getDisplayWeather = () => {
-    if (loading || error || !weatherData) {
+    // Without a real temperature there is nothing to show; never fill in a made-up one.
+    if (loading || error || !Number.isFinite(weatherData?.main?.temp)) {
       return null;
     }
 
@@ -70,11 +77,11 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
 
     return {
       current: {
-        temp: Math.round(current.main?.temp || 72),
-        condition: current.weather?.[0]?.description || 'Partly Cloudy',
-        humidity: current.main?.humidity || 65,
-        windSpeed: Math.round(current.wind?.speed || 8),
-        visibility: Math.round((current.visibility || 10000) / 1609.34), // Convert meters to miles
+        temp: Math.round(current.main.temp),
+        condition: current.weather?.[0]?.description || '',
+        humidity: current.main.humidity,
+        windSpeed: Number.isFinite(current.wind?.speed) ? Math.round(current.wind.speed) : undefined,
+        visibility: Number.isFinite(current.visibility) ? Math.round(current.visibility / 1609.34) : undefined, // meters to miles
         icon: getWeatherIconFromCode(current.weather?.[0]?.icon),
       },
       forecast: forecast?.list ? groupForecastByDay(forecast.list) : []
@@ -87,6 +94,7 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
     
     // Group forecast entries by day
     forecastList.forEach((item) => {
+      if (!Number.isFinite(item.main?.temp)) return;
       const date = new Date(item.dt * 1000);
       const dayKey = date.toDateString();
       
@@ -98,7 +106,7 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
         };
       }
       
-      dailyForecast[dayKey].temps.push(item.main?.temp || 70);
+      dailyForecast[dayKey].temps.push(item.main.temp);
       dailyForecast[dayKey].icons.push(item.weather?.[0]?.icon || '02d');
     });
     
@@ -149,144 +157,74 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName }) =
     }
   };
 
+  // Sun is orange, not --icon-warning: the amber is too faint on the light tan box.
   const weatherIconColor = (icon) => {
     switch (icon) {
-      case 'sun': return 'var(--icon-warning)';
-      case 'rain': return 'var(--icon-discovery)';
+      case 'sun': return 'var(--icon-event)';
       case 'snow': return 'var(--icon-water)';
       default: return 'var(--icon-discovery)';
     }
   };
 
   const displayWeather = getDisplayWeather();
+  const CurrentIcon = getWeatherIcon(displayWeather?.current.icon);
 
   return (
-    <div className="rounded-2xl p-6 backdrop-blur"
-      style={{
-        backgroundColor: 'var(--surface)',
-        borderWidth: '1px',
-        borderColor: 'var(--border)'
-      }}
-    >
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          Weather Forecast
-        </h3>
-        {loading && (
-          <Spinner size={20} />
-        )}
+    <div id="park-forecast" className="park-box park-weather" aria-busy={loading}>
+      <div className="flex items-center justify-between gap-3">
+        <h3>Weather Forecast</h3>
+        {loading && <Spinner size={20} />}
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200">
-          <p className="text-sm text-red-600">{error}</p>
-          <p className="text-xs text-red-500 mt-1">
+        <div className="mt-3" role="status">
+          <p className="park-small">{error}</p>
+          <p className="park-small">
             {error.includes('key') ? 'Please configure your OpenWeatherAPI key' : 'Weather data unavailable'}
           </p>
         </div>
       )}
 
       {!displayWeather && !loading && !error && (
-        <div className="mb-4 p-3 rounded-lg bg-gray-50 border border-gray-200">
-          <p className="text-sm text-gray-600">Weather data not available</p>
-        </div>
+        <p className="park-small mt-3">Weather data not available</p>
       )}
 
-      {/* Current Weather */}
       {displayWeather && (
-        <div className="mb-6 p-4 rounded-xl"
-          style={{
-            backgroundColor: 'var(--surface-hover)',
-            borderWidth: '1px',
-            borderColor: 'var(--border)'
-          }}
-        >
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <p className="text-sm mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Current
-            </p>
-            <div className="text-4xl font-bold"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {displayWeather.current.temp}°F
-              <span className="text-lg font-normal ml-2" style={{ color: 'var(--text-tertiary)' }}>
-                ({fahrenheitToCelsius(displayWeather.current.temp)}°C)
-              </span>
-            </div>
-            <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-              {displayWeather.current.condition}
-            </p>
-          </div>
-          {(() => {
-            const CurrentIcon = getWeatherIcon(displayWeather.current.icon);
-            return (
-              <CurrentIcon
-                className="h-16 w-16"
-                style={{ color: weatherIconColor(displayWeather.current.icon) }}
-              />
-            );
-          })()}
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 text-xs">
-          <div className="flex items-center gap-1"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Droplets className="h-3 w-3" style={{ color: 'var(--icon-water)' }} />
-            <span>{displayWeather.current.humidity}%</span>
-          </div>
-          <div className="flex items-center gap-1"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Wind className="h-3 w-3" style={{ color: 'var(--icon-discovery)' }} />
-            <span>{displayWeather.current.windSpeed} mph</span>
-          </div>
-          <div className="flex items-center gap-1"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Eye className="h-3 w-3" style={{ color: 'var(--icon-nature)' }} />
-            <span>{displayWeather.current.visibility} mi</span>
-          </div>
-        </div>
-        </div>
-      )}
-
-      {/* 5-Day Forecast */}
-      {displayWeather && (
-        <div className="space-y-2">
-          {displayWeather.forecast.map((day, _index) => {
-          const Icon = getWeatherIcon(day.icon);
-          return (
-            <div
-              key={_index}
-              className="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition"
-            >
-              <span className="text-sm font-medium w-12"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {day.day}
-              </span>
-              <Icon className="h-5 w-5" style={{ color: weatherIconColor(day.icon) }} />
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {day.high}°F
-                </span>
-                <span style={{ color: 'var(--text-tertiary)' }}>
-                  {day.low}°F
-                </span>
-                <span className="text-xs ml-1" style={{ color: 'var(--text-tertiary)' }}>
-                  ({fahrenheitToCelsius(day.high)}°/{fahrenheitToCelsius(day.low)}°C)
-                </span>
+        <>
+          <div className="park-weather__now">
+            <div className="min-w-0">
+              <div className="park-weather__temp">
+                {displayWeather.current.temp}°F
+                <span>({fahrenheitToCelsius(displayWeather.current.temp)}°C)</span>
               </div>
+              <p className="park-small">{displayWeather.current.condition}</p>
             </div>
-          );
-          })}
-        </div>
+            <CurrentIcon size={52} style={{ color: weatherIconColor(displayWeather.current.icon) }} />
+          </div>
+
+          <div className="park-weather__more">
+            {displayWeather.current.humidity !== undefined && <span><Droplets size={16} style={{ color: 'var(--icon-water)' }} />{displayWeather.current.humidity}%</span>}
+            {displayWeather.current.windSpeed !== undefined && <span><Wind size={16} style={{ color: 'var(--icon-discovery)' }} />{displayWeather.current.windSpeed} mph</span>}
+            {displayWeather.current.visibility !== undefined && <span><Eye size={16} style={{ color: 'var(--icon-nature)' }} />{displayWeather.current.visibility} mi</span>}
+          </div>
+
+          <ul className="park-weather__days">
+            {displayWeather.forecast.map((day, index) => {
+              const Icon = getWeatherIcon(day.icon);
+              return (
+                <li key={index}>
+                  <span>{day.day}</span>
+                  <Icon style={{ color: weatherIconColor(day.icon) }} />
+                  <b>{day.high}°F</b>
+                  <span>{day.low}°F</span>
+                  <small>
+                    ({fahrenheitToCelsius(day.high)}°/{fahrenheitToCelsius(day.low)}°C)
+                  </small>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );

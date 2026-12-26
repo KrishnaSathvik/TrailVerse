@@ -80,10 +80,9 @@ function SourceCue({ provenance }) {
 
   return (
     <span
-      className="inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+      className="inline-flex shrink-0 rounded-full px-2 py-0.5 text-sm font-medium"
       style={{
-        backgroundColor: 'var(--surface-hover)',
-        border: '1px solid var(--border)',
+        backgroundColor: 'var(--button-filled-bg)',
         color: 'var(--text-tertiary)',
       }}
     >
@@ -103,7 +102,7 @@ function EvidenceCue({ status }) {
   const label = EVIDENCE_COPY[status];
   if (!label) return null;
   return (
-    <span className="text-[10px] font-medium" style={{ color: 'var(--text-tertiary)' }}>
+    <span className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
       {label}
     </span>
   );
@@ -134,24 +133,23 @@ function EmptyState({ status, kind }) {
   const copy = STATUS_COPY[status]?.[kind];
   if (!copy) return null;
   return (
-    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
       {copy}
     </p>
   );
 }
 
-function LogisticsRegion({ label, icon: Icon, children, className = '' }) {
+function LogisticsRegion({ label, icon: Icon, iconColor, children, className = '' }) {
   return (
     <section
       aria-label={label}
-      className={`rounded-xl px-3 py-3 ${className}`}
-      style={{ backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)' }}
+      className={className}
     >
       <h3
-        className="mb-2 flex items-center gap-2 text-xs font-semibold"
+        className="mb-3 flex items-center gap-2 text-base font-medium"
         style={{ color: 'var(--text-primary)' }}
       >
-        {Icon ? <Icon className="h-4 w-4" /> : null}
+        {Icon ? <Icon className="h-4 w-4" style={{ color: iconColor }} aria-hidden="true" /> : null}
         {label}
       </h3>
       {children}
@@ -173,17 +171,17 @@ function AirportList({ airports }) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold"
-                  style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}
+                  className="rounded px-1.5 py-0.5 text-sm font-medium"
+                  style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
                 >
                   {airport.airportCode}
                 </span>
-                <span className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   {airport.name}
                 </span>
               </div>
               {metrics ? (
-                <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
                   Ground transfer: {metrics}
                   {transfer.destinationLabel ? ` to ${transfer.destinationLabel}` : ''}
                 </p>
@@ -210,11 +208,11 @@ function RouteLegList({ routeLegs }) {
           <li key={leg?.legId || index}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   {leg.originLabel || 'Origin'} → {leg.destinationLabel || 'Destination'}
                 </p>
                 {metrics ? (
-                  <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
                     {metrics}
                   </p>
                 ) : null}
@@ -226,10 +224,10 @@ function RouteLegList({ routeLegs }) {
             </div>
             {leg?.feasibility?.exceedsDailyDriveCap ? (
               <p
-                className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed"
+                className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
                 This leg exceeds your {formatDuration(cap) || 'daily'} daily drive limit. Consider an
                 overnight stop or a shorter route.
               </p>
@@ -250,16 +248,16 @@ function StayList({ properties }) {
           className="flex items-start justify-between gap-3"
         >
           <div className="min-w-0">
-            <p className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
               {property.name}
             </p>
             {property.address ? (
-              <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              <p className="mt-0.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 {property.address}
               </p>
             ) : null}
             {property.rvSuitable === true ? (
-              <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="mt-0.5 text-sm" style={{ color: 'var(--text-tertiary)' }}>
                 RV suitable
               </p>
             ) : null}
@@ -334,11 +332,10 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
   return (
     <section
       aria-label="Travel and stay logistics"
-      className="mt-3 space-y-3 rounded-2xl p-3"
-      style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+      className="tv-panel mt-4 space-y-6"
     >
       {showAirports ? (
-        <LogisticsRegion label="Getting there" icon={MapPin}>
+        <LogisticsRegion label="Getting there" icon={MapPin} iconColor="var(--icon-discovery)">
           {airports.length > 0
             ? <AirportList airports={airports} />
             : <EmptyState status={transport.airportsStatus || airportModule?.status} kind="airports" />}
@@ -346,7 +343,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
       ) : null}
 
       {showRoutes ? (
-        <LogisticsRegion label="Ground logistics" icon={Route}>
+        <LogisticsRegion label="Ground logistics" icon={Route} iconColor="var(--icon-stop-transport)">
           {routeLegs.length > 0
             ? <RouteLegList routeLegs={routeLegs} />
             : <EmptyState status={transport.routeLegsStatus || routeModule?.status} kind="routeLegs" />}
@@ -354,17 +351,17 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
       ) : null}
 
       {showStays ? (
-        <section aria-label="Where to stay" className="space-y-2">
+        <section aria-label="Where to stay" className="space-y-5">
           <h2
-            className="flex items-center gap-2 px-1 text-sm font-semibold"
+            className="flex items-center gap-2 text-base font-medium"
             style={{ color: 'var(--text-primary)' }}
           >
-            <Bed className="h-4 w-4" />
+            <Bed className="h-4 w-4" style={{ color: 'var(--icon-stop-lodging)' }} aria-hidden="true" />
             Where to stay
           </h2>
 
           {showInside ? (
-            <LogisticsRegion label="Inside park" icon={Bed}>
+            <LogisticsRegion label="Inside park" icon={Bed} iconColor="var(--icon-stop-park)">
               {insideProperties.length > 0
                 ? <StayList properties={insideProperties} />
                 : <EmptyState status={inside?.status} kind="insidePark" />}
@@ -372,9 +369,9 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
           ) : null}
 
           {showGateway ? (
-            <LogisticsRegion label="Gateway" icon={Car}>
+            <LogisticsRegion label="Gateway" icon={Car} iconColor="var(--icon-stop-transport)">
               {gateway?.areaLabel ? (
-                <p className="mb-2 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+                <p className="mb-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   Near {gateway.areaLabel}
                 </p>
               ) : null}
@@ -385,7 +382,7 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
           ) : null}
 
           {showCampgrounds ? (
-            <LogisticsRegion label="Camping" icon={Tent}>
+            <LogisticsRegion label="Camping" icon={Tent} iconColor="var(--icon-stop-camp)">
               {campgroundProperties.length > 0
                 ? <StayList properties={campgroundProperties} />
                 : <EmptyState status={campgrounds?.status} kind="campgrounds" />}
@@ -394,14 +391,9 @@ function TravelLogisticsSections({ logistics, selectedModules = null }) {
 
           {showRentalHint ? (
             <p
-              className="rounded-xl px-3 py-2.5 text-xs leading-relaxed"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-secondary)',
-              }}
+              className="text-sm leading-relaxed text-[var(--text-secondary)]"
             >
-              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
                 Vacation rentals:
               </span>{' '}
               {rentalHint.externalSearchHint}

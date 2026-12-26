@@ -34,12 +34,12 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
   const prompt = versionPrompt({ title, days, outline }, selection);
   return (
     <section aria-label="Make this trip yours" data-version-state={prompt ? 'customized' : 'empty'}
-      className={`w-full max-w-[52rem] rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-5 sm:p-7 ${className}`}>
+      className={`tv-panel version-panel w-full ${className}`}>
       <div className="flex items-start gap-4">
         <TrailieAvatar className="!h-11 !w-11 sm:!h-12 sm:!w-12 shrink-0" />
         <div>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-green)]">Trailie</p>
-          <h3 className="text-xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Make this trip yours</h3>
+          <p className="mb-0.5 text-[0.9375rem] text-[var(--text-tertiary)]">Trailie</p>
+          <h3 className="tv-h3">Make this trip yours</h3>
         </div>
       </div>
       <p className="mt-5 text-base leading-relaxed text-[var(--text-secondary)]">Pick your season, who’s going, and your travel style to start planning with Trailie.</p>
@@ -48,11 +48,10 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
           <fieldset key={choice.key} className="grid min-w-0 gap-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-center">
             <legend className="sr-only">{choice.label}</legend>
             <span aria-hidden="true" className="text-sm font-medium text-[var(--text-secondary)]">{choice.label}</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="version-choices">
               {choice.options.map(([label, value]) => {
                 const checked = selection[choice.key] === value;
-                return <label key={value} className="relative inline-flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm transition hover:border-[var(--accent-green)] focus-within:ring-2 focus-within:ring-[var(--accent-green)]"
-                  style={{ borderColor: checked ? 'var(--accent-green)' : 'var(--border)', backgroundColor: checked ? 'color-mix(in srgb, var(--accent-green) 12%, transparent)' : 'transparent', fontWeight: checked ? 600 : 400 }}>
+                return <label key={value} className={`tv-chip relative cursor-pointer focus-within:ring-2 focus-within:ring-[var(--link)] ${checked ? '!bg-[var(--pill)] !text-[var(--pill-text)]' : ''}`}>
                   {/* Optional overrides: choosing the selected option again clears it. */}
                   <input type="checkbox" name={`${groupId}-${choice.key}`} checked={checked} className="sr-only"
                     onChange={() => setSelection(previous => {
@@ -60,7 +59,7 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
                       if (checked) delete next[choice.key]; else next[choice.key] = value;
                       return next;
                     })} />
-                  {checked && <span aria-hidden="true" className="mr-1.5 text-[var(--accent-green)]">✓</span>}{label}
+                  {checked && <span aria-hidden="true">✓</span>}{label}
                 </label>;
               })}
             </div>
@@ -69,23 +68,23 @@ export default function PlanYourVersion({ title, days, outline = '', onExplore =
       </div>
       <div aria-live="polite" className="mt-6">
         {prompt
-          ? <figure className="border-l-2 border-[var(--accent-green)] pl-4">
-            <figcaption className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">I’ll ask Trailie</figcaption>
-            <blockquote className="mt-1 text-[15px] leading-6 text-[var(--text-primary)]">“{prompt.split(SAMPLE)[0]}”</blockquote>
+          ? <figure className="border-l-2 border-[var(--border-hover)] pl-4">
+            <figcaption className="text-sm text-[var(--text-tertiary)]">I’ll ask Trailie</figcaption>
+            <blockquote className="mt-1 text-base leading-relaxed text-[var(--text-primary)]">“{prompt.split(SAMPLE)[0]}”</blockquote>
           </figure>
           : <p className="text-sm text-[var(--text-tertiary)]">Choose at least one preference to start your version.</p>}
       </div>
-      <div className="mt-6 flex flex-col gap-3">
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {prompt
           ? <Link href={`/plan-ai?entry=new-trip&ask=${encodeURIComponent(prompt)}`}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent-green)] px-6 text-[15px] font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2">
-            Plan my version <span aria-hidden="true" className="ml-2">→</span>
+            className="tv-btn tv-btn--go">
+            Plan my version <span aria-hidden="true">→</span>
           </Link>
           : <button type="button" disabled
-            className="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-full bg-[var(--accent-green)] px-6 text-[15px] font-semibold text-white opacity-40">
-            Plan my version <span aria-hidden="true" className="ml-2">→</span>
+            className="tv-btn tv-btn--go !min-h-[52px] cursor-not-allowed opacity-40">
+            Plan my version <span aria-hidden="true">→</span>
           </button>}
-        {onExplore && <button type="button" onClick={onExplore} className="inline-flex min-h-12 items-center justify-center rounded-full px-4 text-[15px] font-semibold text-[var(--accent-green)] hover:underline">
+        {onExplore && <button type="button" onClick={onExplore} className="tv-btn !min-h-[52px] !bg-[var(--bg-tertiary)]">
           {exploreLabel}
         </button>}
       </div>

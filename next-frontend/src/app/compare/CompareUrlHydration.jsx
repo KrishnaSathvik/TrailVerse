@@ -12,6 +12,7 @@ import {
 function CompareUrlHydrationInner({
   hydratedRef,
   onHydrate,
+  onSettled,
   initialParkCodes = [],
 }) {
   const searchParams = useSearchParams();
@@ -42,6 +43,7 @@ function CompareUrlHydrationInner({
 
     if (codes.length === 0) {
       hydratedRef.current = true;
+      onSettled?.();
       return;
     }
 
@@ -53,12 +55,13 @@ function CompareUrlHydrationInner({
         onHydrate(parks);
       }
       hydratedRef.current = true;
+      onSettled?.();
     });
 
     return () => {
       cancelled = true;
     };
-  }, [searchParams, hydratedRef, onHydrate, initialParkCodes]);
+  }, [searchParams, hydratedRef, onHydrate, onSettled, initialParkCodes]);
 
   return null;
 }

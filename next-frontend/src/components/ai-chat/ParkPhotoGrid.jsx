@@ -9,7 +9,7 @@ function ParkPhotoGrid({ photos, onOpenLightbox, showViewAllCount }) {
 
   return (
     <>
-      <div className={`mt-3 grid ${gridClass} gap-1.5 rounded-xl overflow-hidden`}>
+      <div className={`mt-3 grid ${gridClass} gap-1.5 rounded-[20px] overflow-hidden`}>
         {usablePhotos.map((img, idx) => (
           <div
             key={img.url || `park-${idx}`}
@@ -44,8 +44,8 @@ function ParkPhotoGrid({ photos, onOpenLightbox, showViewAllCount }) {
         <button
           type="button"
           onClick={() => onOpenLightbox(0)}
-          className="mt-2 text-xs font-medium transition-colors"
-          style={{ color: 'var(--accent-green)' }}
+          className="mt-2 text-sm font-medium transition-colors"
+          style={{ color: 'var(--link)' }}
         >
           View all {usablePhotos.length} photos
         </button>

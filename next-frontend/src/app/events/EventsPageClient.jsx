@@ -1,13 +1,10 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
-import {
-  Filter, ChevronDown,
-  Search, X, CalendarDays,
-  Sparkles,
-  AlertCircle, Grid
-} from '@components/icons';
-import Button from '@/components/common/Button';
+import { AlertCircle, ChevronDown, Filter, X, CalendarDays, Grid } from '@components/icons';
+import PageTop from '@/components/common/PageTop';
+import BrowsePager from '@/components/explore/BrowsePager';
+import BrowseSearch from '@/components/explore/BrowseSearch';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { useAuth } from '@/context/AuthContext';
 import { useEvents, useEventSummary } from '@/hooks/useEvents';
@@ -106,15 +103,15 @@ const EventsPage = ({ initialData }) => {
 
   // Event categories based on NPS event types
   const categories = [
-    { id: 'ranger-programs', label: 'Ranger Programs', color: 'bg-green-500' },
-    { id: 'workshops', label: 'Workshops', color: 'bg-blue-500' },
-    { id: 'festivals', label: 'Festivals', color: 'bg-purple-500' },
-    { id: 'guided-tours', label: 'Guided Tours', color: 'bg-orange-500' },
-    { id: 'volunteer', label: 'Volunteer', color: 'bg-pink-500' },
-    { id: 'family-programs', label: 'Family Programs', color: 'bg-teal-500' },
-    { id: 'special-events', label: 'Special Events', color: 'bg-yellow-500' },
-    { id: 'lectures', label: 'Lectures', color: 'bg-indigo-500' },
-    { id: 'cultural', label: 'Cultural Events', color: 'bg-purple-500' }
+    { id: 'ranger-programs', label: 'Ranger Programs' },
+    { id: 'workshops', label: 'Workshops' },
+    { id: 'festivals', label: 'Festivals' },
+    { id: 'guided-tours', label: 'Guided Tours' },
+    { id: 'volunteer', label: 'Volunteer' },
+    { id: 'family-programs', label: 'Family Programs' },
+    { id: 'special-events', label: 'Special Events' },
+    { id: 'lectures', label: 'Lectures' },
+    { id: 'cultural', label: 'Cultural Events' }
   ];
 
   // Process and enhance NPS events data
@@ -359,331 +356,224 @@ const EventsPage = ({ initialData }) => {
     filters.categories.length;
 
   return (
-    <>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b py-5 sm:py-8" style={{ borderColor: 'var(--border)' }}>
-        <div className="relative z-10 public-shell">
+    <div className="browse-page">
+      <PageTop
+        title="Live National Parks Events"
+        soft="Events"
+        description="Join ranger programs, workshops, festivals, and special events at national parks. Connect with nature and fellow adventurers."
+      >
+        <p className="browse-note mt-3 flex items-center gap-2">
+          <CalendarDays className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+          <span>
+            {(futureSummary.count || 0).toLocaleString()} upcoming events<span className="max-[420px]:hidden"> across the national parks</span>
+          </span>
+        </p>
+      </PageTop>
 
-          <div>
-            <div className="public-eyebrow"
-            >
-              <CalendarDays className="h-4 w-4" style={{ color: 'var(--icon-event)' }} />
-              <span className="text-xs font-medium uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
+      <div className="public-shell">
+        <div role="search" aria-label="Find park events">
+          <BrowseSearch
+            type="search"
+            label="Search events"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Search events or parks"
+          />
+        </div>
+
+        <div className="browse-layout event-layout">
+          <aside className="browse-rail browse-fields event-filters tv-rail tv-rail--sticky" aria-label="Event filters">
+            <div className="event-filters__select">
+              <select
+                aria-label="Event month"
+                value={selectedMonthOffset}
+                onChange={(event) => setSelectedMonthOffset(Number(event.target.value))}
               >
-                Live NPS Events & Programs
-              </span>
+                {monthOptions.map(month => <option key={month.offset} value={month.offset}>{month.label}</option>)}
+              </select>
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
             </div>
 
-            <h1 className="public-page-title mb-4"
-              style={{ color: 'var(--text-primary)' }}
+            {/* Below desktop width the categories open from this button; on desktop they stay in the rail */}
+            <button
+              ref={categoryButtonRef}
+              type="button"
+              aria-expanded={showFilters}
+              aria-controls="event-category-filters"
+              onClick={() => setShowFilters(value => !value)}
+              className="tv-btn event-filters__toggle"
             >
-              Live National Parks Events
-            </h1>
-            <p className="public-page-intro"
-              style={{ color: 'var(--text-secondary)' }}
+              <Filter className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+              <span>Categories{activeFiltersCount > 0 && ` (${activeFiltersCount})`}</span>
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+
+            <fieldset
+              id="event-category-filters"
+              data-open={showFilters}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setShowFilters(false);
+                  categoryButtonRef.current?.focus();
+                }
+              }}
             >
-              Join ranger programs, workshops, festivals, and special events at national parks.
-              Connect with nature and fellow adventurers.
-            </p>
-
-          </div>
-
-          <p className="mt-4 text-sm" style={{ color: 'var(--text-tertiary)' }}>
-            {(futureSummary.count || 0).toLocaleString()} upcoming events across the national parks
-          </p>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <section className="pb-24">
-        <div className="public-shell">
-          <div className="py-6" role="search" aria-label="Find park events">
-            <div className="grid grid-cols-2 items-center gap-3 lg:grid-cols-[minmax(16rem,1fr)_auto_auto_auto]">
-              <div className="relative col-span-2 lg:col-span-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type="search"
-                  aria-label="Search events"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search events or parks"
-                  className="public-search w-full border py-3 pl-11 pr-12 text-base outline-none [&::-webkit-search-cancel-button]:appearance-none"
-                  style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                />
-                {searchTerm && (
-                  <button type="button" aria-label="Clear search" onClick={() => setSearchTerm('')}
-                    className="public-action absolute right-1 top-1/2 min-w-11 -translate-y-1/2"
-                    style={{ color: 'var(--text-secondary)' }}>
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
+              <legend>Event categories</legend>
+              <p className="browse-note mb-2">Choose any that interest you. Results update automatically.</p>
+              <div className="event-filters__options">
+                {categories.map(category => (
+                  <label key={category.id} className="browse-check">
+                    <input
+                      type="checkbox"
+                      checked={filters.categories.includes(category.id)}
+                      onChange={() => toggleCategoryFilter(category.id)}
+                    />
+                    {category.label}
+                  </label>
+                ))}
               </div>
+            </fieldset>
+          </aside>
 
-              <div className="relative min-w-0">
-                <select
-                  aria-label="Event month"
-                  value={selectedMonthOffset}
-                  onChange={(event) => setSelectedMonthOffset(Number(event.target.value))}
-                  className="public-action public-action-secondary w-full cursor-pointer appearance-none py-3 pl-3 pr-9 text-sm font-medium outline-none lg:min-w-44"
-                >
-                  {monthOptions.map(month => <option key={month.offset} value={month.offset}>{month.label}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
-              </div>
-
-              <button
-                ref={categoryButtonRef}
-                type="button"
-                aria-expanded={showFilters}
-                aria-controls="event-category-filters"
-                onClick={() => setShowFilters(value => !value)}
-                className="public-action public-action-secondary gap-2 px-3 text-sm font-medium"
-              >
-                <Filter className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-event)' }} />
-                Categories
-                {activeFiltersCount > 0 && <span className="rounded-md px-1.5 text-xs" style={{ backgroundColor: 'var(--accent-green-light)', color: 'var(--accent-green)' }}>{activeFiltersCount}</span>}
-                <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-              </button>
-
-              <div role="group" aria-label="Event view" className="col-span-2 flex rounded-xl border p-0.5 lg:col-span-1"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}>
+          <div className="event-results min-w-0">
+            <div className="browse-toolbar">
+              <div role="group" aria-label="Event view" className="browse-seg event-view">
                 {[
                   { key: 'grid', label: 'Grid', Icon: Grid },
                   { key: 'calendar', label: 'Calendar', Icon: CalendarDays },
                 ].map(({ key, label, Icon }) => (
-                  <button key={key} type="button" aria-pressed={viewMode === key} onClick={() => setViewMode(key)}
-                    className="public-action min-h-11 flex-1 gap-2 px-3 text-sm font-medium transition-colors"
-                    style={{
-                      minHeight: '2.75rem',
-                      backgroundColor: viewMode === key ? 'var(--text-primary)' : 'transparent',
-                      color: viewMode === key ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                    }}>
-                    <Icon className="h-4 w-4" style={{ color: viewMode === key ? 'currentColor' : (key === 'calendar' ? 'var(--icon-event)' : 'currentColor') }} />{label}
+                  <button key={key} type="button" aria-pressed={viewMode === key} onClick={() => setViewMode(key)}>
+                    <Icon
+                      className="h-4 w-4"
+                      style={key === 'calendar' && viewMode !== key ? { color: 'var(--icon-event)' } : undefined}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
                   </button>
                 ))}
               </div>
+
+              {(activeFiltersCount > 0 || searchTerm || selectedMonthOffset !== 0) && (
+                <div className="event-active flex flex-wrap items-center gap-2" role="group" aria-label="Active event filters">
+                  {categories.filter(category => filters.categories.includes(category.id)).map(category => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => toggleCategoryFilter(category.id)}
+                      aria-label={`Remove ${category.label} filter`}
+                      className="tv-chip"
+                    >
+                      {category.label}<X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ))}
+                  {/* With no results, the message below has its own Clear Filters button */}
+                  {(isLoading || filteredEvents.length > 0) && (
+                    <button type="button" onClick={clearAllFilters} className="tv-more px-2 text-[0.9375rem]">
+                      Reset filters
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            {showFilters && (
-              <fieldset id="event-category-filters" className="mt-4 rounded-xl border px-4 pb-4"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    setShowFilters(false);
-                    categoryButtonRef.current?.focus();
-                  }
-                }}>
-                <legend className="px-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Event categories</legend>
-                <p className="mb-2 mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>Choose any that interest you. Results update automatically.</p>
-                <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {categories.map(category => (
-                    <label key={category.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm" style={{ color: 'var(--text-primary)' }}>
-                      <input type="checkbox" checked={filters.categories.includes(category.id)} onChange={() => toggleCategoryFilter(category.id)}
-                        className="h-4 w-4 rounded accent-[var(--accent-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-green)]" />
-                      {category.label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+            <div className="browse-status">
+              <p className="browse-status__count">
+                Showing {filteredEvents.length ? startIndex + 1 : 0}-{Math.min(endIndex, filteredEvents.length)} of {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
+                {searchTerm && ` for "${searchTerm}"`}
+              </p>
+              {totalPages > 1 && (
+                <p className="browse-note">
+                  Page {currentPage} of {totalPages}
+                </p>
+              )}
+            </div>
+
+            {isLoading && (
+              <div className="py-24">
+                <LoadingSpinner size="lg" text="Loading events…" />
+              </div>
             )}
 
-            {(activeFiltersCount > 0 || searchTerm || selectedMonthOffset !== 0) && (
-              <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active event filters">
-                {categories.filter(category => filters.categories.includes(category.id)).map(category => (
-                  <button key={category.id} type="button" onClick={() => toggleCategoryFilter(category.id)} aria-label={`Remove ${category.label} filter`}
-                    className="public-action public-action-secondary gap-2 px-3 text-xs font-medium">
-                    {category.label}<X className="h-3.5 w-3.5" />
-                  </button>
-                ))}
-                <button type="button" onClick={clearAllFilters} className="public-action px-3 text-sm font-medium underline underline-offset-4" style={{ color: 'var(--text-secondary)' }}>
-                  Reset filters
+            {error && (
+              <div className="py-12">
+                <AlertCircle className="mb-3 h-7 w-7" style={{ color: 'var(--error)' }} aria-hidden="true" />
+                <p className="tv-h3">Unable to load events</p>
+                <p className="tv-lead mb-6 mt-2">{error}</p>
+                <button type="button" onClick={() => window.location.reload()} className="tv-btn">
+                  Retry
                 </button>
               </div>
             )}
-          </div>
 
-          <div>
-            {/* Main Content Area */}
-            <div className="flex-1 min-w-0">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    Showing {filteredEvents.length ? startIndex + 1 : 0}-{Math.min(endIndex, filteredEvents.length)} of {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
-                    {searchTerm && ` for "${searchTerm}"`}
-                  </p>
-                  {totalPages > 1 && (
-                    <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>
-                      Page {currentPage} of {totalPages}
-                    </p>
-                  )}
-                </div>
+            {!isLoading && !error && filteredEvents.length === 0 && (
+              <div className="py-12">
+                <CalendarDays className="mb-3 h-7 w-7" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />
+                <p className="tv-h3">No events found</p>
+                <p className="tv-lead mb-6 mt-2">Try adjusting your filters or search terms</p>
+                <button type="button" onClick={clearAllFilters} className="tv-btn">
+                  Clear Filters
+                </button>
               </div>
+            )}
 
-              {/* Loading State */}
-              {isLoading && (
-                <div className="py-24">
-                  <LoadingSpinner size="lg" text="Loading events…" />
+            {!isLoading && !error && filteredEvents.length > 0 && viewMode === 'grid' && (
+              <>
+                <div className="event-grid">
+                  {paginatedEvents.map(event => (
+                    <EventCard
+                      key={event.renderKey}
+                      event={event}
+                      categories={categories}
+                      onSaveEvent={saveEvent}
+                      onUnsaveEvent={unsaveEvent}
+                      isSaved={isEventSaved(event.id)}
+                    />
+                  ))}
                 </div>
-              )}
+                <BrowsePager
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => {
+                    setCurrentPage(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              </>
+            )}
 
-              {/* Error State */}
-              {error && (
-                <div className="text-center py-24">
-                  <AlertCircle className="h-16 w-16 mx-auto mb-4 text-red-400" />
-                  <p className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                    Unable to load events
-                  </p>
-                  <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-                    {error}
-                  </p>
-                  <Button shape="rounded"
-                    onClick={() => window.location.reload()}
-                    variant="secondary"
-                    size="lg"
-                  >
-                    Retry
-                  </Button>
-                </div>
-              )}
+            {!isLoading && !error && filteredEvents.length > 0 && viewMode === 'calendar' && (
+              <div className="space-y-12">
+                {Object.keys(eventsByMonth)
+                  .sort()
+                  .map(monthKey => {
+                    const [year, month] = monthKey.split('-').map(Number);
+                    const monthName = new Date(year, month).toLocaleDateString('en-US', {
+                      month: 'long',
+                      year: 'numeric'
+                    });
 
-              {/* Empty State */}
-              {!isLoading && !error && filteredEvents.length === 0 && (
-                <div className="text-center py-24">
-                  <CalendarDays className="h-16 w-16 mx-auto mb-4"
-                    style={{ color: 'var(--icon-event)' }}
-                  />
-                  <p className="text-lg font-semibold mb-2"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    No events found
-                  </p>
-                  <p className="text-sm mb-6"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    Try adjusting your filters or search terms
-                  </p>
-                  <Button shape="rounded"
-                    onClick={clearAllFilters}
-                    variant="secondary"
-                    size="lg"
-                  >
-                    Clear Filters
-                  </Button>
-                </div>
-              )}
-
-        {/* Events Grid */}
-              {!isLoading && !error && filteredEvents.length > 0 && viewMode === 'grid' && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                    {paginatedEvents.map(event => (
-                      <EventCard
-                        key={event.renderKey}
-                        event={event}
-                        categories={categories}
-                        onSaveEvent={saveEvent}
-                        onUnsaveEvent={unsaveEvent}
-                        isSaved={isEventSaved(event.id)}
-                      />
-                    ))}
-                  </div>
-
-                  {/* Pagination Controls */}
-                  {totalPages > 1 && (
-                    <div className="flex items-center justify-center gap-2 mt-8">
-                      <Button shape="rounded"
-                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                        disabled={currentPage === 1}
-                        variant="secondary"
-                        size="md"
-                      >
-                        Previous
-                      </Button>
-
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                          const pageNum = Math.max(1, Math.min(totalPages - 4, currentPage - 2)) + i;
-                          if (pageNum > totalPages) return null;
-
-                          return (
-                            <button
-                              key={pageNum}
-                              onClick={() => setCurrentPage(pageNum)}
-                              className={`px-3 py-2 rounded-full text-sm font-semibold transition ${
-                                currentPage === pageNum ? 'ring-2' : ''
-                              }`}
-                              style={{
-                                backgroundColor: currentPage === pageNum ? 'var(--surface-active)' : 'var(--surface)',
-                                borderWidth: '1px',
-                                borderColor: currentPage === pageNum ? 'var(--border-hover)' : 'var(--border)',
-                                color: 'var(--text-primary)',
-                                boxShadow: currentPage === pageNum ? 'var(--shadow-lg)' : 'var(--shadow)'
-                              }}
-                            >
-                              {pageNum}
-                            </button>
-                          );
-                        })}
+                    return (
+                      <div key={monthKey}>
+                        <h3 className="tv-h2 mb-6">{monthName}</h3>
+                        {eventsByMonth[monthKey].map(event => (
+                          <EventListItem
+                            key={event.renderKey}
+                            event={event}
+                            categories={categories}
+                            onSaveEvent={saveEvent}
+                            onUnsaveEvent={unsaveEvent}
+                            isSaved={isEventSaved(event.id)}
+                          />
+                        ))}
                       </div>
-
-                      <Button shape="rounded"
-                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                        disabled={currentPage === totalPages}
-                        variant="secondary"
-                        size="md"
-                      >
-                        Next
-                      </Button>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* Calendar View */}
-              {!isLoading && !error && filteredEvents.length > 0 && viewMode === 'calendar' && (
-                <div className="space-y-8">
-                  {Object.keys(eventsByMonth)
-                    .sort()
-                    .map(monthKey => {
-                      const [year, month] = monthKey.split('-').map(Number);
-                      const monthName = new Date(year, month).toLocaleDateString('en-US', {
-                        month: 'long',
-                        year: 'numeric'
-                      });
-                      const monthEvents = eventsByMonth[monthKey];
-
-                      return (
-                        <div key={monthKey}>
-                          <h3 className="text-2xl font-bold mb-4"
-                            style={{ color: 'var(--text-primary)' }}
-                          >
-                            {monthName}
-                          </h3>
-                          <div className="space-y-4">
-                            {monthEvents.map(event => (
-                              <EventListItem
-                                key={event.renderKey}
-                                event={event}
-                                categories={categories}
-                                onSaveEvent={saveEvent}
-                                onUnsaveEvent={unsaveEvent}
-                                isSaved={isEventSaved(event.id)}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
-            </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         </div>
-      </section>
-
-
-    </>
+      </div>
+    </div>
   );
 };
 

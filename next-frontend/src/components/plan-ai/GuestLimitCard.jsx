@@ -15,18 +15,17 @@ export default function GuestLimitCard({ plan, onSignIn, timeUntilReset }) {
 
   return (
     <>
-      <section aria-label="Guest message limit" className="w-full max-w-md rounded-xl border p-4"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
+      <section aria-label="Guest message limit" className="tv-panel w-full">
         <div className="mb-3 flex items-center gap-2">
           <TrailieAvatar className="!h-7 !w-7" />
-          <span className="text-sm font-semibold">Trailie</span>
+          <span className="text-sm font-medium">Trailie</span>
         </div>
-        <p className="text-sm font-semibold leading-5">{title}</p>
-        <p className="mt-1 text-sm leading-5" style={{ color: 'var(--text-secondary)' }}>{description}</p>
-        <Button onClick={onSignIn} variant="primary" size="sm" className="mt-3 w-full sm:w-auto">
+        <p className="tv-h3">{title}</p>
+        <p className="mt-1.5 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{description}</p>
+        <Button onClick={onSignIn} variant="success" size="sm" className="mt-3 w-full sm:w-auto">
           Sign in to continue
         </Button>
-        <p className="mt-3 text-xs leading-5" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="mt-3 text-sm leading-5" style={{ color: 'var(--text-tertiary)' }}>
           {buildGuestLimitReset({ timeUntilReset })}
         </p>
       </section>

@@ -67,84 +67,74 @@ const PhotoLightbox = ({ images, initialIndex = 0, onClose }) => {
     }
   };
 
+  const label = image.caption || image.altText;
+
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.95)' }}
+      className="park-viewer fixed inset-0 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4">
-        <span className="text-white/70 text-sm font-medium">
+      <div className="flex items-center justify-between gap-2 p-4">
+        <span className="text-[0.9375rem] tabular-nums opacity-80">
           {currentIndex + 1} / {images.length}
         </span>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleDownload}
-            className="h-10 w-10 rounded-full flex items-center justify-center transition-colors"
-            style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
-            title="Download"
-          >
-            <Download className="h-5 w-5 text-white" />
+          <button type="button" onClick={handleDownload} title="Download" aria-label="Download">
+            <Download className="h-5 w-5" />
           </button>
-          <button
-            onClick={onClose}
-            className="h-10 w-10 rounded-full flex items-center justify-center transition-colors"
-            style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
-            title="Close"
-          >
-            <X className="h-5 w-5 text-white" />
+          <button type="button" onClick={onClose} title="Close" aria-label="Close">
+            <X className="h-5 w-5" />
           </button>
         </div>
       </div>
 
-      {/* Main image */}
-      <img
-        src={image.url}
-        alt={image.altText || image.title || 'Park photo'}
-        className="max-h-[85vh] max-w-[95vw] object-contain select-none"
-        draggable={false}
-      />
+      <div
+        className="relative flex min-h-0 items-center justify-center px-3 sm:px-20"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <img
+          src={image.url}
+          alt={image.altText || image.title || 'Park photo'}
+          className="max-h-full max-w-full select-none rounded-lg object-contain"
+          draggable={false}
+        />
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              className="!absolute left-3 top-1/2 -translate-y-1/2"
+              aria-label="Previous photo"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              className="!absolute right-3 top-1/2 -translate-y-1/2"
+              aria-label="Next photo"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </>
+        )}
+      </div>
 
-      {/* Left arrow */}
-      {images.length > 1 && (
-        <button
-          onClick={(e) => { e.stopPropagation(); goPrev(); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
-        >
-          <ChevronLeft className="h-5 w-5 text-white" />
-        </button>
-      )}
-
-      {/* Right arrow */}
-      {images.length > 1 && (
-        <button
-          onClick={(e) => { e.stopPropagation(); goNext(); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
-        >
-          <ChevronRight className="h-5 w-5 text-white" />
-        </button>
-      )}
-
-      {/* Caption */}
-      {(image.caption || image.altText) && (
-        <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
-          <p className="text-white/80 text-sm">
-            {image.caption || image.altText}
-          </p>
-          {image.credit && (
-            <p className="text-white/50 text-xs mt-1">
-              Credit: {image.credit}
-            </p>
-          )}
-        </div>
-      )}
+      <div className="max-h-[30vh] overflow-y-auto px-5 pb-6 pt-4 text-center">
+        {label && <p className="text-[0.9375rem] leading-normal opacity-90">{label}</p>}
+        {label && image.credit && (
+          <p className="mt-1 text-sm opacity-70">Credit: {image.credit}</p>
+        )}
+      </div>
     </div>,
     document.body
   );

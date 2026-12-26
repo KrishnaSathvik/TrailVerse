@@ -26,6 +26,7 @@ const NewBlogEmail = ({
   publishDate = 'January 15, 2025',
   readTime = '5 min read',
   authorName = 'TrailVerse Team',
+  unsubscribeUrl = 'https://nationalparksexplorerusa.com/unsubscribe',
 }) => {
   const previewText = `New TrailVerse post: ${blogTitle}`;
 
@@ -118,7 +119,7 @@ const NewBlogEmail = ({
                     Contact support
                   </Link>
                   {' · '}
-                  <Link href="https://nationalparksexplorerusa.com/unsubscribe" style={{ color: '#6b7280', textDecoration: 'underline' }}>
+                  <Link href={unsubscribeUrl} style={{ color: '#6b7280', textDecoration: 'underline' }}>
                     Unsubscribe
                   </Link>
                 </Text>

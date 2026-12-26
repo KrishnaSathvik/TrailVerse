@@ -1,85 +1,86 @@
-function normalizeHeaderText(cell) {
-  return cell.textContent.replace(/\s+/g, ' ').trim();
-}
-
 /**
- * TipTap emits header cells in the first tbody row (<th>), not in <thead>.
+ * Gets blog tables ready for small screens when a post is shown. Works on the
+ * HTML string so the server sends the finished table; no text or link changes.
+ *
+ * Tables with 3+ columns: each row becomes a short entry on phones, so every cell
+ * carries its column name (data-label) and how many of six tracks it needs (data-span).
+ * Columns of only short entries are marked (data-short) so they don't break over two lines.
+ * Anything else keeps its shape and scrolls inside its own wrapper if it must.
  */
-export function getBlogTableHeaders(table) {
-  const theadHeaders = [...table.querySelectorAll('thead th')].map(normalizeHeaderText);
-  if (theadHeaders.length > 0) {
-    return { headers: theadHeaders, headerRow: null };
-  }
 
-  const firstRow = table.querySelector('tr');
-  if (!firstRow) {
-    return { headers: [], headerRow: null };
-  }
+const TABLE = /<table\b([^>]*)>([\s\S]*?)<\/table>/gi;
+const ROW = /(<tr\b[^>]*>)([\s\S]*?)(<\/tr>)/gi;
+const CELL = /<(td|th)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+const MERGED = /\b(?:col|row)span\s*=\s*["']?(?!["']?1\b)\d/i;
 
-  const thCells = firstRow.querySelectorAll('th');
-  if (thCells.length === 0) {
-    return { headers: [], headerRow: null };
-  }
+const SHORT = 10;
+const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const longestWord = (text) => Math.max(0, ...text.split(' ').map((word) => word.length));
 
-  return {
-    headers: [...thCells].map(normalizeHeaderText),
-    headerRow: firstRow,
-  };
+function addClass(attrs, name) {
+  return /\bclass\s*=\s*"/i.test(attrs)
+    ? attrs.replace(/\bclass\s*=\s*"/i, (match) => `${match}${name} `)
+    : `${attrs} class="${name}"`;
 }
 
-function wrapBlogTable(table, { sticky = false } = {}) {
-  if (table.parentElement?.classList.contains('blog-table-wrap')) {
-    return table.parentElement;
-  }
+const cellsOf = (row) => [...row.matchAll(CELL)].map(([, tag, attrs, inner]) => ({ tag: tag.toLowerCase(), attrs, text: textOf(inner) }));
 
-  const wrap = document.createElement('div');
-  wrap.className = sticky ? 'blog-table-wrap blog-table-wrap--sticky' : 'blog-table-wrap';
-  table.parentNode.insertBefore(wrap, table);
-  wrap.appendChild(table);
-  return wrap;
-}
-
-/**
- * Wraps blog tables for mobile-friendly reading.
- * Comparison tables (3+ columns): horizontal scroll + sticky first column.
- * Small tables: scroll wrapper only.
- */
-export function enhanceBlogTables(container) {
-  if (!container?.querySelectorAll) {
-    return;
-  }
-
-  container.querySelectorAll('table').forEach((table) => {
-    if (table.dataset.enhanced === 'true') {
-      return;
-    }
-
-    const { headers, headerRow } = getBlogTableHeaders(table);
-
-    if (headers.length < 2) {
-      wrapBlogTable(table);
-      table.classList.add('blog-table-scroll');
-      table.dataset.enhanced = 'true';
-      return;
-    }
-
-    if (headerRow) {
-      headerRow.classList.add('blog-table-header-row');
-    }
-
-    const useStickyFirstColumn = headers.length >= 3;
-    wrapBlogTable(table, { sticky: useStickyFirstColumn });
-    table.classList.add(useStickyFirstColumn ? 'blog-table-sticky' : 'blog-table-scroll');
-    table.dataset.enhanced = 'true';
+/** Column widths on a phone, in sixths: three short facts, two medium ones or one long one per line. */
+function columnSpans(labels, rows) {
+  const fits = labels.map((label, column) => {
+    const texts = [label, ...rows.map((row) => row[column].text)];
+    const longest = Math.max(...texts.map((text) => text.length));
+    const word = Math.max(...texts.map(longestWord));
+    if (longest <= 12 && word <= 11) return 2;
+    return longest <= 42 && word <= 16 ? 3 : 6;
   });
+  const spans = labels.map(() => 6);
+  let column = 1;
+  while (column < labels.length) {
+    const next = fits.slice(column, column + 3);
+    if (next.length === 3 && next.every((fit) => fit === 2)) {
+      spans.fill(2, column, column + 3);
+      column += 3;
+    } else if (next.length > 1 && next[0] <= 3 && next[1] <= 3) {
+      spans.fill(3, column, column + 2);
+      column += 2;
+    } else {
+      column += 1;
+    }
+  }
+  return spans;
+}
+
+function enhanceTable(html, attrs, inner) {
+  if (/<table\b/i.test(inner)) return html;
+  const rows = [...inner.matchAll(ROW)].map((match) => cellsOf(match[2]));
+  const [header = [], ...body] = rows;
+  // TipTap puts the header cells in the first tbody row, not in a thead.
+  const hasHeader = header.length > 1 && header.every((cell) => cell.tag === 'th');
+  const stacks = hasHeader && header.length >= 3 && body.length > 0 && !MERGED.test(inner)
+    && body.every((row) => row.length === header.length);
+
+  if (!stacks) {
+    return `<div class="blog-table-wrap"><table${addClass(attrs, 'blog-table-scroll')}>${inner}</table></div>`;
+  }
+
+  const labels = header.map((cell) => cell.text);
+  const spans = columnSpans(labels, body);
+  const short = labels.map((_, column) => rows.every((row) => row[column].text.length <= SHORT));
+  let rowIndex = -1;
+  const content = inner.replace(ROW, (row, open, cells, close) => {
+    rowIndex += 1;
+    if (rowIndex === 0) return `${open.replace(/^<tr\b([^>]*)>$/i, (_, rowAttrs) => `<tr${addClass(rowAttrs, 'blog-table-header-row')}>`)}${cells}${close}`;
+    let column = -1;
+    return open + cells.replace(CELL, (cell, tag, cellAttrs, cellInner) => {
+      column += 1;
+      const label = labels[column].replace(/"/g, '&quot;');
+      return `<${tag}${cellAttrs} data-label="${label}" data-span="${spans[column]}"${short[column] ? ' data-short' : ''}>${cellInner}</${tag}>`;
+    }) + close;
+  });
+  return `<div class="blog-table-wrap"><table${addClass(attrs, 'blog-table-stack')}>${content}</table></div>`;
 }
 
 export function enhanceBlogTablesInHtml(html = '') {
-  if (!html || typeof DOMParser === 'undefined') {
-    return html;
-  }
-
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  enhanceBlogTables(doc.body);
-  return doc.body.innerHTML;
+  return html ? html.replace(TABLE, enhanceTable) : html;
 }

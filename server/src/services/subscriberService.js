@@ -2,6 +2,7 @@
 
 const crypto = require('crypto');
 const Subscriber = require('../models/Subscriber');
+const User = require('../models/User');
 const resendEmailService = require('./resendEmailService');
 const beehiivSync = require('./beehiivSync');
 const { isValidNewsletterSource } = require('../constants/newsletterSources');
@@ -27,6 +28,10 @@ function clientBaseUrl() {
 
 function confirmUrlFor(subscriber) {
   return `${clientBaseUrl()}/api/subscribers/confirm/${subscriber.confirmToken}`;
+}
+
+function unsubscribeUrlFor(subscriber) {
+  return `${clientBaseUrl()}/api/subscribers/unsubscribe/${subscriber.unsubscribeToken}`;
 }
 
 function effectiveStatus(doc) {
@@ -188,7 +193,40 @@ async function unsubscribeByToken(token) {
   return { redirect: '/newsletter?unsubscribed=true' };
 }
 
+/**
+ * Confirmed signups who get an email for each new blog post, each with their
+ * own unsubscribe link. Rows from before `status` existed count when confirmed.
+ * An account that turned blog emails off stays off, whatever this list says.
+ */
+async function findBlogEmailSubscribers() {
+  const subscribers = await Subscriber.find({
+    confirmed: true,
+    status: { $in: ['subscribed', null] },
+    suppressedAt: null,
+    unsubscribeToken: { $type: 'string', $ne: '' },
+  }).select('email firstName unsubscribeToken').lean();
+  if (subscribers.length === 0) return [];
+
+  const optedOut = await User.find({
+    email: { $in: subscribers.map((subscriber) => subscriber.email) },
+    $or: [
+      { emailNotifications: false },
+      { 'emailNotifications.blogNotifications': false },
+    ],
+  }).select('email').lean();
+  const optedOutEmails = new Set(optedOut.map((user) => normalizeEmail(user.email)));
+
+  return subscribers
+    .filter((subscriber) => !optedOutEmails.has(normalizeEmail(subscriber.email)))
+    .map((subscriber) => ({
+      email: subscriber.email,
+      firstName: subscriber.firstName,
+      unsubscribeUrl: unsubscribeUrlFor(subscriber),
+    }));
+}
+
 module.exports = {
+  findBlogEmailSubscribers,
   subscribe,
   confirmByToken,
   unsubscribeByToken,

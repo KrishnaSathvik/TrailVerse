@@ -35,64 +35,28 @@ export default function ParkPlanningFaqSection({
 
   return (
     <div aria-labelledby="park-planning-faq-heading">
-      <p
-        className="text-xs font-medium uppercase tracking-[0.2em] mb-2"
-        style={{ color: 'var(--text-tertiary)' }}
-      >
-        Common questions
-      </p>
-      <h2
-        id="park-planning-faq-heading"
-        className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2"
-        style={{ color: 'var(--text-primary)' }}
-      >
+      <h2 id="park-planning-faq-heading" className="tv-h2 park-h2">
         Planning {shortName}
       </h2>
-      <p className="text-sm sm:text-base mb-6 sm:mb-8" style={{ color: 'var(--text-secondary)' }}>
-        {introCopy}
-      </p>
+      <p className="park-text mb-6">{introCopy}</p>
 
-      <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-        }}
-      >
+      <div>
         {faqItems.map((item, index) => {
           const isOpen = openIndex === index;
-          const isLast = index === faqItems.length - 1;
           return (
-            <div
-              key={item.q}
-              style={{
-                borderBottomWidth: isLast ? 0 : '1px',
-                borderColor: 'var(--border)',
-              }}
-            >
+            <div key={item.q}>
               <button
                 type="button"
                 onClick={() => toggle(index, item.q)}
-                className="flex w-full items-start justify-between gap-4 px-4 sm:px-5 py-4 text-left transition hover:opacity-90"
+                className="park-fold"
                 aria-expanded={isOpen}
               >
-                <span
-                  className="text-sm sm:text-base font-medium leading-snug"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {item.q}
-                </span>
-                <ChevronDown
-                  className={`h-5 w-5 shrink-0 mt-0.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                  style={{ color: 'var(--text-tertiary)' }}
-                />
+                <span>{item.q}</span>
+                <ChevronDown aria-hidden />
               </button>
               {isOpen && (
-                <div className="px-4 sm:px-5 pb-4 sm:pb-5 -mt-1">
-                  <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {item.a}
-                  </p>
+                <div className="park-fold__body">
+                  <p>{item.a}</p>
                   {item.href ? (
                     (() => {
                       const tabId = parkSlug && onTabNavigate
@@ -113,8 +77,7 @@ export default function ParkPlanningFaqSection({
                               });
                               onTabNavigate(tabId);
                             }}
-                            className="inline-block mt-3 text-sm font-semibold hover:underline text-left"
-                            style={{ color: 'var(--accent-green)' }}
+                            className="tv-more text-left"
                           >
                             {item.linkLabel || 'Learn more →'}
                           </button>
@@ -134,8 +97,7 @@ export default function ParkPlanningFaqSection({
                               destination: item.href,
                               parkCode,
                             })}
-                            className="inline-block mt-3 text-sm font-semibold hover:underline"
-                            style={{ color: 'var(--accent-green)' }}
+                            className="tv-more"
                           >
                             {item.linkLabel || 'Learn more →'}
                           </a>
@@ -156,8 +118,7 @@ export default function ParkPlanningFaqSection({
                               parkCode,
                             });
                           }}
-                          className="inline-block mt-3 text-sm font-semibold hover:underline"
-                          style={{ color: 'var(--accent-green)' }}
+                          className="tv-more"
                         >
                           {item.linkLabel || 'Learn more →'}
                         </Link>

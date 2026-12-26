@@ -1,30 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
+import Headline from '@/components/common/Headline';
 import ShareButtons from '@/components/common/ShareButtons';
 import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
 import GuideCard from '@/components/guides/GuideCard';
 import { getGuideBySlug } from '@/data/guides';
 import { getGuidePlanCta } from '@/lib/guidePlanCta';
-import {
-  ARTICLE_BODY,
-  ARTICLE_CONTENT,
-  ARTICLE_CALLOUT,
-  ARTICLE_CALLOUT_LABEL,
-  ARTICLE_DECK,
-  ARTICLE_H2,
-  ARTICLE_HERO,
-  ARTICLE_SECTION,
-  ARTICLE_SECTIONS,
-  ARTICLE_STANDARD,
-  ARTICLE_TITLE,
-} from '@/lib/articleLayout';
-import {
-  ArrowLeft,
-  CheckCircle,
-  ChevronDown,
-} from '@components/icons';
+import { ArrowLeft, ChevronDown } from '@components/icons';
+import '@/styles/blog-prose.css';
 
 function toSectionId(section) {
   if (section.id) return section.id;
@@ -37,41 +21,23 @@ function toSectionId(section) {
 
 function GuideTable({ table }) {
   if (!table) return null;
+  const stacks = table.headers.length > 2;
 
   return (
-    <div
-      className="responsive-rich overflow-x-auto my-6 rounded-lg border"
-      style={{ borderColor: 'var(--border)' }}
-    >
-      <table className="w-full text-sm text-left">
+    <div className="blog-table-wrap">
+      <table className={stacks ? 'blog-table-stack' : 'blog-table-scroll'}>
         <thead>
-          <tr style={{ backgroundColor: 'var(--surface-hover)' }}>
+          <tr>
             {table.headers.map((header) => (
-              <th
-                key={header}
-                className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {header}
-              </th>
+              <th key={header}>{header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {table.rows.map((row, rowIndex) => (
-            <tr
-              key={rowIndex}
-              className="border-t transition-colors hover:bg-[color-mix(in_srgb,var(--surface-hover)_60%,transparent)]"
-              style={{ borderColor: 'var(--border)' }}
-            >
+            <tr key={rowIndex}>
               {row.map((cell, cellIndex) => (
-                <td
-                  key={cellIndex}
-                  className={`px-4 py-3.5 align-top ${cellIndex === 0 ? 'font-semibold' : ''}`}
-                  style={{
-                    color: cellIndex === 0 ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  }}
-                >
+                <td key={cellIndex} data-label={stacks ? table.headers[cellIndex] : undefined}>
                   {cell}
                 </td>
               ))}
@@ -83,96 +49,24 @@ function GuideTable({ table }) {
   );
 }
 
-function GuideSectionBlock({ section }) {
-  const sectionId = toSectionId(section);
-
+function GuideSection({ section }) {
   return (
-    <section className={ARTICLE_SECTION}>
-      <h2
-        id={sectionId}
-        className={ARTICLE_H2}
-        style={{ color: 'var(--text-primary)' }}
-      >
-        {section.heading}
+    <>
+      <h2 id={toSectionId(section)}>
+        <Headline text={section.heading} />
       </h2>
       {section.paragraphs?.map((paragraph) => (
-        <p
-          key={paragraph.slice(0, 48)}
-          className="text-base sm:text-lg leading-relaxed mb-4"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {paragraph}
-        </p>
+        <p key={paragraph.slice(0, 48)}>{paragraph}</p>
       ))}
-      {section.bullets && section.bullets.length > 0 && (
-        <ul className="space-y-3 mb-4">
+      {section.bullets?.length > 0 && (
+        <ul>
           {section.bullets.map((item) => (
-            <li key={item.slice(0, 48)} className="flex items-start gap-3">
-              <CheckCircle
-                className="h-5 w-5 flex-shrink-0 mt-0.5"
-                style={{ color: 'var(--accent-green)' }}
-                weight="fill"
-              />
-              <span className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                {item}
-              </span>
-            </li>
+            <li key={item.slice(0, 48)}>{item}</li>
           ))}
         </ul>
       )}
       <GuideTable table={section.table} />
-    </section>
-  );
-}
-
-function GuideFaqAccordion({ items }) {
-  const [openItems, setOpenItems] = useState([]);
-
-  const toggle = (id) => {
-    setOpenItems((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-  };
-
-  return (
-    <div className="space-y-3">
-      {items.map((item, index) => {
-        const id = `faq-${index}`;
-        const isOpen = openItems.includes(id);
-
-        return (
-          <div
-            key={item.q}
-            className="rounded-2xl overflow-hidden border backdrop-blur"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => toggle(id)}
-              className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left transition hover:bg-[color-mix(in_srgb,var(--surface-hover)_50%,transparent)]"
-              aria-expanded={isOpen}
-            >
-              <span className="font-semibold text-base sm:text-lg pr-2" style={{ color: 'var(--text-primary)' }}>
-                {item.q}
-              </span>
-              <ChevronDown
-                className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                style={{ color: 'var(--text-tertiary)' }}
-              />
-            </button>
-            {isOpen && (
-              <div
-                className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0 text-base leading-relaxed border-t"
-                style={{ color: 'var(--text-secondary)', borderColor: 'var(--border)' }}
-              >
-                <p className="pt-4">{item.a}</p>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    </>
   );
 }
 
@@ -181,112 +75,93 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
     .map((slug) => getGuideBySlug(slug))
     .filter(Boolean);
   const planCta = getGuidePlanCta(guide);
+  const hasFaq = guide.faq?.length > 0;
 
   return (
-    <article className={ARTICLE_STANDARD}>
-      <header className={ARTICLE_HERO} style={{ borderColor: 'var(--border)' }}>
-        <Link
-          href="/guides"
-          className="inline-flex items-center gap-2 mb-6 text-sm font-medium transition hover:opacity-80"
-          style={{ color: 'var(--text-secondary)' }}
-        >
+    <article className="public-shell">
+      <header className="article-top tv-read">
+        <Link href="/guides" className="article-back">
           <ArrowLeft className="h-4 w-4" />
           All planning guides
         </Link>
 
-        {guide.category ? (
-          <div className="mb-4">
-            <span
-              className="inline-block px-3 py-1 rounded-full text-sm font-semibold"
-              style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
-            >
-              {guide.category}
-            </span>
-          </div>
-        ) : null}
-
-        <h1 className={ARTICLE_TITLE} style={{ color: 'var(--text-primary)' }}>
-          {guide.title}
+        <h1 className="tv-h1 tv-h1--text">
+          <Headline text={guide.title} />
         </h1>
 
-        {guide.metaDescription ? (
-          <p className={`${ARTICLE_DECK} mb-6`} style={{ color: 'var(--text-secondary)' }}>
-            {guide.metaDescription}
-          </p>
-        ) : null}
+        {guide.metaDescription ? <p className="article-deck">{guide.metaDescription}</p> : null}
 
-        <div
-          className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-sm"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <p>Planning guide · TrailVerse</p>
-          {canonicalUrl ? (
-            <ShareButtons
-              url={canonicalUrl}
-              title={guide.title}
-              description={guide.metaDescription}
-              type="article"
-              showPrint={false}
-            />
-          ) : null}
-        </div>
+          <div className="article-by">
+            <ul>
+              {guide.category ? <li className="font-medium" style={{ color: 'var(--text-primary)' }}>{guide.category}</li> : null}
+              <li>Planning guide · TrailVerse</li>
+            </ul>
+            {canonicalUrl ? (
+              <div className="shrink-0">
+                <ShareButtons
+                  url={canonicalUrl}
+                  title={guide.title}
+                  description={guide.metaDescription}
+                  type="article"
+                  showPrint={false}
+                />
+              </div>
+            ) : null}
+          </div>
       </header>
 
-      <div className={ARTICLE_CONTENT}>
-        <div className={ARTICLE_BODY}>
-          <div
-            id="quick-answer"
-            className={ARTICLE_CALLOUT}
-            style={{ borderColor: 'var(--accent-green)' }}
-          >
-            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--accent-green)' }}>
-              Quick answer
-            </p>
-            <p
-              className="text-base sm:text-lg leading-relaxed"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {guide.quickAnswer}
-            </p>
+      <div className="tv-read">
+        <div>
+          <div id="quick-answer" className="guide-answer">
+            <p style={{ color: 'var(--text-tertiary)' }}>Quick answer</p>
+            <p>{guide.quickAnswer}</p>
           </div>
 
           <TrailiePlanningCta
-              title={planCta.title}
-              body={planCta.body}
-              planLabel={planCta.planLabel}
-              compareLabel={planCta.compareLabel}
-              compareHref={planCta.compareHref}
-            />
+            title={planCta.title}
+            body={planCta.body}
+            planLabel={planCta.planLabel}
+            compareLabel={planCta.compareLabel}
+            compareHref={planCta.compareHref}
+          />
 
-          <div className={ARTICLE_SECTIONS}>
+          <div className="blog-prose guide-prose">
             {guide.sections.map((section) => (
-              <GuideSectionBlock key={section.heading} section={section} />
+              <GuideSection key={section.heading} section={section} />
             ))}
+
+            {hasFaq && (
+              <>
+                <h2 id="faq">Frequently asked questions</h2>
+                <div className="guide-faq">
+                  {guide.faq.map((item) => (
+                    <details key={item.q}>
+                      <summary>
+                        {item.q}
+                        <ChevronDown className="h-5 w-5" aria-hidden="true" />
+                      </summary>
+                      <p>{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-
-          {guide.faq?.length > 0 && (
-            <section id="faq" className="scroll-mt-28">
-              <h2 className={`${ARTICLE_H2} mb-6`} style={{ color: 'var(--text-primary)' }}>
-                Frequently asked questions
-              </h2>
-              <GuideFaqAccordion items={guide.faq} />
-            </section>
-          )}
-
-          {relatedGuides.length > 0 && (
-            <section>
-              <h2 className={`${ARTICLE_H2} mb-6`} style={{ color: 'var(--text-primary)' }}>
-                Related guides
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {relatedGuides.map((related) => (
-                  <GuideCard key={related.slug} guide={related} />
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       </div>
+
+      {relatedGuides.length > 0 && (
+        <section className="tv-section tv-read">
+          <div className="tv-head">
+            <h2 className="tv-h2">Related <span className="tv-soft">guides</span></h2>
+          </div>
+          <div className="tv-grid">
+            {relatedGuides.map((related) => (
+              <GuideCard key={related.slug} guide={related} />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

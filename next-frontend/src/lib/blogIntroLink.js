@@ -40,6 +40,6 @@ export function insertIntroLink(html = '', ask = null) {
   // The author already links Trailie in the intro: don't add a second one there.
   if (/href="[^"]*\/plan-ai\b/i.test(html.slice(0, at))) return html;
   // A div, not a p: .blog-prose styles the first paragraph as the lead.
-  const link = `<div class="blog-intro-link"><a href="${escapeHtml(ask.href)}" rel="nofollow" data-placement="intro">${escapeHtml(ask.label)}&nbsp;→</a></div>`;
+  const link = `<div class="blog-intro-link"><a href="${escapeHtml(ask.href)}" rel="nofollow" data-placement="intro">${escapeHtml(ask.label).replace(/(\d)-(?=[a-z])/g, '$1&#8209;')}&nbsp;→</a></div>`;
   return html.slice(0, at) + link + html.slice(at);
 }

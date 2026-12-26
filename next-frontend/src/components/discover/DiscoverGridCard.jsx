@@ -7,17 +7,7 @@ import { StateIcon } from '@/lib/discoverStateIcons';
 import { recordDiscoverVisit } from './RecentChips';
 import { logDiscoverClick } from '@/utils/analytics';
 
-export default function DiscoverGridCard({
-  href,
-  label,
-  count,
-  iconKey,
-  stateCode,
-  dimension,
-  slug,
-  showIcon = false,
-  showCount = false,
-}) {
+export default function DiscoverGridCard({ href, label, count, iconKey, stateCode, dimension, slug }) {
   const handleClick = () => {
     if (dimension && slug) {
       recordDiscoverVisit({ dimension, slug, label });
@@ -26,31 +16,16 @@ export default function DiscoverGridCard({
   };
 
   return (
-    <Link
-      href={href}
-      onClick={handleClick}
-      className="public-discovery-link flex items-center justify-between gap-3 border-b px-2 py-4 min-h-[4.5rem] transition-colors"
-      style={{
-        borderColor: 'var(--border)',
-      }}
-    >
-      <span className="text-sm font-semibold leading-tight pr-2" style={{ color: 'var(--text-primary)' }}>
-        {label}
+    <Link href={href} onClick={handleClick} className="browse-link">
+      <span className="browse-link__name">
+        {iconKey && <ActivityIcon iconKey={iconKey} className="h-5 w-5 sm:h-6 sm:w-6" />}
+        {stateCode && <StateIcon stateCode={stateCode} className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" style={{ color: 'var(--icon-discovery)' }} />}
+        <span className="min-w-0">
+          {label}
+          {typeof count === 'number' && <span className="browse-note ml-2 tabular-nums">{count}</span>}
+        </span>
       </span>
-      <div className="flex items-center gap-3 shrink-0">
-        {showCount && typeof count === 'number' && (
-          <span className="text-sm tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
-            {count}
-          </span>
-        )}
-        {showIcon && stateCode && (
-          <StateIcon stateCode={stateCode} className="h-7 w-7" style={{ color: 'var(--text-primary)' }} />
-        )}
-        {showIcon && !stateCode && iconKey && (
-          <ActivityIcon iconKey={iconKey} className="h-7 w-7" />
-        )}
-        <ArrowRight className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
-      </div>
+      <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </Link>
   );
 }

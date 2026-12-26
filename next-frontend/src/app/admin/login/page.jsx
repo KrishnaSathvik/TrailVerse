@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, Mail, ArrowRight, Shield } from '@components/icons';
+import { Eye, EyeOff, Lock } from '@components/icons';
 import { useToast } from '@/context/ToastContext';
+import Headline from '@/components/common/Headline';
 
 const AdminLoginPage = () => {
   const router = useRouter();
@@ -57,198 +58,74 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-16 sm:py-20">
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute inset-0 bg-gradient-to-b from-forest-500/20 to-transparent" />
+    <main className="public-shell min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <div className="tv-section grid gap-10 min-[1000px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1000px]:gap-16">
+        <div>
+          <p className="tv-eyebrow">Admin Access</p>
+          <h1 className="tv-h1"><Headline text="Secure Admin Portal" soft="Admin Portal" /></h1>
+          <p className="tv-lead mt-5">
+            Access the TrailVerse admin dashboard with secure authentication.
+            Manage content, users, and analytics.
+          </p>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6 backdrop-blur"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)'
-            }}
-          >
-            <Shield className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} />
-            <span className="text-xs font-medium uppercase tracking-wider"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Admin Access
-            </span>
-          </div>
+        <div>
+          <h2 className="tv-h3">Sign In</h2>
+          <p className="admin-meta mb-6 mt-1">Enter your admin credentials to continue</p>
 
-          <div className="text-center">
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tighter leading-none mb-4"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Secure Admin Portal
-            </h1>
-            <p className="text-lg sm:text-xl public-content"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Access the TrailVerse admin dashboard with secure authentication.
-              Manage content, users, and analytics.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Login Form Section */}
-      <section className="pb-24">
-        <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl p-8 sm:p-12 backdrop-blur"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)',
-              boxShadow: 'var(--shadow-xl)'
-            }}
-          >
-            {/* Form Header */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 ring-1"
-                style={{
-                  backgroundColor: 'var(--surface-hover)',
-                  borderColor: 'var(--border)'
-                }}
-              >
-                <Lock className="h-8 w-8" style={{ color: 'var(--text-primary)' }} />
-              </div>
-              <h2 className="text-2xl font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                Sign In
-              </h2>
-              <p style={{ color: 'var(--text-secondary)' }}>
-                Enter your admin credentials to continue
-              </p>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="admin-label" htmlFor="admin-email">Email Address</label>
+              <input
+                id="admin-email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter admin email"
+                autoComplete="username"
+                className="admin-field"
+                required
+              />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email Field */}
             <div>
-              <label className="block text-sm font-semibold mb-2 uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Email Address
-              </label>
+              <label className="admin-label" htmlFor="admin-password">Password</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5" style={{ color: 'var(--text-tertiary)' }} />
-                </div>
                 <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter admin email"
-                  autoComplete="username"
-                  className="w-full pl-12 pr-4 py-4 rounded-xl outline-none transition text-lg"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div>
-              <label className="block text-sm font-semibold mb-2 uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5" style={{ color: 'var(--text-tertiary)' }} />
-                </div>
-                <input
+                  id="admin-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Enter admin password"
                   autoComplete="current-password"
-                  className="w-full pl-12 pr-12 py-4 rounded-xl outline-none transition text-lg"
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderWidth: '1px',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)'
-                  }}
+                  className="admin-field pr-13"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  className="admin-icon absolute right-1 top-1/2 -translate-y-1/2"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-full font-semibold text-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:opacity-80"
-              style={{
-                backgroundColor: 'var(--accent-green)',
-                color: 'white'
-              }}
-            >
-              {loading ? (
-                <>
-                  <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Authenticating...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <ArrowRight className="h-5 w-5" />
-                </>
-              )}
+            <button type="submit" disabled={loading} className="tv-btn tv-btn--go w-full disabled:cursor-not-allowed disabled:opacity-60">
+              {loading ? 'Authenticating...' : 'Sign In'}
             </button>
           </form>
 
-          {/* Security Notice */}
-          <div className="mt-6 p-4 rounded-xl"
-            style={{
-              backgroundColor: 'var(--surface-hover)',
-              borderWidth: '1px',
-              borderColor: 'var(--border)'
-            }}
-          >
-            <div className="flex items-start gap-3">
-              <div className="h-8 w-8 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Lock className="h-4 w-4 text-orange-400" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Secure Admin Access
-                </h4>
-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  This is a restricted admin area. Only authorized personnel can access this dashboard.
-                </p>
-              </div>
-            </div>
-            </div>
-          </div>
+          <h4 className="mt-8 flex items-center gap-2 font-medium"><Lock className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Secure Admin Access</h4>
+          <p className="admin-meta">
+            This is a restricted admin area. Only authorized personnel can access this dashboard.
+          </p>
         </div>
-      </section>
-    </div>
+      </div>
+    </main>
   );
 };
 

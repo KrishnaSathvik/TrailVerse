@@ -1,12 +1,12 @@
 /* One layout vocabulary for the app and standalone public reports. */
 :root {
-  --public-shell-width: 1280px;
+  --public-shell-width: 1312px;
   /* One content column on desktop: prose, trips, demos, and articles share rich width. */
-  --public-rich-width: 1120px;
+  --public-rich-width: 1248px;
   --public-reading-width: var(--public-rich-width);
   --public-form-width: 560px;
-  --public-gutter: 16px;
-  --public-section-space: 32px;
+  --public-gutter: 18px;
+  --public-section-space: 44px;
   --public-control-height: 44px;
 }
 .public-shell {
@@ -23,7 +23,7 @@
   margin-inline: auto;
 }
 /* Text measure: caps line length but starts on the shell edge, under its heading.
-   Use .public-rich when a 1120px column should be centered instead. */
+   Use .public-rich when a full-width column is wanted instead. */
 .public-content { margin-inline: 0; }
 .public-reading { max-width: var(--public-reading-width); }
 .public-rich,
@@ -35,11 +35,11 @@
 .public-selector { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }
 .public-selector > * { flex-shrink: 0; min-height: var(--public-control-height); }
 @media (min-width: 640px) {
-  :root { --public-gutter: 24px; --public-section-space: 40px; }
+  :root { --public-gutter: 24px; --public-section-space: 52px; }
   .public-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  :root { --public-gutter: 32px; --public-section-space: 48px; }
+  :root { --public-gutter: 32px; --public-section-space: 62px; }
   .public-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .public-selector--desktop-grid {
     display: grid;

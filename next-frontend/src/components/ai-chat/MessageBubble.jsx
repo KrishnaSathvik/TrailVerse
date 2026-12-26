@@ -107,7 +107,7 @@ const ImageLightbox = ({ images, initialIndex, onClose }) => {
       <img
         src={current.url}
         alt={current.altText || current.title || 'Park photo'}
-        className="max-w-[90vw] max-h-[80vh] object-contain rounded-lg select-none"
+        className="max-w-[90vw] max-h-[80vh] object-contain rounded-[20px] select-none"
         onClick={(e) => e.stopPropagation()}
         draggable={false}
       />
@@ -263,38 +263,30 @@ const MessageBubble = ({
 
       {!isUser && !hideActions && (
         <div
-          className="flex items-center gap-1.5 mt-4 pt-3 border-t"
-          style={{ borderColor: 'var(--border)' }}
+          className="mt-5 flex items-center gap-1.5"
         >
           <button
             onClick={handleCopy}
-            className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
-            style={{
-              color: copied ? 'var(--accent-green)' : 'var(--text-tertiary)',
-              backgroundColor: copied ? 'var(--accent-green)/10' : 'var(--surface-hover)'
-            }}
+            className="trailie-icon-btn touch-manipulation"
+            style={copied ? { color: 'var(--link)' } : undefined}
             aria-label="Copy message"
             title={copied ? 'Copied!' : 'Copy'}
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Check className="h-4 w-4" />
             ) : (
-              <Copy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Copy className="h-4 w-4" />
             )}
           </button>
 
           {onRegenerate && (
             <button
               onClick={onRegenerate}
-              className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
-              style={{
-                color: 'var(--text-tertiary)',
-                backgroundColor: 'var(--surface-hover)'
-              }}
+              className="trailie-icon-btn touch-manipulation"
               aria-label="Regenerate response"
               title="Regenerate"
             >
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <RefreshCw className="h-4 w-4" />
             </button>
           )}
 
@@ -307,17 +299,12 @@ const MessageBubble = ({
                   e.stopPropagation();
                   handleFeedback('up');
                 }}
-                className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
-                style={{
-                  color: feedbackState === 'up' ? '#fff' : 'var(--text-tertiary)',
-                  backgroundColor: feedbackState === 'up' ? 'var(--accent-green)' : 'var(--surface-hover)',
-                  borderWidth: feedbackState === 'up' ? '0' : '0',
-                  boxShadow: feedbackState === 'up' ? '0 2px 8px rgba(67, 160, 106, 0.3)' : 'none'
-                }}
+                className="trailie-icon-btn touch-manipulation"
+                style={feedbackState === 'up' ? { backgroundColor: 'var(--accent-green)', color: '#fff' } : undefined}
                 title={feedbackState === 'up' ? 'Liked' : 'Good response'}
                 aria-label="Thumbs up"
               >
-                <ThumbsUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight={feedbackState === 'up' ? 'fill' : 'regular'} />
+                <ThumbsUp className="h-4 w-4" weight={feedbackState === 'up' ? 'fill' : 'regular'} />
               </button>
               <button
                 type="button"
@@ -326,17 +313,12 @@ const MessageBubble = ({
                   e.stopPropagation();
                   handleFeedback('down');
                 }}
-                className="p-2 rounded-lg transition-all duration-200 hover:scale-105 touch-manipulation"
-                style={{
-                  color: feedbackState === 'down' ? '#fff' : 'var(--text-tertiary)',
-                  backgroundColor: feedbackState === 'down' ? '#ef4444' : 'var(--surface-hover)',
-                  borderWidth: feedbackState === 'down' ? '0' : '0',
-                  boxShadow: feedbackState === 'down' ? '0 2px 8px rgba(59, 130, 246, 0.3)' : 'none'
-                }}
+                className="trailie-icon-btn touch-manipulation"
+                style={feedbackState === 'down' ? { backgroundColor: 'var(--error-red)', color: '#fff' } : undefined}
                 title={feedbackState === 'down' ? 'Disliked' : 'Bad response'}
                 aria-label="Thumbs down"
               >
-                <ThumbsDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight={feedbackState === 'down' ? 'fill' : 'regular'} />
+                <ThumbsDown className="h-4 w-4" weight={feedbackState === 'down' ? 'fill' : 'regular'} />
               </button>
             </>
           )}
@@ -352,8 +334,8 @@ const MessageBubble = ({
       <TrailieAvatar className={`${trailieAvatarSize} shrink-0`} />
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span
-          className="text-sm font-semibold leading-none"
-          style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+          className="text-base font-medium leading-none"
+          style={{ color: 'var(--text-primary)' }}
         >
           Trailie
         </span>
@@ -363,8 +345,8 @@ const MessageBubble = ({
 
   const userAvatarBubble = (
     <div
-      className={`trailie-user-avatar ${avatarSize} flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-gray-200`}
-      style={{ backgroundColor: 'var(--surface)' }}
+      className={`trailie-user-avatar ${avatarSize} flex shrink-0 items-center justify-center overflow-hidden rounded-full`}
+      style={{ backgroundColor: 'var(--bg-tertiary)' }}
     >
       {userAvatar && !avatarError ? (
         <img
@@ -382,7 +364,7 @@ const MessageBubble = ({
   const inlineUserRow = (
     <div className="flex items-center justify-end">
       <div
-        className="min-w-0 text-sm leading-relaxed sm:text-[15px]"
+        className="min-w-0 text-base leading-relaxed"
         style={{ color: 'var(--text-primary)', overflowWrap: 'anywhere', wordBreak: 'normal' }}
       >
         {message}
@@ -408,12 +390,11 @@ const MessageBubble = ({
     >
       {!hideAvatar && !useInlineLayout && (isUser ? (
         <div
-          className={`flex-shrink-0 rounded-full flex items-center justify-center overflow-hidden ring-2 ring-gray-200 ${
+          className={`flex-shrink-0 rounded-full flex items-center justify-center overflow-hidden ${
             dense ? 'h-8 w-8' : 'h-9 w-9 sm:h-10 sm:w-10'
           }`}
           style={{
-            backgroundColor: 'var(--surface)',
-            marginTop: '2px',
+            backgroundColor: 'var(--bg-tertiary)',
           }}
         >
           {userAvatar && !avatarError ? (
@@ -436,11 +417,11 @@ const MessageBubble = ({
           <div
             className={`${
               useInlineUserLayout
-                ? 'trailie-user-message w-fit max-w-full rounded-2xl px-4 py-3 sm:px-4 sm:py-3'
+                ? 'trailie-user-message w-fit max-w-full rounded-[22px] px-5 py-3'
                 : isOpenAssistant
-                  ? `${isOpening ? 'trailie-opening' : 'trailie-open-message'} w-full max-w-[68rem]`
+                  ? `${isOpening ? 'trailie-opening' : 'trailie-open-message'} w-full max-w-[var(--public-rich-width)]`
                   : isConversion
-                    ? 'trailie-conversion-message w-full max-w-[var(--public-rich-width)] rounded-2xl px-4 py-4 sm:px-5 sm:py-5'
+                    ? 'trailie-conversion-message w-full max-w-[var(--public-rich-width)] rounded-[24px] px-5 py-5'
                     : useInlineLayout
                       ? 'w-full !max-w-full'
                 : isUser
@@ -459,28 +440,11 @@ const MessageBubble = ({
                   ? 'px-3.5 py-2.5 sm:px-4 sm:py-3'
                   : 'px-4 py-3.5 sm:px-5 sm:py-4'
             } ${
-              useInlineLayout ? '' : isUser ? 'rounded-tr-sm' : 'rounded-tl-sm'
+              useInlineLayout ? '' : 'rounded-[22px]'
             }`}
             style={{
-              backgroundColor: useInlineUserLayout
-                ? 'color-mix(in srgb, var(--accent-green) 9%, var(--surface))'
-                : isConversion
-                  ? 'color-mix(in srgb, #b7791f 7%, var(--surface))'
-                  : isOpenAssistant
-                    ? 'transparent'
-                    : isUser ? 'var(--accent-green-light)' : 'var(--surface)',
-              borderWidth: isOpenAssistant ? '0' : '1px',
-              borderColor: isConversion
-                ? 'color-mix(in srgb, #b7791f 28%, var(--border))'
-                : isUser ? 'color-mix(in srgb, var(--accent-green) 18%, var(--border))' : 'var(--border)',
+              backgroundColor: isOpenAssistant ? 'transparent' : 'var(--bg-secondary)',
               color: 'var(--text-primary)',
-              boxShadow: useInlineUserLayout || isOpenAssistant
-                ? 'none'
-                : isConversion
-                  ? '0 10px 28px rgba(71, 52, 28, 0.06)'
-                  : isUser
-                    ? '0 16px 32px rgba(67, 160, 106, 0.10)'
-                    : '0 18px 38px rgba(15, 23, 42, 0.06)',
               overflowWrap: 'anywhere',
               wordBreak: 'normal',
               hyphens: 'none',
@@ -502,7 +466,7 @@ const MessageBubble = ({
 
           {timestamp && (
             <div
-              className={`text-xs ${useInlineLayout || !isUser ? 'text-left' : 'text-right'}`}
+              className={`text-sm ${useInlineLayout || !isUser ? 'text-left' : 'text-right'}`}
               style={{ color: 'var(--text-tertiary)' }}
               title={new Date(timestamp).toLocaleString()}
             >

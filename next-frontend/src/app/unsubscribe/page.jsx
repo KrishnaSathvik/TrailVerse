@@ -28,7 +28,7 @@ export default function UnsubscribePage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <main className="info-page">
+      <main className="info-main">
         <UnsubscribeClient />
       </main>
       <Footer />

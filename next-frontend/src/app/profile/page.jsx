@@ -2,37 +2,26 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import {
-  UserCircle as PhUserCircle,
-  EnvelopeSimple as PhEnvelopeSimple,
-  GlobeHemisphereWest as PhGlobeHemisphereWest,
-  TreeEvergreen as PhTreeEvergreen,
-  BookOpenText as PhBookOpenText,
-  CalendarDots as PhCalendarDots
-} from '@phosphor-icons/react';
-import {
-  User, Settings, Heart, Calendar, MapPin,
-  Mail, Globe, Edit2, Save, X, Trash2,
-  Shield, ChevronRight,
-  Download, Star, Clock, Plus,
-  CalendarDays, BookOpen, Compass,
-  Eye, EyeOff, CheckCircle, AlertCircle, Lock
-} from '@components/icons';
 import Header from '@components/common/Header';
+import Footer from '@components/common/Footer';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import Spinner from '@components/common/Spinner';
 import Button from '@components/common/Button';
-// import OptimizedImage from '@components/common/OptimizedImage';
 import SavedParks from '@components/profile/SavedParks';
 import VisitedParks from '@components/profile/VisitedParks';
 import SavedEvents from '@components/profile/SavedEvents';
 import UserTestimonials from '@components/profile/UserTestimonials';
 import UserReviews from '@components/profile/UserReviews';
-import UnifiedAvatarSelector from '@components/profile/UnifiedAvatarSelector';
 import FavoriteBlogs from '@components/profile/FavoriteBlogs';
 import ProfileHero from '@components/profile/ProfileHero';
 import ProfileStats from '@components/profile/ProfileStats';
+import ProfilePanel from '@components/profile/ProfilePanel';
+import ProfileAccountTab from '@components/profile/ProfileAccountTab';
+import ProfileSettingsTab from '@components/profile/ProfileSettingsTab';
+import ChangePasswordDialog from '@components/profile/ChangePasswordDialog';
+import DeleteAccountDialog from '@components/profile/DeleteAccountDialog';
 import ParkExploreTabs from '@components/park-details/ParkExploreTabs';
+import { Clock, Compass, Heart, MapPin, MessageSquare, Settings, Star, User } from '@components/icons';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useFavorites } from '@hooks/useFavorites';
@@ -225,9 +214,6 @@ const ProfilePage = () => {
     newPassword: '',
     confirmPassword: ''
   });
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordErrors, setPasswordErrors] = useState({});
   const [deleteForm, setDeleteForm] = useState({
     password: '',
@@ -245,12 +231,12 @@ const ProfilePage = () => {
   const DEFAULT_PROFILE_TAB = 'account';
 
   const tabs = useMemo(() => [
-    { id: 'account', label: 'Account', icon: User },
-    { id: 'favorites', label: 'Favorites', icon: Heart },
-    { id: 'adventures', label: 'Visited Parks', icon: Compass },
-    { id: 'reviews', label: 'My Reviews', icon: Star },
-    { id: 'testimonials', label: 'Testimonials', icon: Star },
-    { id: 'settings', label: 'Settings', icon: Settings }
+    { id: 'account', label: 'Account', icon: User, iconColor: 'var(--icon-nature)' },
+    { id: 'favorites', label: 'Favorites', icon: Heart, iconColor: 'var(--error)' },
+    { id: 'adventures', label: 'Visited Parks', icon: Compass, iconColor: 'var(--icon-discovery)' },
+    { id: 'reviews', label: 'My Reviews', icon: Star, iconColor: 'var(--icon-travel)' },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare, iconColor: 'var(--icon-event)' },
+    { id: 'settings', label: 'Settings', icon: Settings, iconColor: 'var(--icon-water)' }
   ], []);
   const validTabIds = useMemo(() => tabs.map((tab) => tab.id), [tabs]);
   const activeTab = useMemo(() => {
@@ -292,9 +278,6 @@ const ProfilePage = () => {
     setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
     setPasswordErrors({});
     setPrivacyError('');
-    setShowCurrentPassword(false);
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
   }, []);
 
   const closeDeleteAccountModal = useCallback(() => {
@@ -410,18 +393,20 @@ const ProfilePage = () => {
   // Memoized stats array - Only recalculates when userStats or reviewsLoading changes
   const stats = useMemo(() => {
     const statsArray = [
-      { label: 'Parks Visited', value: userStats.parksVisited, icon: MapPin },
-      { label: 'Favorites', value: userStats.favorites, icon: Heart },
+      { label: 'Parks Visited', value: userStats.parksVisited, icon: MapPin, iconColor: 'var(--icon-nature)' },
+      { label: 'Favorites', value: userStats.favorites, icon: Heart, iconColor: 'var(--error)' },
       {
         label: 'Reviews',
         value: reviewsLoading ? '...' : (userStats.reviews ?? 0),
         icon: Star,
+        iconColor: 'var(--icon-travel)',
         loading: reviewsLoading
       },
       {
         label: 'Total Days',
         value: !user?.createdAt ? '...' : userStats.totalDays,
         icon: Clock,
+        iconColor: 'var(--icon-discovery)',
         loading: !user?.createdAt
       }
     ];
@@ -430,38 +415,6 @@ const ProfilePage = () => {
 
     return statsArray;
   }, [userStats, reviewsLoading, user?.createdAt]);
-
-  const panelStyle = useMemo(() => ({
-    backgroundColor: 'var(--surface)',
-    borderWidth: '1px',
-    borderColor: 'var(--border)',
-    boxShadow: '0 12px 28px rgba(15, 23, 42, 0.04)'
-  }), []);
-
-  const sectionBadgeStyle = useMemo(() => ({
-    backgroundColor: 'color-mix(in srgb, var(--surface-hover) 72%, white 28%)',
-    color: 'var(--text-secondary)',
-    border: '1px solid color-mix(in srgb, var(--border) 86%, white 14%)'
-  }), []);
-
-  const getSectionIconShellStyle = useCallback((accentVar) => ({
-    backgroundColor: `color-mix(in srgb, ${accentVar} 12%, white 88%)`,
-    border: `1px solid color-mix(in srgb, ${accentVar} 20%, var(--border) 80%)`,
-    boxShadow: '0 8px 18px rgba(15, 23, 42, 0.04)'
-  }), []);
-
-  const modalCardStyle = useMemo(() => ({
-    backgroundColor: 'var(--bg-primary)',
-    border: '1px solid var(--border)',
-    boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)'
-  }), []);
-
-  const modalInputStyle = useMemo(() => ({
-    backgroundColor: 'var(--surface-hover)',
-    borderColor: 'var(--border)',
-    borderWidth: '1px',
-    color: 'var(--text-primary)'
-  }), []);
 
   // Debug stats array
 
@@ -780,23 +733,6 @@ const ProfilePage = () => {
     }
   };
 
-  // Password strength helper function
-  const getPasswordStrength = (password) => {
-    if (!password) return { strength: 0, label: '', color: '' };
-
-    let strength = 0;
-    if (password.length >= 8) strength++;
-    if (password.length >= 12) strength++;
-    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
-    if (/\d/.test(password)) strength++;
-    if (/[^a-zA-Z0-9]/.test(password)) strength++;
-
-    if (strength <= 2) return { strength, label: 'Weak', color: 'var(--error)' };
-    if (strength <= 3) return { strength, label: 'Fair', color: 'var(--warning)' };
-    if (strength <= 4) return { strength, label: 'Good', color: 'var(--accent-green)' };
-    return { strength, label: 'Strong', color: 'var(--accent-green)' };
-  };
-
   // Privacy & Security functions
   const handleChangePassword = async () => {
     try {
@@ -848,9 +784,6 @@ const ProfilePage = () => {
         setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setPasswordErrors({});
         setShowChangePasswordModal(false);
-        setShowCurrentPassword(false);
-        setShowNewPassword(false);
-        setShowConfirmPassword(false);
         showToast('Password updated successfully', 'success');
 
         // Clear success message after 3 seconds
@@ -1155,1195 +1088,204 @@ const ProfilePage = () => {
   }
 
   return (
-    <div
-      className="public-account-page min-h-screen"
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        backgroundImage: 'radial-gradient(circle at top left, color-mix(in srgb, var(--accent-green-light) 18%, transparent 82%) 0%, transparent 30%), radial-gradient(circle at top right, color-mix(in srgb, var(--accent-blue) 10%, transparent 90%) 0%, transparent 24%)'
-      }}
-    >
+    <div className="public-account-page flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
 
-      {/* Main Content */}
-      <section className="py-8">
-        <div className="w-full public-shell">
+      <main className="public-shell shell-read flex-1">
+        <ProfileHero
+          profileData={heroProfileData}
+          isChangingAvatar={isChangingAvatar}
+          isSavingAvatar={isSavingAvatar}
+          onChangeAvatarStart={handleChangeAvatarStart}
+          onCancelAvatarChange={handleCancelAvatarChange}
+          onSaveAvatar={handleSaveAvatar}
+          onAvatarChange={handleAvatarChange}
+          user={user}
+        />
 
-          {/* Profile Hero Section - Extracted Component */}
-          <ProfileHero
-            profileData={heroProfileData}
-            isChangingAvatar={isChangingAvatar}
-            isSavingAvatar={isSavingAvatar}
-            onChangeAvatarStart={handleChangeAvatarStart}
-            onCancelAvatarChange={handleCancelAvatarChange}
-            onSaveAvatar={handleSaveAvatar}
-            onAvatarChange={handleAvatarChange}
-            user={user}
-          />
+        <ProfileStats stats={stats} />
 
-          {/* Stats Section - Extracted Component */}
-          <ProfileStats stats={stats} />
-
+        <div className="profile-body">
           <ParkExploreTabs
             tabs={tabs}
             activeTab={activeTab}
             onTabChange={handleTabChange}
             sectionLabel="Your profile"
             ariaLabel="Profile sections"
-            className="mb-6 sm:mb-8"
-            gridClassName="public-selector public-selector--desktop-grid lg:grid-cols-6 gap-2"
+            className="profile-tabs"
+            gridClassName="profile-tabs__row"
             showParkBadges={false}
             onKeyDown={handleTabKeyDown}
             getTabId={(tab) => `profile-tab-${tab.id}`}
             getAriaControls={(tab) => `profile-panel-${tab.id}`}
           />
 
-          <div className="min-w-0">
-              {/* Enhanced Profile Tab */}
-              {activeTab === 'account' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-account"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-account"
-                  style={panelStyle}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Account details
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        Profile Information
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Manage your personal information and preferences
-                      </p>
-                    </div>
-                    {!isEditing ? (
-                      <Button
-                        onClick={() => setIsEditing(true)}
-                        variant="secondary"
-                        size="md"
-                        icon={Edit2}
-                        className="w-full sm:w-auto"
-                      >
-                        Edit Profile
-                      </Button>
-                    ) : (
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Button
-                          onClick={handleCancelEdit}
-                          variant="secondary"
-                          size="md"
-                          icon={X}
-                          className="w-full sm:w-auto"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={handleSaveProfile}
-                          variant="secondary"
-                          size="md"
-                          icon={Save}
-                          className="w-full sm:w-auto"
-                        >
-                          Save Changes
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+          {activeTab === 'account' && (
+            <ProfileAccountTab
+              profileData={profileData}
+              isEditing={isEditing}
+              onChange={(name, value) => setProfileData(prev => ({ ...prev, [name]: value }))}
+              onEdit={() => setIsEditing(true)}
+              onCancel={handleCancelEdit}
+              onSave={handleSaveProfile}
+            />
+          )}
 
-                    <div className="space-y-8">
-                      {/* Personal Information Section */}
-                      <div className="space-y-6">
-                        <div className="flex items-center gap-3 mb-6">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full" style={getSectionIconShellStyle('var(--accent-green)')}>
-                          <PhUserCircle size={22} weight="duotone" style={{ color: 'var(--accent-green)' }} />
-                        </div>
-                        <h4 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                          Personal Information
-                        </h4>
-                      </div>
+          {activeTab === 'favorites' && (
+            <ProfilePanel
+              tab="favorites"
+              title="Favorites"
+              description="Your saved parks, blogs, and events in one place"
+            >
+              <div className="mb-8 flex flex-wrap gap-2">
+                {[
+                  { id: 'parks', label: 'Parks', count: favorites.length },
+                  { id: 'blogs', label: 'Blogs', count: favoriteBlogsCount },
+                  { id: 'events', label: 'Events', count: savedEvents.length },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    aria-pressed={favoritesSubTab === sub.id}
+                    onClick={() => setFavoritesSubTab(sub.id)}
+                    className="tv-chip"
+                  >
+                    {sub.label}
+                    {sub.count > 0 && <span className="opacity-70">{sub.count}</span>}
+                  </button>
+                ))}
+              </div>
 
-                      {/* Name Fields */}
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div>
-                          <label className="block text-sm font-semibold mb-3"
-                            style={{ color: 'var(--text-primary)' }}
-                          >
-                            First Name
-                          </label>
-                          <input
-                            type="text"
-                            value={profileData.firstName}
-                            onChange={(e) => setProfileData(prev => ({ ...prev, firstName: e.target.value }))}
-                            disabled={!isEditing}
-                            placeholder="Enter your first name"
-                            className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-green-500/50"
-                            style={{
-                              backgroundColor: 'var(--surface-hover)',
-                              borderWidth: '2px',
-                              borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                              color: 'var(--text-primary)'
-                            }}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-semibold mb-3"
-                            style={{ color: 'var(--text-primary)' }}
-                          >
-                            Last Name
-                          </label>
-                          <input
-                            type="text"
-                            value={profileData.lastName}
-                            onChange={(e) => setProfileData(prev => ({ ...prev, lastName: e.target.value }))}
-                            disabled={!isEditing}
-                            placeholder="Enter your last name"
-                            className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-green-500/50"
-                            style={{
-                              backgroundColor: 'var(--surface-hover)',
-                              borderWidth: '2px',
-                              borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                              color: 'var(--text-primary)'
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
+              {favoritesSubTab === 'parks' && (favoritesLoading ? (
+                <p className="profile-wait"><Spinner size={24} />Loading your favorite parks...</p>
+              ) : (
+                <SavedParks
+                  key={`favorites-${favorites.length}-${renderKey}`}
+                  savedParks={favorites}
+                  onRemove={handleRemoveFavorite}
+                />
+              ))}
 
-                    {/* Contact Information Section */}
-                    <div className="space-y-6">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full" style={getSectionIconShellStyle('var(--accent-blue)')}>
-                          <PhEnvelopeSimple size={22} weight="duotone" style={{ color: 'var(--accent-blue)' }} />
-                        </div>
-                        <h4 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                          Contact Information
-                        </h4>
-                      </div>
+              {favoritesSubTab === 'blogs' && <FavoriteBlogs onCountChange={setFavoriteBlogsCount} />}
 
-                      {/* Email */}
-                      <div>
-                        <label className="block text-sm font-semibold mb-3"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          Email Address
-                        </label>
-                        <input
-                          type="email"
-                          value={profileData.email}
-                          onChange={(e) => setProfileData(prev => ({ ...prev, email: e.target.value }))}
-                          disabled={!isEditing}
-                          className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-blue-500/50"
-                          style={{
-                            backgroundColor: 'var(--surface-hover)',
-                            borderWidth: '2px',
-                            borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                            color: 'var(--text-primary)'
-                          }}
-                        />
-                      </div>
-
-                      {/* Phone Number */}
-                      <div>
-                        <label className="block text-sm font-semibold mb-3"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          Phone Number
-                        </label>
-                        <input
-                          type="tel"
-                          value={profileData.phone}
-                          onChange={(e) => setProfileData(prev => ({ ...prev, phone: e.target.value }))}
-                          disabled={!isEditing}
-                          placeholder="Enter your phone number"
-                          className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-blue-500/50"
-                          style={{
-                            backgroundColor: 'var(--surface-hover)',
-                            borderWidth: '2px',
-                            borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                            color: 'var(--text-primary)'
-                          }}
-                        />
-                      </div>
-
-                      {/* Location */}
-                      <div>
-                        <label className="block text-sm font-semibold mb-3"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          Location
-                        </label>
-                        <input
-                          type="text"
-                          value={profileData.location}
-                          onChange={(e) => setProfileData(prev => ({ ...prev, location: e.target.value }))}
-                          disabled={!isEditing}
-                          placeholder="Enter your location (e.g., New York, NY)"
-                          className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-blue-500/50"
-                          style={{
-                            backgroundColor: 'var(--surface-hover)',
-                            borderWidth: '2px',
-                            borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                            color: 'var(--text-primary)'
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Additional Information Section */}
-                    <div className="space-y-6">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full" style={getSectionIconShellStyle('var(--accent-orange)')}>
-                          <PhGlobeHemisphereWest size={22} weight="duotone" style={{ color: 'var(--accent-orange)' }} />
-                        </div>
-                        <h4 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                          Additional Information
-                        </h4>
-                      </div>
-
-                      {/* Website */}
-                      <div>
-                        <label className="block text-sm font-semibold mb-3"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          Website
-                        </label>
-                        <input
-                          type="url"
-                          value={profileData.website}
-                          onChange={(e) => setProfileData(prev => ({ ...prev, website: e.target.value }))}
-                          disabled={!isEditing}
-                          placeholder="Enter your website URL"
-                          className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 focus:ring-2 focus:ring-orange-500/50"
-                          style={{
-                            backgroundColor: 'var(--surface-hover)',
-                            borderWidth: '2px',
-                            borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                            color: 'var(--text-primary)'
-                          }}
-                        />
-                      </div>
-
-                      {/* Bio */}
-                      <div>
-                        <label className="block text-sm font-semibold mb-3"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          Bio
-                        </label>
-                        <textarea
-                          value={profileData.bio}
-                          onChange={(e) => setProfileData(prev => ({ ...prev, bio: e.target.value }))}
-                          disabled={!isEditing}
-                          placeholder="Tell us about yourself and your love for national parks..."
-                          rows={5}
-                          className="w-full px-4 py-4 rounded-xl outline-none transition-all duration-200 disabled:opacity-60 resize-none focus:ring-2 focus:ring-orange-500/50"
-                          style={{
-                            backgroundColor: 'var(--surface-hover)',
-                            borderWidth: '2px',
-                            borderColor: isEditing ? 'var(--border-hover)' : 'var(--border)',
-                            color: 'var(--text-primary)'
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              {favoritesSubTab === 'events' && (
+                <SavedEvents
+                  savedEvents={savedEvents}
+                  loading={savedEventsLoading}
+                  onRemove={unsaveEvent}
+                  onClearAll={clearAllSavedEvents}
+                />
               )}
+            </ProfilePanel>
+          )}
 
-              {/* Unified Favorites Tab */}
-              {activeTab === 'favorites' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-favorites"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-favorites"
-                  style={panelStyle}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Saved collection
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        Favorites
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Your saved parks, blogs, and events in one place
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Sub-tab pills */}
-                  <div className="flex flex-wrap gap-2 mb-8">
-                    {[
-                      { id: 'parks', label: 'Parks', count: favorites.length },
-                      { id: 'blogs', label: 'Blogs', count: favoriteBlogsCount },
-                      { id: 'events', label: 'Events', count: savedEvents.length },
-                    ].map((sub) => (
-                      <button
-                        key={sub.id}
-                        onClick={() => setFavoritesSubTab(sub.id)}
-                        className="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200"
-                        style={{
-                          backgroundColor: favoritesSubTab === sub.id ? 'var(--accent-green)' : 'var(--surface-hover)',
-                          color: favoritesSubTab === sub.id ? 'white' : 'var(--text-secondary)',
-                        }}
-                      >
-                        {sub.label}
-                        {sub.count > 0 && (
-                          <span className="ml-1.5 text-xs opacity-80">
-                            {sub.count}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Favorite Parks */}
-                  {favoritesSubTab === 'parks' && (
-                    <>
-                      {favoritesLoading ? (
-                        <div className="flex items-center justify-center py-12">
-                          <Spinner size={32} />
-                          <span className="ml-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                            Loading your favorite parks...
-                          </span>
-                        </div>
-                      ) : (
-                        <SavedParks
-                          key={`favorites-${favorites.length}-${renderKey}`}
-                          savedParks={favorites}
-                          onRemove={handleRemoveFavorite}
-                        />
-                      )}
-                    </>
-                  )}
-
-                  {/* Favorite Blogs */}
-                  {favoritesSubTab === 'blogs' && (
-                    <FavoriteBlogs onCountChange={setFavoriteBlogsCount} />
-                  )}
-
-                  {/* Saved Events */}
-                  {favoritesSubTab === 'events' && (
-                    <SavedEvents
-                      savedEvents={savedEvents}
-                      loading={savedEventsLoading}
-                      onRemove={unsaveEvent}
-                      onClearAll={clearAllSavedEvents}
-                    />
-                  )}
-                </div>
+          {activeTab === 'adventures' && (
+            <ProfilePanel
+              tab="adventures"
+              title="Visited Parks"
+              description="Track your visited parks and experiences in one place"
+            >
+              {visitedParksLoading ? (
+                <p className="profile-wait"><Spinner size={24} />Loading your visited parks...</p>
+              ) : (
+                <VisitedParks
+                  key={`visited-${visitedParks.length}-${renderKey}`}
+                  visitedParks={visitedParks}
+                  onRemove={removeVisited}
+                />
               )}
+            </ProfilePanel>
+          )}
 
-              {/* Adventures Tab - Visited Parks */}
-              {activeTab === 'adventures' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-adventures"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-adventures"
-                  style={panelStyle}
+          {activeTab === 'reviews' && (
+            <ProfilePanel
+              tab="reviews"
+              title="My Reviews"
+              description="Share your experiences and help other explorers discover amazing parks"
+            >
+              <UserReviews
+                reviews={Array.isArray(reviewsData?.data) ? reviewsData.data : []}
+                isLoading={reviewsLoading}
+                error={reviewsError}
+                onRefresh={refetchReviews}
+              />
+            </ProfilePanel>
+          )}
+
+          {activeTab === 'testimonials' && (
+            <ProfilePanel
+              tab="testimonials"
+              title="Testimonials"
+              description="Share your experiences and help other explorers"
+              actions={(
+                <Button
+                  onClick={() => {
+                    // Trigger the testimonial form in UserTestimonials component
+                    window.dispatchEvent(new CustomEvent('openTestimonialForm'));
+                  }}
+                  variant="success"
+                  size="md"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Park memories
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        Visited Parks
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Track your visited parks and experiences in one place
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Visited Parks Section */}
-                  <div>
-
-                    {visitedParksLoading ? (
-                      <div className="flex items-center justify-center py-12">
-                        <Spinner size={32} />
-                        <span className="ml-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                          Loading your visited parks...
-                        </span>
-                      </div>
-                    ) : (
-                      <VisitedParks
-                        key={`visited-${visitedParks.length}-${renderKey}`}
-                        visitedParks={visitedParks}
-                        onRemove={removeVisited}
-                      />
-                    )}
-                  </div>
-
-                </div>
+                  Submit Testimonial
+                </Button>
               )}
+            >
+              <UserTestimonials />
+            </ProfilePanel>
+          )}
 
-
-              {/* Reviews Tab */}
-              {activeTab === 'reviews' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-reviews"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-reviews"
-                  style={panelStyle}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Community voice
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        My Reviews
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Share your experiences and help other explorers discover amazing parks
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Reviews Content */}
-                  <div>
-                    <UserReviews
-                      reviews={Array.isArray(reviewsData?.data) ? reviewsData.data : []}
-                      isLoading={reviewsLoading}
-                      error={reviewsError}
-                      onRefresh={refetchReviews}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Testimonials Tab */}
-              {activeTab === 'testimonials' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-testimonials"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-testimonials"
-                  style={panelStyle}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Share the story
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        Testimonials
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Share your experiences and help other explorers
-                      </p>
-                    </div>
-                    <Button
-                      onClick={() => {
-                        // Trigger the testimonial form in UserTestimonials component
-                        const event = new CustomEvent('openTestimonialForm');
-                        window.dispatchEvent(event);
-                      }}
-                      variant="secondary"
-                      size="lg"
-                      icon={Plus}
-                      className="w-full sm:w-auto justify-center"
-                    >
-                      Submit Testimonial
-                    </Button>
-                  </div>
-
-                  <UserTestimonials />
-                </div>
-              )}
-
-              {/* Settings Tab */}
-              {activeTab === 'settings' && (
-                <div className="rounded-3xl p-4 sm:p-6 lg:p-10"
-                  id="profile-panel-settings"
-                  role="tabpanel"
-                  aria-labelledby="profile-tab-settings"
-                  style={panelStyle}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <div className="flex-1">
-                      <div className="mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={sectionBadgeStyle}>
-                        Preferences
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-2"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        Settings
-                      </h3>
-                      <p className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Manage your account preferences and privacy settings
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-8">
-                    {/* Notification Settings */}
-                  <div>
-                    <h3 className="text-xl font-bold mb-4"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      Notifications
-                    </h3>
-
-                    {/* Email preference messages */}
-                    {emailError && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: '#ef4444',
-                          borderColor: '#ef4444'
-                        }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium">{emailError}</p>
-                          <div className="flex gap-2 ml-4">
-                            <button
-                              onClick={() => {
-                                setEmailError('');
-                                if (user?.email) {
-                                  loadEmailPreferences();
-                                }
-                              }}
-                              className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                            >
-                              Retry
-                            </button>
-                            <button
-                              onClick={() => setEmailError('')}
-                              className="px-3 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
-                            >
-                              Dismiss
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    {emailMessage && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: 'var(--accent-green)',
-                          borderColor: 'var(--accent-green)'
-                        }}
-                      >
-                        <p className="text-sm font-medium">{emailMessage}</p>
-                      </div>
-                    )}
-                    {emailLoading && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: 'var(--text-primary)',
-                          borderColor: 'var(--border)'
-                        }}
-                      >
-                        <div className="text-sm font-medium flex items-center gap-2">
-                          <Spinner size={16} />
-                          Saving email preferences...
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-4">
-                      {[
-                        { id: 'emailNotifications', label: 'Blog Notifications', description: 'Receive blog post updates via email' }
-                      ].map((setting) => {
-
-                        return (
-                        <div key={setting.id} className="flex items-center justify-between py-3 border-b last:border-b-0"
-                          style={{ borderColor: 'var(--border)' }}
-                        >
-                          <div className="flex-1">
-                            <h4 className="font-semibold mb-1"
-                              style={{ color: 'var(--text-primary)' }}
-                            >
-                              {setting.label}
-                            </h4>
-                            <p className="text-sm"
-                              style={{ color: 'var(--text-secondary)' }}
-                            >
-                              {setting.description}
-                            </p>
-                          </div>
-                          <label className="relative inline-flex items-center cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={preferences[setting.id]}
-                              disabled={emailLoading}
-                              onChange={(e) => {
-                                const newValue = e.target.checked;
-
-                                setPreferences({ ...preferences, [setting.id]: newValue });
-                                saveEmailPreferences(newValue);
-                              }}
-                              className="sr-only peer"
-                            />
-                            <div
-                              className="relative w-11 h-6 rounded-full transition-all duration-200 ease-in-out"
-                              style={{
-                                backgroundColor: preferences[setting.id] ? 'var(--accent-green)' : 'var(--surface-hover)'
-                              }}
-                            >
-                              <div
-                                className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-all duration-200 ease-in-out transform"
-                                style={{
-                                  transform: preferences[setting.id] ? 'translateX(20px)' : 'translateX(0px)'
-                                }}
-                              ></div>
-                            </div>
-                          </label>
-                        </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Unsubscribe from All Emails */}
-                    <div className="mt-6 pt-4" style={{ borderTop: '1px solid var(--border)' }}>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                            Unsubscribe from All Emails
-                          </h4>
-                          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                            Stop receiving all marketing and notification emails
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => {
-                            if (window.confirm('Are you sure you want to unsubscribe from all TrailVerse emails?')) {
-                              setPreferences({ ...preferences, emailNotifications: false });
-                              saveEmailPreferences(false);
-                            }
-                          }}
-                          disabled={emailLoading || !preferences.emailNotifications}
-                          className="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
-                          style={{
-                            backgroundColor: !preferences.emailNotifications ? 'var(--surface-hover)' : 'rgba(239, 68, 68, 0.15)',
-                            color: !preferences.emailNotifications ? 'var(--text-secondary)' : '#ef4444',
-                            border: `1px solid ${!preferences.emailNotifications ? 'var(--border)' : '#ef4444'}`,
-                            cursor: !preferences.emailNotifications || emailLoading ? 'not-allowed' : 'pointer',
-                            opacity: emailLoading ? 0.6 : 1
-                          }}
-                        >
-                          {!preferences.emailNotifications ? 'Already Unsubscribed' : 'Unsubscribe All'}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Privacy & Security */}
-                  <div>
-                    <h3 className="text-xl font-bold mb-4"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      Privacy & Security
-                    </h3>
-
-                    {/* Privacy & Security messages */}
-                    {privacyError && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: '#ef4444',
-                          borderColor: '#ef4444'
-                        }}
-                      >
-                        <p className="text-sm font-medium">{privacyError}</p>
-                      </div>
-                    )}
-                    {privacyMessage && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: 'var(--accent-green)',
-                          borderColor: 'var(--accent-green)'
-                        }}
-                      >
-                        <p className="text-sm font-medium">{privacyMessage}</p>
-                      </div>
-                    )}
-                    {privacyLoading && (
-                      <div
-                        className="mb-4 p-3 rounded-lg border"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: 'var(--text-primary)',
-                          borderColor: 'var(--border)'
-                        }}
-                      >
-                        <div className="text-sm font-medium flex items-center gap-2">
-                          <Spinner size={16} />
-                          Processing...
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-3">
-                      <button
-                        onClick={() => setShowChangePasswordModal(true)}
-                        disabled={privacyLoading}
-                        className="w-full flex items-center justify-between px-4 py-3 rounded-xl transition hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{
-                          backgroundColor: 'var(--surface-hover)',
-                          borderWidth: '1px',
-                          borderColor: 'var(--border)',
-                          color: 'var(--text-primary)'
-                        }}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Shield className="h-5 w-5" />
-                          <span className="font-medium">Change Password</span>
-                        </span>
-                        <ChevronRight className="h-5 w-5" />
-                      </button>
-
-                      <button
-                        onClick={handleDownloadData}
-                        disabled={privacyLoading}
-                        className="w-full flex items-center justify-between px-4 py-3 rounded-xl transition hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{
-                          backgroundColor: 'var(--surface-hover)',
-                          borderWidth: '1px',
-                          borderColor: 'var(--border)',
-                          color: 'var(--text-primary)'
-                        }}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Download className="h-5 w-5" />
-                          <span className="font-medium">Download My Data</span>
-                        </span>
-                        <ChevronRight className="h-5 w-5" />
-                      </button>
-
-                      <button
-                        onClick={() => setShowDeleteAccountModal(true)}
-                        disabled={privacyLoading}
-                        className="w-full flex items-center justify-between px-6 py-3 rounded-xl font-semibold transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          color: 'var(--error-red)',
-                          border: '1px solid',
-                          borderColor: 'var(--error-red)'
-                        }}
-                      >
-                        <span className="flex items-center gap-3 text-red-400">
-                          <Trash2 className="h-5 w-5" />
-                          <span className="font-medium">Delete Account</span>
-                        </span>
-                        <ChevronRight className="h-5 w-5" />
-                      </button>
-                    </div>
-                  </div>
-                  </div>
-                </div>
-              )}
-          </div>
+          {activeTab === 'settings' && (
+            <ProfileSettingsTab
+              preferences={preferences}
+              email={{ error: emailError, message: emailMessage, loading: emailLoading }}
+              onToggle={(id, value) => {
+                setPreferences({ ...preferences, [id]: value });
+                saveEmailPreferences(value);
+              }}
+              onUnsubscribe={() => {
+                if (window.confirm('Are you sure you want to unsubscribe from all TrailVerse emails?')) {
+                  setPreferences({ ...preferences, emailNotifications: false });
+                  saveEmailPreferences(false);
+                }
+              }}
+              onRetryEmail={() => {
+                setEmailError('');
+                if (user?.email) loadEmailPreferences();
+              }}
+              onDismissEmailError={() => setEmailError('')}
+              privacy={{ error: privacyError, message: privacyMessage, loading: privacyLoading }}
+              onChangePassword={() => setShowChangePasswordModal(true)}
+              onDownloadData={handleDownloadData}
+              onDeleteAccount={() => setShowDeleteAccountModal(true)}
+            />
+          )}
         </div>
-      </section>
+      </main>
 
-      {/* Enhanced Change Password Modal */}
+      <Footer />
+
       {showChangePasswordModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 animate-fade-in" onClick={closeChangePasswordModal}>
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl animate-scale-up" style={modalCardStyle} onClick={(e) => e.stopPropagation()}>
-            <div
-              className="border-b px-5 py-4 sm:px-6"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'linear-gradient(180deg, rgba(67, 160, 106, 0.05) 0%, rgba(255,255,255,0) 100%)'
-              }}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div
-                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-                    style={{
-                      backgroundColor: 'rgba(67, 160, 106, 0.12)',
-                      color: 'var(--accent-green)'
-                    }}
-                  >
-                    <Lock className="h-3.5 w-3.5" />
-                    Security
-                  </div>
-                  <h3 className="mt-4 text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    Change Password
-                  </h3>
-                  <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
-                    Update your account security with a new password.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  aria-label="Close change password dialog"
-                  onClick={closeChangePasswordModal}
-                  className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl transition-colors"
-                  style={{
-                    color: 'var(--text-secondary)',
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--border)'
-                  }}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="max-h-[calc(90vh-190px)] overflow-y-auto px-5 py-6 sm:px-6 sm:py-7" style={{ backgroundColor: 'var(--bg-primary)' }}>
-
-            {privacyError && (
-              <div
-                className="mb-5 flex items-start gap-3 rounded-2xl border p-4"
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--error-red) 10%, white 90%)',
-                  borderColor: 'color-mix(in srgb, var(--error-red) 28%, var(--border) 72%)'
-                }}
-              >
-                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" style={{ color: 'var(--error-red)' }} />
-                <p className="text-sm font-medium" style={{ color: 'var(--error-red)' }}>{privacyError}</p>
-              </div>
-            )}
-
-            <div className="space-y-5">
-              <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Current Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                  <input
-                    type={showCurrentPassword ? 'text' : 'password'}
-                    value={passwordForm.currentPassword}
-                    onChange={(e) => handlePasswordFieldChange('currentPassword', e.target.value)}
-                    className="w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition"
-                    style={{
-                      ...modalInputStyle,
-                      borderColor: passwordErrors.currentPassword ? 'var(--error-red)' : 'var(--border)',
-                      borderWidth: '1px',
-                    }}
-                    placeholder="Enter current password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5 transition"
-                    style={{ color: 'var(--text-tertiary)' }}
-                  >
-                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-                {passwordErrors.currentPassword && (
-                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--error-red)' }}>
-                    <AlertCircle className="h-3 w-3" />
-                    {passwordErrors.currentPassword}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  New Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={passwordForm.newPassword}
-                    onChange={(e) => handlePasswordFieldChange('newPassword', e.target.value)}
-                    className="w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition"
-                    style={{
-                      ...modalInputStyle,
-                      borderColor: passwordErrors.newPassword ? 'var(--error-red)' : 'var(--border)',
-                      borderWidth: '1px',
-                    }}
-                    placeholder="Enter new password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5 transition"
-                    style={{ color: 'var(--text-tertiary)' }}
-                  >
-                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-
-                {/* Password Strength Indicator */}
-                {passwordForm.newPassword && (() => {
-                  const passwordStrength = getPasswordStrength(passwordForm.newPassword);
-                  return (
-                    <div className="mt-2">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                          Password strength:
-                        </span>
-                        <span className="text-xs font-medium" style={{ color: passwordStrength.color }}>
-                          {passwordStrength.label}
-                        </span>
-                      </div>
-                      <div
-                        className="h-1.5 rounded-full overflow-hidden"
-                        style={{ backgroundColor: 'var(--surface-hover)' }}
-                      >
-                        <div
-                          className="h-full transition-all duration-300"
-                          style={{
-                            width: `${(passwordStrength.strength / 5) * 100}%`,
-                            backgroundColor: passwordStrength.color
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {passwordErrors.newPassword && (
-                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--error-red)' }}>
-                    <AlertCircle className="h-3 w-3" />
-                    {passwordErrors.newPassword}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium mb-2 uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={passwordForm.confirmPassword}
-                    onChange={(e) => handlePasswordFieldChange('confirmPassword', e.target.value)}
-                    className="w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition"
-                    style={{
-                      ...modalInputStyle,
-                      borderColor: passwordErrors.confirmPassword ? 'var(--error-red)' : 'var(--border)',
-                      borderWidth: '1px',
-                    }}
-                    placeholder="Confirm new password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5 transition"
-                    style={{ color: 'var(--text-tertiary)' }}
-                  >
-                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-                {passwordErrors.confirmPassword && (
-                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--error)' }}>
-                    <AlertCircle className="h-3 w-3" />
-                    {passwordErrors.confirmPassword}
-                  </p>
-                )}
-                {!passwordErrors.confirmPassword && passwordForm.confirmPassword && passwordForm.newPassword === passwordForm.confirmPassword && (
-                  <p className="mt-2 text-xs flex items-center gap-1" style={{ color: 'var(--accent-green)' }}>
-                    <CheckCircle className="h-3 w-3" />
-                    Passwords match
-                  </p>
-                )}
-              </div>
-            </div>
-
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-t px-5 py-4 sm:px-6" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)' }}>
-              <div />
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={closeChangePasswordModal}
-                  variant="secondary"
-                  size="md"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleChangePassword}
-                  disabled={privacyLoading}
-                  variant="primary"
-                  size="md"
-                  loading={privacyLoading}
-                >
-                  {privacyLoading ? 'Changing...' : 'Change Password'}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ChangePasswordDialog
+          form={passwordForm}
+          errors={passwordErrors}
+          error={privacyError}
+          loading={privacyLoading}
+          onChange={handlePasswordFieldChange}
+          onSubmit={handleChangePassword}
+          onClose={closeChangePasswordModal}
+        />
       )}
 
-      {/* Delete Account Modal */}
       {showDeleteAccountModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 animate-fade-in" onClick={closeDeleteAccountModal}>
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl animate-scale-up" style={modalCardStyle} onClick={(e) => e.stopPropagation()}>
-            <div
-              className="border-b px-5 py-4 sm:px-6"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'linear-gradient(180deg, rgba(220, 38, 38, 0.06) 0%, rgba(255,255,255,0) 100%)'
-              }}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div
-                    className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-                    style={{
-                      backgroundColor: 'rgba(220, 38, 38, 0.12)',
-                      color: 'var(--error-red)'
-                    }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Danger Zone
-                  </div>
-                  <h3 className="mt-4 text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    Delete Account
-                  </h3>
-                  <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
-                    Permanently remove your account and all associated data.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  aria-label="Close delete account dialog"
-                  onClick={closeDeleteAccountModal}
-                  className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl transition-colors"
-                  style={{
-                    color: 'var(--text-secondary)',
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--border)'
-                  }}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="max-h-[calc(90vh-190px)] overflow-y-auto px-5 py-6 sm:px-6 sm:py-7" style={{ backgroundColor: 'var(--bg-primary)' }}>
-
-            <div
-              className="mb-5 rounded-2xl border p-4"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--error-red) 10%, white 90%)',
-                borderColor: 'color-mix(in srgb, var(--error-red) 28%, var(--border) 72%)'
-              }}
-            >
-              <p className="text-sm leading-6" style={{ color: 'var(--error-red)' }}>
-                <span className="font-semibold">Warning:</span> This action cannot be undone. Your profile, trips, favorites, reviews, and saved history will be permanently deleted.
-              </p>
-            </div>
-
-            {privacyError && (
-              <div
-                className="mb-5 flex items-start gap-3 rounded-2xl border p-4"
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--error-red) 10%, white 90%)',
-                  borderColor: 'color-mix(in srgb, var(--error-red) 28%, var(--border) 72%)'
-                }}
-              >
-                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" style={{ color: 'var(--error-red)' }} />
-                <p className="text-sm font-medium" style={{ color: 'var(--error-red)' }}>{privacyError}</p>
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Enter your password to confirm
-                </label>
-                <input
-                  type="password"
-                  value={deleteForm.password}
-                  onChange={(e) => setDeleteForm({...deleteForm, password: e.target.value})}
-                  className="w-full rounded-xl px-4 py-3.5 outline-none transition"
-                  style={modalInputStyle}
-                  placeholder="Enter your password"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Type &quot;DELETE&quot; to confirm
-                </label>
-                <input
-                  type="text"
-                  value={deleteForm.confirmation}
-                  onChange={(e) => setDeleteForm({...deleteForm, confirmation: e.target.value})}
-                  className="w-full rounded-xl px-4 py-3.5 outline-none transition"
-                  style={modalInputStyle}
-                  placeholder="Type DELETE to confirm"
-                />
-              </div>
-            </div>
-
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-t px-5 py-4 sm:px-6" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)' }}>
-              <div />
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={closeDeleteAccountModal}
-                  variant="secondary"
-                  size="md"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleDeleteAccount}
-                  disabled={privacyLoading}
-                  variant="danger"
-                  size="md"
-                  loading={privacyLoading}
-                >
-                  {privacyLoading ? 'Deleting...' : 'Delete Account'}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <DeleteAccountDialog
+          form={deleteForm}
+          error={privacyError}
+          loading={privacyLoading}
+          onChange={setDeleteForm}
+          onSubmit={handleDeleteAccount}
+          onClose={closeDeleteAccountModal}
+        />
       )}
-
     </div>
   );
 };

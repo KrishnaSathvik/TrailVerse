@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
+import { VoiceSessionContext } from '../../context/VoiceSessionContext';
+import LogoMark from './LogoMark';
 import { LogOut, ChevronDown } from '@components/icons';
 import ThemeSwitcher, { SegmentedThemeSkeleton } from './ThemeSwitcher';
 import { BROWSE_HUB_NAV_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
@@ -33,14 +35,15 @@ const AUTH_MORE_NAV_ITEMS = [
   { path: '/profile', label: 'Profile' },
 ];
 
-/** Stable class string — active visuals via .header-mobile-nav-item CSS + aria-current. */
-const MOBILE_NAV_ITEM_CLASS =
-  'header-mobile-nav-item relative inline-flex h-11 min-h-11 shrink-0 items-center gap-0.5 whitespace-nowrap bg-transparent px-2 py-0 text-sm leading-none transition sm:px-3 sm:text-[0.9375rem]';
+/** Active visuals come from aria-current and .header-nav-item--active in styles/look.css. */
+const NAV_ITEM_CLASS = 'header-nav-item';
+const MOBILE_NAV_ITEM_CLASS = 'header-mobile-nav-item header-nav-item';
 
 const Header = () => {
   const { isAuthenticated, authReady, initialAuthHint, user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const voice = useContext(VoiceSessionContext);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -75,30 +78,6 @@ const Header = () => {
 
   const isMoreActive = (items = moreNavItems) => items.some((item) => isActive(item.path));
 
-  const navLinkClassName = (active, { mobileInline = false } = {}) =>
-    mobileInline
-      ? MOBILE_NAV_ITEM_CLASS
-      : `header-desktop-nav-link inline-flex items-center bg-transparent px-3 py-2 text-[0.9375rem] font-medium transition ${
-          active ? 'header-desktop-nav-link--active' : ''
-        }`;
-
-  const navLinkStyle = (active) => ({
-    backgroundColor: 'transparent',
-    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-  });
-
-  const handleNavLinkHover = (event, active) => {
-    if (!active) {
-      event.currentTarget.style.color = 'var(--text-primary)';
-    }
-  };
-
-  const handleNavLinkLeave = (event, active) => {
-    if (!active) {
-      event.currentTarget.style.color = 'var(--text-secondary)';
-    }
-  };
-
   const renderNavLink = (item, { onClick, mobileInline = false } = {}) => {
     const active = isActive(item.path);
 
@@ -110,47 +89,29 @@ const Header = () => {
           captureNavigation(mobileInline ? 'header_mobile' : 'header', item.path);
           onClick?.(event);
         }}
-        className={navLinkClassName(active, { mobileInline })}
-        aria-current={active ? 'page' : undefined}
-        {...(mobileInline
-          ? {}
-          : {
-              style: navLinkStyle(active),
-              onMouseEnter: (event) => handleNavLinkHover(event, active),
-              onMouseLeave: (event) => handleNavLinkLeave(event, active),
-            })}
-      >
-        {item.label}
-      </Link>
-    );
-  };
-
-  const renderMoreMenuLink = (item, onClick) => {
-    const active = isActive(item.path);
-
-    return (
-      <Link
-        key={item.path}
-        href={item.path}
-        onClick={(event) => {
-          captureNavigation('header_more', item.path);
-          onClick?.(event);
-        }}
-        className={`block rounded-xl px-3 py-3 text-base font-medium transition lg:py-2.5 lg:text-sm ${
-          active ? 'ring-1' : 'hover:bg-black/5 dark:hover:bg-white/5'
-        }`}
-        style={{
-          backgroundColor: active ? 'var(--surface)' : 'transparent',
-          borderColor: active ? 'var(--border)' : 'transparent',
-          color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-        }}
-        role="menuitem"
+        className={mobileInline ? MOBILE_NAV_ITEM_CLASS : NAV_ITEM_CLASS}
         aria-current={active ? 'page' : undefined}
       >
         {item.label}
       </Link>
     );
   };
+
+  const renderMoreMenuLink = (item, onClick) => (
+    <Link
+      key={item.path}
+      href={item.path}
+      onClick={(event) => {
+        captureNavigation('header_more', item.path);
+        onClick?.(event);
+      }}
+      className="header-menu__item"
+      role="menuitem"
+      aria-current={isActive(item.path) ? 'page' : undefined}
+    >
+      {item.label}
+    </Link>
+  );
 
   const handleLogout = () => {
     logout();
@@ -161,9 +122,9 @@ const Header = () => {
 
   const renderSegmentedThemeSwitcher = () =>
     hasMounted ? (
-      <ThemeSwitcher variant="segmented" size="sm" />
+      <ThemeSwitcher variant="segmented" />
     ) : (
-      <SegmentedThemeSkeleton size="sm" />
+      <SegmentedThemeSkeleton />
     );
 
   useEffect(() => {
@@ -192,20 +153,15 @@ const Header = () => {
       onClick={() => setMoreMenuOpen((open) => !open)}
       className={
         mobile
-          ? `${MOBILE_NAV_ITEM_CLASS} ${active ? 'header-mobile-nav-item--active' : ''}`
-          : `header-desktop-nav-link inline-flex items-center gap-0.5 bg-transparent px-3 py-2 text-[0.9375rem] font-medium transition ${
-              active ? 'header-desktop-nav-link--active' : ''
-            }`
+          ? `${MOBILE_NAV_ITEM_CLASS} ${active ? 'header-mobile-nav-item--active header-nav-item--active' : ''}`
+          : `${NAV_ITEM_CLASS} ${active ? 'header-nav-item--active' : ''}`
       }
-      {...(mobile
-        ? {}
-        : { style: navLinkStyle(active) })}
       aria-expanded={moreMenuOpen}
       aria-haspopup="menu"
       aria-controls={mobile ? 'more-navigation-menu-mobile' : 'more-navigation-menu-desktop'}
     >
       More
-      <ChevronDown className={`h-4 w-4 transition-transform lg:h-3 lg:w-3 ${moreMenuOpen ? 'rotate-180' : ''}`} />
+      <ChevronDown className={`h-4 w-4 transition-transform ${moreMenuOpen ? 'rotate-180' : ''}`} />
     </button>
   );
 
@@ -213,42 +169,43 @@ const Header = () => {
     moreMenuOpen ? (
       <div
         id={align === 'right' ? 'more-navigation-menu-mobile' : 'more-navigation-menu-desktop'}
-        className={`min-w-[12rem] rounded-2xl border p-2 shadow-xl ${
-          align === 'right'
-            ? 'absolute right-0 top-full z-[70] mt-2 lg:hidden'
-            : 'absolute left-1/2 top-full z-[70] mt-2 hidden -translate-x-1/2 lg:block'
+        className={`header-menu absolute right-0 top-full z-[70] mt-2.5 ${
+          align === 'right' ? 'lg:hidden' : 'hidden lg:block'
         }`}
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderColor: 'var(--border)',
-        }}
         role="menu"
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => renderMoreMenuLink(item, closeMoreMenu))}
 
-        {align === 'right' && (
-          <div
-            className="mt-1 border-t px-1 pt-2"
-            style={{ borderColor: 'var(--border)' }}
+        {align === 'right' && voice && !voice.hidden && voice.uiMode === 'closed' && (
+          <button
+            type="button"
+            onClick={() => {
+              closeMoreMenu();
+              voice.startSession();
+            }}
+            className="header-menu__item"
+            role="menuitem"
           >
+            Talk to Trailie
+          </button>
+        )}
+
+        {align === 'right' && (
+          <div className="header-menu__group sm:hidden">
             {renderSegmentedThemeSwitcher()}
           </div>
         )}
 
         {align === 'right' && showAuthChrome && (
-          <div
-            className="mt-1 border-t px-1 pt-2"
-            style={{ borderColor: 'var(--border)' }}
-          >
+          <div className="header-menu__group">
             <button
               type="button"
               onClick={() => {
                 closeMoreMenu();
                 handleLogout();
               }}
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-base font-medium transition hover:bg-black/5 dark:hover:bg-white/5 lg:py-2.5 lg:text-sm"
-              style={{ color: 'var(--text-secondary)' }}
+              className="header-menu__item"
               role="menuitem"
             >
               <LogOut className="h-4 w-4 shrink-0" />
@@ -262,37 +219,25 @@ const Header = () => {
 
   return (
     <header
-      className="sticky top-0 z-50 overflow-visible border-b"
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        borderColor: 'var(--border)',
-        color: 'var(--text-primary)',
-      }}
+      className="sticky top-0 z-50 overflow-visible"
+      style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
-      <nav className="public-shell relative">
+      <nav className="public-shell relative flow-root">
         {moreMenuOpen && (
           <button
             type="button"
-            className="fixed inset-0 z-[60] bg-black/10 lg:bg-transparent"
+            className="fixed inset-0 z-[60] cursor-default bg-transparent"
             onClick={closeMoreMenu}
             aria-label="Close more menu"
           />
         )}
 
-        <div className="grid h-16 w-full grid-cols-[auto_1fr_auto] items-center gap-x-1 lg:h-[4.25rem] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
+        <div className="header-bar grid w-full grid-cols-[auto_minmax(0,1fr)] items-center sm:h-16 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 lg:h-[4.75rem] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
           <div className="flex shrink-0 items-center justify-self-start">
-            <Link href="/" className="flex items-center gap-2.5 group" aria-label="TrailVerse home">
-              <img
-                src="/brand/trailverse-logo-40.a8f681720be9.webp"
-                srcSet="/brand/trailverse-logo-40.a8f681720be9.webp 1x, /brand/trailverse-logo-80.5ba3166e4f83.webp 2x, /brand/trailverse-logo-120.c31aee090dd3.webp 3x"
-                width={40}
-                height={40}
-                alt=""
-                aria-hidden="true"
-                className="h-9 w-9 shrink-0 rounded-lg object-contain transition-transform group-hover:scale-105 sm:h-10 sm:w-10 lg:h-10 lg:w-10 lg:rounded-xl"
-              />
+            <Link href="/" className="header-logo flex items-center gap-2.5" aria-label="TrailVerse home">
+              <LogoMark />
               <span
-                className="hidden truncate text-[1.25rem] font-bold tracking-tighter lg:block"
+                className="hidden truncate text-[1.25rem] font-semibold tracking-tighter lg:block"
                 style={{ color: 'var(--text-primary)' }}
               >
                 TrailVerse
@@ -301,28 +246,21 @@ const Header = () => {
           </div>
 
           <div
-            className="flex min-w-0 items-center justify-center lg:justify-self-center"
+            className="flex min-w-0 items-center justify-end sm:justify-center lg:justify-self-center"
             aria-label="Primary navigation"
           >
-            <div
-              className="flex min-w-0 max-w-full items-center gap-0.5 lg:hidden"
-              data-testid="mobile-inline-nav"
-            >
-              <div className="flex min-w-0 items-center overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="flex w-max items-center gap-0.5">
-                  {inlineNavItems.map((item) =>
-                    renderNavLink(item, { mobileInline: true })
-                  )}
-                </div>
+            <div className="header-pill header-pill--compact lg:hidden" data-testid="mobile-inline-nav">
+              <div className="header-pill__links">
+                {inlineNavItems.map((item) => renderNavLink(item, { mobileInline: true }))}
               </div>
 
-              <div className={`relative shrink-0 ${moreMenuOpen ? 'z-[70]' : ''}`}>
+              <div className={`header-pill__more relative ${moreMenuOpen ? 'z-[70]' : ''}`}>
                 {renderMoreButton({ active: isMoreActive(currentMoreNavItems), mobile: true })}
                 {renderMoreDropdown('right', currentMoreNavItems)}
               </div>
             </div>
 
-            <div className="hidden items-center justify-center gap-2 lg:flex">
+            <div className="header-pill hidden lg:flex">
               {primaryNavItems.map((item) => renderNavLink(item))}
 
               <div className={`relative ${moreMenuOpen ? 'z-[70]' : ''}`}>
@@ -332,30 +270,18 @@ const Header = () => {
             </div>
           </div>
 
-          <div className="hidden shrink-0 items-center justify-end justify-self-end lg:flex lg:w-auto">
-            <div className="flex items-center gap-3">
+          <div className="hidden shrink-0 items-center justify-end justify-self-end sm:flex">
+            <div className="flex items-center gap-1 lg:gap-2">
               {renderSegmentedThemeSwitcher()}
               {showAuthChrome ? (
-                <div className="flex items-center gap-3">
+                <div className="hidden items-center lg:flex">
                   {user.role === 'admin' && (
-                    <Link
-                      href="/admin"
-                      className="text-sm font-medium transition"
-                      style={{ color: 'var(--text-secondary)' }}
-                      onMouseEnter={(e) => { e.target.style.color = 'var(--text-primary)'; }}
-                      onMouseLeave={(e) => { e.target.style.color = 'var(--text-secondary)'; }}
-                    >
+                    <Link href="/admin" className="header-nav-item !px-3">
                       Admin
                     </Link>
                   )}
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-2 px-3 py-2 rounded-full transition"
-                    style={{ color: 'var(--text-tertiary)' }}
-                    onMouseEnter={(e) => { e.target.style.color = 'var(--text-primary)'; }}
-                    onMouseLeave={(e) => { e.target.style.color = 'var(--text-tertiary)'; }}
-                  >
-                    <LogOut className="h-4 w-4" />
+                  <button type="button" onClick={handleLogout} className="header-nav-item !px-3">
+                    Log out
                   </button>
                 </div>
               ) : null}

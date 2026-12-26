@@ -22,7 +22,7 @@ export const GUIDE_PLAN_CTAS = {
   'plan-national-parks-in-chatgpt': {
     title: 'Plan in ChatGPT — or on the web',
     body:
-      'The TrailVerse ChatGPT app uses live park data. Prefer the full experience? Trailie on the web saves trips and builds the same itineraries.',
+      'Trailie Trip Planner, our ChatGPT app, uses live park data. Prefer the full experience? Trailie on the web saves trips and builds the same itineraries.',
     planLabel: 'Plan with Trailie',
     compareLabel: 'Compare parks first',
   },

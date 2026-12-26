@@ -19,13 +19,13 @@ function Header({ example = false }) {
       <TrailieAvatar className="!h-8 !w-8 shrink-0" />
       <div className="min-w-0">
         <p
-          className="text-sm font-semibold leading-none"
-          style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+          className="text-base font-medium leading-tight"
+          style={{ color: 'var(--text-primary)' }}
         >
           Trailie
         </p>
         {example ? (
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>Sample conversation</p>
+          <p className="mt-0.5 text-sm" style={{ color: 'var(--text-tertiary)' }}>Sample conversation</p>
         ) : null}
       </div>
     </div>
@@ -47,8 +47,7 @@ function NarrativeSections({ sections, placement, parkImages, guidance = [] }) {
     <section key={`${placement}-${index}`} className="trailie-narrative max-w-[var(--public-rich-width)]">
       {section.heading ? (
         <h3
-          className="mb-2 text-[15px] font-semibold leading-snug sm:text-base"
-          style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+          className="tv-h3 mb-2"
         >
           {section.heading}
         </h3>
@@ -63,18 +62,18 @@ function PlanB({ planB }) {
   if (!planB?.items?.length) return null;
   return (
     <section role="region" aria-label="Plan B" className="pt-1">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--accent-green-dark)' }}>
+      <p className="tv-h3">
         If that does not work
       </p>
       {planB.condition ? (
-        <p className="mt-2 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{planB.condition}</p>
+        <p className="mt-2 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{planB.condition}</p>
       ) : null}
       <ul className="mt-3 space-y-2">
         {planB.items.map((item, index) => {
           const value = typeof item === 'string' ? { name: item } : item;
           return (
-            <li key={`${value.name}-${index}`} className="text-sm leading-6" style={{ color: 'var(--text-primary)' }}>
-              <span className="font-semibold">{value.name}</span>
+            <li key={`${value.name}-${index}`} className="text-base leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+              <span className="font-medium">{value.name}</span>
               {value.when && normalizeDisplayText(value.when) !== normalizeDisplayText(planB.condition) ? (
                 <span style={{ color: 'var(--text-secondary)' }}> — {value.when}</span>
               ) : null}
@@ -184,7 +183,7 @@ export default function TrailieResponse({
       <Header example={example} />
       <div
         className={`space-y-5 sm:space-y-6 ${tone === 'failure' ? 'border-l-2 pl-4 sm:pl-5' : ''}`}
-        style={tone === 'failure' ? { borderColor: 'color-mix(in srgb, #b7791f 55%, var(--border))' } : undefined}
+        style={tone === 'failure' ? { borderColor: 'var(--icon-warning)' } : undefined}
       >
         {presentation.intro ? (
           <TrailieMarkdown

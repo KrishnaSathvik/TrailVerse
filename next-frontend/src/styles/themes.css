@@ -1,21 +1,26 @@
 /* First-paint fallback (light) — theme-init.js sets .light or .dark on <html> */
 :root {
+  --raise: #FFFFFF;
+  --heading-soft: #8E8980;
+  --link: #047857;
+  --pill: #1F1D1A;
+  --pill-text: #FEFCF9;
   --bg-primary: #FEFCF9;
-  --bg-secondary: #F9F7F4;
-  --bg-tertiary: #F4F1EC;
-  --surface: rgba(255, 255, 255, 0.8);
-  --surface-hover: rgba(255, 255, 255, 0.9);
-  --surface-active: rgba(255, 255, 255, 0.95);
-  --button-filled-bg: #ffffff;
-  --button-filled-hover: rgba(255, 255, 255, 0.95);
-  --border: rgba(0, 0, 0, 0.08);
-  --border-hover: rgba(0, 0, 0, 0.12);
-  --text-primary: #2D2B28;
-  --text-secondary: rgba(45, 43, 40, 0.85);
-  --text-tertiary: rgba(45, 43, 40, 0.65);
-  --accent-green: #059669;
-  --accent-green-dark: #047857;
-  --accent-green-light: rgba(5, 150, 105, 0.15);
+  --bg-secondary: #F4F1EC;
+  --bg-tertiary: #EAE6DF;
+  --surface: rgba(111, 95, 63, 0.07);
+  --surface-hover: rgba(111, 95, 63, 0.12);
+  --surface-active: rgba(111, 95, 63, 0.17);
+  --button-filled-bg: rgba(111, 95, 63, 0.085);
+  --button-filled-hover: rgba(111, 95, 63, 0.14);
+  --border: rgba(45, 43, 40, 0.12);
+  --border-hover: rgba(45, 43, 40, 0.22);
+  --text-primary: #1F1D1A;
+  --text-secondary: #4A4742;
+  --text-tertiary: #6B675F;
+  --accent-green: #047857;
+  --accent-green-dark: #065F46;
+  --accent-green-light: #E3F0E9;
   --accent-blue: #0369A1;
   --accent-orange: #EA580C;
   --error: #dc2626;
@@ -24,7 +29,7 @@
   --icon-nature: #047857;
   --icon-discovery: #0369A1;
   --icon-water: #0284C7;
-  --icon-travel: #B45309;
+  --icon-travel: #A84D07;
   --icon-trailie: #047857;
   --icon-event: #EA580C;
   --icon-warning: #d97706;
@@ -41,31 +46,31 @@
   --map-pin-site: #2563eb;
   --map-pin-place: #7c3aed;
   --map-pin-camp: #d97706;
-  --skeleton: #DDD8D0;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --skeleton: #EAE6DF;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.14);
 }
 
 /* Hardcoded first-paint backgrounds (mirrors former inline theme-critical style) */
 html.dark,
 html.dark body {
   background-color: #0A0E0F !important;
-  color: #fff !important;
+  color: #F6F4F0 !important;
 }
 
 html.light,
 html.light body {
   background-color: #FEFCF9 !important;
-  color: #2D2B28 !important;
+  color: #1F1D1A !important;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.light),
   html:not(.light) body {
     background-color: #0A0E0F !important;
-    color: #fff !important;
+    color: #F6F4F0 !important;
   }
 }
 
@@ -82,22 +87,27 @@ html:not(.theme-ready) *::after {
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
+    --raise: #1A2023;
+    --heading-soft: #7F8787;
+    --link: #34D399;
+    --pill: #F6F4F0;
+    --pill-text: #0A0E0F;
     --bg-primary: #0A0E0F;
-    --bg-secondary: #131719;
-    --bg-tertiary: #1A1F21;
-    --surface: rgba(255, 255, 255, 0.05);
+    --bg-secondary: #14191B;
+    --bg-tertiary: #20272A;
+    --surface: rgba(255, 255, 255, 0.055);
     --surface-hover: rgba(255, 255, 255, 0.10);
     --surface-active: rgba(255, 255, 255, 0.15);
-    --button-filled-bg: #131719;
-    --button-filled-hover: #1A1F21;
-    --border: rgba(255, 255, 255, 0.10);
-    --border-hover: rgba(255, 255, 255, 0.20);
-    --text-primary: #FFFFFF;
-    --text-secondary: rgba(255, 255, 255, 0.85);
-    --text-tertiary: rgba(255, 255, 255, 0.60);
-    --accent-green: #059669;
-    --accent-green-dark: #047857;
-    --accent-green-light: rgba(5, 150, 105, 0.18);
+    --button-filled-bg: rgba(255, 255, 255, 0.075);
+    --button-filled-hover: rgba(255, 255, 255, 0.13);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-hover: rgba(255, 255, 255, 0.24);
+    --text-primary: #F6F4F0;
+    --text-secondary: #C9CBCA;
+    --text-tertiary: #A3A8A8;
+    --accent-green: #047857;
+    --accent-green-dark: #065F46;
+    --accent-green-light: #0F2A21;
     --accent-blue: #0ea5e9;
     --accent-orange: #f97316;
     --error: #ef4444;
@@ -124,10 +134,10 @@ html:not(.theme-ready) *::after {
     --map-pin-place: #c4b5fd;
     --map-pin-camp: #fbbf24;
     --skeleton: rgba(255, 255, 255, 0.12);
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    --shadow-sm: none;
+    --shadow: none;
+    --shadow-lg: none;
+    --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.5);
   }
 
   html:not(.light) {
@@ -136,37 +146,42 @@ html:not(.theme-ready) *::after {
 
   html:not(.light) body {
     background-color: #0A0E0F;
-    color: #FFFFFF;
+    color: #F6F4F0;
   }
 }
 
 /* Dark Theme */
 .dark {
   /* Backgrounds */
+  --raise: #1A2023;
+  --heading-soft: #7F8787;
+  --link: #34D399;
+  --pill: #F6F4F0;
+  --pill-text: #0A0E0F;
   --bg-primary: #0A0E0F;
-  --bg-secondary: #131719;
-  --bg-tertiary: #1A1F21;
+  --bg-secondary: #14191B;
+  --bg-tertiary: #20272A;
   
   /* Surfaces */
-  --surface: rgba(255, 255, 255, 0.05);
+  --surface: rgba(255, 255, 255, 0.055);
   --surface-hover: rgba(255, 255, 255, 0.10);
   --surface-active: rgba(255, 255, 255, 0.15);
-  --button-filled-bg: #131719;
-  --button-filled-hover: #1A1F21;
+  --button-filled-bg: rgba(255, 255, 255, 0.075);
+  --button-filled-hover: rgba(255, 255, 255, 0.13);
   
   /* Borders */
-  --border: rgba(255, 255, 255, 0.10);
-  --border-hover: rgba(255, 255, 255, 0.20);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-hover: rgba(255, 255, 255, 0.24);
   
   /* Text */
-  --text-primary: #FFFFFF;
-  --text-secondary: rgba(255, 255, 255, 0.85);
-  --text-tertiary: rgba(255, 255, 255, 0.60);
+  --text-primary: #F6F4F0;
+  --text-secondary: #C9CBCA;
+  --text-tertiary: #A3A8A8;
   
   /* Accents — deep emerald (white-on-green passes WCAG; neon #22c55e did not) */
-  --accent-green: #059669;
-  --accent-green-dark: #047857;
-  --accent-green-light: rgba(5, 150, 105, 0.18);
+  --accent-green: #047857;
+  --accent-green-dark: #065F46;
+  --accent-green-light: #0F2A21;
   --accent-blue: #0ea5e9;
   --accent-orange: #f97316;
   --error: #ef4444;
@@ -197,39 +212,44 @@ html:not(.theme-ready) *::after {
   --skeleton: rgba(255, 255, 255, 0.12);
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* Light Theme - Modern Travel Aesthetic */
 .light {
   /* Backgrounds - Warm, travel-inspired palette */
+  --raise: #FFFFFF;
+  --heading-soft: #8E8980;
+  --link: #047857;
+  --pill: #1F1D1A;
+  --pill-text: #FEFCF9;
   --bg-primary: #FEFCF9;  /* Warm white with cream undertone */
-  --bg-secondary: #F9F7F4;  /* Soft beige */
-  --bg-tertiary: #F4F1EC;  /* Light warm gray */
+  --bg-secondary: #F4F1EC;  /* Soft beige */
+  --bg-tertiary: #EAE6DF;  /* Light warm gray */
   
   /* Surfaces - Subtle glassmorphism for light mode */
-  --surface: rgba(255, 255, 255, 0.8);  /* Semi-transparent white */
-  --surface-hover: rgba(255, 255, 255, 0.9);  /* More opaque on hover */
-  --surface-active: rgba(255, 255, 255, 0.95);  /* Nearly opaque when active */
-  --button-filled-bg: #ffffff;
-  --button-filled-hover: rgba(255, 255, 255, 0.95);
+  --surface: rgba(111, 95, 63, 0.07);
+  --surface-hover: rgba(111, 95, 63, 0.12);
+  --surface-active: rgba(111, 95, 63, 0.17);
+  --button-filled-bg: rgba(111, 95, 63, 0.085);
+  --button-filled-hover: rgba(111, 95, 63, 0.14);
   
   /* Borders - Soft, natural borders */
-  --border: rgba(0, 0, 0, 0.08);  /* Very subtle dark borders */
-  --border-hover: rgba(0, 0, 0, 0.12);  /* Slightly more visible on hover */
+  --border: rgba(45, 43, 40, 0.12);  /* Very subtle dark borders */
+  --border-hover: rgba(45, 43, 40, 0.22);  /* Slightly more visible on hover */
   
   /* Text - Rich, readable colors */
-  --text-primary: #2D2B28;  /* Warm dark brown for primary text */
-  --text-secondary: rgba(45, 43, 40, 0.85);  /* Slightly transparent primary */
-  --text-tertiary: rgba(45, 43, 40, 0.65);  /* More transparent for tertiary */
+  --text-primary: #1F1D1A;  /* Warm dark brown for primary text */
+  --text-secondary: #4A4742;  /* Slightly transparent primary */
+  --text-tertiary: #6B675F;  /* More transparent for tertiary */
   
   /* Accents - Travel-inspired colors */
-  --accent-green: #059669;  /* Deep emerald green (forest/nature) */
-  --accent-green-dark: #047857;  /* Darker green for hover states */
-  --accent-green-light: rgba(5, 150, 105, 0.15);  /* Light green background */
+  --accent-green: #047857;  /* Deep emerald green (forest/nature) */
+  --accent-green-dark: #065F46;  /* Darker green for hover states */
+  --accent-green-light: #E3F0E9;  /* Light green background */
   --accent-blue: #0369A1;   /* Deep sky blue (ocean/sky) */
   --accent-orange: #EA580C; /* Warm orange (sunset/adventure) */
   --accent-earth: #B45309;  /* Earth brown (mountains/terrain) */
@@ -240,7 +260,7 @@ html:not(.theme-ready) *::after {
   --icon-nature: #047857;
   --icon-discovery: #0369A1;
   --icon-water: #0284C7;
-  --icon-travel: #B45309;
+  --icon-travel: #A84D07;
   --icon-trailie: #047857;
   --icon-event: #EA580C;
   --icon-warning: #d97706;
@@ -259,13 +279,13 @@ html:not(.theme-ready) *::after {
   --map-pin-camp: #d97706;
 
   /* Skeleton */
-  --skeleton: #DDD8D0;
+  --skeleton: #EAE6DF;
 
   /* Shadows - Soft, natural shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.14);
 }
 
 html.theme-ready body {
@@ -286,9 +306,10 @@ a[data-button-component="true"] * {
 
 /* Children pick up the variant color set on the button. The button itself
    keeps its own color — inherit !important here was overriding filled
-   variants (success/danger) so white labels rendered as body text. */
-button[data-button-component="true"] *,
-a[data-button-component="true"] * {
+   variants (success/danger) so white labels rendered as body text.
+   Icons are left out: they may have a color of their own. */
+button[data-button-component="true"] *:not(svg),
+a[data-button-component="true"] *:not(svg) {
   color: inherit !important;
 }
 
@@ -375,7 +396,7 @@ a[data-button-component="true"] span::selection {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 24px;
-  font-weight: 600;
+  font-weight: 500;
   transition: all 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
@@ -395,7 +416,7 @@ a[data-button-component="true"] span::selection {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 24px;
-  font-weight: 600;
+  font-weight: 500;
   transition: all 0.2s ease;
 }
 
@@ -408,11 +429,11 @@ a[data-button-component="true"] span::selection {
 
 .btn-outline {
   background: transparent;
-  color: var(--accent-green);
+  color: var(--link);
   border: 1px solid var(--accent-green);
   border-radius: 8px;
   padding: 12px 24px;
-  font-weight: 600;
+  font-weight: 500;
   transition: all 0.2s ease;
 }
 
@@ -430,7 +451,7 @@ a[data-button-component="true"] span::selection {
   border: 1px solid var(--error-red);
   border-radius: 8px;
   padding: 12px 24px;
-  font-weight: 600;
+  font-weight: 500;
   transition: all 0.2s ease;
 }
 
@@ -457,11 +478,11 @@ a[data-button-component="true"] span::selection {
 }
 
 .prose a {
-  color: var(--accent-green);
+  color: var(--link);
 }
 
 .prose a:hover {
-  color: var(--accent-green);
+  color: var(--link);
   opacity: 0.8;
 }
 
@@ -561,7 +582,7 @@ a[data-button-component="true"] span::selection {
 
 .profile-tab-button.profile-tab-active span {
   color: #000000 !important;
-  font-weight: 700 !important;
+  font-weight: 500 !important;
   text-shadow: none !important;
 }
 
@@ -655,7 +676,7 @@ a[data-button-component="true"] span::selection {
   .profile-tab-button span {
     font-size: 11px !important;
     line-height: 1.2 !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
   }
   
   .profile-tab-button svg {
@@ -737,7 +758,7 @@ a[data-button-component="true"] span::selection {
   
   .profile-tab-button span {
     font-size: 13px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     text-align: center !important;
     line-height: 1.2 !important;
   }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft } from '@components/icons';
+import PageTop from '@/components/common/PageTop';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import DiscoverGridCard from './DiscoverGridCard';
 import { BROWSE_HUB_BACK_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
@@ -39,29 +40,6 @@ function sortGridItems(items, gridKind) {
   return sorted;
 }
 
-function cardPropsForKind(gridKind, item) {
-  switch (gridKind) {
-    case 'activities':
-      return {
-        showIcon: true,
-        iconKey: item.iconKey,
-      };
-    case 'states':
-      return {
-        showIcon: true,
-        stateCode: item.code,
-      };
-    case 'topics':
-      return {
-        showCount: true,
-        count: item.parkCount,
-      };
-    case 'types':
-    default:
-      return {};
-  }
-}
-
 export default function DiscoverFullGridPage({
   title,
   items = [],
@@ -72,33 +50,33 @@ export default function DiscoverFullGridPage({
   const sortedItems = sortGridItems(items, gridKind);
 
   return (
-    <div className="pb-24">
-      <div className="public-shell pt-6">
-        <Link
-          href={BROWSE_HUB_PATH}
-          className="inline-flex items-center gap-2 text-sm font-medium mb-6"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {BROWSE_HUB_BACK_LABEL}
-        </Link>
-
-        <h1 className="public-page-title mb-6">{title}</h1>
-
+    <div className="browse-page">
+      <PageTop
+        title={title}
+        back={
+          <Link href={BROWSE_HUB_PATH} className="browse-back">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {BROWSE_HUB_BACK_LABEL}
+          </Link>
+        }
+      />
+      <div className="public-shell">
         {loading && !items.length ? (
           <div className="flex justify-center py-16">
             <LoadingSpinner size="md" />
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div className="browse-links browse-links--3">
             {sortedItems.map((item) => (
               <DiscoverGridCard
                 key={item.slug}
                 href={hrefForItem(gridKind, item)}
                 label={item.name}
+                count={gridKind === 'topics' ? item.parkCount : undefined}
+                iconKey={gridKind === 'activities' ? item.iconKey : undefined}
+                stateCode={gridKind === 'states' ? item.code : undefined}
                 dimension={dimension}
                 slug={item.slug}
-                {...cardPropsForKind(gridKind, item)}
               />
             ))}
           </div>

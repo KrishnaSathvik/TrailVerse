@@ -25,7 +25,7 @@ const LoadingSpinner = ({
     <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
       <DotSpinner size={pixelSize} label={label} />
       {text ? (
-        <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-[0.9375rem] font-medium" style={{ color: 'var(--text-tertiary)' }}>
           {text}
         </p>
       ) : null}

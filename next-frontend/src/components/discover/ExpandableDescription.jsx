@@ -60,8 +60,9 @@ export default function ExpandableDescription({
             e.stopPropagation();
             setExpanded((prev) => !prev);
           }}
-          className="text-xs font-medium mt-2 hover:underline"
-          style={{ color: 'var(--accent-green)' }}
+          aria-expanded={expanded}
+          className="mt-1 min-h-11 text-[0.9375rem] font-medium hover:underline"
+          style={{ color: 'var(--link)' }}
         >
           {expanded ? 'Show less' : 'Read more'}
         </button>

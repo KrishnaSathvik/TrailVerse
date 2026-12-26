@@ -53,7 +53,7 @@ export const GUIDES = [
             ['Trail conditions and on-trail GPS', 'AllTrails (free Base tier)'],
             ['Compare 2–4 parks before booking', 'TrailVerse'],
             ['AI day-by-day itinerary with live park data', 'TrailVerse (Trailie)'],
-            ['Planning inside ChatGPT with live park data', 'TrailVerse (ChatGPT app)'],
+            ['Planning inside ChatGPT with live park data', 'TrailVerse (Trailie Trip Planner in ChatGPT)'],
             ['Permits and timed-entry reservations', 'Recreation.gov'],
           ],
         },
@@ -128,7 +128,7 @@ export const GUIDES = [
       },
       {
         q: 'Can ChatGPT plan a national park trip for me?',
-        a: 'Generic ChatGPT can miss current closures because it answers from training data. The TrailVerse ChatGPT app pulls live park data — alerts, weather, permits, and itineraries — so the plan reflects today\'s conditions.',
+        a: 'Generic ChatGPT can miss current closures because it answers from training data. Trailie Trip Planner, our ChatGPT app, pulls live park data — alerts, weather, permits, and itineraries — so the plan reflects today\'s conditions.',
       },
     ],
     relatedSlugs: [
@@ -246,12 +246,12 @@ export const GUIDES = [
     title: 'Plan National Park Trips in ChatGPT',
     metadataTitle: 'Plan National Park Trips in ChatGPT | TrailVerse',
     metaDescription:
-      'Connect the TrailVerse app in ChatGPT to plan park trips with live alerts, weather, and permits — not outdated guesses. Free to add, and it works in Claude too.',
+      'Connect Trailie Trip Planner in ChatGPT to plan national park trips with live alerts, weather, and permits — not outdated guesses. Free to add, and it works in Claude too.',
     hubExcerpt:
-      'Connect TrailVerse inside ChatGPT for live park data instead of training-memory guesses.',
+      'Connect Trailie Trip Planner inside ChatGPT for live park data instead of training-memory guesses.',
     category: 'AI planning',
     quickAnswer:
-      'Connect the TrailVerse app inside ChatGPT and you can plan trips using live park data — current alerts, weather, permits, and events — instead of whatever ChatGPT happens to remember from training. Get it from the ChatGPT App Directory (or via nationalparksexplorerusa.com/chatgpt), then ask your question. Prefer the web? Trailie at /plan-ai runs on the same data, free to try.',
+      'Connect Trailie Trip Planner, the TrailVerse app inside ChatGPT, and you can plan trips using live park data — current alerts, weather, permits, and events — instead of whatever ChatGPT happens to remember from training. Get it from the ChatGPT App Directory (or via nationalparksexplorerusa.com/chatgpt), then ask your question. Prefer the web? Trailie at /plan-ai runs on the same data, free to try.',
     updatedAt: '2026-05-31',
     sections: [
       {
@@ -259,14 +259,14 @@ export const GUIDES = [
         heading: 'Why plain ChatGPT isn\'t enough for park planning',
         paragraphs: [
           'ChatGPT can draft a believable Yellowstone itinerary from memory. What it cannot reliably know is whether a road opened yesterday, whether your park has an active closure alert today, or which Recreation.gov permit applies this season. That information changes daily, and a model\'s training data does not.',
-          'That is the gap the TrailVerse app fills. When you ask a question that needs current information, it fetches the live answer rather than guessing. Two parks can have wildly different alert situations on the same day — one clear, the next with half a dozen active closures — and that difference is exactly what makes or breaks a trip. For time-sensitive park decisions, live data beats memory every time.',
+          'That is the gap Trailie Trip Planner fills. When you ask a question that needs current information, it fetches the live answer rather than guessing. Two parks can have wildly different alert situations on the same day — one clear, the next with half a dozen active closures — and that difference is exactly what makes or breaks a trip. For time-sensitive park decisions, live data beats memory every time.',
         ],
       },
       {
         id: 'capabilities',
         heading: 'What you can do with it',
         paragraphs: [
-          'Once connected, the TrailVerse app lets you:',
+          'Once connected, Trailie Trip Planner lets you:',
         ],
         bullets: [
           'Plan a full itinerary — day-by-day trips shaped by your dates, pace, and interests',
@@ -281,8 +281,8 @@ export const GUIDES = [
         id: 'install',
         heading: 'How to install and start',
         paragraphs: [
-          'Open the ChatGPT App Directory — the Tools menu in ChatGPT, or chatgpt.com/apps — and search for TrailVerse. You can also use the direct link at nationalparksexplorerusa.com/chatgpt.',
-          'Connect the app and authorize it. Bring it into any chat by typing @TrailVerse or selecting it from the Tools menu, then ask your question. The live tools only run when ChatGPT actually needs them.',
+          'Open the ChatGPT App Directory — the Tools menu in ChatGPT, or chatgpt.com/apps — and search for Trailie Trip Planner. You can also use the direct link at nationalparksexplorerusa.com/chatgpt.',
+          'Connect the app and authorize it. Bring it into any chat by typing @Trailie Trip Planner or selecting it from the Tools menu, then ask your question. The live tools only run when ChatGPT actually needs them.',
         ],
         bullets: [
           '“What NPS alerts are active at Zion right now?”',
@@ -318,12 +318,12 @@ export const GUIDES = [
     ],
     faq: [
       {
-        q: 'Is the TrailVerse ChatGPT app free?',
+        q: 'Is Trailie Trip Planner for ChatGPT free?',
         a: 'TrailVerse does not charge for it. Usage is governed by your ChatGPT plan, and the app works across ChatGPT\'s free and paid tiers, though availability can vary by region.',
       },
       {
-        q: 'Does ChatGPT know current national park closures without TrailVerse?',
-        a: 'Often not. Generic ChatGPT answers from training data, which can be out of date. The TrailVerse app pulls live NPS alert feeds, so two parks that look identical in memory can show very different real-time closures.',
+        q: 'Does ChatGPT know current national park closures without Trailie Trip Planner?',
+        a: 'Often not. Generic ChatGPT answers from training data, which can be out of date. Trailie Trip Planner pulls live NPS alert feeds, so two parks that look identical in memory can show very different real-time closures.',
       },
       {
         q: 'Can I use TrailVerse in Claude too?',

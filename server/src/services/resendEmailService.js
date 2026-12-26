@@ -211,7 +211,9 @@ class ResendEmailService {
           day: 'numeric' 
         }),
         readTime: post.readTime ? `${post.readTime} min read` : '5 min read',
-        authorName: post.author || 'TrailVerse Team'
+        authorName: post.author || 'TrailVerse Team',
+        // Newsletter signups carry their own link; accounts use the preferences page.
+        unsubscribeUrl: user.unsubscribeUrl
       });
 
       const { data, error } = await resend.emails.send({

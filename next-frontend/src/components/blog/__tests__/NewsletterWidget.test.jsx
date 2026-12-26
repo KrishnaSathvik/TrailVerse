@@ -50,7 +50,7 @@ describe('NewsletterWidget', () => {
     expect(screen.getByLabelText(/your email address/i)).toHaveAttribute('type', 'email');
     expect(screen.getByLabelText(/your email address/i)).toHaveAttribute('autocomplete', 'email');
     expect(screen.queryByLabelText(/first name/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /join the upcoming newsletter/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /get new posts by email/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /join free/i })).toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe('NewsletterWidget', () => {
     render(<NewsletterWidget source="blog-footer" embedded />);
 
     expect(screen.getByText(/not sure where to go next\?/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /join where next\?/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /join free/i })).toBeInTheDocument();
   });
 
   it('fires newsletter_signup_view once with source', () => {
@@ -101,7 +101,7 @@ describe('NewsletterWidget', () => {
 
     render(<NewsletterWidget source="blog-footer" embedded />);
     await userEvent.type(screen.getByLabelText(/your email address/i), 'reader@example.com');
-    await userEvent.click(screen.getByRole('button', { name: /join where next\?/i }));
+    await userEvent.click(screen.getByRole('button', { name: /join free/i }));
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe('NewsletterWidget', () => {
     unmount();
     render(<NewsletterWidget source="blog-footer" embedded />);
     await userEvent.type(screen.getByLabelText(/your email address/i), 'reader@example.com');
-    await userEvent.click(screen.getByRole('button', { name: /join where next\?/i }));
+    await userEvent.click(screen.getByRole('button', { name: /join free/i }));
 
     await waitFor(() => {
       expect(logNewsletterSignup).toHaveBeenCalledWith(

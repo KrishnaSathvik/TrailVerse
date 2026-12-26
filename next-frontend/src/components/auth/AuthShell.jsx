@@ -1,128 +1,48 @@
-"use client";
-
+import LogoMark from '@/components/common/LogoMark';
+import Image from 'next/image';
 import Link from 'next/link';
 
-const AuthShell = ({
+/**
+ * Frame of every account page: form on the left page edge, photo on the right one
+ * from 1000px, one column below that. The title and the form's own title read as
+ * one two-tone headline.
+ */
+export default function AuthShell({
   desktopTitle,
   desktopDescription,
-  badge,
+  formTitle,
+  formDescription,
+  prompt,
   children,
-}) => {
+}) {
   return (
-    <div className="auth-shell min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
-      <div className="public-shell relative isolate flex min-h-screen overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-90"
-          style={{
-            background: `
-              radial-gradient(circle at top left, color-mix(in srgb, var(--accent-green) 16%, transparent) 0%, transparent 32%),
-              radial-gradient(circle at bottom right, color-mix(in srgb, var(--accent-green-light) 22%, transparent) 0%, transparent 28%),
-              linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)
-            `
-          }}
-        />
-
-      <div
-        className="relative z-10 hidden lg:flex lg:w-1/2 flex-col justify-center items-center p-12"
-        style={{ backgroundColor: 'var(--bg-secondary)' }}
-      >
-        <div className="mb-12 flex flex-col items-center">
-          <Link href="/" className="flex items-center gap-3 group">
-            <img
-              src="/logo.png"
-              alt="TrailVerse Logo"
-              className="h-16 w-16 rounded-xl object-contain transition-transform group-hover:scale-105"
-            />
-            <span className="text-3xl font-bold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
-              TrailVerse
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="mt-4 text-sm font-medium transition hover:opacity-80"
-            style={{ color: 'var(--accent-green)' }}
-          >
-            ← Back to home
-          </Link>
-        </div>
-
-        <div className="text-center max-w-md">
-          <h1
-            className="text-5xl lg:text-6xl font-light tracking-tighter leading-none mb-6"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {desktopTitle}
-          </h1>
-          <p className="text-lg mb-8" style={{ color: 'var(--text-secondary)' }}>
-            {desktopDescription}
-          </p>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:px-6 lg:p-8">
-        <div className="public-form">
-          <div className="mb-6 flex flex-col items-center text-center lg:hidden">
-            <Link href="/" className="flex items-center gap-3 group">
-              <img
-                src="/logo.png"
-                alt="TrailVerse Logo"
-                className="h-14 w-14 rounded-xl object-contain transition-transform group-hover:scale-105"
-              />
-              <span className="text-3xl font-bold tracking-tighter" style={{ color: 'var(--text-primary)' }}>
-                TrailVerse
-              </span>
+    <div className="auth-shell" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <main className="public-shell auth-frame">
+        <div className="auth-frame__form">
+          <div className="auth-frame__bar">
+            <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="TrailVerse home">
+              <LogoMark />
+              <span className="text-xl font-medium tracking-tighter" style={{ color: 'var(--text-primary)' }}>TrailVerse</span>
             </Link>
-
-            {badge ? (
-              <div
-                className="mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1"
-                style={{
-                  backgroundColor: 'var(--surface-hover)',
-                  borderColor: 'var(--border)',
-                  borderWidth: '1px'
-                }}
-              >
-                <span className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                  {badge}
-                </span>
-              </div>
-            ) : null}
-
-            <h1
-              className="mt-6 text-4xl font-light tracking-tighter leading-none"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {desktopTitle}
-            </h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {desktopDescription}
-            </p>
-
-            <Link
-              href="/"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
-              style={{ color: 'var(--accent-green)' }}
-            >
-              <span aria-hidden="true">←</span>
-              <span>Back to home</span>
-            </Link>
+            <Link href="/" className="tv-more"><span aria-hidden="true">←</span>Back to home</Link>
           </div>
 
-          <div
-            className="rounded-[1.75rem] border p-5 sm:p-8 lg:rounded-[1.75rem] lg:p-8"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
-              boxShadow: 'none',
-            }}
-          >
-            {children}
+          <div className="auth-frame__body">
+            <h1 className="tv-h1">{desktopTitle}</h1>
+            {formTitle && <h2 className="tv-h1 tv-soft">{formTitle}</h2>}
+            {desktopDescription && <p className="tv-lead">{desktopDescription}</p>}
+            {prompt && <p className="auth-prompt">{prompt}</p>}
+            <div className="auth-frame__content">{children}</div>
           </div>
         </div>
-      </div>
-      </div>
+
+        <figure className="auth-frame__photo">
+          <div className="tv-pic">
+            <Image src="/background8.png" alt="" fill sizes="(max-width: 999px) 1px, 50vw" />
+          </div>
+          {formDescription && <figcaption>{formDescription}</figcaption>}
+        </figure>
+      </main>
     </div>
   );
-};
-
-export default AuthShell;
+}

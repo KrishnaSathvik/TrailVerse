@@ -26,19 +26,11 @@ export default function DayColumn({
 
   return (
     <div
-      className="w-full rounded-2xl flex flex-col"
-      style={{
-        backgroundColor: 'var(--surface)',
-        border: '1px solid var(--border)',
-      }}
+      className="flex w-full flex-col rounded-[24px] bg-[var(--bg-secondary)]"
     >
       {/* Day Header */}
       <div
-        className="px-3.5 py-3 rounded-t-2xl border-b"
-        style={{
-          borderColor: 'var(--border)',
-          backgroundColor: 'var(--surface-hover)'
-        }}
+        className="border-b border-[var(--border)] px-4 py-4"
       >
         <div className="flex items-start gap-2">
           {/* Drag handle */}
@@ -58,25 +50,21 @@ export default function DayColumn({
                 onChange={e => setLabelValue(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleLabelSave(); if (e.key === 'Escape') setIsEditingLabel(false); }}
                 autoFocus
-                className="flex-1 text-sm font-semibold bg-transparent outline-none border-b"
+                className="flex-1 text-sm font-medium bg-transparent outline-none border-b"
                 style={{ color: 'var(--text-primary)', borderColor: 'var(--accent-green)' }}
               />
-              <button onClick={handleLabelSave} style={{ color: 'var(--accent-green)' }}>
+              <button onClick={handleLabelSave} style={{ color: 'var(--link)' }}>
                 <Check className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
             <div className="flex-1 min-w-0 group">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                <span className="text-base font-medium" style={{ color: 'var(--text-primary)' }}>
                   {day.label.match(/^Day\s*\d+/)?.[0] || day.label}
                 </span>
                 <span
-                  className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
-                  style={{
-                    backgroundColor: 'rgba(67,160,106,0.1)',
-                    color: 'var(--accent-green)',
-                  }}
+                  className="text-sm text-[var(--text-tertiary)]"
                 >
                   {day.stops?.length || 0} {day.stops?.length === 1 ? 'stop' : 'stops'}
                 </span>
@@ -90,7 +78,7 @@ export default function DayColumn({
               </div>
               {/* Subtitle — the part after "Day N — " */}
               {day.label.includes('—') && (
-                <p className="text-xs mt-0.5 line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-sm mt-0.5 line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
                   {day.label.replace(/^Day\s*\d+\s*[—–-]\s*/, '')}
                 </p>
               )}
@@ -100,7 +88,7 @@ export default function DayColumn({
           {/* Remove day */}
           <button
             onClick={() => onRemoveDay(day.id)}
-            className="p-1 rounded-lg transition hover:opacity-80 flex-shrink-0 mt-0.5"
+            className="p-1 rounded-full transition hover:opacity-80 flex-shrink-0 mt-0.5"
             style={{ color: 'var(--text-tertiary)' }}
             title="Remove day"
           >
@@ -116,10 +104,10 @@ export default function DayColumn({
             <div
               ref={provided.innerRef}
               {...provided.droppableProps}
-              className="min-h-12 rounded-xl transition"
+              className="min-h-12 rounded-[16px] transition"
               style={{
                 backgroundColor: snapshot.isDraggingOver
-                  ? 'rgba(67,160,106,0.05)'
+                  ? 'var(--surface-hover)'
                   : 'transparent',
                 minHeight: '48px'
               }}
@@ -156,9 +144,9 @@ export default function DayColumn({
                 <div
                   className="flex flex-col items-center justify-center py-8 gap-1"
                 >
-                  <MapPin className="h-5 w-5 mb-1" style={{ color: 'var(--text-tertiary)', opacity: 0.4 }} />
-                  <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>No stops yet</span>
-                  <span className="text-[10px]" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>Drag stops here or add below</span>
+                  <MapPin className="h-5 w-5 mb-1" style={{ color: 'var(--icon-stop-park)' }} aria-hidden="true" />
+                  <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No stops yet</span>
+                  <span className="text-sm" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>Drag stops here or add below</span>
                 </div>
               )}
             </div>
@@ -170,12 +158,7 @@ export default function DayColumn({
       <div className="p-2.5 border-t" style={{ borderColor: 'var(--border)' }}>
         <button
           onClick={onRequestAddStop}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
-          style={{
-            backgroundColor: 'transparent',
-            border: '1px dashed var(--border)',
-            color: 'var(--text-secondary)'
-          }}
+          className="tv-btn tv-btn--sm w-full"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Stop

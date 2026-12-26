@@ -1,14 +1,13 @@
 import "./globals.css";
 
 import Script from "next/script";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { Geist } from "next/font/google";
 import Providers from "../components/Providers";
 import GoogleMapsLoader from "../components/maps/GoogleMapsLoader";
 import { indexablePageRobots } from "@/lib/seo";
 
-/** Brand fonts — exposed as CSS variables consumed by --font-sans / --font-display in globals.css. */
+/** Brand font, exposed as the CSS variable behind --font-sans and --font-display in globals.css. */
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], display: "swap", variable: "--font-bricolage" });
 
 const JSON_LD = {
   '@context': 'https://schema.org',
@@ -85,7 +84,7 @@ export default function RootLayout({ children }) {
   const gaId = process.env.NEXT_PUBLIC_GA_TRACKING_ID;
 
   return (
-    <html lang="en" className={`${geist.variable} ${bricolage.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
         {/* beforeInteractive theme bootstrap — keeps root layout cacheable */}
         <Script id="theme-init" src="/theme-init.js" strategy="beforeInteractive" />

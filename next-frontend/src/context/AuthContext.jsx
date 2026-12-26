@@ -218,6 +218,8 @@ export const AuthProvider = ({ children, initialAuthHint = false }) => {
 
       
       if (token && storedUser) {
+        // Before the user is set, so the menu's Home link is never fetched without it.
+        authService.restoreSessionCookie();
         if (!user) {
           console.log('✅ AuthContext: Restoring user from localStorage');
           setUser(storedUser);

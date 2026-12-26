@@ -100,6 +100,22 @@ const persistAuth = (token, user, rememberMe) => {
   document.cookie = cookieParts.join('; ');
 };
 
+/**
+ * A sign-in without "Remember me" outlives its cookie: the cookie ends with the
+ * browser session, the stored sign-in doesn't. The menu then shows the person
+ * signed in while `src/proxy.js`, which only sees the cookie, sends them to /login.
+ *
+ * Put the missing cookie back from the stored sign-in, again for this browser
+ * session only (no max-age). That grants nothing new: the same token already sits
+ * in storage, the backend never reads the cookie, and the token's own expiry
+ * still ends the session (a 401 from /auth/me clears both).
+ */
+const restoreSessionCookie = () => {
+  const token = getStoredToken();
+  if (!token || document.cookie.includes(`${AUTH_TOKEN_COOKIE}=`)) return;
+  document.cookie = `${AUTH_TOKEN_COOKIE}=${token}; path=/; SameSite=Lax`;
+};
+
 // Add token to requests
 api.interceptors.request.use(
   (config) => {
@@ -242,6 +258,10 @@ class AuthService {
 
   isAuthenticated() {
     return !!this.getToken();
+  }
+
+  restoreSessionCookie() {
+    restoreSessionCookie();
   }
 
   async forgotPassword(email) {

@@ -10,33 +10,19 @@ const SEGMENTED_THEMES = [
 ];
 
 /** SSR + first client paint — stable markup, no theme state (avoids hydration mismatch). */
-export function SegmentedThemeSkeleton({ size = 'sm' } = {}) {
-  const btnClass = size === 'sm' ? 'h-7 w-7' : 'h-9 w-9';
-  const iconClass = size === 'sm' ? 'h-3 w-3' : 'h-4 w-4';
-
+export function SegmentedThemeSkeleton() {
   return (
-    <div
-      className="inline-flex items-center gap-0.5 overflow-hidden rounded-full border p-1"
-      style={{
-        borderColor: 'var(--border)',
-        backgroundColor: 'var(--surface)',
-      }}
-      aria-hidden="true"
-    >
+    <div className="theme-pill" aria-hidden="true">
       {SEGMENTED_THEMES.map(({ id, icon: Icon }) => (
-        <span
-          key={id}
-          className={`flex ${btnClass} items-center justify-center rounded-full`}
-          style={{ color: 'var(--text-tertiary)' }}
-        >
-          <Icon className={iconClass} />
+        <span key={id}>
+          <Icon className="h-5 w-5" />
         </span>
       ))}
     </div>
   );
 }
 
-const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'default' }) => {
+const ThemeSwitcher = ({ showLabel = false, compact = false, variant }) => {
   const { theme, setTheme: rawSetTheme, isDark } = useTheme();
   const setTheme = (newTheme) => { logEvent('Theme', 'toggle', newTheme); rawSetTheme(newTheme); };
   const [showMenu, setShowMenu] = useState(false);
@@ -56,21 +42,8 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
   const CurrentIcon = currentTheme?.icon || Monitor;
 
   if (variant === 'segmented') {
-    const isCompact = size === 'sm';
-    const btnClass = isCompact ? 'h-7 w-7' : 'h-9 w-9';
-    const iconClass = isCompact ? 'h-3 w-3' : 'h-4 w-4';
-
     return (
-      <div
-        className="inline-flex items-center gap-0.5 overflow-hidden rounded-full border p-1"
-        style={{
-          borderColor: 'var(--border)',
-          backgroundColor: 'var(--surface)',
-        }}
-        role="radiogroup"
-        aria-label="Theme"
-        suppressHydrationWarning
-      >
+      <div className="theme-pill" role="radiogroup" aria-label="Theme" suppressHydrationWarning>
         {SEGMENTED_THEMES.map((themeOption) => {
           const Icon = themeOption.icon;
           const isActive = theme === themeOption.id;
@@ -83,15 +56,10 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
               aria-checked={isActive}
               aria-label={themeOption.label}
               onClick={() => setTheme(themeOption.id)}
-              className={`theme-segment relative flex ${btnClass} items-center justify-center bg-transparent transition ${
-                isActive ? 'theme-segment--active' : 'hover:opacity-80'
-              }`}
-              style={{
-                color: isActive ? 'var(--text-primary)' : 'var(--text-tertiary)',
-              }}
+              className={`theme-segment ${isActive ? 'theme-segment--active' : ''}`}
               suppressHydrationWarning
             >
-              <Icon className={iconClass} />
+              <Icon className="h-5 w-5" />
             </button>
           );
         })}
@@ -128,7 +96,7 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
             <div className="theme-switcher-container absolute right-0 mt-2 w-64 rounded-2xl shadow-xl z-20 p-2"
             >
               <div className="px-3 py-2 mb-2">
-                <p className="text-xs font-semibold uppercase tracking-wider"
+                <p className="text-sm font-semibold"
                   style={{ color: 'var(--text-tertiary)' }}
                 >
                   Theme
@@ -160,7 +128,7 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
                         className="h-9 w-9 rounded-lg flex items-center justify-center"
                         style={{
                           backgroundColor: isActive ? 'var(--accent-green-light)' : 'var(--surface-hover)',
-                          color: isActive ? 'var(--accent-green)' : 'var(--text-tertiary)'
+                          color: isActive ? 'var(--link)' : 'var(--text-tertiary)'
                         }}
                       >
                         <Icon className="h-4 w-4" />
@@ -179,7 +147,7 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
                       </div>
                     </div>
                     {isActive && (
-                      <Check className="h-4 w-4" style={{ color: 'var(--accent-green)' }} />
+                      <Check className="h-4 w-4" style={{ color: 'var(--link)' }} />
                     )}
                   </button>
                 );
@@ -206,7 +174,7 @@ const ThemeSwitcher = ({ showLabel = false, compact = false, variant, size = 'de
     return (
       <button
         onClick={toggleTheme}
-        className="theme-switcher-toggle flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 hover:scale-105"
+        className="theme-switcher-toggle flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200"
         style={{
           color: 'var(--text-primary)'
         }}
