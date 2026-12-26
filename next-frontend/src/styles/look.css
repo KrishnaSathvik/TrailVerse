@@ -86,8 +86,11 @@
 .tv-read .tv-h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); }
 /* The same column for a page whose shell holds everything: chats, opened trips, account pages */
 @media (min-width: 1000px) {
-  .public-shell.shell-read, .plan-ai-shell > main .public-shell { max-width: calc(var(--read) + 2 * var(--public-gutter)); }
-  .shell-read, .plan-ai-shell > main { --public-rich-width: var(--read); --public-reading-width: var(--read); }
+  .shell-read, .plan-ai-shell > main {
+    --public-shell-width: calc(var(--read) + 2 * var(--public-gutter));
+    --public-rich-width: var(--read);
+    --public-reading-width: var(--read);
+  }
 }
 
 /* Home sections: name left, content right */
