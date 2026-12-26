@@ -38,7 +38,7 @@ GPT-Live uses `get_park_details`, `get_live_conditions`, `find_things_to_do`, `f
 ### Weather
 
 - `services/weatherOutlook.js` builds the forecast: OpenWeather's free feed for the first days, with the chance of rain or snow and the amount of rain, then the National Weather Service for the days after that, about a week in all. The National Weather Service is free, needs no key and only covers the U.S. If it doesn't answer, the OpenWeather days stand alone.
-- OpenWeather doesn't say whether its snow figure is depth or water, so snow amounts come only from the National Weather Service's own words.
+- Trailie gives rain amounts but no snow depths. OpenWeather doesn't say whether its snow figure is depth or water, and the National Weather Service's API gave depths far above its own forecast pages when checked on Dec 26, 2026.
 - `get_weather` (`services/voiceWeather.js`) answers for any U.S. place. It is not on the public MCP server, whose tools ChatGPT and Claude have reviewed. GPT-Live reaches it at `/api/voice-lookups` with a token that ends with the call.
 - Every forecast says which day it ends on. Trailie gives the days there are, then says where they end.
 - `GET /api/parks/:parkCode/weather?outlook=week` is what the MCP server reads. The park pages ask without it.

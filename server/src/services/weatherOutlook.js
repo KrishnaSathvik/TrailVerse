@@ -4,6 +4,11 @@
  * The days ahead for one place. OpenWeather's free feed covers the next few
  * days; the National Weather Service adds the days after that, up to about a
  * week, for places in the U.S. Every figure comes from one of the two.
+ *
+ * No snow depths: OpenWeather doesn't say whether its snow figure is depth or
+ * water, and the National Weather Service's API gives far larger depths than
+ * its own forecast pages do (Yosemite, Dec 26, 2026: 58 to 64 inches in a day,
+ * where the page gave none).
  */
 
 const axios = require('axios');
@@ -15,6 +20,7 @@ const NWS_HEADERS = Object.freeze({
   Accept: 'application/geo+json',
 });
 const NWS_TIMEOUT_MS = 4000; // for both of its requests together
+const NWS_RETRY_MS = 700;
 const FORECAST_MIN_SLOTS = 6; // of 8 a day: OpenWeather sends one reading every 3 hours
 const MAX_DAYS = 7;
 const MM_PER_INCH = 25.4;
@@ -54,19 +60,9 @@ function dailyForecast(forecast) {
       description,
       precipChance: day.chances.length ? Math.round(Math.max(...day.chances) * 100) : null,
       rainIn: Math.round((day.rainMm / MM_PER_INCH) * 100) / 100,
-      // OpenWeather doesn't say whether its snow figure is depth or water, so only that it snows.
       snow: day.snow,
     };
   });
-}
-
-/** What the National Weather Service says about amounts, in its own words, by day and by night. */
-function amountNote(day, night) {
-  const amounts = period => (String(period?.detailedForecast || '')
-    .match(/[^.]*\b(?:accumulation|rainfall amounts?|precipitation amounts?)\b.*?\.(?=\s|$)/gi) || [])
-    .map(sentence => sentence.trim().replace(/\.$/, '')).join(', ');
-  const notes = [[amounts(day), 'by day'], [amounts(night), 'at night']].filter(([text]) => text);
-  return notes.map(([text, when]) => `${when}: ${text}`).join('; ') || null;
 }
 
 /** National Weather Service half-days as whole days. A day without its daytime half is left out. */
@@ -91,7 +87,6 @@ function daysFromPeriods(periods) {
       lowF: night ? night.temperature : null,
       description: day.day.shortForecast || null,
       precipChance: chances.length ? Math.max(...chances) : null,
-      amounts: amountNote(day.day, night),
     };
   });
 }
@@ -99,7 +94,13 @@ function daysFromPeriods(periods) {
 /** The National Weather Service forecast for a U.S. point. Throws when there is none. */
 async function fetchNwsDays(latitude, longitude) {
   const signal = AbortSignal.timeout(NWS_TIMEOUT_MS);
-  const get = url => axios.get(url, { headers: NWS_HEADERS, timeout: NWS_TIMEOUT_MS, signal });
+  const request = url => axios.get(url, { headers: NWS_HEADERS, timeout: NWS_TIMEOUT_MS, signal });
+  // It turns away requests that come close together, and often answers the next one.
+  const get = url => request(url).catch(async (error) => {
+    if (error.response?.status === 404) throw error;
+    await new Promise(resolve => setTimeout(resolve, NWS_RETRY_MS));
+    return request(url);
+  });
   // It refuses more than four decimals, and trailing zeros.
   const point = [latitude, longitude].map(value => Number(Number(value).toFixed(4))).join(',');
   const { data: place } = await get(`${NWS_ORIGIN}/points/${point}`);
@@ -113,8 +114,7 @@ async function fetchNwsDays(latitude, longitude) {
 
 /**
  * One list of days, OpenWeather's first. The National Weather Service fills the
- * dates OpenWeather lacks. On the others it adds its own words on amounts, and
- * its chance of rain or snow when that is the higher one.
+ * dates OpenWeather lacks. On the others, the higher chance of rain or snow counts.
  */
 function mergeDays(openWeatherDays, nwsDays) {
   const byDate = new Map((nwsDays || []).map(day => [day.date, day]));
@@ -122,11 +122,7 @@ function mergeDays(openWeatherDays, nwsDays) {
     const other = byDate.get(day.date);
     if (!other) return day;
     const chances = [day.precipChance, other.precipChance].filter(Number.isFinite);
-    return {
-      ...day,
-      precipChance: chances.length ? Math.max(...chances) : null,
-      ...(other.amounts && { amounts: other.amounts }),
-    };
+    return { ...day, precipChance: chances.length ? Math.max(...chances) : null };
   });
   const dates = new Set(first.map(day => day.date));
   const rest = (nwsDays || []).filter(day => !dates.has(day.date)).map(day => ({ ...day, source: 'nws' }));
@@ -138,14 +134,13 @@ const dayName = date => new Date(`${date}T12:00:00Z`)
 
 const TOO_WARM_FOR_SNOW_F = 45;
 
-/** "40% chance of rain or snow, about 0.12 in of rain, snow expected" */
+/** "40% chance of rain or snow, about 0.12 in of rain, snow possible" */
 function precipitation(day) {
   const parts = [];
   const rainOnly = !day.snow && (day.lowF ?? day.highF) >= TOO_WARM_FOR_SNOW_F && !/snow/i.test(day.description || '');
   if (Number.isFinite(day.precipChance)) parts.push(`${day.precipChance}% chance of ${rainOnly ? 'rain' : 'rain or snow'}`);
   if (day.rainIn >= 0.01) parts.push(`about ${day.rainIn} in of rain`);
-  if (day.snow) parts.push('snow expected');
-  if (day.amounts) parts.push(day.amounts);
+  if (day.snow) parts.push('snow possible');
   return parts.join(', ');
 }
 
