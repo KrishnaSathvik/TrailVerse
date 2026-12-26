@@ -52,6 +52,40 @@ describe('crowd calendar page', () => {
     }
   });
 
+  it('never picks a month the park warns about for heat, and says so', () => {
+    const hot = Object.entries(page.PARKS).filter(([, park]) => park.heatMonths);
+    expect(hot.map(([code]) => code)).toEqual([
+      'ARCH', 'BIBE', 'CANY', 'CARE', 'CONG', 'DEVA', 'EVER', 'GRSA', 'GUMO', 'JOTR', 'PINN', 'SAGU', 'WHSA',
+    ]);
+    for (const [code, park] of hot) {
+      const { picks, heat } = page.answerFor(park);
+      expect(park.heatMonths, code).toHaveLength(12);
+      expect(picks.length, code).toBeGreaterThanOrEqual(2);
+      expect(heat, code).toContain(park.heatWhy);
+      park.heatMonths.forEach((isHot, month) => {
+        if (isHot) expect(picks, code).not.toContain(month);
+        const detail = page.monthDetail(park, month);
+        expect(detail.includes('because of the heat'), `${code} ${month}`).toBe(isHot === 1);
+        if (isHot) expect(detail, code).not.toContain('best months');
+      });
+    }
+  });
+
+  it('gives Death Valley cool months, and clears the heat line for the next park', () => {
+    page.renderPark('DEVA');
+    expect(document.querySelector('#answer-line').textContent).toBe('Best months for fewer people: January, November and December');
+    expect(document.querySelector('#answer-heat').textContent).toMatch(/^We leave out April to October because of the heat\./);
+    page.renderPark('ZION');
+    expect(document.querySelector('#answer-heat').hidden).toBe(true);
+    expect(document.querySelector('#answer-heat').textContent).toBe('');
+  });
+
+  it('does not promise simple entry where you need a boat or a plane', () => {
+    for (const code of ['CHIS', 'DRTO', 'GAAR', 'GLBA', 'ISRO', 'KATM', 'KOVA', 'LACL']) {
+      expect(page.PARKS[code].permitSystem, code).toMatch(/boat|air taxi/);
+    }
+  });
+
   it('shows twelve months, and one month at a time when tapped', () => {
     page.renderPark('SHEN');
     const months = [...document.querySelectorAll('.month')];
