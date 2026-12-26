@@ -1,84 +1,5 @@
 /* New look: trailie pages. Shared pieces live in ../look.css. */
 
-/* ---------- Demo page: from questions to a trip ---------- */
-.demo-flow { padding: 44px 16px 16px; border-radius: 24px; background: var(--bg-secondary); }
-.demo-flow > h2 { margin-bottom: 28px; text-align: center; text-wrap: balance; }
-.demo-flow__stage { display: grid; justify-items: center; }
-.demo-flow__asks { position: relative; }
-.demo-flow__asks svg { display: none; }
-.demo-flow__asks svg path { fill: none; stroke: var(--border-hover); stroke-width: 1.5; }
-.demo-flow__asks ul { display: grid; gap: 10px; justify-items: center; }
-.demo-flow__asks li {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: var(--raise);
-  color: var(--text-primary);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-.demo-flow__trailie {
-  position: relative;
-  width: 92px;
-  height: 92px;
-  margin: 56px 0;
-  padding: 8px;
-  border: 1.5px solid var(--border-hover);
-  border-radius: 999px;
-}
-.demo-flow__trailie::before,
-.demo-flow__trailie::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  height: 42px;
-  border-left: 1.5px solid var(--border-hover);
-}
-.demo-flow__trailie::before { bottom: calc(100% + 6px); }
-.demo-flow__trailie::after { top: calc(100% + 6px); }
-.demo-flow__trip { width: 100%; max-width: 440px; padding: 12px; border-radius: 24px; background: var(--raise); }
-.demo-flow__trip .tv-pic { border-radius: 16px; }
-.demo-flow__trip-text { padding: 18px 8px 8px; }
-.demo-flow__trip .tv-soft { display: block; }
-.demo-flow__trip ol { margin: 14px 0 18px; }
-.demo-flow__trip li {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 8px;
-  padding: 11px 0;
-  border-top: 1px solid var(--border);
-  color: var(--text-primary);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-.demo-flow__trip li span { color: var(--text-tertiary); }
-@media (min-width: 761px) {
-  .demo-flow { padding: 56px 32px 40px; border-radius: 32px; }
-}
-@media (min-width: 1000px) {
-  .demo-flow { padding: 72px 40px 80px; }
-  .demo-flow > h2 { margin-bottom: 52px; }
-  .demo-flow__stage {
-    grid-template-columns: auto 230px minmax(0, 410px);
-    justify-content: center;
-    align-items: center;
-  }
-  .demo-flow__asks ul { gap: 18px; justify-items: end; }
-  .demo-flow__asks li { height: 52px; padding-inline: 22px; font-size: 1.0625rem; white-space: nowrap; }
-  /* The lines in DemoFlow.jsx start 8px past these ends */
-  .demo-flow__asks li:nth-child(1) { margin-right: 20px; }
-  .demo-flow__asks li:nth-child(2) { margin-right: 84px; }
-  .demo-flow__asks li:nth-child(3) { margin-right: 64px; }
-  .demo-flow__asks li:nth-child(4) { margin-right: 8px; }
-  .demo-flow__asks svg { position: absolute; top: 0; left: calc(100% - 84px); display: block; max-width: none; }
-  .demo-flow__trailie { width: 104px; height: 104px; margin: 0; }
-  .demo-flow__trailie::before { display: none; }
-  .demo-flow__trailie::after { top: 50%; left: 100%; width: 63px; height: 0; border-left: 0; border-top: 1.5px solid var(--border-hover); }
-  .demo-flow__trip-text { padding: 18px 12px 10px; }
-}
-
 /* ---------- Demo page: topics on top, one recorded chat, its trip, then "Make this trip yours" ---------- */
 .demo-chat--loading { display: grid; min-height: 24rem; place-items: center; }
 /* Every topic stays in view: the row wraps instead of swiping */
@@ -219,7 +140,7 @@
 }
 .trailie-icon-btn:hover { background: var(--button-filled-hover); }
 .trailie-icon-btn--plain { background: none; color: var(--text-tertiary); }
-:is(.trailie-icon-btn, .trailie-send, .trailie-starter-prompt, .trailie-composer-utilities button, .trailie-choice, .trailie-tab, .demo-flow a):focus-visible {
+:is(.trailie-icon-btn, .trailie-send, .trailie-starter-prompt, .trailie-composer-utilities button, .trailie-choice, .trailie-tab):focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
@@ -289,49 +210,6 @@
 }
 .trailie-tab:hover { background: var(--button-filled-hover); }
 .trailie-tab:is([aria-selected='true'], [aria-pressed='true']) { background: var(--pill); color: var(--pill-text); }
-
-/* ---------- Voice ----------
-   The base rules are unlayered in app/globals.css, so these need !important. */
-.trailie-voice-hint { padding: 10px 6px 10px 18px !important; border: 0 !important; border-radius: 22px !important; background: var(--raise) !important; box-shadow: var(--shadow-xl) !important; font-size: 0.9375rem !important; }
-.trailie-voice-dock { border: 0 !important; border-radius: 28px !important; background: var(--raise) !important; box-shadow: var(--shadow-xl) !important; }
-@media (max-width: 767px) { .trailie-voice-dock { border-radius: 28px 28px 0 0 !important; } }
-.trailie-voice-dock-header { padding: 16px 12px 6px 20px !important; }
-.trailie-voice-dock-body { padding-inline: 20px !important; }
-.trailie-voice-dock-title { font-size: 1.0625rem !important; }
-:is(.trailie-voice-dock-sub, .trailie-voice-dock-activity-hint, .trailie-voice-dock-latest-label, .trailie-voice-msg-role, .trailie-voice-turn-name, .trailie-voice-immersive-park, .trailie-voice-immersive-side-note, .trailie-voice-dock-error, .trailie-voice-immersive-error) { font-size: 0.875rem !important; }
-:is(.trailie-voice-dock-hint, .trailie-voice-dock-latest-body, .trailie-voice-msg-text, .trailie-voice-auth-status, .trailie-voice-auth-copy, .trailie-voice-immersive-status) { font-size: 0.9375rem !important; }
-.trailie-voice-ctrl { min-width: 44px !important; min-height: 44px !important; border-radius: 999px !important; }
-.trailie-voice-think-dots i { background: var(--text-primary) !important; }
-:is(.trailie-voice-dock-mute, .trailie-voice-dock-end, .trailie-voice-dock-cta, .trailie-voice-dock-link, .trailie-voice-dock-retry, .trailie-voice-immersive-collapse, .trailie-voice-auth-dismiss) {
-  min-height: 48px !important;
-  padding-inline: 20px !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  font-size: 0.9375rem !important;
-  font-weight: 500 !important;
-}
-:is(.trailie-voice-dock-mute:not(.is-active), .trailie-voice-dock-link, .trailie-voice-dock-retry, .trailie-voice-immersive-collapse) { background: var(--button-filled-bg) !important; }
-:is(.trailie-voice-dock-mute:not(.is-active), .trailie-voice-dock-link, .trailie-voice-dock-retry, .trailie-voice-immersive-collapse):hover { background: var(--button-filled-hover) !important; }
-.trailie-voice-dock-mute.is-active { background: color-mix(in srgb, var(--error-red) 12%, transparent) !important; color: var(--error-red) !important; }
-:is(.trailie-voice-dock-mute, .trailie-voice-dock-end, .trailie-voice-dock-cta, .trailie-voice-dock-link, .trailie-voice-dock-retry, .trailie-voice-auth-dismiss):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-:is(.trailie-voice-dock-footer, .trailie-voice-immersive-footer) { border-top: 0 !important; }
-.trailie-voice-dock-footer { padding: 10px 16px 16px !important; }
-:is(.trailie-voice-dock-suggestions span, .trailie-voice-chip) { padding: 8px 14px !important; border: 0 !important; background: var(--button-filled-bg) !important; color: var(--text-secondary) !important; font-size: 0.875rem !important; }
-.trailie-voice-bubble--user { padding: 12px 18px !important; border: 0 !important; border-radius: 20px !important; background: var(--bg-secondary) !important; }
-.trailie-voice-auth { padding: 20px !important; }
-.trailie-voice-immersive-title { font-size: 1.125rem !important; }
-/* Full screen voice sits on the same edges as the header */
-:is(.trailie-voice-immersive-header, .trailie-voice-immersive-shell:not(.trailie-voice-immersive-shell--auth), .trailie-voice-immersive-footer) {
-  width: 100% !important;
-  max-width: var(--public-shell-width) !important;
-  margin-inline: auto !important;
-  padding-inline: var(--public-gutter) !important;
-}
-.trailie-voice-immersive-header { border-bottom: 0 !important; }
-.trailie-voice-immersive-side { border: 0 !important; border-radius: 24px !important; background: var(--bg-secondary) !important; }
-.trailie-voice-immersive-pulse--listen { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-green) 22%, transparent) !important; }
-.trailie-voice-immersive-pulse--speak { box-shadow: 0 0 0 5px var(--surface-active) !important; }
-.trailie-voice-immersive-pulse--think { border: 0 !important; background: var(--button-filled-bg) !important; }
 
 /* The lines under the chat title and above the message box start and end with the text */
 .chat-head--line::after,

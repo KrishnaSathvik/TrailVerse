@@ -4,7 +4,7 @@ import VoiceWaveform from './VoiceWaveform';
 import VoiceThinkingDots from './VoiceThinkingDots';
 
 /**
- * Shared dock/immersive activity visual.
+ * The sound in the middle of the call bar.
  * visual: listen-wave | hear-wave | think-dots | speak-wave | muted | connecting | error | idle
  */
 export default function VoiceActivityMark({
@@ -24,7 +24,7 @@ export default function VoiceActivityMark({
         ? 'muted'
         : 'listen';
 
-  const bars = size === 'lg' ? 9 : size === 'sm' ? 5 : 7;
+  const bars = size === 'lg' ? 15 : 9;
   // Hearing you: amplify level slightly for clearer motion; muted/idle stay flat.
   const level =
     visual === 'muted' || visual === 'idle' || visual === 'error'

@@ -19,6 +19,8 @@ const LONG_REPLY = [
 
 const SCENES = [
   { id: 'launcher', label: 'Idle launcher' },
+  { id: 'connecting', label: 'Connecting' },
+  { id: 'first', label: 'First question' },
   { id: 'listening', label: 'Listening' },
   { id: 'hearing', label: 'Hearing you' },
   { id: 'thinking', label: 'Thinking' },
@@ -29,6 +31,10 @@ const SCENES = [
   { id: 'history', label: 'Long conversation' },
   { id: 'auth', label: 'Signup gate' },
   { id: 'error', label: 'Permission / error' },
+  { id: 'ended', label: 'Ended' },
+  { id: 'full-first', label: 'Full screen, first question' },
+  { id: 'full-auth', label: 'Full screen, signup gate' },
+  { id: 'full-ended', label: 'Full screen, ended' },
 ];
 
 function buildScene(scene, setScene) {
@@ -66,6 +72,24 @@ function buildScene(scene, setScene) {
   switch (scene) {
     case 'launcher':
       return { ...base, status: 'idle', uiMode: 'closed', micActive: false, audioLevel: 0 };
+    case 'connecting':
+      return { ...base, status: 'connecting', uiMode: 'docked', audioLevel: 0 };
+    case 'first':
+    case 'full-first':
+      return { ...base, status: 'connected', uiMode: scene === 'first' ? 'docked' : 'immersive', audioLevel: 0.12 };
+    case 'ended':
+    case 'full-ended':
+      return {
+        ...base,
+        status: 'error',
+        uiMode: scene === 'ended' ? 'docked' : 'immersive',
+        audioLevel: 0,
+        error: 'Voice session ended after inactivity. Tap Retry to reconnect.',
+        transcript: [
+          { id: 'u1', role: 'user', text: 'What national park would you recommend near me?' },
+          { id: 'a1', role: 'assistant', text: LONG_REPLY },
+        ],
+      };
     case 'listening':
       return {
         ...base,
@@ -179,10 +203,11 @@ function buildScene(scene, setScene) {
       };
     }
     case 'auth':
+    case 'full-auth':
       return {
         ...base,
         status: 'error',
-        uiMode: 'docked',
+        uiMode: scene === 'auth' ? 'docked' : 'immersive',
         authRequired: true,
         micActive: false,
         audioLevel: 0,

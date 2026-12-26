@@ -1,30 +1,10 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-
-/**
- * Neutral processing indicator — three quiet dots.
- * Used for Thinking and Checking park information (not audio).
- */
+/** Three quiet dots while Trailie connects, thinks or looks something up. */
 export default function VoiceThinkingDots({ className = '', size = 'md' }) {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!mq) return undefined;
-    const sync = () => setReduced(Boolean(mq.matches));
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
-  }, []);
-
-  const dim = size === 'lg' ? 8 : size === 'sm' ? 5 : 6;
-
   return (
     <span
-      className={`trailie-voice-think-dots${reduced ? ' is-reduced' : ''} ${className}`.trim()}
+      className={`trailie-voice-think-dots ${className}`.trim()}
       aria-hidden="true"
-      style={{ '--dot-size': `${dim}px` }}
+      style={{ '--dot-size': size === 'lg' ? '8px' : '6px' }}
     >
       <i /><i /><i />
     </span>

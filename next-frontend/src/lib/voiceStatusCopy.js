@@ -42,6 +42,17 @@ export function getVoiceStatusText({
   }).label;
 }
 
+/** Plain words for a call that failed, ended or hit a problem while still open. */
+export function getVoiceErrorText(error, { stopped = true } = {}) {
+  const text = String(error || '');
+  if (/microphone permission/i.test(text)) return 'Your microphone is blocked. Allow it in your browser settings, then try again.';
+  if (/device not found/i.test(text)) return 'No microphone was found. Connect one, then try again.';
+  if (/inactivity/i.test(text)) return 'The call ended because it was quiet for a while.';
+  if (/rate limit/i.test(text)) return 'You’ve started the most calls allowed in an hour. Please try again later.';
+  if (!stopped) return 'Something went wrong with that answer. Please ask again.';
+  return 'Trailie can’t connect right now. Check your internet, then try again.';
+}
+
 export function getSuggestedPrompts({ parkCode, pagePath }) {
   if (parkCode) {
     return [
