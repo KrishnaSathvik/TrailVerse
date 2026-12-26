@@ -82,7 +82,7 @@ export function deriveVoiceActivity({
     return { id: 'permission', label: 'Microphone blocked', visual: 'error', live: false };
   }
   if (status === 'error') {
-    return { id: 'error', label: 'Connection lost', visual: 'error', live: false };
+    return { id: 'error', label: 'Not connected', visual: 'error', live: false };
   }
   if (status === 'connecting') {
     return { id: 'connecting', label: 'Connecting', visual: 'connecting', live: true };
@@ -105,7 +105,7 @@ export function deriveVoiceActivity({
   if (isTrailieSpeaking || status === 'speaking') {
     return {
       id: 'speaking',
-      label: 'Trailie is speaking',
+      label: 'Speaking',
       visual: 'speak-wave',
       live: true,
     };
@@ -135,7 +135,7 @@ export function deriveVoiceActivity({
     if (!bargeInEnabled && isTrailieSpeaking) {
       return {
         id: 'speaking',
-        label: 'Trailie is speaking',
+        label: 'Speaking',
         visual: 'speak-wave',
         live: true,
       };

@@ -43,7 +43,7 @@ export default function VoiceWaveform({
     <div
       className={`trailie-voice-wave ${className}`}
       aria-hidden="true"
-      style={{ display: 'flex', alignItems: 'center', gap: 3, height: 22 }}
+      style={{ display: 'flex', alignItems: 'center', gap: 4, height: 28 }}
     >
       {heights.map((h, i) => (
         <span

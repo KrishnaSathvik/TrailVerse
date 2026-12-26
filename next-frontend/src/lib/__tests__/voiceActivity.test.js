@@ -118,7 +118,7 @@ describe('deriveVoiceActivity', () => {
     });
     expect(a).toMatchObject({
       id: 'speaking',
-      label: 'Trailie is speaking',
+      label: 'Speaking',
       visual: 'speak-wave',
     });
   });

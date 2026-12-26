@@ -1,42 +1,32 @@
 'use client';
 
-import VoiceWaveMark from './VoiceWaveMark';
+import { X } from '@components/icons';
+import { VoiceWho } from './VoiceParts';
 
 /**
- * Disconnected guest-limit screen. No Mute/End Call — session is already closed.
+ * Guest limit reached. The call is already closed, so there is no mute or end.
  */
-export default function VoiceAuthGate({ onDismiss, compact = false }) {
+export default function VoiceAuthGate({ onDismiss, large = false }) {
   return (
-    <div
-      className={`trailie-voice-auth${compact ? ' trailie-voice-auth--compact' : ''}`}
-      role="region"
-      aria-label="Voice session limit reached"
-    >
-      <div className="trailie-voice-auth-brand">
-        <span className="trailie-voice-auth-mark">
-          <VoiceWaveMark size="sm" tone="light" />
-        </span>
-        <p className="trailie-voice-auth-title">Trailie</p>
-      </div>
-
-      <p className="trailie-voice-auth-status" aria-live="polite">
-        Free voice sessions used
-      </p>
-      <p className="trailie-voice-auth-copy">
-        You&apos;ve used your free Trailie Voice chats. Create a free account to keep talking.
-      </p>
-
-      <div className="trailie-voice-auth-actions">
-        <a href="/signup" className="trailie-voice-dock-cta">
-          Create account
-        </a>
-        <a href="/login" className="trailie-voice-dock-link">
-          Log in
-        </a>
-        <button type="button" className="trailie-voice-auth-dismiss" onClick={onDismiss}>
-          Dismiss
+    <>
+      <div className="trailie-voice-head">
+        <VoiceWho />
+        <button type="button" className="trailie-icon-btn" onClick={onDismiss} aria-label="Close">
+          <X className="h-5 w-5" />
         </button>
       </div>
-    </div>
+      <div className={`trailie-voice-gate${large ? ' trailie-voice-gate--large' : ''}`}>
+        <div aria-live="polite">
+          <p className={large ? 'tv-h2' : 'tv-h3'}>
+            Keep talking <span className="tv-soft">with a free account.</span>
+          </p>
+          <p className="trailie-voice-gate__copy">You’ve used your free voice chats for now.</p>
+        </div>
+        <div className="trailie-voice-actions">
+          <a href="/signup" className="tv-btn tv-btn--go">Create account</a>
+          <a href="/login" className="tv-btn">Log in</a>
+        </div>
+      </div>
+    </>
   );
 }
