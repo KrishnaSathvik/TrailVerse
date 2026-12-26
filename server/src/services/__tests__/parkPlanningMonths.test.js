@@ -24,7 +24,7 @@ describe('best and busiest months on park pages', () => {
       const { bestTime, answer } = await planningFor(code);
       expect(`${code}: ${bestTime}`).toBe(`${code}: ${facts.bestTime}`);
       expect(`${code}: ${answer}`).toContain(
-        `${code}: ${facts.peakMonth} is usually the busiest month at Test. The best time for fewer people is ${facts.bestTime}.${facts.goodToKnow ? ` ${facts.goodToKnow}` : ''}`
+        `${code}: ${facts.peakMonth} is usually the busiest month at Test. The best time for fewer people is ${facts.bestTime.replace(/, (?=[^,]*$)/, ' and ')}.${facts.goodToKnow ? ` ${facts.goodToKnow}` : ''}`
       );
     }
   });

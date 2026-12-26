@@ -346,7 +346,7 @@ function buildPeakCrowdAnswer(shortName, park, parkCode, bestTime, alertCount) {
 
   if (peakMonth) {
     const { bestTime: calendarMonths, goodToKnow } = parkCrowdFacts[parkCode];
-    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${calendarMonths}.${goodToKnow ? ` ${goodToKnow}` : ''}${visitsLine}${timingFollowUp.suffix}`;
+    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${calendarMonths.replace(/, (?=[^,]*$)/, ' and ')}.${goodToKnow ? ` ${goodToKnow}` : ''}${visitsLine}${timingFollowUp.suffix}`;
   }
 
   const reasons = bestTime?.reasons?.slice(0, 2).join('; ');

@@ -728,7 +728,7 @@ const ParkDetailInner = ({
   const phoneNumber = park.contacts?.phoneNumbers?.[0]?.phoneNumber;
   const address = park.addresses?.[0];
   const hasCoordinates = Boolean(park.latitude && park.longitude);
-  const shortName = park.fullName?.replace(' National Park', '');
+  const shortName = park.fullName?.replace(/ National Parks?\b/, '');
   const mapsLink = createParkGoogleMapsLink();
   const directionsLink = createParkGoogleMapsDirectionsLink();
 
