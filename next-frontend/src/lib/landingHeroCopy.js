@@ -1,10 +1,9 @@
 /** Landing hero — planning-first positioning */
-export const LANDING_HERO_BADGE = '470+ parks & sites';
-
 export const LANDING_HERO_HEADLINE = 'Your next park trip starts here.';
+export const LANDING_HERO_HEADLINE_SOFT = 'starts here.';
 
 export const LANDING_HERO_SUBTITLE =
-  'Discover your next adventure. Plan it with Trailie.';
+  'Discover your next adventure across 470+ parks and sites. Plan it with Trailie.';
 
 export const LANDING_HERO_PRIMARY_CTA = 'Plan with Trailie';
 export const LANDING_HERO_DEMO_CTA = 'View Trailie demo';

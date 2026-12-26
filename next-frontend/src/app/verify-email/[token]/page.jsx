@@ -249,7 +249,7 @@ const VerifyEmailPage = () => {
                             color: 'var(--text-primary)'
                           }}
                           onFocus={(e) => {
-                            e.target.style.borderColor = 'var(--primary)';
+                            e.target.style.borderColor = 'var(--accent-green)';
                           }}
                           onBlur={(e) => {
                             e.target.style.borderColor = 'var(--border)';

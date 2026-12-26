@@ -296,13 +296,6 @@ body.mobile-nav-open {
   display: none;  /* Safari and Chrome */
 }
 
-/* Hero photo is 1680×720. Lock that ratio on desktop so cover doesn't zoom into a tall crop. */
-@media (min-width: 1024px) {
-  .landing-hero {
-    aspect-ratio: 21 / 9;
-  }
-}
-
 /* Park photos keep their own ratio. Width follows that ratio when the height cap is reached. */
 .park-detail-hero {
   --park-hero-ratio: 1.5;

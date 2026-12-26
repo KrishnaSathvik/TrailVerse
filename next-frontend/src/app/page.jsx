@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import LandingDailyFeedClient from './LandingDailyFeedClient';
@@ -10,13 +9,15 @@ import LandingTestimonialsClient from '@/components/testimonials/LandingTestimon
 import IconGlyph from '@/components/common/IconGlyph';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { getBlogPostsServer } from '@/lib/blogApi';
+import Headline from '@/components/common/Headline';
+import PhotoRing from '@/components/landing/PhotoRing';
 import LandingHeroCta from './LandingHeroCta';
 import LandingFeaturedParks from './LandingFeaturedParks';
 import { getLandingDailyFeedServer, getLandingTestimonialsServer } from '@/lib/landingApi';
-import { LANDING_SECTION, LANDING_SECTION_HEADER_MB, LANDING_SECTION_X } from '@/lib/landingLayout';
+import { LANDING_SECTION } from '@/lib/landingLayout';
 import {
-  LANDING_HERO_BADGE,
   LANDING_HERO_HEADLINE,
+  LANDING_HERO_HEADLINE_SOFT,
   LANDING_HERO_META_DESCRIPTION,
   LANDING_HERO_SUBTITLE,
   LANDING_PAGE_TITLE,
@@ -84,71 +85,32 @@ export default async function LandingPage() {
       <Header />
 
       <main>
-        <div className="public-shell">
-          <section aria-labelledby="landing-hero-title" className="landing-hero relative z-10 w-full overflow-hidden">
-            <Image
-              src="/background23.png"
-              alt=""
-              fill
-              priority
-              className="object-cover object-center brightness-[0.92] saturate-[1.08]"
-              sizes="(min-width: 1280px) 1216px, 100vw"
-            />
-            <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#071e17]/60 via-[#071e17]/70 to-[#071e17]/90" />
-            <div className="relative z-10 flex h-full min-h-[22rem] flex-col justify-center px-4 py-10 sm:min-h-[24rem] sm:px-8 sm:py-12 lg:min-h-0 lg:py-8">
-              <div className="mx-auto w-full max-w-3xl text-center">
-                <p className="mb-5 inline-flex items-center gap-2 text-xs font-medium text-white/85 sm:text-sm">
-                  <IconGlyph name="Mountain" className="h-4 w-4 shrink-0 text-emerald-300" />
-                  {LANDING_HERO_BADGE}
-                </p>
-
-                <h1
-                  id="landing-hero-title"
-                  className="mx-auto mb-4 max-w-[19ch] text-[2rem] font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08] text-balance"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {LANDING_HERO_HEADLINE}
-                </h1>
-
-                <p className="mx-auto mb-6 max-w-[30ch] text-balance text-base leading-relaxed text-white/85 sm:mb-8 sm:max-w-xl sm:text-lg">
-                  {LANDING_HERO_SUBTITLE}
-                </p>
-
-                <LandingHeroCta />
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section className={`relative z-0 pt-6 sm:pt-8 pb-0 ${LANDING_SECTION_X}`} style={{ backgroundColor: 'var(--bg-primary)' }}>
-          <div className="public-full">
-            <div className={`flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between ${LANDING_SECTION_HEADER_MB}`}>
-              <div>
-                <div className="public-eyebrow" >
-                  <IconGlyph name="Mountain" className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} />
-                  <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Popular Destinations</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Start exploring</h2>
-                <p className="text-base sm:text-lg mt-2 max-w-2xl text-pretty" style={{ color: 'var(--text-secondary)' }}>Iconic destinations loved by millions — click any park to dive in</p>
-              </div>
-              <Link href="/explore" className="hidden sm:flex items-center gap-1.5 font-semibold text-sm hover:underline flex-shrink-0 whitespace-nowrap" style={{ color: 'var(--link)' }}>
-                View All Parks
-                <IconGlyph name="ArrowRight" className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <LandingFeaturedParks parks={featuredParks} />
-
-            <div className="mt-6 sm:hidden">
-              <Link
-                href="/explore"
-                className="public-action w-full px-5 text-sm font-semibold"
-                style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-              >
-                View All 470+ Parks & Sites
-              </Link>
+        <section aria-labelledby="landing-hero-title" className="public-shell">
+          <PhotoRing />
+          <div className="landing-hero__foot">
+            <h1 id="landing-hero-title" className="tv-h1">
+              <Headline text={LANDING_HERO_HEADLINE} soft={LANDING_HERO_HEADLINE_SOFT} />
+            </h1>
+            <div>
+              <p className="tv-lead">{LANDING_HERO_SUBTITLE}</p>
+              <LandingHeroCta />
             </div>
           </div>
+        </section>
+
+        <section className={LANDING_SECTION}>
+          <div className="tv-head">
+            <h2 className="tv-h2">
+              Start exploring<br />
+              <span className="tv-soft">iconic destinations.</span>
+            </h2>
+            <Link href="/explore" className="tv-more">
+              View all 470+ parks and sites
+              <IconGlyph name="ArrowRight" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <LandingFeaturedParks parks={featuredParks} />
         </section>
 
         <LandingDailyFeedClient initialDailyFeed={landingDailyFeed} />
@@ -158,17 +120,6 @@ export default async function LandingPage() {
         <LandingPressMentions />
 
         <LandingTestimonialsClient limit={3} initialTestimonials={landingTestimonials} />
-
-        <div className="pt-4 pb-10 sm:pb-12 px-4 sm:px-6 text-center">
-          <Link
-            href="/testimonials"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-            style={{ color: 'var(--link)' }}
-          >
-            Read all traveler stories
-            <IconGlyph name="ArrowRight" className="h-4 w-4" />
-          </Link>
-        </div>
       </main>
 
       <Footer />

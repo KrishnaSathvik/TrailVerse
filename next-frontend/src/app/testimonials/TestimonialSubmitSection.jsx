@@ -37,7 +37,7 @@ export default function TestimonialSubmitSection() {
         </details>
         <p className="text-left text-sm mt-6" style={{ color: 'var(--text-tertiary)' }}>
           Have an account? You can also manage reviews from your{' '}
-          <a href="/profile" className="underline" style={{ color: 'var(--primary)' }}>
+          <a href="/profile" className="underline" style={{ color: 'var(--accent-green)' }}>
             profile
           </a>
           .

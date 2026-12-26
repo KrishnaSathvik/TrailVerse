@@ -1,15 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Star, ChevronLeft, ChevronRight } from '@components/icons';
+import Link from 'next/link';
+import { ArrowRight, Star, ChevronLeft, ChevronRight } from '@components/icons';
 import testimonialService from '../../services/testimonialService';
 import { useToast } from '../../context/ToastContext';
 import { handleApiError } from '../../utils/errorHandler';
-import {
-  TESTIMONIALS_SECTION_TITLE,
-  TESTIMONIALS_SECTION_SUBTITLE
-} from './testimonialsCopy';
-import { LANDING_SECTION, LANDING_SECTION_HEADER_MB } from '@/lib/landingLayout';
+import { LANDING_SECTION } from '@/lib/landingLayout';
 import TestimonialBadge from './TestimonialBadge.jsx';
 
 function TestimonialAttribution({ testimonial }) {
@@ -19,8 +16,8 @@ function TestimonialAttribution({ testimonial }) {
         href={testimonial.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-xs font-medium underline-offset-2 hover:underline"
-        style={{ color: 'var(--primary)' }}
+        className="text-sm font-medium underline-offset-2 hover:underline"
+        style={{ color: 'var(--link)' }}
       >
         {testimonial.sourceLabel || 'Read article'}
       </a>
@@ -29,7 +26,7 @@ function TestimonialAttribution({ testimonial }) {
 
   if (testimonial.role && testimonial.role !== 'Park Explorer') {
     return (
-      <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
         {testimonial.role}
       </p>
     );
@@ -40,50 +37,35 @@ function TestimonialAttribution({ testimonial }) {
 
 function TestimonialCard({ testimonial, renderStars, className = '' }) {
   return (
-    <div
-      className={`flex h-full flex-col rounded-2xl p-5 sm:p-6 ${className}`}
-      style={{
-        backgroundColor: 'var(--surface)',
-        borderWidth: '1px',
-        borderColor: 'var(--border)',
-      }}
-    >
-      <div className="mb-4 shrink-0">{renderStars(testimonial.rating)}</div>
+    <figure className={`tv-panel flex h-full flex-col gap-6 ${className}`}>
+      <div className="flex flex-1 flex-col gap-4">
+        {renderStars(testimonial.rating)}
+        <blockquote className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          {testimonial.content}
+        </blockquote>
+      </div>
 
-      <p
-        className="mb-5 flex-1 text-sm sm:text-[0.9375rem] leading-relaxed"
-        style={{ color: 'var(--text-secondary)' }}
-      >
-        &quot;{testimonial.content}&quot;
-      </p>
-
-      <div className="mt-auto shrink-0">
+      <figcaption>
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-400 to-purple-500">
-            {testimonial.avatar ? (
-              <img
-                src={testimonial.avatar}
-                alt={testimonial.name}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            ) : (
-              <span className="text-sm font-semibold text-white">
-                {testimonial.name.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
+          {testimonial.avatar ? (
+            <img
+              src={testimonial.avatar}
+              alt=""
+              className="h-10 w-10 shrink-0 rounded-full object-cover"
+              loading="lazy"
+            />
+          ) : null}
           <div className="min-w-0">
-            <h4 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[0.9375rem] font-medium" style={{ color: 'var(--text-primary)' }}>
               {testimonial.name}
-            </h4>
+            </p>
             <TestimonialAttribution testimonial={testimonial} />
           </div>
         </div>
 
         <TestimonialBadge testimonial={testimonial} />
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -107,13 +89,8 @@ function TestimonialCarouselNav({ count, currentIndex, onPrev, onNext, onSelect,
       <button
         type="button"
         onClick={onPrev}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition"
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)',
-        }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+        style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
         aria-label={prevLabel}
       >
         <ChevronLeft className="h-5 w-5" />
@@ -140,17 +117,27 @@ function TestimonialCarouselNav({ count, currentIndex, onPrev, onNext, onSelect,
       <button
         type="button"
         onClick={onNext}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition"
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)',
-        }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+        style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
         aria-label={nextLabel}
       >
         <ChevronRight className="h-5 w-5" />
       </button>
+    </div>
+  );
+}
+
+function TestimonialsHeading() {
+  return (
+    <div className="tv-head">
+      <h2 className="tv-h2">
+        What travelers<br />
+        <span className="tv-soft">are saying.</span>
+      </h2>
+      <Link href="/testimonials" className="tv-more">
+        Read all traveler stories
+        <ArrowRight className="h-4 w-4" />
+      </Link>
     </div>
   );
 }
@@ -263,7 +250,7 @@ const TestimonialsSection = ({
             key={star}
             weight={star <= value ? 'fill' : 'regular'}
             className={`h-4 w-4 ${
-              star <= value ? 'text-yellow-400' : 'text-gray-300'
+              star <= value ? 'text-[var(--icon-travel)]' : 'text-[var(--border-hover)]'
             }`}
           />
         ))}
@@ -274,35 +261,21 @@ const TestimonialsSection = ({
   if (loading) {
     return (
       <div className={LANDING_SECTION}>
-        <div className="public-shell">
-          {showTitle && (
-            <div className={`text-center ${LANDING_SECTION_HEADER_MB}`}>
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                {TESTIMONIALS_SECTION_TITLE}
-              </h2>
-              <p className="text-base sm:text-lg public-content px-1" style={{ color: 'var(--text-secondary)' }}>
-                {TESTIMONIALS_SECTION_SUBTITLE}
-              </p>
-            </div>
-          )}
-          <div className="hidden md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-8">
+        <div>
+          {showTitle && <TestimonialsHeading />}
+          <div className="hidden md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {[...Array(DESKTOP_BATCH_SIZE)].map((_, index) => (
               <div
                 key={index}
-                className="animate-pulse rounded-2xl p-6 "
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderWidth: '1px',
-                  borderColor: 'var(--border)',
-                }}
+                className="tv-panel animate-pulse"
               >
-                <div className="mb-4 h-4 w-24 rounded bg-gray-300" />
-                <div className="mb-4 h-4 rounded bg-gray-300" />
-                <div className="mb-4 h-4 rounded bg-gray-300" />
-                <div className="mb-6 h-4 w-3/4 rounded bg-gray-300" />
+                <div className="mb-4 h-4 w-24 rounded bg-[var(--skeleton)]" />
+                <div className="mb-4 h-4 rounded bg-[var(--skeleton)]" />
+                <div className="mb-4 h-4 rounded bg-[var(--skeleton)]" />
+                <div className="mb-6 h-4 w-3/4 rounded bg-[var(--skeleton)]" />
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-gray-300" />
-                  <div className="h-4 w-24 rounded bg-gray-300" />
+                  <div className="h-8 w-8 rounded-full bg-[var(--skeleton)]" />
+                  <div className="h-4 w-24 rounded bg-[var(--skeleton)]" />
                 </div>
               </div>
             ))}
@@ -316,13 +289,13 @@ const TestimonialsSection = ({
                 borderColor: 'var(--border)',
               }}
             >
-              <div className="mb-4 h-4 w-24 rounded bg-gray-300" />
-              <div className="mb-4 h-4 rounded bg-gray-300" />
-              <div className="mb-4 h-4 rounded bg-gray-300" />
-              <div className="mb-6 h-4 w-3/4 rounded bg-gray-300" />
+              <div className="mb-4 h-4 w-24 rounded bg-[var(--skeleton)]" />
+              <div className="mb-4 h-4 rounded bg-[var(--skeleton)]" />
+              <div className="mb-4 h-4 rounded bg-[var(--skeleton)]" />
+              <div className="mb-6 h-4 w-3/4 rounded bg-[var(--skeleton)]" />
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-gray-300" />
-                <div className="h-4 w-24 rounded bg-gray-300" />
+                <div className="h-8 w-8 rounded-full bg-[var(--skeleton)]" />
+                <div className="h-4 w-24 rounded bg-[var(--skeleton)]" />
               </div>
             </div>
           </div>
@@ -360,21 +333,12 @@ const TestimonialsSection = ({
 
   return (
     <div className={LANDING_SECTION} id="testimonials">
-      <div className="public-shell">
-        {showTitle && (
-          <div className={`text-center ${LANDING_SECTION_HEADER_MB}`}>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              {TESTIMONIALS_SECTION_TITLE}
-            </h2>
-            <p className="text-base sm:text-lg public-content px-1" style={{ color: 'var(--text-secondary)' }}>
-              {TESTIMONIALS_SECTION_SUBTITLE}
-            </p>
-          </div>
-        )}
+      <div>
+        {showTitle && <TestimonialsHeading />}
 
         {/* Tablet — 2 columns (odd last card spans the row); desktop — 3-card grid; carousel when more than 3 */}
         <div className="hidden md:block">
-          <div className="grid grid-cols-2 items-stretch gap-5 lg:grid-cols-3 lg:gap-8">
+          <div className="grid grid-cols-2 items-stretch gap-6 lg:grid-cols-3">
             {desktopBatch.map((testimonial, index) => (
               <TestimonialCard
                 key={testimonial._id}

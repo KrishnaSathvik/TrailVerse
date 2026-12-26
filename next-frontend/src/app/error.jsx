@@ -28,7 +28,7 @@ export default function Error({ error, reset }) {
             <button
               onClick={() => reset()}
               className="px-6 py-3 rounded-xl font-semibold transition"
-              style={{ backgroundColor: 'var(--primary)', color: 'white' }}
+              style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
             >
               Try again
             </button>

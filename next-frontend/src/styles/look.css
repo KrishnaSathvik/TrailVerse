@@ -48,6 +48,7 @@
 }
 .tv-top__side { min-width: 0; }
 .tv-top__actions { margin-top: 20px; }
+.tv-top__side button, .tv-top__side .public-action { white-space: nowrap; }
 .tv-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -305,3 +306,39 @@ a:hover > .tv-pic img,
 /* ---------- Footer ---------- */
 .footer-link { color: var(--text-tertiary); }
 .footer-link:hover { color: var(--text-primary); }
+
+/* ---------- Landing ---------- */
+.photo-ring {
+  position: relative;
+  isolation: isolate;
+  height: clamp(290px, min(33vw, calc(100svh - 350px)), 480px);
+}
+.photo-ring > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-tertiary);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.photo-ring[data-ready] > div { opacity: 1; }
+.photo-ring img { width: 100%; height: 100%; object-fit: cover; }
+.landing-hero__foot { display: grid; gap: 18px; margin-top: 12px; padding-bottom: 36px; }
+@media (max-width: 640px) {
+  .photo-ring { height: 250px; margin-top: 6px; }
+  .photo-ring > div { border-radius: 10px; }
+}
+@media (min-width: 1000px) {
+  .landing-hero__foot { grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; margin-top: 20px; }
+}
+.landing-day { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 1000px) { .landing-day { grid-template-columns: 1.45fr minmax(0, 1fr); gap: 48px; } }
+@media (max-width: 640px) {
+  .landing-parks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .landing-parks .tv-pic { margin-bottom: 10px; border-radius: 16px; }
+  .landing-parks .tv-h3 { font-size: 1.0625rem; }
+  .landing-parks .tv-h3 .tv-soft { display: block; font-size: 0.9375rem; }
+  .landing-parks .tv-tag { top: 8px; left: 8px; padding: 6px 10px; font-size: 0.78rem; }
+}

@@ -14,7 +14,7 @@ export default function TestimonialBadge({ testimonial }) {
       className="mt-3 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs"
       style={
         isPrimary
-          ? { backgroundColor: 'var(--primary)', color: 'white' }
+          ? { backgroundColor: 'var(--accent-green)', color: 'white' }
           : {
               backgroundColor: 'var(--surface-hover)',
               borderWidth: '1px',

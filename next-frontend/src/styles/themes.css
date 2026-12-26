@@ -8,11 +8,11 @@
   --bg-primary: #FEFCF9;
   --bg-secondary: #F4F1EC;
   --bg-tertiary: #EAE6DF;
-  --surface: rgba(45, 43, 40, 0.05);
-  --surface-hover: rgba(45, 43, 40, 0.09);
-  --surface-active: rgba(45, 43, 40, 0.13);
-  --button-filled-bg: rgba(45, 43, 40, 0.055);
-  --button-filled-hover: rgba(45, 43, 40, 0.1);
+  --surface: rgba(111, 95, 63, 0.07);
+  --surface-hover: rgba(111, 95, 63, 0.12);
+  --surface-active: rgba(111, 95, 63, 0.17);
+  --button-filled-bg: rgba(111, 95, 63, 0.085);
+  --button-filled-hover: rgba(111, 95, 63, 0.14);
   --border: rgba(45, 43, 40, 0.12);
   --border-hover: rgba(45, 43, 40, 0.22);
   --text-primary: #1F1D1A;
@@ -231,11 +231,11 @@ html:not(.theme-ready) *::after {
   --bg-tertiary: #EAE6DF;  /* Light warm gray */
   
   /* Surfaces - Subtle glassmorphism for light mode */
-  --surface: rgba(45, 43, 40, 0.05);  /* Semi-transparent white */
-  --surface-hover: rgba(45, 43, 40, 0.09);  /* More opaque on hover */
-  --surface-active: rgba(45, 43, 40, 0.13);  /* Nearly opaque when active */
-  --button-filled-bg: rgba(45, 43, 40, 0.055);
-  --button-filled-hover: rgba(45, 43, 40, 0.1);
+  --surface: rgba(111, 95, 63, 0.07);
+  --surface-hover: rgba(111, 95, 63, 0.12);
+  --surface-active: rgba(111, 95, 63, 0.17);
+  --button-filled-bg: rgba(111, 95, 63, 0.085);
+  --button-filled-hover: rgba(111, 95, 63, 0.14);
   
   /* Borders - Soft, natural borders */
   --border: rgba(45, 43, 40, 0.12);  /* Very subtle dark borders */
