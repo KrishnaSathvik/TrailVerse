@@ -293,6 +293,8 @@ exports.updatePost = async (req, res, next) => {
       featured: req.body.featured
     });
 
+    // Older posts went out before the notification date was kept, so its absence does not make a post new
+    const neverPublished = !post.publishedAt;
     const previousSlug = post.slug;
     const nextSlug = typeof req.body.slug === 'string' ? req.body.slug.trim().toLowerCase() : null;
 
@@ -341,8 +343,8 @@ exports.updatePost = async (req, res, next) => {
     // Clear server cache for blog posts
     clearCache('blogs');
     
-    // Send notifications if newly published (only once per post)
-    if (post.status === 'published' && !post.notificationSentAt) {
+    // Email subscribers only when the post goes out for the first time, never for an edit to one that is already out
+    if (neverPublished && post.status === 'published' && !post.notificationSentAt) {
       sendBlogNotifications(post).catch(err =>
         console.error('Failed to send blog notifications:', err)
       );

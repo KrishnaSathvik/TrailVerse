@@ -315,4 +315,4 @@ No. Home is a **daily snapshot**; blog has **weekly deep-dive articles** (2026 g
 
 ---
 
-*Last updated: June 2026. Crowd data reflects NPS IRMA 2021–2025 averages; daily feed park rotates each calendar day.*
+*Last updated: December 2026. Crowd data reflects NPS IRMA 2021–2025 averages; daily feed park rotates each calendar day. The page itself shows no source or "checked on" lines, by request.*
