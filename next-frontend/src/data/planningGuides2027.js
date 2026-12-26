@@ -77,9 +77,9 @@ const YELL = park('Yellowstone', 'yellowstone-national-park');
 const YOSE = park('Yosemite', 'yosemite-national-park');
 const ZION = park('Zion', 'zion-national-park');
 
-const CAR_35 = '$35 per car, or $20 per person on foot or by bike';
-const CAR_30 = '$30 per car, or $15 per person on foot or by bike';
-const CAR_25 = '$25 per car, or $15 per person on foot or by bike';
+const CAR_35 = '$35 per car, or $20 per person';
+const CAR_30 = '$30 per car, or $15 per person';
+const CAR_25 = '$25 per car, or $15 per person';
 
 /** @type {import('./guides').Guide[]} */
 export const PLANNING_GUIDES_2027 = [
@@ -106,7 +106,7 @@ export const PLANNING_GUIDES_2027 = [
         id: 'fees-by-park',
         heading: 'The entrance fee at every park that charges one',
         paragraphs: [
-          'A car fee covers the driver and everyone riding along. At most parks it is good for seven days, so you can leave and come back.',
+          'A car fee covers the driver and everyone riding along. Where you see both prices, the per person one is for people who arrive on foot or by bike. At most parks the fee is good for seven days, so you can leave and come back.',
           'The Interior Department says the 2026 fee rules carry on through 2027. A single park can still change its own price, so look at its fee page before you leave.',
         ],
         table: {
@@ -119,9 +119,9 @@ export const PLANNING_GUIDES_2027 = [
             [BLCA, CAR_30],
             [BRCA, CAR_35],
             [CANY, CAR_30],
-            [CARE, '$20 per car, or $10 per person on foot or by bike'],
+            [CARE, '$20 per car, or $10 per person'],
             [CAVE, '$15 per person, plus a $1 timed ticket to go into the cavern'],
-            [CRLA, '$30 per car, or $15 per person on foot or by bike. Cars pay $20 from November 1 to May 21'],
+            [CRLA, '$30 per car, or $15 per person. Cars pay $20 from November 1 to May 21'],
             [DEVA, CAR_30],
             [DENA, '$15 per person'],
             [DRTO, '$15 per person. The ferry or seaplane is separate'],
@@ -136,15 +136,15 @@ export const PLANNING_GUIDES_2027 = [
             [INDU, CAR_25],
             [ISRO, '$7 per person for each day, April 16 to October 31. The boat or seaplane is separate'],
             [JOTR, CAR_30],
-            [LAVO, `${CAR_30}. From December 1 to April 15 it is $10 for a car or a person`],
+            [LAVO, `${CAR_30}. From December 1 to April 15, either one is $10`],
             [MEVE, `${CAR_30}. Cars pay $20 from November to April`],
             [MORA, CAR_30],
             [OLYM, CAR_30],
             [PEFO, CAR_25],
             [PINN, CAR_30],
-            [ROMO, '$35 per car for seven days, or $30 for one day. On foot or by bike it is $20 or $15 per person'],
+            [ROMO, '$35 per car, or $20 per person, for seven days. One day is $30 per car or $15 per person'],
             [SAGU, CAR_25],
-            [SEKI, '$35 per car, or $20 per person on foot or by bike. One fee covers both parks'],
+            [SEKI, '$35 per car, or $20 per person. One fee covers both parks'],
             [SHEN, CAR_30],
             [THRO, CAR_30],
             [WHSA, CAR_25],
@@ -255,6 +255,7 @@ export const PLANNING_GUIDES_2027 = [
       'when-to-book-national-parks-2027',
       'how-many-days-in-each-national-park',
       'national-park-road-trips',
+      'national-parks-without-a-car',
     ],
   },
   {
@@ -405,6 +406,7 @@ export const PLANNING_GUIDES_2027 = [
       'how-to-find-national-park-permits-and-reservations',
       'national-park-entrance-fees-2027',
       'national-park-road-trips',
+      'how-many-days-in-each-national-park',
     ],
   },
   {
@@ -613,6 +615,7 @@ export const PLANNING_GUIDES_2027 = [
       'how-many-days-in-each-national-park',
       'best-airports-for-national-parks',
       'when-to-book-national-parks-2027',
+      'national-park-entrance-fees-2027',
     ],
   },
   {
@@ -777,6 +780,7 @@ export const PLANNING_GUIDES_2027 = [
       'national-park-road-trips',
       'best-airports-for-national-parks',
       'yosemite-vs-yellowstone-first-timers',
+      'when-to-book-national-parks-2027',
     ],
   },
   {
@@ -955,6 +959,7 @@ export const PLANNING_GUIDES_2027 = [
       'national-park-road-trips',
       'national-parks-without-a-car',
       'how-many-days-in-each-national-park',
+      'when-to-book-national-parks-2027',
     ],
   },
   {
@@ -1079,6 +1084,7 @@ export const PLANNING_GUIDES_2027 = [
       'best-airports-for-national-parks',
       'how-many-days-in-each-national-park',
       'when-to-book-national-parks-2027',
+      'national-park-road-trips',
     ],
   },
 ];
