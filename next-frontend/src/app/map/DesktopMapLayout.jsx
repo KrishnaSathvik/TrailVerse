@@ -113,7 +113,7 @@ export default function DesktopMapLayout() {
           isDark={isDark}
         />
 
-        <div className="pointer-events-none absolute inset-x-10 top-8 z-20">
+        <div className="pointer-events-none absolute inset-x-10 top-8 z-40">
           <div className="pointer-events-auto mx-auto w-full max-w-xl lg:max-w-2xl">
             <MapLegend
               showNationalParks={showNationalParks}

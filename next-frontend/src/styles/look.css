@@ -143,7 +143,11 @@ a:hover > .tv-pic img,
   position: absolute;
   top: 14px;
   left: 14px;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
   padding: 7px 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--bg-primary);
   color: var(--text-primary);

@@ -18,16 +18,30 @@ export default function PhotoCard({
   media,
   as: Heading = 'h3',
 }) {
+  // "New · 64th national park": phones keep only "New" on the photo and move the rest below it.
+  const [tagStart, ...tagRest] = typeof tag === 'string' ? tag.split(' · ') : [tag];
+  const tagEnd = tagRest.join(' · ');
+
   return (
     <>
       <div className="tv-pic mb-4" style={{ aspectRatio: ratio }}>
         {media || <Image src={src || '/og-image-trailverse.jpg'} alt={alt} fill sizes={sizes} priority={priority} />}
-        {tag && <span className="tv-tag">{tag}</span>}
+        {tag && (
+          <span className="tv-tag">
+            {tagStart}
+            {tagEnd && <span className="hidden sm:inline"> · {tagEnd}</span>}
+          </span>
+        )}
       </div>
       <Heading className="tv-h3">
         {title}
         {soft && <> <span className="tv-soft">{soft}</span></>}
       </Heading>
+      {tagEnd && (
+        <p className="mt-1 text-[0.9375rem] leading-snug sm:hidden" style={{ color: 'var(--text-tertiary)' }}>
+          {tagEnd[0].toUpperCase() + tagEnd.slice(1)}
+        </p>
+      )}
       {text && (
         <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-normal" style={{ color: 'var(--text-tertiary)' }}>
           {text}
