@@ -474,7 +474,8 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                 )}
               </div>
 
-              {activeFiltersCount > 0 && (
+              {/* With no results, the message below has its own Clear Filters button */}
+              {activeFiltersCount > 0 && filteredParks.length > 0 && (
                 <button type="button" onClick={clearAllFilters} className="tv-more px-2 text-[0.9375rem]">
                   Clear {activeFiltersCount} filter{activeFiltersCount !== 1 ? 's' : ''}
                 </button>

@@ -466,9 +466,12 @@ const EventsPage = ({ initialData }) => {
                       {category.label}<X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   ))}
-                  <button type="button" onClick={clearAllFilters} className="tv-more px-2 text-[0.9375rem]">
-                    Reset filters
-                  </button>
+                  {/* With no results, the message below has its own Clear Filters button */}
+                  {(isLoading || filteredEvents.length > 0) && (
+                    <button type="button" onClick={clearAllFilters} className="tv-more px-2 text-[0.9375rem]">
+                      Reset filters
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -527,7 +530,14 @@ const EventsPage = ({ initialData }) => {
                     />
                   ))}
                 </div>
-                <BrowsePager page={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+                <BrowsePager
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => {
+                    setCurrentPage(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
               </>
             )}
 

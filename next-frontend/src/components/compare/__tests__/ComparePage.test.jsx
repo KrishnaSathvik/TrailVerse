@@ -132,6 +132,14 @@ describe('Compare page', () => {
     render(<ComparePageClient initialParkCodes={['zion']} />);
     expect(await screen.findByText('Add one more park to compare')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Add park' })).toHaveLength(1);
+  });
+
+  it('goes back to two open spots and nothing else to press after Clear all', async () => {
+    await renderPair();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(await screen.findByText('Select at least 2 parks to compare')).toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Add park', 'Add park']);
   });
 
   it('server-renders the headline and the explainer', () => {

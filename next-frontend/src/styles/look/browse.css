@@ -211,8 +211,8 @@
 
 /* ---------- Pages ---------- */
 .browse-pager { display: grid; gap: 14px; margin-top: 44px; }
-.browse-pager__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
-.browse-pager__numbers { display: flex; grid-column: 1 / -1; grid-row: 1; align-items: center; gap: 4px; }
+.browse-pager__nav { display: flex; align-items: center; gap: 8px; }
+.browse-pager__numbers { display: flex; align-items: center; gap: 4px; }
 .browse-pager__numbers button {
   min-width: 44px;
   height: 44px;
@@ -225,9 +225,17 @@
 .browse-pager__numbers button:hover { background: var(--button-filled-bg); }
 .browse-pager__numbers [aria-current] { background: var(--pill); color: var(--pill-text); }
 .browse-pager__numbers [aria-current]:hover { background: var(--pill); }
+.browse-pager__gap { min-width: 14px; color: var(--text-tertiary); text-align: center; }
+.browse-pager__narrow { display: none; }
 .browse-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
-@media (min-width: 641px) {
-  .browse-pager__nav { display: flex; align-items: center; }
+@media (max-width: 640px) {
+  /* One centered row, small enough for a 320px phone */
+  .browse-pager { justify-items: center; gap: 10px; text-align: center; }
+  .browse-pager__nav { gap: 6px; }
+  .browse-pager__numbers { gap: 0; }
+  .browse-pager__step { width: 44px; padding: 0; }
+  .browse-pager__step > span, .browse-pager__wide { display: none; }
+  .browse-pager__narrow { display: inline; }
 }
 @media (min-width: 1000px) { .browse-pager { margin-top: 56px; } }
 

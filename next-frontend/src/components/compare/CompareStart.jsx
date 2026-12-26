@@ -5,7 +5,7 @@ import { compareParkName } from '@/lib/compareFacts';
 import { stateListLabel } from '@/utils/stateNames';
 import { ComparePhoto } from './CompareTable';
 
-/** What Compare shows until there are two parks: the park already picked and an open spot. */
+/** What Compare shows until there are two parks: the park already picked and the open spots. */
 export default function CompareStart({ parks, isLoading, onAdd, onRemove }) {
   return (
     <div className="cmp cmp--start" style={{ '--n': 2 }}>
@@ -17,7 +17,6 @@ export default function CompareStart({ parks, isLoading, onAdd, onRemove }) {
             <>
               <Mountain className="mb-2 h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
               <p><b>{parks.length === 1 ? 'Add one more park to compare' : 'Select at least 2 parks to compare'}</b></p>
-              <p>{parks.length === 1 ? 'Add one more park to unlock side-by-side comparison' : 'Click the + button above to add parks'}</p>
             </>
           )}
         </div>
@@ -27,7 +26,7 @@ export default function CompareStart({ parks, isLoading, onAdd, onRemove }) {
           if (!park) {
             return (
               <button key={slot} type="button" className="cmp-photo cmp-slot" onClick={onAdd}>
-                <Plus className="h-6 w-6" aria-hidden />
+                <Plus className="h-6 w-6" style={{ color: 'var(--icon-nature)' }} aria-hidden />
                 Add park
               </button>
             );

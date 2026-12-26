@@ -2,8 +2,9 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AlertCircle, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from '@components/icons';
+import { AlertCircle, ArrowRight, BookOpen } from '@components/icons';
 import BlogCard from '@/components/blog/BlogCard';
+import BrowsePager from '@/components/explore/BrowsePager';
 import Button from '@/components/common/Button';
 import PageTop from '@/components/common/PageTop';
 import blogService from '@/services/blogService';
@@ -221,42 +222,16 @@ const BlogContent = ({ initialData }) => {
                     ))}
                   </div>
 
-                  {totalPages > 1 && (
-                    <div className="mb-14 flex flex-wrap items-center gap-2">
-                      <Button
-                        onClick={() => setCurrentPage((previous) => previous - 1)}
-                        disabled={currentPage === 1}
-                        variant="secondary"
-                        size="sm"
-                        aria-label="Previous page"
-                        icon={ChevronLeft}
-                      />
-
-                      {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                        <button
-                          key={page}
-                          type="button"
-                          onClick={() => {
-                            setCurrentPage(page);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          aria-current={currentPage === page ? 'page' : undefined}
-                          className="tv-chip"
-                        >
-                          {page}
-                        </button>
-                      ))}
-
-                      <Button
-                        onClick={() => setCurrentPage((previous) => previous + 1)}
-                        disabled={currentPage === totalPages}
-                        variant="secondary"
-                        size="sm"
-                        aria-label="Next page"
-                        icon={ChevronRight}
-                      />
-                    </div>
-                  )}
+                  <div className="mb-14">
+                    <BrowsePager
+                      page={currentPage}
+                      totalPages={totalPages}
+                      onPageChange={(page) => {
+                        setCurrentPage(page);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  </div>
                 </>
               ) : (
                 <div className="py-12">
