@@ -71,9 +71,7 @@ def _format_precipitation(day: dict[str, Any]) -> str:
     if (day.get("rainIn") or 0) >= 0.01:
         parts.append(f"about {day['rainIn']} in of rain")
     if day.get("snow"):
-        parts.append("snow expected")
-    if day.get("amounts"):
-        parts.append(str(day["amounts"]).rstrip("."))
+        parts.append("snow possible")
     return ", ".join(parts)
 
 

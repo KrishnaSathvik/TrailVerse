@@ -22,7 +22,7 @@ test('OpenWeather days carry the highest chance and the rain, and only say that 
   });
 });
 
-test('National Weather Service half-days become days, with its own words on amounts', () => {
+test('National Weather Service half-days become days, without its snow depths', () => {
   const days = daysFromPeriods([
     period('2026-12-30T18:00:00-07:00', false, 12),
     period('2026-12-31T06:00:00-07:00', true, 33),
@@ -33,8 +33,8 @@ test('National Weather Service half-days become days, with its own words on amou
     period('2027-01-01T06:00:00-07:00', true, 35, { probabilityOfPrecipitation: { value: null } }),
   ]);
   expect(days).toEqual([
-    { date: '2026-12-31', highF: 33, lowF: 15, description: 'Chance Snow', precipChance: 70, amounts: 'at night: New snow accumulation of around 0.5 inches possible' },
-    { date: '2027-01-01', highF: 35, lowF: null, description: 'Chance Snow', precipChance: null, amounts: null },
+    { date: '2026-12-31', highF: 33, lowF: 15, description: 'Chance Snow', precipChance: 70 },
+    { date: '2027-01-01', highF: 35, lowF: null, description: 'Chance Snow', precipChance: null },
   ]);
 });
 
@@ -52,23 +52,35 @@ test('the request names the site and nobody, and stays on the National Weather S
   expect(axios.get).toHaveBeenCalledTimes(3);
 });
 
+test('a refused request is tried once more, and a place it does not cover is not', async () => {
+  axios.get
+    .mockRejectedValueOnce({ response: { status: 403 } })
+    .mockResolvedValueOnce({ data: { properties: { forecast: 'https://api.weather.gov/f' } } })
+    .mockResolvedValueOnce({ data: { properties: { periods: [period('2026-12-31T06:00:00-07:00', true, 33)] } } });
+  expect(await fetchNwsDays(37.7, -119.6)).toHaveLength(1);
+  expect(axios.get).toHaveBeenCalledTimes(3);
+  axios.get.mockRejectedValueOnce({ response: { status: 404 } });
+  await expect(fetchNwsDays(-14.2, -170.7)).rejects.toMatchObject({ response: { status: 404 } });
+  expect(axios.get).toHaveBeenCalledTimes(4);
+});
+
 test('OpenWeather keeps its days and the National Weather Service adds the later ones, seven at most', () => {
   const near = ['28', '29'].map(d => ({ date: `2026-12-${d}`, highF: 40, lowF: 20, description: 'clear sky', precipChance: 0, rainIn: 0, snow: false }));
-  const far = ['28', '29', '30', '31'].map(d => ({ date: `2026-12-${d}`, highF: 99, lowF: 9, description: 'Snow', precipChance: 60, amounts: d === '29' ? 'by day: New snow accumulation of 1 inch' : null }))
-    .concat(['01', '02', '03', '04'].map(d => ({ date: `2027-01-${d}`, highF: 99, lowF: 9, description: 'Snow', precipChance: 60, amounts: null })));
+  const far = ['28', '29', '30', '31'].map(d => ({ date: `2026-12-${d}`, highF: 99, lowF: 9, description: 'Snow', precipChance: 60 }))
+    .concat(['01', '02', '03', '04'].map(d => ({ date: `2027-01-${d}`, highF: 99, lowF: 9, description: 'Snow', precipChance: 60 })));
   const days = mergeDays(near, far);
   expect(days.map(day => day.highF)).toEqual([40, 40, 99, 99, 99, 99, 99]);
-  // The same date: OpenWeather's temperatures, the higher chance, and the other's words on amounts.
-  expect(days[1]).toMatchObject({ highF: 40, precipChance: 60, amounts: 'by day: New snow accumulation of 1 inch' });
+  // The same date: OpenWeather's temperatures, and the higher chance.
+  expect(days[1]).toMatchObject({ highF: 40, precipChance: 60 });
   expect(mergeDays(near, [])).toEqual(near);
 });
 
 test('the words give each day, where the forecast ends and where it came from', () => {
   const text = forecastText([
     { date: '2026-12-28', highF: 41, lowF: 25, description: 'light rain', precipChance: 40, rainIn: 0.12, snow: true },
-    { date: '2027-01-01', highF: 35, lowF: null, description: 'Sunny', precipChance: null, amounts: null, source: 'nws' },
+    { date: '2027-01-01', highF: 35, lowF: null, description: 'Sunny', precipChance: null, source: 'nws' },
   ]);
-  expect(text).toContain('Mon, Dec 28 (2026-12-28): high 41°F, low 25°F, light rain, 40% chance of rain or snow, about 0.12 in of rain, snow expected');
+  expect(text).toContain('Mon, Dec 28 (2026-12-28): high 41°F, low 25°F, light rain, 40% chance of rain or snow, about 0.12 in of rain, snow possible');
   expect(text).toContain('Fri, Jan 1 (2027-01-01): high 35°F, Sunny\n');
   expect(text).toContain('The forecast ends on Fri, Jan 1.');
   expect(text).toContain('OpenWeather and the National Weather Service');
