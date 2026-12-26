@@ -243,8 +243,7 @@ a:hover > .tv-pic img,
   line-height: 1;
   white-space: nowrap;
 }
-.header-nav-item:hover,
-.header-nav-item[aria-expanded='true'] { color: var(--text-primary); }
+@media (hover: hover) { .header-nav-item:hover { color: var(--text-primary); } }
 .header-nav-item[aria-current='page'],
 .header-nav-item--active { background: var(--raise); color: var(--text-primary); }
 .header-menu {
@@ -270,13 +269,28 @@ a:hover > .tv-pic img,
 .header-menu__item:hover,
 .header-menu__item[aria-current='page'] { background: var(--surface); }
 .header-menu__group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
-@media (min-width: 641px) and (max-width: 1023px) {
-  .header-nav-item { padding-inline: 14px; }
-}
-/* Phones: the row has to fit between the logo and the page edge */
-@media (max-width: 640px) {
+/* Phones and tablets: logo, menu and theme switch share one 44px height, and spare
+   width is shared equally between the links so the gaps stay even at any size. */
+.header-pill--compact { width: 100%; max-width: 27rem; }
+.header-pill__links { display: flex; flex: 4 1 auto; min-width: 0; }
+.header-pill__more { display: flex; flex: 1 1 auto; }
+@media (max-width: 1023px) {
   .header-pill { padding: 3px; }
-  .header-nav-item { gap: 2px; padding-inline: clamp(5px, 2.1vw, 11px); font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
+  .header-pill .header-nav-item {
+    position: relative;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 38px;
+    padding-inline: 0;
+    font-size: clamp(0.78rem, 3.6vw, 0.9375rem);
+  }
+  /* Keeps the full 44px to tap */
+  .header-pill .header-nav-item::after { content: ''; position: absolute; inset: -3px 0; }
+  .header-pill .header-nav-item:focus-visible { outline-offset: -2px; }
+}
+@media (max-width: 640px) {
+  .header-pill .header-nav-item { gap: 1px; }
+  .header-pill--compact { max-width: 24rem; }
 }
 
 .theme-pill { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--bg-secondary); }
@@ -289,6 +303,11 @@ a:hover > .tv-pic img,
   color: var(--text-tertiary);
 }
 .theme-pill > .theme-segment--active { background: var(--raise); color: var(--text-primary); }
+@media (max-width: 1023px) {
+  .theme-pill { padding: 3px; }
+  .theme-pill > * { position: relative; height: 38px; }
+  .theme-pill > *::after { content: ''; position: absolute; inset: -3px 0; }
+}
 .header-menu .theme-pill { background: var(--surface); }
 .header-menu .theme-pill > .theme-segment--active { background: var(--bg-primary); }
 

@@ -241,7 +241,7 @@ const Header = () => {
                 height={40}
                 alt=""
                 aria-hidden="true"
-                className="h-9 w-9 shrink-0 rounded-xl object-contain sm:h-10 sm:w-10"
+                className="h-11 w-11 shrink-0 rounded-[14px] object-contain lg:h-10 lg:w-10 lg:rounded-xl"
               />
               <span
                 className="hidden truncate text-[1.25rem] font-semibold tracking-tighter lg:block"
@@ -256,12 +256,12 @@ const Header = () => {
             className="flex min-w-0 items-center justify-end sm:justify-center lg:justify-self-center"
             aria-label="Primary navigation"
           >
-            <div className="header-pill min-w-0 max-w-full lg:hidden" data-testid="mobile-inline-nav">
-              <div className="flex min-w-0 items-center overflow-x-auto overscroll-x-contain rounded-full [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="header-pill header-pill--compact lg:hidden" data-testid="mobile-inline-nav">
+              <div className="header-pill__links">
                 {inlineNavItems.map((item) => renderNavLink(item, { mobileInline: true }))}
               </div>
 
-              <div className={`relative shrink-0 ${moreMenuOpen ? 'z-[70]' : ''}`}>
+              <div className={`header-pill__more relative ${moreMenuOpen ? 'z-[70]' : ''}`}>
                 {renderMoreButton({ active: isMoreActive(currentMoreNavItems), mobile: true })}
                 {renderMoreDropdown('right', currentMoreNavItems)}
               </div>

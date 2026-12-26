@@ -3,7 +3,7 @@ import { getApiBaseUrl } from '@/lib/apiBase';
 
 async function fetchParkingLots(parkCode) {
   const response = await fetch(`${getApiBaseUrl()}/parks/${parkCode}/parkinglots`);
-  if (!response.ok) return [];
+  if (!response.ok) throw new Error(`Parking lots failed to load (${response.status})`);
   const json = await response.json();
   return Array.isArray(json?.data) ? json.data : [];
 }
@@ -24,12 +24,11 @@ export function useCompareParkingLots(parkCodes, enabled = true) {
   });
 
   const parkingByCode = {};
+  const parkingFailedByCode = {};
   codes.forEach((code, index) => {
     parkingByCode[code] = queries[index]?.data ?? null;
+    parkingFailedByCode[code] = queries[index]?.isError ?? false;
   });
 
-  const isLoading = queries.some((query) => query.isLoading);
-  const isFetching = queries.some((query) => query.isFetching);
-
-  return { parkingByCode, isLoading, isFetching };
+  return { parkingByCode, parkingFailedByCode };
 }

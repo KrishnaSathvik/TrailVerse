@@ -5,6 +5,12 @@
 /* Import theme styles - must come before @plugin */
 @import '../styles/themes.css';
 @import '../styles/look.css' layer(components);
+@import '../styles/look/browse.css' layer(components);
+@import '../styles/look/park.css' layer(components);
+@import '../styles/look/articles.css' layer(components);
+@import '../styles/look/info.css' layer(components);
+@import '../styles/look/trailie.css' layer(components);
+@import '../styles/look/account.css' layer(components);
 
 :root {
   --site-header-height: 4rem;
@@ -237,10 +243,8 @@ a[data-button-component="true"] *::-moz-selection {
   text-shadow: none !important;
 }
 
-/* Remove default focus outline */
-button:focus, .btn:focus,
-[role="button"]:focus,
-[data-button-component="true"]:focus {
+/* No outline on mouse clicks; keyboard focus keeps its ring */
+:is(button, .btn, [role="button"], [data-button-component="true"]):focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1119,7 +1123,8 @@ section {
 /* Phones and tablets: slides away while reading, comes back on scroll up or at the page end */
 @media (max-width: 1023px) {
   .trailie-voice-launcher-host,
-  .trailie-voice-hint { transition: transform 0.25s ease, visibility 0.25s; }
+  /* The tip would cover text on phones and tablets; the More menu names Trailie there. */
+  .trailie-voice-hint { display: none; }
   .trailie-voice-launcher { box-shadow: 0 0 0 5px var(--bg-primary); }
   .trailie-voice-launcher-host.is-away,
   .trailie-voice-hint.is-away {
@@ -2130,7 +2135,7 @@ section {
 .article-wide > .article-hero { margin-inline: 0; }
 
 /* Public controls keep usable targets at every viewport; prose links are exempt. */
-:where(.public-shell, .public-container, .info-page, .plan-ai-shell, .auth-shell, .public-state) :is(button, [role="button"]):not(.public-action) {
+:where(.public-shell, .public-container, .info-page, .plan-ai-shell, .auth-shell, .public-state) :is(button, [role="button"]):not(.public-action, .tv-btn, .header-nav-item, .theme-pill > *) {
   min-height: var(--public-control-height);
 }
 :where(.public-shell, .public-container, .info-page, .auth-shell) :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], select) {
@@ -2144,7 +2149,7 @@ section {
 .info-stories > section { padding-inline: 0; }
 .article-reading .responsive-rich table { min-width: 640px; }
 .article-reading .responsive-rich :is(th, td) { font-size: 14px; line-height: 1.5; }
-:where(.public-shell, .public-container, .info-page, .plan-ai-shell, .auth-shell, .public-state) button[aria-label] { min-width: var(--public-control-height); }
+:where(.public-shell, .public-container, .info-page, .plan-ai-shell, .auth-shell, .public-state) button[aria-label]:not(.theme-pill > *) { min-width: var(--public-control-height); }
 .public-map :is(.maplibregl-ctrl-group button, button[aria-label]) { min-height: var(--public-control-height); min-width: var(--public-control-height); }
 
 /* Account overlays and inline account actions keep the same touch contract. */

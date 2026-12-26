@@ -31,8 +31,8 @@ function ReturnNavLinkInner({
 export default function ReturnNavLink({
   defaultHref,
   defaultLabel,
-  className = 'inline-flex items-center gap-2 text-sm font-medium hover:opacity-80',
-  style = { color: 'var(--text-secondary)' },
+  className = 'inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium hover:underline hover:underline-offset-4',
+  style = { color: 'var(--text-tertiary)' },
 }) {
   return (
     <Suspense

@@ -100,16 +100,15 @@ export default function NavigationProgress() {
       </div>
       {showIndicator && (
         <div
-          className="nav-loading-chip fixed z-[200] flex items-center gap-2.5 rounded-full px-3.5 py-2 pointer-events-none shadow-xl backdrop-blur-sm"
+          className="nav-loading-chip pointer-events-none fixed z-[200] flex items-center gap-2.5 rounded-full px-4 py-2.5 shadow-xl"
           style={{
             bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))',
-            backgroundColor: 'color-mix(in srgb, var(--surface) 92%, transparent)',
-            border: '1px solid var(--border)',
+            backgroundColor: 'var(--raise)',
           }}
           aria-live="polite"
         >
           <DotSpinner size={18} label="Loading page" />
-          <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+          <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
             Loading…
           </span>
         </div>

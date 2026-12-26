@@ -4,7 +4,7 @@ import PageTop from './PageTop';
 export default function PublicPageHero({ title, soft, description, eyebrow, children }) {
   return (
     <PageTop title={title} soft={soft} description={description} eyebrow={eyebrow}>
-      {children && <div className="info-header-detail">{children}</div>}
+      {children && <div className="mt-5">{children}</div>}
     </PageTop>
   );
 }

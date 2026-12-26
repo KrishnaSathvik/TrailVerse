@@ -17,25 +17,12 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-primary)' }}>
-          <div className="text-center max-w-md px-4">
-            <h1 className="text-6xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Oops!</h1>
-            <p className="text-xl mb-6" style={{ color: 'var(--text-secondary)' }}>
-              Something went wrong. Please refresh the page.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-6 py-3 rounded-lg font-semibold transition-colors"
-              style={{ 
-                backgroundColor: 'var(--accent-green)',
-                color: '#ffffff'
-              }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = 'var(--accent-green-dark)'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = 'var(--accent-green)'}
-            >
-              Refresh Page
-            </button>
-          </div>
+        <div className="public-shell tv-section min-h-dvh" style={{ backgroundColor: 'var(--bg-primary)' }}>
+          <h1 className="tv-h1">Oops!</h1>
+          <p className="tv-lead mt-6">Something went wrong. Please refresh the page.</p>
+          <button type="button" onClick={() => window.location.reload()} className="tv-btn tv-btn--go mt-8">
+            Refresh Page
+          </button>
         </div>
       );
     }

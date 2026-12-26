@@ -25,8 +25,7 @@ const SyncStatus = () => {
   const getStatusInfo = () => {
     if (status.isConnected) {
       return {
-        color: 'text-green-500',
-        bgColor: 'bg-green-500',
+        color: 'var(--icon-success)',
         icon: Wifi,
         label: 'Synced',
         description: 'Real-time sync active',
@@ -34,8 +33,7 @@ const SyncStatus = () => {
       };
     } else if (status.reconnectAttempts > 0) {
       return {
-        color: 'text-yellow-500',
-        bgColor: 'bg-yellow-500',
+        color: 'var(--warning)',
         icon: RefreshCw,
         label: 'Syncing...',
         description: `Reconnecting (attempt ${status.reconnectAttempts})`,
@@ -43,8 +41,7 @@ const SyncStatus = () => {
       };
     } else {
       return {
-        color: 'text-red-500',
-        bgColor: 'bg-red-500',
+        color: 'var(--error)',
         icon: WifiOff,
         label: 'Offline',
         description: 'Real-time sync unavailable',
@@ -57,54 +54,32 @@ const SyncStatus = () => {
   const StatusIcon = statusInfo.icon;
 
   return (
-    <div 
-      className="relative flex items-center gap-2 mt-3"
+    <div
+      className="relative mt-3 flex items-center"
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >
-      {/* Status Indicator */}
       <div className="flex items-center gap-2">
-        <div className={`h-2 w-2 rounded-full ${statusInfo.bgColor} ${statusInfo.dotAnimation}`} />
-        <span className={`text-xs font-medium ${statusInfo.color}`}>
+        <div
+          className={`h-2 w-2 rounded-full ${statusInfo.dotAnimation}`}
+          style={{ backgroundColor: statusInfo.color }}
+        />
+        <span className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
           {statusInfo.label}
         </span>
       </div>
 
-      {/* Tooltip */}
       {showTooltip && (
-        <div 
-          className="absolute bottom-full left-0 mb-2 px-3 py-2 rounded-lg z-50 whitespace-nowrap"
-          style={{
-            backgroundColor: 'var(--surface)',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-lg)',
-            backdropFilter: 'blur(8px)'
-          }}
+        <div
+          className="absolute bottom-full left-0 z-50 mb-2 flex items-start gap-2.5 whitespace-nowrap rounded-2xl px-4 py-3 text-sm shadow-xl"
+          style={{ backgroundColor: 'var(--raise)', color: 'var(--text-tertiary)' }}
         >
-          <div className="flex items-start gap-2">
-            <StatusIcon className={`h-4 w-4 ${statusInfo.color} flex-shrink-0 mt-0.5`} />
-            <div>
-              <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                {statusInfo.label}
-              </p>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {statusInfo.description}
-              </p>
-              {status.socketId && (
-                <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>
-                  ID: {status.socketId.substring(0, 8)}...
-                </p>
-              )}
-            </div>
+          <StatusIcon className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: statusInfo.color }} />
+          <div>
+            <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{statusInfo.label}</p>
+            <p>{statusInfo.description}</p>
+            {status.socketId && <p>ID: {status.socketId.substring(0, 8)}...</p>}
           </div>
-          {/* Tooltip arrow */}
-          <div 
-            className="absolute top-full left-4 w-0 h-0 border-4 border-transparent"
-            style={{
-              borderTopColor: 'var(--surface)',
-              marginTop: '-1px'
-            }}
-          />
         </div>
       )}
     </div>
