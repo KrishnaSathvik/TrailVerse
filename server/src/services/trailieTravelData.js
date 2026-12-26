@@ -70,6 +70,21 @@ const TOPIC_PROVIDERS = {
   astronomy: ['astronomy_compute'], fee_free_dates: ['fee_free_calendar'],
 };
 READ_TOOL.input_schema.properties.topics.items = { ...text, description: `Available fact topics: ${Object.keys(TOPIC_PROVIDERS).join(', ')}. Unknown topics return an explicit unresolved fact.` };
+const FEE_FREE_QUESTION = /\bfee[- ]?free\b|\bfree (?:to enter|to get in|entry|entrance|admission|days?|park days?)\b/i;
+/**
+ * The calendar years a fee-free question is about: the years the traveler named, else the trip's
+ * years, else this year. Once this year's days are all past, "which days are free?" means next year.
+ */
+function feeFreeYears({ question, userMessage, dates } = {}, at = new Date()) {
+  const { FEE_FREE_DAYS_BY_YEAR } = require('./feeFreeDaysService');
+  const named = `${question || ''} ${userMessage || ''}`.match(/\b20\d{2}\b/g);
+  const trip = [dates?.startDate, dates?.endDate].filter(value => /^\d{4}-/.test(value || '')).map(value => value.slice(0, 4));
+  const years = [...new Set((named || trip).map(Number))].sort();
+  if (years.length) return years.slice(0, 2);
+  const year = at.getUTCFullYear(), today = at.toISOString().slice(0, 10);
+  const days = FEE_FREE_DAYS_BY_YEAR[year];
+  return days?.every(day => day.date < today) && FEE_FREE_DAYS_BY_YEAR[year + 1] ? [year + 1] : [year];
+}
 // Typographic apostrophes are the same name ("Pa’rus Trail" = "Pa'rus Trail").
 const nameKey = value => String(value || '').replace(/[\u2018\u2019\u02BC]/g, "'").trim().toLowerCase();
 const OPERATIONAL_TOPICS = new Set(['alerts_closures', 'roads', 'trail_conditions', 'wildfire_smoke', 'vehicle_restrictions',
@@ -305,6 +320,14 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
     if (provider === 'direct_official_page' && !entity.sourceUrl) {
       provider = routeWebSearchProvider(providers.find(p => SEARCH_PROVIDERS.has(p)), topic);
       if (!provider) { s.unresolved.push({topic, status: 'unresolved', reason: 'No official source is established for this place.'}); return; }
+    }
+    if (topic === 'fee_free_dates') {
+      // The calendar is national and yearly, so it is read by year even when the traveler gave no trip dates.
+      const years = feeFreeYears({ question: s.request?.question, userMessage: context.userMessage, dates: s.request?.dates }, now());
+      const found = await Promise.all(years.map(year => read(s, provider, topic, entity, context, {
+        temporalScope: { mode: 'date_range', validFrom: `${year}-01-01`, validThrough: `${year}-12-31` } })));
+      if (!found.flat().length) s.unresolved.push({ topic, status: 'unresolved', reason: 'The fee-free days for that year are not available.' });
+      return;
     }
     const rows = await read(s, provider, topic, entity, context, provider === 'direct_official_page' ? {webScope: {sourceUrl: entity.sourceUrl}} : {});
     // Source discovery and reading the discovered official page are one dependency,
@@ -602,6 +625,7 @@ function createSimpleTravelTools({ broker, now = () => new Date(), destinationRe
       }
       const requestedTopics = args.topics?.length ? args.topics : (args.resources?.length || args.booking?.length) ? [] : ['overview', 'activities', 'alerts_closures'];
       const topics = [...new Set([...requestedTopics, ...(args.constraints?.mobility ? ['accessibility'] : []), ...(args.constraints?.pets ? ['pet_policy'] : [])])].slice(0, 8);
+      if (FEE_FREE_QUESTION.test(`${args.question} ${context.userMessage || ''}`) && !topics.includes('fee_free_dates')) topics.push('fee_free_dates');
       const dependent = topics.filter(t => ['weather_current', 'weather_forecast', 'climate_normals', 'astronomy'].includes(t));
       const locationReady = s.evidence.some(row => validLocation(row.claim?.normalizedValue?.location));
       await Promise.all([...topics.filter(t => locationReady || !dependent.includes(t)).map(t => fact(s, t, ctx)), ...(topics.length ? [parkAccess(s, ctx)] : [])]);
