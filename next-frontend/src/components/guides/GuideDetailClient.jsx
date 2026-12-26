@@ -5,8 +5,8 @@ import Headline from '@/components/common/Headline';
 import ShareButtons from '@/components/common/ShareButtons';
 import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
 import GuideCard from '@/components/guides/GuideCard';
-import { getGuideBySlug } from '@/data/guides';
 import { getGuidePlanCta } from '@/lib/guidePlanCta';
+import { splitGuideLinks } from '@/lib/guideLinks';
 import { ArrowLeft, ChevronDown } from '@components/icons';
 import '@/styles/blog-prose.css';
 
@@ -17,6 +17,19 @@ function toSectionId(section) {
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-');
+}
+
+/** Guide copy is plain text, except for internal links written as [label](/path). */
+function GuideText({ text }) {
+  return splitGuideLinks(text).map((part, index) =>
+    part.href ? (
+      <Link key={index} href={part.href} prefetch={false}>
+        {part.text}
+      </Link>
+    ) : (
+      part.text
+    )
+  );
 }
 
 function GuideTable({ table }) {
@@ -38,7 +51,7 @@ function GuideTable({ table }) {
             <tr key={rowIndex}>
               {row.map((cell, cellIndex) => (
                 <td key={cellIndex} data-label={stacks ? table.headers[cellIndex] : undefined}>
-                  {cell}
+                  <GuideText text={cell} />
                 </td>
               ))}
             </tr>
@@ -56,12 +69,12 @@ function GuideSection({ section }) {
         <Headline text={section.heading} />
       </h2>
       {section.paragraphs?.map((paragraph) => (
-        <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+        <p key={paragraph.slice(0, 48)}><GuideText text={paragraph} /></p>
       ))}
       {section.bullets?.length > 0 && (
         <ul>
           {section.bullets.map((item) => (
-            <li key={item.slice(0, 48)}>{item}</li>
+            <li key={item.slice(0, 48)}><GuideText text={item} /></li>
           ))}
         </ul>
       )}
@@ -70,10 +83,7 @@ function GuideSection({ section }) {
   );
 }
 
-export default function GuideDetailClient({ guide, canonicalUrl }) {
-  const relatedGuides = (guide.relatedSlugs || [])
-    .map((slug) => getGuideBySlug(slug))
-    .filter(Boolean);
+export default function GuideDetailClient({ guide, relatedGuides = [], canonicalUrl }) {
   const planCta = getGuidePlanCta(guide);
   const hasFaq = guide.faq?.length > 0;
 

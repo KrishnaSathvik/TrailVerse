@@ -19,6 +19,8 @@
  * @property {string} [seasonNote] — e.g. "Updated for the 2026 season"
  */
 
+import { PLANNING_GUIDES_2027 } from './planningGuides2027';
+
 const BASE_URL = 'https://www.nationalparksexplorerusa.com';
 
 /** User-facing browse hub name (URLs stay /discover). */
@@ -26,6 +28,7 @@ const BROWSE_HUB_LABEL = 'Explore by Activity';
 
 /** @type {Guide[]} */
 export const GUIDES = [
+  ...PLANNING_GUIDES_2027,
   {
     slug: 'best-free-national-park-trip-planner',
     title: 'Best Free National Park Trip Planner (2026)',
@@ -874,6 +877,8 @@ export const GUIDES = [
       },
     ],
     relatedSlugs: [
+      'when-to-book-national-parks-2027',
+      'national-park-entrance-fees-2027',
       'trailverse-vs-recreation-gov-and-nps-app',
       'how-to-compare-national-parks-on-trailverse',
       'best-national-park-apps-2026',

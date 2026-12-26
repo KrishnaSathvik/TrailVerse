@@ -8,7 +8,7 @@ import { INTENT_LANDINGS, getIntentLandingCanonicalUrl } from '@/data/intentLand
 export const metadata = {
   title: 'National Park Planning Guides — Tools, Comparisons & AI Tips | TrailVerse',
     description:
-      'Planning guides and ranked park picks — tool comparisons, ChatGPT tips, couples trips, wildlife, dark skies, families, winter, and more across 470+ NPS sites.',
+      'Planning guides and ranked park picks: 2027 fees and booking dates, road trips, airports, car-free parks, families, wildlife, dark skies and more across 470+ NPS sites.',
   alternates: {
     canonical: 'https://www.nationalparksexplorerusa.com/guides',
   },
@@ -65,8 +65,8 @@ export default function GuidesHubPage() {
             title="National Park Planning Guides"
             soft="Planning Guides"
             description={<>
-                Still sorting out how to plan? Read the articles on tools, reservations, maps, and
-                AI planning. Already know the trip you want—couples, fall color, quiet weekends, kids,
+                Still sorting out how to plan? Read the articles on fees, booking dates, road trips,
+                airports, and planning tools. Already know the trip you want—couples, fall color, quiet weekends, kids,
                 dogs? Open a list under Parks by vibe: a short answer up top, eight parks we spell out,
                 then a ranked grid with a line on why each one fits.
               </>}
