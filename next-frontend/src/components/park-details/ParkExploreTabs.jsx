@@ -23,8 +23,15 @@ export default function ParkExploreTabs({
   useSwipeHint(rowRef);
 
   // Where the buttons are one swipeable row, bring the open section's button into view.
+  // A row someone already swiped while the page was loading stays where they left it,
+  // or their tap would land on another button.
+  const shownTab = useRef(null);
   useEffect(() => {
     const row = rowRef.current;
+    const firstRun = shownTab.current === null;
+    if (shownTab.current === activeTab) return;
+    shownTab.current = activeTab;
+    if (firstRun && row?.scrollLeft > 0) return;
     const button = row?.querySelector('[aria-selected="true"]');
     if (!button || row.scrollWidth <= row.clientWidth) return;
     const offset = button.getBoundingClientRect().left - row.getBoundingClientRect().left;
