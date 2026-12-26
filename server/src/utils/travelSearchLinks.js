@@ -305,8 +305,8 @@ function buildTravelSearchLinks({ park, planningState = {}, requestedDates = nul
     else {
       // One car search for each airport offered for flights, so an airport
       // suggested for one side of a park (Great Falls for Glacier's east side)
-      // has a car search too.
-      for (const airport of airports.slice(0, MAX_FLIGHT_AIRPORTS)) {
+      // has a car search too. An airport with no rental cars (Merced) gets none.
+      for (const airport of airports.slice(0, MAX_FLIGHT_AIRPORTS).filter(a => a.rentalCar !== false)) {
         result.rentalCars.push({ airportCode: airport.code, airportName: airport.name,
           searchUrl: carSearchUrl({ airport: airport.code, pickup: trip.startDate, dropoff: trip.endDate }) });
       }

@@ -15,6 +15,8 @@
  *              note says which side of the park or which trip it suits (no drive
  *              times: those are measured, never estimated here).
  *              months: commercial service is seasonal; listed months only.
+ *              rentalCar: false when no rental company works at the airport, so a car
+ *              search there would come back empty.
  *   towns      lodging search places ("Town, State"), main gateway first.
  *   access     drive | boat | fly_in | island | urban
  *   rentalCar  whether a rental car from the arrival airport is normally useful.
@@ -309,7 +311,7 @@ const PARK_GATEWAYS = {
   note: 'Most park roads close to cars from early November to spring; in winter only the north road to Cooke City stays open.' },
   yose: { airports: [
     { code: 'FAT', name: 'Fresno Yosemite', role: 'primary', note: 'More flight choices than Merced; best for the south entrance' },
-    { code: 'MCE', name: 'Merced', role: 'regional', note: 'Closer to Yosemite Valley than Fresno, with few flights' },
+    { code: 'MCE', name: 'Merced', role: 'regional', note: 'Closer to Yosemite Valley than Fresno, with few flights; rental cars are in town, not at the airport', rentalCar: false },
     { code: 'SFO', name: 'San Francisco', role: 'alternative', note: 'Most flights; a longer drive from the west' },
     { code: 'SMF', name: 'Sacramento', role: 'alternative', note: 'Alternative Northern California airport' },
     { code: 'RNO', name: 'Reno', role: 'alternative', note: 'East side via Tioga Road, which opens only in summer and fall' },

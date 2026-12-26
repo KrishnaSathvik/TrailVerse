@@ -358,13 +358,14 @@ describe('audit fixes, Dec 19', () => {
 // Order follows the airports guide (next-frontend/src/data/planningGuides2027.js).
 describe('small airports next to Arches, Canyonlands and Yosemite', () => {
   test.each([
-    ['arch', ['CNY', 'GJT', 'SLC'], 'GJT'],
-    ['cany', ['CNY', 'GJT', 'SLC'], 'GJT'],
-    ['yose', ['FAT', 'MCE', 'SFO'], 'FAT'],
-  ])('%s offers %j for flights and cars, with %s still the main gateway', (code, airports, main) => {
+    ['arch', ['CNY', 'GJT', 'SLC'], ['CNY', 'GJT', 'SLC'], 'GJT'],
+    ['cany', ['CNY', 'GJT', 'SLC'], ['CNY', 'GJT', 'SLC'], 'GJT'],
+    // Merced has no rental cars at the airport, so it gets no car search.
+    ['yose', ['FAT', 'MCE', 'SFO'], ['FAT', 'SFO'], 'FAT'],
+  ])('%s offers flights to %j and cars at %j, with %s still the main gateway', (code, airports, cars, main) => {
     const links = buildTravelSearchLinks({ park: { parkCode: code }, planningState: {} });
     expect(links.flights.map(f => f.airportCode)).toEqual(airports);
-    expect(links.rentalCars.map(c => c.airportCode)).toEqual(airports);
+    expect(links.rentalCars.map(c => c.airportCode)).toEqual(cars);
     expect(links.flights.filter(f => f.role === 'primary').map(f => f.airportCode)).toEqual([main]);
   });
 
