@@ -47,6 +47,9 @@ function engineFor({ isAdmin = false, backup = false } = {}) {
   return isAdmin ? 'live' : 'realtime';
 }
 
+/** How long one call may last. Accounts get longer than guests. */
+const callLimitSeconds = ({ signedIn = false } = {}) => (signedIn ? 10 : 5) * 60;
+
 function getLiveVoiceConfig() {
   return {
     model: pick('VOICE_LIVE_MODEL', ALLOWED_LIVE_MODELS, 'gpt-live-1.2'),
@@ -101,6 +104,7 @@ function getVoiceConfig() {
 }
 
 module.exports = {
+  callLimitSeconds,
   engineFor,
   getLiveVoiceConfig,
   resolveVoiceEngineMode,
