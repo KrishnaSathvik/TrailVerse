@@ -6,11 +6,12 @@ import IntentTopMatchesSkeleton from '@/components/intent/IntentTopMatchesSkelet
 import { getApiBaseUrl } from '@/lib/apiBase';
 import {
   INTENT_SEARCH_LITE_FIELDS,
-  mergeFeaturedParks,
+  chosenParks,
+  landingParkCodes,
 } from '@/lib/intentLandingApi';
 
 /**
- * Top matches grid — hydrates from SSR when present; otherwise loads from the API directly.
+ * Photos of the parks in the list — hydrates from SSR when present; otherwise loads from the API directly.
  */
 export default function IntentTopMatches({ landing, initialParks = [], fromPath = null }) {
   const [parks, setParks] = useState(initialParks);
@@ -28,9 +29,8 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
       q: landing.searchQuery,
       limit: '48',
     });
-    if (landing.featuredParkCodes?.length) {
-      params.set('pinned', landing.featuredParkCodes.join(','));
-    }
+    const pinned = landingParkCodes(landing);
+    if (pinned.length) params.set('pinned', pinned.join(','));
     params.set('fields', INTENT_SEARCH_LITE_FIELDS);
 
     async function load() {
@@ -41,7 +41,7 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
         const json = await res.json();
         const raw = json.data ?? json.parks ?? [];
         if (cancelled) return;
-        setParks(mergeFeaturedParks(raw, landing.featuredParkCodes, landing.parkLimit ?? 24));
+        setParks(chosenParks(raw, landing));
         setStatus('ready');
       } catch {
         if (!cancelled) setStatus('error');
@@ -52,7 +52,7 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
     return () => {
       cancelled = true;
     };
-  }, [landing.searchQuery, landing.featuredParkCodes, landing.parkLimit, initialParks]);
+  }, [landing, initialParks]);
 
   if (status === 'loading') {
     return <IntentTopMatchesSkeleton />;
@@ -73,7 +73,8 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
       {parks.map((park, index) => (
         <ParkCard
           key={park.parkCode}
-          park={park}
+          // The standouts above say why each park is here
+          park={{ ...park, matchReason: '', designation: '' }}
           viewMode="grid"
           index={index}
           showReviews={false}

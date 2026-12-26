@@ -75,4 +75,9 @@ describe('visitorEntranceFees', () => {
     const titles = ['Entrance - Private Vehicle', 'Commercial Entrance - Van', 'Entrance - Education/Academic Groups', 'Nonresident'];
     expect(visitorEntranceFees(titles.map((title) => ({ title }))).map((fee) => fee.title)).toEqual(['Entrance - Private Vehicle', 'Nonresident']);
   });
+
+  it('puts the nonresident charge after the entrance fees', () => {
+    const fees = [{ title: 'Nonresident', cost: '100.00' }, { title: 'Entrance - Private Vehicle', cost: '35.00' }];
+    expect(sortEntranceFeesForDisplay(fees).map((fee) => fee.title)).toEqual(['Entrance - Private Vehicle', 'Nonresident']);
+  });
 });

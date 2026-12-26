@@ -1194,7 +1194,7 @@ const ParkDetailInner = ({
           <div className={guideCards.length > 0 ? 'park-more-row' : 'park-more-row mt-0'}>
             <div className="min-w-0">
               <h3 className="tv-h3">National park trip planning</h3>
-              <p className="park-small mt-1">Tool comparisons, permits, how-tos, and ranked park lists.</p>
+              <p className="park-small mt-1">Tool comparisons, permits, how-tos, and park lists.</p>
             </div>
             <Link
               href="/guides"

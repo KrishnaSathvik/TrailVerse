@@ -10,7 +10,6 @@
  * @property {string} metadataTitle — document title
  * @property {string} metaDescription
  * @property {string} searchQuery — passed to /api/parks/search
- * @property {number} [parkLimit] — show only this many parks, featured ones first
  * @property {string} intro
  * @property {string} [quickAnswer]
  * @property {string[]} [featuredParkCodes] — pinned to top of live search results (NPS codes)
@@ -311,7 +310,7 @@ export const INTENT_LANDINGS = [
     title: 'Best National Parks for Fall Colors',
     category: 'Park picks',
     hubExcerpt:
-      'Leaf-peeping destinations ranked for fall foliage — plus timing tips for peak color.',
+      'Leaf-peeping destinations, plus timing tips for peak color.',
     metadataTitle: 'Best National Parks for Fall Colors | TrailVerse',
     metaDescription:
       'Best national parks for fall foliage — forest and mountain parks for leaf-peeping. Plan timing with live weather.',

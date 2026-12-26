@@ -196,7 +196,7 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Best National Parks for First-Time Visitors',
     category: 'Park picks',
     hubExcerpt:
-      'Iconic, approachable first park trips — ranked for scenic payoff without expert-level logistics.',
+      'Iconic, approachable first park trips with big views and easy planning.',
     metadataTitle: 'Best National Parks for First-Time Visitors | TrailVerse',
     metaDescription:
       'Best national parks for first-time visitors — iconic scenery, easy logistics, and parks that are easy for beginners.',
@@ -205,9 +205,7 @@ export const EXTENDED_INTENT_LANDINGS = [
       'Your first national park should feel like a highlight reel, not a logistics exam — big scenery, clear entry points, lodging and food nearby, and trails that do not require mountaineering skills. These are the classics that still deliver for newcomers.',
     quickAnswer:
       'Yellowstone, Grand Canyon, Yosemite, Zion, and Great Smoky Mountains are the usual first-trip icons — each rewards a three-to-four-day stay rather than a drive-through. Pick one park, one season, and book lodging early for summer.',
-    // The search also turns up remote and little-known sites, so this list is only the classics
     featuredParkCodes: ['yell', 'grca', 'yose', 'zion', 'grsm', 'acad', 'shen', 'grte', 'romo', 'brca', 'arch', 'glac'],
-    parkLimit: 12,
     standouts: [
       {
         parkCode: 'yell',
@@ -291,7 +289,7 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Dog-Friendly National Parks',
     category: 'Park picks',
     hubExcerpt:
-      'Where leashed pets are actually welcome — ranked picks with honest limits on trails and beaches.',
+      'Where leashed pets are actually welcome, and where they can’t go.',
     metadataTitle: 'Dog-Friendly National Parks | TrailVerse',
     metaDescription:
       'Dog-friendly national parks — where leashed pets are allowed on roads, campgrounds, and select trails. Ranked by TrailVerse with realistic NPS pet rules.',
@@ -384,7 +382,7 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Best National Parks to Visit in Winter',
     category: 'Park picks',
     hubExcerpt:
-      'Snow, solitude, and off-season light — parks ranked for winter scenery and quieter visits.',
+      'Snow, solitude, and off-season light, with fewer people.',
     metadataTitle: 'Best National Parks to Visit in Winter | TrailVerse',
     metaDescription:
       'Best national parks in winter — snow scenery, off-season quiet, and winter activities, with notes on what stays open.',
@@ -477,7 +475,7 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Accessible National Parks',
     category: 'Park picks',
     hubExcerpt:
-      'Wheelchair-friendly trails, scenic drives, and visitor centers — ranked for accessibility.',
+      'Wheelchair-friendly trails, scenic drives, and visitor centers.',
     metadataTitle: 'Accessible National Parks | TrailVerse',
     metaDescription:
       'Accessible national parks — wheelchair-friendly trails, scenic drives, and step-free access for travelers with mobility needs.',

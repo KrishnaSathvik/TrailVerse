@@ -142,7 +142,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
           ) : null}
 
           <section id="ranked-parks" className="info-chapter tv-read">
-            <h2 className="info-h2">More parks to look at</h2>
+            <h2 className="info-h2">See these parks</h2>
             {children ?? (
               <IntentTopMatches landing={landing} initialParks={[]} fromPath={returnFrom} />
             )}

@@ -67,8 +67,8 @@ export default function GuidesHubPage() {
             description={<>
                 Still sorting out how to plan? Read the articles on fees, booking dates, road trips,
                 airports, and planning tools. Already know the trip you want—couples, fall color, quiet weekends, kids,
-                dogs? Open a list under Parks by vibe: a short answer up top, eight parks we spell out,
-                then a ranked grid with a line on why each one fits.
+                dogs? Open a list under Parks by vibe: a short answer up top, then our park picks
+                and why each one fits.
               </>}
           />
 

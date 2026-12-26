@@ -47,6 +47,23 @@ async function fetchIntentSearchOnce(apiBase, params, attempt) {
 }
 
 /**
+ * A list shows only the parks we chose for it. The search behind it also matched Shenandoah for
+ * ocean trips and Isle Royale, where dogs aren't allowed, for dogs.
+ */
+export function landingParkCodes(landing) {
+  const chosen = [...(landing.standouts || []).map((item) => item.parkCode), ...(landing.featuredParkCodes || [])];
+  return [...new Set(chosen.map((code) => code.toLowerCase()))];
+}
+
+/** @param {object[]} parks */
+export function chosenParks(parks, landing, limit = DEFAULT_LIMIT) {
+  const codes = landingParkCodes(landing);
+  const merged = mergeFeaturedParks(parks, codes, Math.max(limit, codes.length));
+  if (!landing.standouts?.length) return merged.slice(0, limit);
+  return merged.filter((park) => codes.includes(String(park.parkCode).toLowerCase())).slice(0, limit);
+}
+
+/**
  * @param {string[]} featuredCodes
  * @param {object[]} parks
  * @param {number} limit
@@ -78,9 +95,8 @@ export async function fetchIntentLandingParks(landing, { limit = DEFAULT_LIMIT }
     limit: String(Math.max(limit, 48)),
   });
 
-  if (landing.featuredParkCodes?.length) {
-    params.set('pinned', landing.featuredParkCodes.join(','));
-  }
+  const pinned = landingParkCodes(landing);
+  if (pinned.length) params.set('pinned', pinned.join(','));
   params.set('fields', INTENT_SEARCH_LITE_FIELDS);
 
   const paramString = params.toString();
@@ -99,7 +115,7 @@ export async function fetchIntentLandingParks(landing, { limit = DEFAULT_LIMIT }
         const json = await res.json();
         const rawParks = json.data ?? json.parks ?? [];
         const totalCount = json.count ?? rawParks.length;
-        const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, landing.parkLimit ?? limit);
+        const parks = chosenParks(rawParks, landing, limit);
 
         if (parks.length > 0) {
           return { parks, totalCount };
@@ -131,9 +147,8 @@ export async function fetchIntentLandingParksClient(landing, { limit = DEFAULT_L
     fields: INTENT_SEARCH_LITE_FIELDS,
   });
 
-  if (landing.featuredParkCodes?.length) {
-    params.set('pinned', landing.featuredParkCodes.join(','));
-  }
+  const pinned = landingParkCodes(landing);
+  if (pinned.length) params.set('pinned', pinned.join(','));
 
   try {
     const res = await fetch(`${getApiBaseUrl()}/parks/search?${params.toString()}`);
@@ -144,7 +159,7 @@ export async function fetchIntentLandingParksClient(landing, { limit = DEFAULT_L
     const json = await res.json();
     const rawParks = json.data ?? json.parks ?? [];
     const totalCount = json.count ?? rawParks.length;
-    const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, landing.parkLimit ?? limit);
+    const parks = chosenParks(rawParks, landing, limit);
     return { parks, totalCount };
   } catch {
     return { parks: [], totalCount: 0 };
