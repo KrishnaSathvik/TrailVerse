@@ -246,6 +246,7 @@ describe('Stage 14.8G.1 §4 — session restore leaks nothing', () => {
       default: {
         getToken: () => SYNTHETIC_TOKEN,
         getCurrentUser: () => ({ ...user }),
+        restoreSessionCookie: () => {},
         getMe: () => Promise.reject(axiosError(status)),
         logout: vi.fn(),
         login: vi.fn(),
