@@ -16,6 +16,9 @@ const TIER_A_PARK_CODES = new Set([
   'jotr', 'lavo', 'mora', 'olym', 'romo', 'sequ', 'whsa', 'wrst', 'yell', 'yose', 'zion',
 ]);
 
+/** Far from simple first parks: a boat or a plane, or very long drives. */
+const HARD_TO_REACH = new Set(['drto', 'glba', 'wrst']);
+
 /** Primary gateway city when NPS HQ address is inside the park. */
 const PARK_GATEWAY_CITIES = {
   acad: 'Bar Harbor, ME',
@@ -59,7 +62,7 @@ const PARK_HIGHLIGHTS = {
   glac: 'Going-to-the-Sun Road',
   grca: 'South Rim viewpoints along Desert View Drive',
   grte: 'Jenny Lake and Mormon Row',
-  grsm: 'Cades Cove and Clingmans Dome',
+  grsm: 'Cades Cove and Kuwohi',
   havo: 'Kīlauea caldera viewpoints',
   jotr: 'Skull Rock and Keys View',
   olym: 'Hurricane Ridge',
@@ -342,7 +345,8 @@ function buildPeakCrowdAnswer(shortName, park, parkCode, bestTime, alertCount) {
   const timingFollowUp = getTimingFollowUp(park, parkCode, alertCount);
 
   if (peakMonth) {
-    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${parkCrowdFacts[parkCode].bestTime}.${visitsLine}${timingFollowUp.suffix}`;
+    const { bestTime: calendarMonths, goodToKnow } = parkCrowdFacts[parkCode];
+    return `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${calendarMonths.replace(/, (?=[^,]*$)/, ' and ')}.${goodToKnow ? ` ${goodToKnow}` : ''}${visitsLine}${timingFollowUp.suffix}`;
   }
 
   const reasons = bestTime?.reasons?.slice(0, 2).join('; ');
@@ -412,7 +416,7 @@ function buildFaqItems(park, permits, activities, bestTime, alerts = []) {
     },
   ];
 
-  if (TIER_A_PARK_CODES.has(code)) {
+  if (TIER_A_PARK_CODES.has(code) && !HARD_TO_REACH.has(code)) {
     items.push({
       q: `Is ${short} good for first-time national park visitors?`,
       a: `${short} is a popular first park thanks to established visitor services and accessible scenery.${visitsLine} Compare it with other beginner-friendly parks if you are still choosing.`,

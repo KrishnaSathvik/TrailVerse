@@ -12,8 +12,8 @@ const OPTIONAL_TOPICS = [
   {
     field: 'crowdLevel',
     subject: 'crowds',
-    fact: 'Crowd Level',
-    ask: '**Crowd Analysis**: What the crowd level means for your visit and timing',
+    fact: 'Usual crowds this month (from past visitor numbers, not live)',
+    ask: '**Crowd Analysis**: What the usual crowds this month mean for your visit and timing',
   },
 ];
 

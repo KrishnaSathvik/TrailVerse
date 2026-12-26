@@ -61,7 +61,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Crater Lake National Park',
         label: 'Crater Lake, Oregon',
         description:
-          'The deepest lake in the U.S., an impossibly blue caldera ringed by Rim Drive. Slow loops around the rim with constant pull-over views, and a historic lodge perched right on the edge. Note the rim road and facilities are seasonal — much of it is snowbound into early summer.',
+          'The deepest lake in the U.S., an impossibly blue caldera ringed by Rim Drive. Slow loops around the rim with constant pull-over views, and a historic lodge perched right on the edge. Note the rim road and facilities are seasonal — much of it is snowbound into July.',
       },
       {
         parkCode: 'glac',
@@ -106,11 +106,11 @@ export const INTENT_LANDINGS = [
       },
       {
         q: 'Which season is best for a couples park trip?',
-        a: 'Shoulder seasons (May and September) often beat peak summer for crowds and lodging. Check live weather and alerts on each park page before you commit to dates.',
+        a: 'It depends on the park. Most mountain parks are quieter in May and September than in July, while many desert parks are busiest in spring. Our crowd calendar shows every national park month by month. Check live weather and alerts on each park page before you commit to dates.',
       },
       {
         q: 'Do I need reservations for a couples getaway?',
-        a: 'It depends on the park and season. Entrance reservations are rare in 2026, but campgrounds, lodges, and timed-entry permits (like Half Dome) still require Recreation.gov bookings. TrailVerse links permit info from each park page.',
+        a: 'It depends on the park and season. Few parks ask you to book just to drive in, but campgrounds, lodges, and some hikes (like Half Dome) need a booking. TrailVerse links permit info from each park page.',
       },
     ],
     relatedLinks: [
@@ -292,7 +292,7 @@ export const INTENT_LANDINGS = [
       },
       {
         q: 'When is the best time to visit coastal parks?',
-        a: 'Shoulder seasons often mean fewer crowds and milder weather, but hurricane season and winter storms affect Atlantic and Gulf sites. Check live alerts and weather on each park page before you travel.',
+        a: 'It depends on the park. Olympic is quieter in May and October, while the Florida parks are busy from January to May. Hurricane season and winter storms affect Atlantic and Gulf sites. Check live alerts and weather on each park page before you travel.',
       },
       {
         q: 'Are beach fires and camping allowed everywhere?',
@@ -326,7 +326,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'The busiest park in the system still puts on the best fall show in the East — sugar maples and hickories rolling in waves across ridgelines. Clingmans Dome and Newfound Gap for big vistas, Cades Cove loop for classic valley color (go at dawn), and low-elevation roads a week or two after peaks up high. Haze and crowds are real; midweek and October shoulder weeks help.',
+          'The busiest park in the system still puts on the best fall show in the East — sugar maples and hickories rolling in waves across ridgelines. Kuwohi (once called Clingmans Dome) and Newfound Gap for big vistas, Cades Cove loop for classic valley color (go at dawn), and low-elevation roads a week or two after peaks up high. Haze and crowds are real, and October is the park’s busiest month, so go midweek and start early.',
       },
       {
         parkCode: 'shen',
@@ -340,7 +340,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Coastal Maine color — birch and maple against granite and Atlantic blue. Cadillac Mountain roads, Jordan Pond, and the carriage roads on Mount Desert Island are the core loop. Peak often lands mid-October, but a cold snap or warm fall can shift it a week either way; flexible dates beat a fixed reservation.',
+          'Coastal Maine color — birch and maple against granite and Atlantic blue. Cadillac Mountain roads, Jordan Pond, and the carriage roads on Mount Desert Island are the core loop. Peak often lands mid-October, but a cold snap or warm fall can shift it a week either way; flexible dates help. Driving up Cadillac needed a booking until October 25 in 2026.',
       },
       {
         parkCode: 'romo',
@@ -426,14 +426,14 @@ export const INTENT_LANDINGS = [
         fullName: 'Chiricahua National Park',
         label: 'Chiricahua, Arizona',
         description:
-          'Hoodoos and sky islands in southeast Arizona — a landscape that feels borrowed from Utah, with far fewer people. The Echo Canyon loop winds through rock spires; Bonita Canyon Drive pulls you up into cooler forest. Summer heat is serious; spring and fall are the comfortable seasons. Remote by design; that is the point.',
+          'Hoodoos and sky islands in southeast Arizona — a landscape that feels borrowed from Utah, with far fewer people. The Echo Canyon loop winds through rock spires; Bonita Canyon Drive pulls you up into cooler forest. June to September brings thunderstorms and flash floods. March is the busiest month, and May is quieter. Remote by design; that is the point.',
       },
       {
         parkCode: 'care',
         fullName: 'Capitol Reef National Park',
         label: 'Capitol Reef, Utah',
         description:
-          "The quiet corner of Utah's Mighty Five — orchards in Fruita, Cathedral Valley monoliths (high-clearance recommended), and slot canyons without Zion's shuttle lines. Visitor counts are a fraction of Arches or Zion; you can still find a trailhead with space on a summer morning. Water and services are limited; fill tanks and plan fuel.",
+          "The quiet corner of Utah's Mighty Five — orchards in Fruita, Cathedral Valley monoliths (high-clearance recommended), and slot canyons without Zion's shuttle lines. It gets far fewer visits than Zion, though spring is busy. Go on a summer or fall morning and you can still find a trailhead with space. Water and services are limited; fill tanks and plan fuel.",
       },
       {
         parkCode: 'voya',
@@ -454,7 +454,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Isle Royale National Park',
         label: 'Isle Royale, Michigan',
         description:
-          'Boat or seaplane only — no cars, no roads, and among the lowest visitation of any full national park. Moose, wolves, and inland lakes on a Lake Superior island; most people day-trip, but overnighters get the quiet. Season is short (roughly April through October); confirm ferry schedules before you book lodging on the mainland.',
+          'Boat or seaplane only — no cars, no roads, and among the lowest visitation of any full national park. Moose, wolves, and inland lakes on a Lake Superior island; most people day-trip, but overnighters get the quiet. The park is open from April 16 to October 31, but ferries run only from about mid-May to the end of September. Check their schedules before you book lodging on the mainland.',
       },
       {
         parkCode: 'grba',
@@ -478,7 +478,7 @@ export const INTENT_LANDINGS = [
       },
       {
         q: 'Can popular parks feel quiet?',
-        a: 'Yes, if you visit off-season, start at dawn, or hike past the first viewpoint. Check our when-to-go report and live crowd signals on compare for timing help.',
+        a: 'Yes, if you visit off-season, start at dawn, or hike past the first viewpoint. Our crowd calendar shows the quieter months for each national park.',
       },
       {
         q: 'Are quiet parks harder to reach?',

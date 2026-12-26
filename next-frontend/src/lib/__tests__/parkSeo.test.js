@@ -20,9 +20,9 @@ describe('buildParkPageTitle', () => {
     );
   });
 
-  it('uses a 2026 visit-intent title for Glacier', () => {
+  it('uses a visit-intent title for Glacier that does not go stale', () => {
     expect(buildParkPageTitle({ fullName: 'Glacier National Park', parkCode: 'glac' })).toBe(
-      'Glacier National Park 2026: Crowd Calendar, Going-to-the-Sun & Alerts | TrailVerse'
+      'Glacier National Park: Crowd Calendar, Going-to-the-Sun & Alerts | TrailVerse'
     );
   });
 });
@@ -44,12 +44,12 @@ describe('buildParkMetaDescription', () => {
     expect(description).not.toContain('crowd calendar');
   });
 
-  it('uses 2026 visit-intent copy for Glacier', () => {
+  it('uses visit-intent copy for Glacier without a year', () => {
     const description = buildParkMetaDescription(
       { fullName: 'Glacier National Park', parkCode: 'glac', states: 'MT' },
       'glacier-national-park'
     );
-    expect(description).toContain('2026');
+    expect(description).not.toContain('2026');
     expect(description).toContain('Going-to-the-Sun');
   });
 });

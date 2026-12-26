@@ -97,7 +97,8 @@ export function buildPeakCrowdFaqAnswer({
 
   let body;
   if (peakMonth) {
-    body = `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${crowd.bestTime}.`;
+    body = `${peakMonth} is usually the busiest month at ${shortName}. The best time for fewer people is ${crowd.bestTime.replace(/, (?=[^,]*$)/, ' and ')}.`;
+    if (crowd.goodToKnow) body += ` ${crowd.goodToKnow}`;
   } else {
     body = `Crowds at ${shortName} vary by season and day of week.`;
   }

@@ -5,8 +5,11 @@ const {
   hasReservationInventory,
 } = require('./parkReservationFacts');
 
-function isNoneRequired(text) {
-  return /^none required/i.test(text || '');
+/** The crowd calendar's own reservation note, then what the Permits tab lists today. */
+function formatCalendarNoteAnswer(note, permits) {
+  const names = permits.slice(0, 2).map((p) => p.name).filter(Boolean).join(' and ');
+  if (!names) return `${note} Rules change, so check before you book travel.`;
+  return `${note} The Permits tab on this page also lists ${names}. Rules change, so check before you book travel.`;
 }
 
 function formatLivePermitsAnswer(shortName, permits, hasPermitsTab) {
@@ -67,6 +70,8 @@ function buildPermitFaqAnswer({ shortName, parkCode, permits = [], hasPermitsTab
   const showPermitsTab = hasPermitsTab ?? permits.length > 0;
 
   const livePermits = filterStaleTimedEntryPermits(permits, facts);
+  if (crowd) return formatCalendarNoteAnswer(crowd.reservations, livePermits);
+
   if (livePermits.length > 0) {
     let answer = formatLivePermitsAnswer(shortName, livePermits, showPermitsTab);
     if (facts?.authoritative && facts?.summary && facts.parkWideEntry === 'none') {
@@ -83,17 +88,8 @@ function buildPermitFaqAnswer({ shortName, parkCode, permits = [], hasPermitsTab
     return formatSeededInventoryAnswer(shortName, facts);
   }
 
-  if (facts?.summary && !isNoneRequired(facts.summary)) {
+  if (facts?.summary && !/^none required/i.test(facts.summary)) {
     return formatCuratedSummaryAnswer(shortName, facts, showPermitsTab);
-  }
-
-  if (crowd?.permitSystem && !isNoneRequired(crowd.permitSystem)) {
-    const confirmTarget = showPermitsTab ? 'the Permits tab' : 'Overview on this page';
-    return `${crowd.permitSystem} Confirm current rules on TrailVerse (${confirmTarget}) before booking travel.`;
-  }
-
-  if (crowd?.permitSystem && isNoneRequired(crowd.permitSystem)) {
-    return `No park-wide entry reservation is required for ${shortName}. Cave tours, campgrounds, or activity passes may still need advance booking — see Overview on this page for fees, hours, and what to book ahead.`;
   }
 
   if (showPermitsTab) {

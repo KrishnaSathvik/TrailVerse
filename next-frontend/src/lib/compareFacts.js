@@ -1,4 +1,5 @@
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
+import { monthCrowds } from '@/lib/crowdCalendar';
 import { getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import { formatParkFeeCost, pickPrimaryEntranceFee } from '@/utils/parkVisitInfoUtils';
@@ -7,8 +8,8 @@ import { summarizeCompareParking } from '@/utils/parkingUtils';
 /**
  * What Compare may say about a park. Every value comes from the park's own data or from
  * TrailVerse's own list. Some API fields are filled in by a formula or by the type of park
- * (seasonal temperatures, lodging, food, wheelchair access, confidence, best months, and the
- * weather and crowds used when a source is down). Those are never shown.
+ * (seasonal temperatures, lodging, food, wheelchair access, confidence, best months, crowds, and the
+ * weather used when a source is down). Those are never shown.
  */
 
 export const LOADING = { status: 'loading', value: 'Loading…' };
@@ -48,10 +49,10 @@ function bestMonthsFact(park) {
   return months ? fact(months) : NOT_LISTED;
 }
 
+/** What this month is usually like, from the same visitor numbers as the crowd calendar. */
 function crowdFact(park) {
-  const crowd = park.crowdLevel;
-  if (crowd === undefined) return null;
-  return crowd?.level && crowd.source !== 'basic_model' ? fact(crowd.level) : FAILED;
+  const crowds = monthCrowds(park.parkCode);
+  return crowds ? fact(crowds) : NOT_LISTED;
 }
 
 function weatherFact(park) {
@@ -133,7 +134,7 @@ export function buildCompareRows(parks, { isLoading, parkingByCode = {}, parking
   return [
     row('fee', 'Entrance fee', feeFact),
     row('bestMonths', 'Best time to visit', bestMonthsFact),
-    row('crowds', 'Crowds today', crowdFact, 'Estimate, not live counts'),
+    row('crowds', 'Crowds this month', crowdFact, 'Usual for the month, not live'),
     row('weather', 'Weather now', weatherFact),
     row('activities', 'Top activities', activitiesFact),
     row('facilities', 'Facilities', facilitiesFact),

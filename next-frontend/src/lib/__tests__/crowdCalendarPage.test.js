@@ -62,31 +62,46 @@ describe('crowd calendar page', () => {
     }
   });
 
-  it('never picks a month left out for heat or storms, and says why', () => {
-    const skipped = Object.entries(page.PARKS).filter(([, park]) => park.skipMonths);
+  it('never picks a month left out for heat, storms or closed roads, and says why', () => {
+    const skipped = Object.entries(page.PARKS).filter(([, park]) => park.skips);
     expect(skipped.map(([code]) => code)).toEqual([
-      'ARCH', 'BIBE', 'BISC', 'CANY', 'CARE', 'CONG', 'DEVA', 'DRTO', 'EVER', 'GRSA', 'GUMO', 'HAVO', 'JOTR',
-      'NPSA', 'PINN', 'SAGU', 'VIIS', 'WHSA',
+      'ARCH', 'BIBE', 'BISC', 'CANY', 'CARE', 'CHIR', 'CONG', 'CRLA', 'DEVA', 'DRTO', 'EVER', 'GLAC', 'GLBA', 'GRBA',
+      'GRSA', 'GUMO', 'HAVO', 'JEFF', 'JOTR', 'KICA', 'KOVA', 'LAVO', 'MEVE', 'MORA', 'NPSA', 'PINN', 'REDW', 'ROMO',
+      'SAGU', 'SEQU', 'VIIS', 'WHSA', 'ZION',
     ]);
     for (const [code, park] of skipped) {
       const { picks, skipped: line } = page.answerFor(park);
-      expect(park.skipMonths, code).toHaveLength(12);
       expect(picks.length, code).toBeGreaterThan(0);
-      expect(line, code).toContain(`because of ${park.skipFor}. ${park.skipWhy}`);
-      park.skipMonths.forEach((skip, month) => {
-        if (skip) expect(picks, code).not.toContain(month);
+      for (const skip of park.skips) expect(line, code).toContain(`because of ${skip.for}. ${skip.why}`);
+      const out = park.skips.flatMap((skip) => skip.months);
+      expect(new Set(out).size, code).toBe(out.length);
+      park.raw.forEach((_, month) => {
+        if (out.includes(month)) expect(picks, code).not.toContain(month);
         const detail = page.monthDetail(park, month);
-        expect(detail.includes('We leave this month out'), `${code} ${month}`).toBe(skip === 1);
+        expect(detail.includes('We leave this month out'), `${code} ${month}`).toBe(out.includes(month));
         expect(/best months? for fewer people/.test(detail), `${code} ${month}`).toBe(picks.includes(month));
       });
     }
+  });
+
+  it('picks only months with about a quarter fewer visits or less, unless every one of those is left out', () => {
+    const over = Object.entries(page.PARKS)
+      .filter(([, park]) => park.bestMonths.some((month) => park.scores[month] > 7.5));
+    expect(over.map(([code]) => code)).toEqual(['KOVA', 'VIIS']);
+  });
+
+  it('says what can be closed in the months it picks', () => {
+    page.renderPark('YOSE');
+    expect(document.querySelector('#answer-open').textContent).toMatch(/^Good to know: Tioga Road is usually closed/);
+    page.renderPark('BADL');
+    expect(document.querySelector('#answer-open').hidden).toBe(true);
   });
 
   it('gives Death Valley cool months, and clears the line for the next park', () => {
     page.renderPark('DEVA');
     expect(document.querySelector('#answer-line').textContent).toBe('Best months for fewer people: January, November and December');
     expect(document.querySelector('#answer-skipped').textContent).toMatch(/^We leave out April to October because of the heat\./);
-    page.renderPark('ZION');
+    page.renderPark('BADL');
     expect(document.querySelector('#answer-skipped').hidden).toBe(true);
     expect(document.querySelector('#answer-skipped').textContent).toBe('');
   });
@@ -101,10 +116,14 @@ describe('crowd calendar page', () => {
     const server = JSON.parse(fs.readFileSync(path.join(process.cwd(), '../server/src/data/parkCrowdFacts.json'), 'utf8'));
     expect(server).toEqual(parkCrowdFacts);
     for (const [code, park] of Object.entries(page.PARKS)) {
-      const { bestTime, peakMonth, visits2025 } = parkCrowdFacts[code.toLowerCase()];
+      const { bestTime, peakMonth, visits2025, reservations, monthCrowds, goodToKnow } = parkCrowdFacts[code.toLowerCase()];
       expect(monthsIn(bestTime), code).toEqual(page.answerFor(park).picks);
       expect(page.answerFor(park).text, code).toMatch(new RegExp(`^${peakMonth} is the busiest month`));
       expect(visits2025, code).toBe(park.visits2025);
+      expect(reservations, code).toBe(park.permitSystem);
+      expect(goodToKnow, code).toBe(park.openNote || '');
+      page.renderPark(code);
+      expect([...document.querySelectorAll('.month-level')].map((level) => level.textContent), code).toEqual(monthCrowds);
     }
   });
 
@@ -112,8 +131,23 @@ describe('crowd calendar page', () => {
     const bestTime = (code) => getParkPlanningSnapshot({ parkCode: code, fullName: 'Test National Park' }).bestTime;
     expect(bestTime('deva')).toBe('November to January');
     expect(bestTime('jotr')).toBe('January, May, October');
+    expect(bestTime('cong')).toBe('September to October');
     expect(bestTime('drto')).toBe('February');
     expect(bestTime('xxxx')).toBe('Spring and fall shoulder seasons');
+  });
+
+  it('gives the page Sequoia and Kings Canyon share the months that suit both', () => {
+    const { SEQU, KICA } = page.PARKS;
+    const both = SEQU.bestMonths.filter((month) => KICA.bestMonths.includes(month));
+    expect(monthsIn(parkCrowdFacts.seki.bestTime)).toEqual(both);
+    expect(parkCrowdFacts.seki.bestTime).toBe('May, October');
+    expect(parkCrowdFacts.seki.visits2025).toBe(SEQU.visits2025 + KICA.visits2025);
+  });
+
+  it('says so on the calendar when a park shares its page, and opens for the shared code', () => {
+    page.renderPark('KICA');
+    expect(document.querySelector('#answer-open').textContent).toContain('For Sequoia and Kings Canyon together, go in May and October.');
+    expect(read('when-to-go.html')).toContain(".replace('SEKI', 'SEQU')");
   });
 
   it('does not promise simple entry where you need a boat or a plane', () => {

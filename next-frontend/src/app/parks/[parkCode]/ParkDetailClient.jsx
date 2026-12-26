@@ -728,7 +728,7 @@ const ParkDetailInner = ({
   const phoneNumber = park.contacts?.phoneNumbers?.[0]?.phoneNumber;
   const address = park.addresses?.[0];
   const hasCoordinates = Boolean(park.latitude && park.longitude);
-  const shortName = park.fullName?.replace(' National Park', '');
+  const shortName = park.fullName?.replace(/ National Parks?\b/, '');
   const mapsLink = createParkGoogleMapsLink();
   const directionsLink = createParkGoogleMapsDirectionsLink();
 
@@ -738,7 +738,7 @@ const ParkDetailInner = ({
       href: reportHref('/reports/when-to-go.html', { park: park.parkCode?.toUpperCase() }),
       tag: 'Crowd Calendar',
       title: `When to Visit ${shortName}`,
-      text: 'Month-by-month crowd levels, shoulder seasons, and permit info.',
+      text: 'How busy each month is, the best months for fewer people, and what to reserve.',
       link: 'View Calendar',
       src: park.images?.[1]?.url || park.images?.[0]?.url,
     },

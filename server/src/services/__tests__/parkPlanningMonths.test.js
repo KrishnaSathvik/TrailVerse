@@ -19,13 +19,21 @@ describe('best and busiest months on park pages', () => {
   };
 
   it('match the crowd calendar for every park, in the summary and in the question', async () => {
-    expect(Object.keys(parkCrowdFacts)).toHaveLength(64);
+    expect(Object.keys(parkCrowdFacts)).toHaveLength(65);
     for (const [code, facts] of Object.entries(parkCrowdFacts)) {
       const { bestTime, answer } = await planningFor(code);
       expect(`${code}: ${bestTime}`).toBe(`${code}: ${facts.bestTime}`);
       expect(`${code}: ${answer}`).toContain(
-        `${code}: ${facts.peakMonth} is usually the busiest month at Test. The best time for fewer people is ${facts.bestTime}.`
+        `${code}: ${facts.peakMonth} is usually the busiest month at Test. The best time for fewer people is ${facts.bestTime.replace(/, (?=[^,]*$)/, ' and ')}.${facts.goodToKnow ? ` ${facts.goodToKnow}` : ''}`
       );
+    }
+  });
+
+  it('answers the reservation question with the crowd calendar note, for every park', async () => {
+    for (const [code, facts] of Object.entries(parkCrowdFacts)) {
+      const { faqItems } = await buildParkPlanningContent({ parkCode: code, fullName: 'Test National Park' });
+      const answer = faqItems.find((item) => item.q.startsWith('Do you need reservations')).a;
+      expect(`${code}: ${answer}`).toContain(`${code}: ${facts.reservations} `);
     }
   });
 

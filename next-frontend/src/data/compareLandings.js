@@ -39,7 +39,7 @@ export const COMPARE_LANDINGS = [
     codes: ['arch', 'cany'],
     title: 'Arches vs Canyonlands — Utah Park Comparison | TrailVerse',
     description:
-      'Compare Arches and Canyonlands National Parks on timed entry, fees, crowds, hiking, scenic drives, and Moab trip planning.',
+      'Compare Arches and Canyonlands National Parks on fees, crowds, hiking, scenic drives, and Moab trip planning.',
     headline: 'Arches vs Canyonlands',
     intro:
       'Both sit near Moab but serve different moods: Arches is short hikes to fins and Delicate Arch; Canyonlands spreads across Island in the Sky and remote overlooks. Compare before you choose one or both.',
@@ -50,10 +50,10 @@ export const COMPARE_LANDINGS = [
     codes: ['glac', 'romo'],
     title: 'Glacier vs Rocky Mountain — Compare Crowds & Access | TrailVerse',
     description:
-      'Compare Glacier and Rocky Mountain National Parks on timed entry, Going-to-the-Sun Road, Trail Ridge Road, fees, crowds, and best months to visit.',
+      'Compare Glacier and Rocky Mountain National Parks on reservations, Going-to-the-Sun Road, Trail Ridge Road, fees, crowds, and best months to visit.',
     headline: 'Glacier vs Rocky Mountain',
     intro:
-      'Both are alpine showpieces with seasonal road windows and reservation pressure. Glacier leans wild and remote; Rocky Mountain is easier to reach from Denver. Compare access, crowds, and fees.',
+      'Both are alpine showpieces, and snow closes the main road in each for much of the year. Glacier leans wild and remote; Rocky Mountain is easier to reach from Denver. Compare access, crowds, and fees.',
   },
 ];
 

@@ -249,14 +249,14 @@ const BlogContent = ({ initialData }) => {
             href={reportHref('/reports/national-parks-2025.html')}
             label="Data Investigation"
             title={<>America&apos;s Parks Are Being Loved to Death</>}
-            text="323 million visits. A $23B repair bill. 10 parks absorb half the crowd. Explore the data."
+            text="323 million visits. A $23B repair bill. 10 parks take half of all national park visits. Explore the data."
             action="Read Report"
           />
           <ReportRow
             href={reportHref('/reports/when-to-go.html')}
             label="Interactive Tool"
             title="When to Go. Without the Crowd."
-            text="Month-by-month crowd levels, shoulder season windows, and permit info for all 64 national parks."
+            text="How busy each month is, the best months for fewer people, and what to reserve at all 64 national parks."
             action="View Calendar"
           />
         </div>

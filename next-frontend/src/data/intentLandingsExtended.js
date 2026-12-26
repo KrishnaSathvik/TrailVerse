@@ -40,7 +40,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Death Valley National Park',
         label: 'Death Valley, California & Nevada',
         description:
-          'Gold-tier dark sky status and surreal foregrounds — Mesquite Flat dunes, Badwater salt flats, and Zabriskie Point for compositional variety. Summer is closed for good reasons; October through April is the astro season. Wind, sand, and remote roads mean spare tires and extra water are not optional.',
+          'Gold-tier dark sky status and surreal foregrounds — Mesquite Flat dunes, Badwater salt flats, and Zabriskie Point for compositional variety. Summer heat here can be deadly, so November through March is the season for it. Wind, sand, and remote roads mean spare tires and extra water are not optional.',
       },
       {
         parkCode: 'cany',
@@ -75,7 +75,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Joshua Tree National Park',
         label: 'Joshua Tree, California',
         description:
-          'Dark enough for strong Milky Way work with iconic Joshua tree silhouettes — and close enough to LA that you share the desert with many other tripods. Keys View and Hidden Valley area pullouts are popular for a reason. Winter weekends fill campgrounds; weeknights and shoulder seasons buy you breathing room.',
+          'Dark enough for strong Milky Way work with iconic Joshua tree silhouettes — and close enough to LA that you share the desert with many other tripods. Keys View and Hidden Valley area pullouts are popular for a reason. March is the busiest month and winter weekends fill campgrounds; weeknights, May and October are quieter.',
       },
     ],
     faq: [
@@ -126,7 +126,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'Free entry, gentle waterfalls, and Cades Cove loop for wildlife from the car — one of the easiest family introductions to a major park. Junior Ranger booklets, picnic culture, and Gatlinburg or Townsend lodging close by. Crowds in summer and fall color weeks are real; mornings win.',
+          'No entrance fee (parking over 15 minutes needs a paid tag), gentle waterfalls, and Cades Cove loop for wildlife from the car — one of the easiest family introductions to a major park. Junior Ranger booklets, picnic culture, and Gatlinburg or Townsend lodging close by. Crowds in summer and fall color weeks are real; mornings win.',
       },
       {
         parkCode: 'grca',
@@ -140,14 +140,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Carriage roads for biking, tidepools, and Cadillac summit (reservation required in peak season) pack variety into a compact park. Bar Harbor supplies food and rainy-day backups — critical with children. Black flies in late spring are miserable; summer and early fall are the sweet spot.',
+          'Carriage roads for biking, tidepools, and Cadillac summit (driving up needed a booking from May 20 to October 25 in 2026) pack variety into a compact park. Bar Harbor supplies food and rainy-day backups — critical with children. Black flies in late spring are miserable. July to September is the busiest time, and October has fewer people.',
       },
       {
         parkCode: 'zion',
         fullName: 'Zion National Park',
         label: 'Zion, Utah',
         description:
-          'Weeping Rock, Riverside Walk, and Emerald Pools deliver canyon drama on short legs — the Narrows is for older kids who can handle cold water and footing. Mandatory shuttle season means timing matters; go early. Summer heat on the canyon floor is oppressive; spring break and fall break are kinder.',
+          'Weeping Rock, Riverside Walk, and Emerald Pools deliver canyon drama on short legs — the Narrows is for older kids who can handle cold water and footing. Mandatory shuttle season means timing matters; go early. Summer heat on the canyon floor is oppressive and spring break is crowded; November is kinder on both counts.',
       },
       {
         parkCode: 'arch',
@@ -161,7 +161,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Mount Rainier National Park',
         label: 'Mount Rainier, Washington',
         description:
-          'Paradise visitor center meadows in summer — paved paths, wildflowers, and snow patches kids can touch without a backcountry plan. Grove of the Patriarchs trail is a favorite for scale and boardwalk safety. Rain and fog hide the mountain often; have a backup plan in Seattle or Tacoma.',
+          'Paradise visitor center meadows in summer — paved paths, wildflowers, and snow patches kids can touch without a backcountry plan. The Grove of the Patriarchs trail is closed for construction until further notice, so pick a short loop at Paradise instead. Rain and fog hide the mountain often; have a backup plan in Seattle or Tacoma.',
       },
       {
         parkCode: 'cuva',
@@ -226,7 +226,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Yosemite National Park',
         label: 'Yosemite, California',
         description:
-          'Tunnel View, Yosemite Valley, and Glacier Point (when open) are the orientation hits — waterfalls in spring, granite walls year-round. Reservation systems and parking stress peak in summer; shoulder seasons are the smart first visit for many people.',
+          'Tunnel View, Yosemite Valley, and Glacier Point (when open) are the orientation hits — waterfalls in spring, granite walls year-round. Parking stress peaks in summer, so April and May are the smart first visit for many people, though Glacier Point and Tioga roads are usually still closed then.',
       },
       {
         parkCode: 'zion',
@@ -240,14 +240,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'No entrance fee, Smoky Mountain haze, and Cades Cove for a gentle wildlife loop — low friction for a first NPS stamp. Gatlinburg is tourist-heavy but convenient; stay north or west of the park if you prefer quieter evenings. Fall color weeks are crowded but unforgettable.',
+          'No entrance fee (just a paid tag to park over 15 minutes), Smoky Mountain haze, and Cades Cove for a gentle wildlife loop — low friction for a first NPS stamp. Gatlinburg is tourist-heavy but convenient; stay north or west of the park if you prefer quieter evenings. Fall color weeks are crowded but unforgettable.',
       },
       {
         parkCode: 'acad',
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Compact, drivable, and scenic from the first mile of Park Loop Road — ocean, forest, and Cadillac summit in one park. Bar Harbor is the base camp; reservations required for Cadillac in peak season. Fog and black flies are seasonal surprises; check the week you go.',
+          'Compact, drivable, and scenic from the first mile of Park Loop Road — ocean, forest, and Cadillac summit in one park. Bar Harbor is the base camp; driving up Cadillac needed a booking from May 20 to October 25 in 2026. Fog and black flies are seasonal surprises; check the week you go.',
       },
       {
         parkCode: 'shen',
@@ -261,7 +261,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Grand Teton National Park',
         label: 'Grand Teton, Wyoming',
         description:
-          'Often paired with Yellowstone but strong solo — Jenny Lake, Mormon Row, and Oxbow Bend deliver Tetons drama without Yosemite crowds. Jackson is the gateway; summer is peak. A first-timer who wants mountains over geysers should start here instead of both in one rushed loop.',
+          'Often paired with Yellowstone but strong solo — Jenny Lake, Mormon Row, and Oxbow Bend deliver big mountain drama close to the road. Jackson is the gateway. Summer is as busy as Yosemite, so May and October are the months for fewer people. A first-timer who wants mountains over geysers should start here instead of both in one rushed loop.',
       },
     ],
     faq: [
@@ -271,7 +271,7 @@ export const EXTENDED_INTENT_LANDINGS = [
       },
       {
         q: 'Do first-time visitors need reservations?',
-        a: 'Park-wide entrance reservations are uncommon in 2026 — Yosemite and Arches no longer require them — but Rocky Mountain still uses timed entry in peak season, some parks need summit or corridor tickets (e.g. Cadillac at Acadia), and campgrounds or hike permits (Half Dome) still book on Recreation.gov. Check the Permits tab on each park page before you go.',
+        a: 'Few parks ask you to book just to drive in. Yosemite and Arches dropped that in 2026, while Rocky Mountain kept timed entry from late May to mid-October. Some roads need a booking (Cadillac Summit at Acadia), and so do campgrounds and some hikes (Half Dome). Rules can change each year. Check the Permits tab on each park page before you go.',
       },
       {
         q: 'How many days does a first park trip need?',
@@ -412,14 +412,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Grand Teton National Park',
         label: 'Grand Teton, Wyoming',
         description:
-          'Oxbow Bend and Mormon Row in fresh snow — the Tetons at their most graphic against white fields. Teton Park Road is plowed for winter wildlife viewing; many trails need skis or snowshoes. Jackson supplies après and gear rental; combine with a Yellowstone winter day if logistics allow.',
+          'Oxbow Bend and Mormon Row in fresh snow — the Tetons at their most graphic against white fields. Most of Teton Park Road is closed to cars from November through April; many trails need skis or snowshoes. Jackson supplies après and gear rental; combine with a Yellowstone winter day if logistics allow.',
       },
       {
         parkCode: 'romo',
         fullName: 'Rocky Mountain National Park',
         label: 'Rocky Mountain, Colorado',
         description:
-          'Bear Lake Road as a winter trail — snowshoeing and quiet forest when Trail Ridge is closed. Elk in Moraine Park and dramatic peaks when storms clear. Timed entry rules relax off-season, but avalanches and ice on trails demand basic winter skills. Estes Park for warmth and food after a cold loop.',
+          'Bear Lake Road stays open all year — snowshoeing and quiet forest when Trail Ridge is closed. Elk in Moraine Park and dramatic peaks when storms clear. There was no timed entry after mid-October in 2026, but avalanches and ice on trails demand basic winter skills. Estes Park for warmth and food after a cold loop.',
       },
       {
         parkCode: 'acad',
@@ -433,14 +433,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Big Bend National Park',
         label: 'Big Bend, Texas',
         description:
-          'The warm winter escape — Chisos Basin hikes in shirt sleeves while the rest of the country freezes, plus Rio Grande canyon light and dark skies. Peak season for the park is actually winter; reserve lodging in Terlingua and Study Butte early. Cold snaps happen; do not assume shorts every day.',
+          'The warm winter escape — Chisos Basin hikes in shirt sleeves while the rest of the country freezes, plus Rio Grande canyon light and dark skies. March is the busiest month and the winter holidays fill up too, so reserve lodging in Terlingua and Study Butte early. Cold snaps happen; do not assume shorts every day.',
       },
       {
         parkCode: 'deva',
         fullName: 'Death Valley National Park',
         label: 'Death Valley, California & Nevada',
         description:
-          'When summer closes the reasoning part of your brain, winter opens the park — Badwater, dunes, and Artist\'s Palette in tolerable temperatures. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
+          'When summer closes the reasoning part of your brain, winter opens the park — Badwater and the dunes in tolerable temperatures. A flood on December 1, 2026 closed Artist\'s Drive and other roads, so check what has opened again. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
       },
       {
         parkCode: 'olym',
@@ -453,11 +453,11 @@ export const EXTENDED_INTENT_LANDINGS = [
     faq: [
       {
         q: 'Which national parks are open in winter?',
-        a: 'Most parks remain open year-round at some level, but many close high-elevation roads (Glacier, Tioga, Trail Ridge) from fall through spring. Desert parks — Death Valley, Big Bend, Joshua Tree — peak in winter; mountain parks shift to snow sports or limited access.',
+        a: 'Most parks remain open year-round at some level, but many close high-elevation roads (Glacier, Tioga, Trail Ridge) from fall through spring. Desert parks like Death Valley, Big Bend, and Joshua Tree are at their most comfortable in winter and busiest in March; mountain parks shift to snow sports or limited access.',
       },
       {
         q: 'Is winter a good time to avoid crowds?',
-        a: 'Yes at most mountain parks outside holiday weeks — summer congestion drops sharply. Exceptions include ski-gateway parks, Big Bend and Death Valley in winter, and Yellowstone snowcoach season which books ahead.',
+        a: 'Yes at most mountain parks outside holiday weeks — summer congestion drops sharply. Desert parks like Big Bend and Death Valley stay fairly busy in winter, and Yellowstone snowcoach tours book ahead.',
       },
       {
         q: 'What gear do I need for winter park visits?',
@@ -505,14 +505,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'Sugarlands and Oconaluftee visitor centers, Clingmans Dome observation tower (steep paved ramp), and Cades Cove loop by car — big Smokies scenery with multiple low-effort options. Crowds in summer; accessibility does not mean empty parking. Check temporary closures on the loop road.',
+          'Sugarlands and Oconaluftee visitor centers, Kuwohi observation tower (steep paved ramp), and Cades Cove loop by car — big Smokies scenery with multiple low-effort options. Crowds in summer; accessibility does not mean empty parking. Check temporary closures on the loop road.',
       },
       {
         parkCode: 'acad',
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Carriage roads prohibit cars and welcome wheelchairs on crushed-stone paths — miles of forest and lake views on gentle grades. Cadillac Mountain requires reservation and has limited accessible summit options; Jordan Pond House area is a classic accessible stop. Shuttle season helps reduce parking walks.',
+          'Carriage roads prohibit cars and welcome wheelchairs on crushed-stone paths — miles of forest and lake views on gentle grades. Driving up Cadillac Mountain needed a booking from May 20 to October 25 in 2026, and it has limited accessible summit options; Jordan Pond House area is a classic accessible stop. Shuttle season helps reduce parking walks.',
       },
       {
         parkCode: 'grca',

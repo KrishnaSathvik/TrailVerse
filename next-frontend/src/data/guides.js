@@ -31,10 +31,10 @@ export const GUIDES = [
   ...PLANNING_GUIDES_2027,
   {
     slug: 'best-free-national-park-trip-planner',
-    title: 'Best Free National Park Trip Planner (2026)',
-    metadataTitle: 'Best Free National Park Trip Planner (2026) | TrailVerse',
+    title: 'Best Free National Park Trip Planner',
+    metadataTitle: 'Best Free National Park Trip Planner | TrailVerse',
     metaDescription:
-      'The best free national park trip planner for 2026: browse 470+ parks, compare them, check live alerts and weather, and build AI itineraries — no account needed.',
+      'The best free national park trip planner: browse 470+ parks, compare them, check live alerts and weather, and build AI itineraries — no account needed.',
     hubExcerpt:
       'No single free tool does everything — here is how to combine TrailVerse with NPS.gov, Recreation.gov, and AllTrails.',
     category: 'Trip planning',
@@ -108,7 +108,7 @@ export const GUIDES = [
         id: 'verdict',
         heading: 'Bottom line',
         paragraphs: [
-          'If you want one free site to browse the full park catalog, compare parks with live weather and crowd signals, and draft AI itineraries, TrailVerse is the most complete free planner available. It does not try to replace NPS.gov, Recreation.gov, or AllTrails — it connects them, so you spend less time gathering information and more time planning the trip.',
+          'If you want one free site to browse the full park catalog, compare parks on live weather and usual crowds, and draft AI itineraries, TrailVerse is the most complete free planner available. It does not try to replace NPS.gov, Recreation.gov, or AllTrails — it connects them, so you spend less time gathering information and more time planning the trip.',
         ],
       },
     ],
@@ -142,8 +142,8 @@ export const GUIDES = [
   },
   {
     slug: 'trailverse-vs-alltrails',
-    title: 'TrailVerse vs AllTrails for National Parks (2026)',
-    metadataTitle: 'TrailVerse vs AllTrails for National Parks (2026) | TrailVerse',
+    title: 'TrailVerse vs AllTrails for National Parks',
+    metadataTitle: 'TrailVerse vs AllTrails for National Parks | TrailVerse',
     category: 'Tool comparison',
     metaDescription:
       'TrailVerse and AllTrails do different jobs — trip planning vs trail hikes. When to use each, AllTrails\' 2026 pricing tiers, and why most park visitors use both.',
@@ -346,10 +346,10 @@ export const GUIDES = [
   },
   {
     slug: 'yosemite-vs-yellowstone-first-timers',
-    title: 'Yosemite vs Yellowstone for First-Timers (2026)',
-    metadataTitle: 'Yosemite vs Yellowstone for First-Timers (2026) | TrailVerse',
+    title: 'Yosemite vs Yellowstone for First-Timers',
+    metadataTitle: 'Yosemite vs Yellowstone for First-Timers | TrailVerse',
     metaDescription:
-      'Bison and geysers, or granite and waterfalls? A 2026 first-timer\'s guide to picking Yosemite or Yellowstone — fees, the new reservation rules, and days needed.',
+      'Bison and geysers, or granite and waterfalls? A first-timer\'s guide to picking Yosemite or Yellowstone — fees, the new reservation rules, and days needed.',
     hubExcerpt:
       'Two iconic parks, very different first-trip experiences — fees, reservation rules, and days needed.',
     category: 'Park comparison',
@@ -397,7 +397,7 @@ export const GUIDES = [
         paragraphs: [
           'The standard entrance fee at both parks is $35 per private vehicle, valid seven consecutive days (motorcycle $30, per person on foot or bike $20). An America the Beautiful annual pass ($80) covers entry for U.S. residents.',
           'New for 2026: both parks are on the National Park Service list of eleven high-traffic parks that charge a $100 per-person surcharge for non-U.S. residents aged 16 and older, on top of the standard fee — verified in live NPS fee data on TrailVerse (May 2026). A car of four international visitors pays the $35 vehicle fee plus $400 in surcharges. The nonresident annual pass is $250 and waives the surcharge across all eleven parks. U.S. residents and green-card holders pay standard rates and should carry ID.',
-          'There are also several fee-free days in 2026, but they apply only to U.S. citizens and residents.',
+          'There are five fee-free days in 2027 (February 15, June 14, August 25, October 27, and November 11), but they apply only to U.S. citizens and residents.',
         ],
       },
       {
@@ -415,14 +415,14 @@ export const GUIDES = [
         paragraphs: [
           'Yellowstone: Most first-timers target June through September, when all entrances and loop roads are reliably open. Summer highs can top 70°F but drop fast in storms, snow is possible any month, and winter lows often fall well below 0°F. Pack layers even in July.',
           'Yosemite: Waterfalls peak in late spring as the snow melts — May is prime. Most of the park stays snow-covered roughly November through May, and Tioga Pass (Highway 120 from the east) is closed about November through late May or June — verify on the park page before an east-side approach. The valley is open year-round.',
-          'Shoulder seasons (May and September) at both parks ease the crush of July–August while keeping most facilities open — just check which roads are running.',
+          'May is quieter than summer at both parks. September is still busy. October is quieter at Yellowstone, and April and November are at Yosemite. Check which roads are open first.',
         ],
       },
       {
         id: 'crowds',
         heading: 'Crowds',
         paragraphs: [
-          'Both rank among the most-visited parks in the country, and summer plus holiday weekends are peak everywhere. The difference is shape: Yellowstone spreads visitors across a big loop, but parking still fills by mid-morning at Old Faithful, the Grand Canyon of the Yellowstone, and Norris. Yosemite funnels everyone into a 7-mile valley, so parking and shuttle planning matter more in a smaller footprint. At either park in summer, treat “arrive before 8 a.m. or visit midweek” as the rule, not a tip.',
+          'Both rank among the most-visited parks in the country, and summer plus holiday weekends are peak everywhere. The difference is shape: Yellowstone spreads visitors across a big loop, but parking still fills by mid-morning at Old Faithful, the Grand Canyon of the Yellowstone, and Norris. Yosemite funnels everyone into a 7-mile valley, so parking and shuttle planning matter more in a smaller footprint. At either park in summer, treat “arrive before 7 a.m. or visit midweek” as the rule, not a tip.',
         ],
       },
       {
@@ -473,7 +473,7 @@ export const GUIDES = [
       },
       {
         q: 'Do I need an entry reservation for Yosemite or Yellowstone in 2026?',
-        a: 'No. Neither park requires a day-use entrance reservation in 2026. You still pay the entrance fee, and Yosemite\'s Half Dome and wilderness trips need separate permits. Because rules change year to year, confirm on the park page before you go.',
+        a: 'No. Neither park required a day-use entrance reservation in 2026. Yosemite had not announced its 2027 rule when we checked on December 26, 2026. You still pay the entrance fee, and Yosemite\'s Half Dome and wilderness trips need separate permits. Because rules change year to year, confirm on the park page before you go.',
       },
       {
         q: 'Can I visit both Yosemite and Yellowstone on one trip?',
@@ -489,10 +489,10 @@ export const GUIDES = [
   },
   {
     slug: 'best-national-park-apps-2026',
-    title: 'Best National Park Apps (2026)',
-    metadataTitle: 'Best National Park Apps (2026) | TrailVerse',
+    title: 'Best National Park Apps',
+    metadataTitle: 'Best National Park Apps | TrailVerse',
     metaDescription:
-      'Which apps actually help with a national park trip in 2026 — official NPS, Recreation.gov, AllTrails, maps, and planning tools, compared by job.',
+      'Which apps actually help with a national park trip — official NPS, Recreation.gov, AllTrails, maps, and planning tools, compared by job.',
     hubExcerpt:
       'Fair roundup of apps by job — reservations, on-trail hikes, official alerts, and trip planning across 470+ sites.',
     category: 'Roundup',
@@ -585,8 +585,8 @@ export const GUIDES = [
   },
   {
     slug: 'trailverse-vs-recreation-gov-and-nps-app',
-    title: 'TrailVerse vs Recreation.gov & the NPS App (2026)',
-    metadataTitle: 'TrailVerse vs Recreation.gov & the NPS App (2026) | TrailVerse',
+    title: 'TrailVerse vs Recreation.gov & the NPS App',
+    metadataTitle: 'TrailVerse vs Recreation.gov & the NPS App | TrailVerse',
     metaDescription:
       'Recreation.gov books camps and permits; the NPS App carries official alerts. TrailVerse plans across 470+ parks. When to use each — and what none of them replace.',
     hubExcerpt:
@@ -688,7 +688,7 @@ export const GUIDES = [
       'Pick two to four parks and read weather, crowds, and facilities in one table — then jump to park pages or Trailie.',
     category: 'How-to',
     quickAnswer:
-      'Open /compare on TrailVerse, add up to four parks with search or a preset (Zion vs Bryce, Yellowstone vs Grand Teton), and scroll one table for overview, weather, crowd level, facilities, accessibility, best time to visit, parking, and top activities. Share the URL with ?parks=code1,code2 so your travel group sees the same stack. When you pick a winner, use Quick Actions to open the full park page or start a Trailie plan.',
+      'Open /compare on TrailVerse, add up to four parks with search or a preset (Zion vs Bryce, Yellowstone vs Grand Teton), and scroll one table for the entrance fee, best time to visit, crowds this month, weather, top activities, facilities, parking, hours, and the nearby city. Share the URL with ?parks=code1,code2 so your travel group sees the same stack. When you pick a winner, open its full park page or start a Trailie plan.',
     updatedAt: '2026-06-01',
     sections: [
       {
@@ -715,16 +715,16 @@ export const GUIDES = [
         table: {
           headers: ['Row', 'Use it to…'],
           rows: [
-            ['Overview', 'Skim description, state, and how you typically reach the park'],
-            ['Ratings & Reviews', 'See community ratings when visitors have reviewed the site on TrailVerse'],
-            ['Weather', 'Compare current conditions and seasonal context'],
-            ['Facilities', 'Count campgrounds, lodging, and other on-site amenities at a glance'],
-            ['Accessibility', 'Contrast accessibility-related facilities between parks'],
-            ['Best Time to Visit', 'See seasonal guidance side by side'],
-            ['Crowd Level', 'Compare modeled crowd level and confidence — useful for picking dates'],
-            ['Parking & Access', 'Entrance fees and parking summary with a link to the full park page'],
-            ['Top Activities', 'See which activities NPS lists for each park'],
-            ['Quick Actions', 'Open the park page or start Trailie with that park pre-selected'],
+            ['Entrance fee', 'Compare what each park charges, usually per vehicle'],
+            ['Best time to visit', 'See the months with fewer people, the same ones as our crowd calendar'],
+            ['Crowds this month', 'See how busy the park usually is in the current month, from National Park Service visitor numbers'],
+            ['Weather now', 'Compare current conditions'],
+            ['Top activities', 'See which activities NPS lists for each park'],
+            ['Facilities', 'Count visitor centers and campgrounds'],
+            ['Parking', 'See the parking lots NPS lists for each park'],
+            ['Hours', 'Check opening hours'],
+            ['Nearby city', 'See the town most people use as a base'],
+            ['About', 'Read a short description of each park'],
           ],
         },
       },
