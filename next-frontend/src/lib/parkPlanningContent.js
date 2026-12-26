@@ -70,6 +70,9 @@ function inferTripLengthClient(park) {
   return 'Half day–2 days';
 }
 
+/** Far from simple first parks: a boat or a plane, or very long drives. */
+const HARD_TO_REACH = new Set(['drto', 'glba', 'wrst']);
+
 /** Primary gateway city when NPS HQ address is inside the park (SSR fallback subset). */
 const PARK_GATEWAY_CITIES = {
   acad: 'Bar Harbor, ME',
@@ -304,7 +307,7 @@ function buildFactualFaq(park, parkSlug, alertCount = 0, tabCtxInput = {}) {
     },
   ];
 
-  if (isTierAPark(parkSlug || parkToSlug(name))) {
+  if (isTierAPark(parkSlug || parkToSlug(name)) && !HARD_TO_REACH.has(code)) {
     items.push({
       q: `Is ${short} good for first-time national park visitors?`,
       a: `${short} is a popular first park thanks to established visitor services and accessible scenery.${visitsLine} Compare it with other beginner-friendly parks if you are still choosing.`,

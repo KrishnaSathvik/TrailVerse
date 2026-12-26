@@ -16,6 +16,9 @@ const TIER_A_PARK_CODES = new Set([
   'jotr', 'lavo', 'mora', 'olym', 'romo', 'sequ', 'whsa', 'wrst', 'yell', 'yose', 'zion',
 ]);
 
+/** Far from simple first parks: a boat or a plane, or very long drives. */
+const HARD_TO_REACH = new Set(['drto', 'glba', 'wrst']);
+
 /** Primary gateway city when NPS HQ address is inside the park. */
 const PARK_GATEWAY_CITIES = {
   acad: 'Bar Harbor, ME',
@@ -413,7 +416,7 @@ function buildFaqItems(park, permits, activities, bestTime, alerts = []) {
     },
   ];
 
-  if (TIER_A_PARK_CODES.has(code)) {
+  if (TIER_A_PARK_CODES.has(code) && !HARD_TO_REACH.has(code)) {
     items.push({
       q: `Is ${short} good for first-time national park visitors?`,
       a: `${short} is a popular first park thanks to established visitor services and accessible scenery.${visitsLine} Compare it with other beginner-friendly parks if you are still choosing.`,

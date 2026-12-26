@@ -8,8 +8,8 @@ import {
 /** The crowd calendar's own reservation note, then what the Permits tab lists today. */
 function formatCalendarNoteAnswer(note, permits) {
   const names = permits.slice(0, 2).map((p) => p.name).filter(Boolean).join(' and ');
-  if (!names) return `${note} Rules change, so check the park’s website before you book travel.`;
-  return `${note} The Permits tab on this page lists ${permits.length === 1 ? names : `${permits.length} bookings, including ${names}`}. Rules change, so check before you book travel.`;
+  if (!names) return `${note} Rules change, so check before you book travel.`;
+  return `${note} The Permits tab on this page also lists ${names}. Rules change, so check before you book travel.`;
 }
 
 function formatLivePermitsAnswer(shortName, permits, hasPermitsTab) {

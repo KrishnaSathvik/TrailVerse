@@ -66,7 +66,7 @@ const TIER_A_HOOKS = {
   'big-bend-national-park': 'River canyons, borderland drives, and long distances between trailheads require buffer time.',
   'crater-lake-national-park': 'Rim Drive views and deep snow closures vary sharply by month.',
   'glacier-bay-national-park-and-preserve': 'Boat tours, wildlife viewing, and Alaska weather windows dominate access.',
-  'rocky-mountain-national-park': 'Summer timed entry, Trail Ridge Road, and elk rut seasons affect every itinerary.',
+  'rocky-mountain-national-park': 'Timed entry rules, Trail Ridge Road, and elk rut season shape most trips.',
   'wrangell-st-elias-national-park-and-preserve': 'America\'s largest park rewards flightseeing, bush planes, and multi-day logistics.',
   'capitol-reef-national-park': 'Waterpocket Fold scenery, orchard harvests, and Utah Mighty 5 road trips pair well.',
   'bryce-canyon-national-park': 'Hoodoo amphitheaters, sunrise viewpoints, and high-elevation cold nights surprise many visitors.',

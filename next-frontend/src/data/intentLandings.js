@@ -61,7 +61,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Crater Lake National Park',
         label: 'Crater Lake, Oregon',
         description:
-          'The deepest lake in the U.S., an impossibly blue caldera ringed by Rim Drive. Slow loops around the rim with constant pull-over views, and a historic lodge perched right on the edge. Note the rim road and facilities are seasonal — much of it is snowbound into early summer.',
+          'The deepest lake in the U.S., an impossibly blue caldera ringed by Rim Drive. Slow loops around the rim with constant pull-over views, and a historic lodge perched right on the edge. Note the rim road and facilities are seasonal — much of it is snowbound into July.',
       },
       {
         parkCode: 'glac',
@@ -292,7 +292,7 @@ export const INTENT_LANDINGS = [
       },
       {
         q: 'When is the best time to visit coastal parks?',
-        a: 'Shoulder seasons often mean fewer crowds and milder weather, but hurricane season and winter storms affect Atlantic and Gulf sites. Check live alerts and weather on each park page before you travel.',
+        a: 'It depends on the park. Olympic is quieter in May and October, while the Florida parks are busy from January to May. Hurricane season and winter storms affect Atlantic and Gulf sites. Check live alerts and weather on each park page before you travel.',
       },
       {
         q: 'Are beach fires and camping allowed everywhere?',
@@ -340,7 +340,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Coastal Maine color — birch and maple against granite and Atlantic blue. Cadillac Mountain roads, Jordan Pond, and the carriage roads on Mount Desert Island are the core loop. Peak often lands mid-October, but a cold snap or warm fall can shift it a week either way; flexible dates beat a fixed reservation.',
+          'Coastal Maine color — birch and maple against granite and Atlantic blue. Cadillac Mountain roads, Jordan Pond, and the carriage roads on Mount Desert Island are the core loop. Peak often lands mid-October, but a cold snap or warm fall can shift it a week either way; flexible dates help. Driving up Cadillac needed a booking until October 25 in 2026.',
       },
       {
         parkCode: 'romo',
@@ -426,7 +426,7 @@ export const INTENT_LANDINGS = [
         fullName: 'Chiricahua National Park',
         label: 'Chiricahua, Arizona',
         description:
-          'Hoodoos and sky islands in southeast Arizona — a landscape that feels borrowed from Utah, with far fewer people. The Echo Canyon loop winds through rock spires; Bonita Canyon Drive pulls you up into cooler forest. Summer heat is serious; spring and fall are the comfortable seasons. Remote by design; that is the point.',
+          'Hoodoos and sky islands in southeast Arizona — a landscape that feels borrowed from Utah, with far fewer people. The Echo Canyon loop winds through rock spires; Bonita Canyon Drive pulls you up into cooler forest. June to September brings thunderstorms and flash floods. March is the busiest month, and May is quieter. Remote by design; that is the point.',
       },
       {
         parkCode: 'care',

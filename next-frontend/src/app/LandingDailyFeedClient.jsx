@@ -14,6 +14,8 @@ import { LANDING_SECTION } from '@/lib/landingLayout';
 import { logCtaClick } from '@/utils/analytics';
 import { monthCrowds } from '@/lib/crowdCalendar';
 
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+
 export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
   const feedDate = getFeedDateKey();
 
@@ -48,10 +50,12 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
     : null;
 
   const park = feed?.parkOfDay;
-  const crowds = monthCrowds(park?.parkCode);
+  // The feed's own day, so that the server and the browser name the same month
+  const feedMonth = Number(feedDate.slice(5, 7)) - 1;
+  const crowds = monthCrowds(park?.parkCode, feedMonth);
   const parkFacts = [
-    park?.bestTime ? `Best: ${park.bestTime}` : null,
-    crowds ? `Crowds in ${new Date().toLocaleString('en-US', { month: 'long' })}: ${crowds}` : null,
+    park?.bestTime ? `Best time of day: ${park.bestTime}` : null,
+    crowds ? `Crowds in ${MONTHS[feedMonth]}: ${crowds}` : null,
   ].filter(Boolean).join(' · ');
 
   return (

@@ -46,7 +46,7 @@ describe('permitFaqCopy', () => {
   it('gives every park the crowd calendar’s own reservation note, with or without live permits', () => {
     for (const [code, { reservations }] of Object.entries(parkCrowdFacts)) {
       const ask = (permits) => buildPermitFaqAnswer({ shortName: 'Test', parkCode: code, permits });
-      expect(ask([]), code).toMatch(/website before you book travel\.$/);
+      expect(ask([]), code).toMatch(/check before you book travel\.$/);
       for (const answer of [ask([]), ask([{ name: 'Wilderness Permit', type: 'Permit' }]), ask([{}])]) {
         expect(answer.startsWith(`${reservations} `), code).toBe(true);
         expect(answer, code).not.toMatch(/undefined/);

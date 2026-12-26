@@ -84,7 +84,7 @@ describe('crowd calendar page', () => {
     }
   });
 
-  it('picks only months with at least a quarter fewer visits, unless every one of those is left out', () => {
+  it('picks only months with about a quarter fewer visits or less, unless every one of those is left out', () => {
     const over = Object.entries(page.PARKS)
       .filter(([, park]) => park.bestMonths.some((month) => park.scores[month] > 7.5));
     expect(over.map(([code]) => code)).toEqual(['KOVA', 'VIIS']);
@@ -92,7 +92,7 @@ describe('crowd calendar page', () => {
 
   it('says what can be closed in the months it picks', () => {
     page.renderPark('YOSE');
-    expect(document.querySelector('#answer-open').textContent).toMatch(/^Good to know: Tioga Road and Glacier Point Road/);
+    expect(document.querySelector('#answer-open').textContent).toMatch(/^Good to know: Tioga Road is usually closed/);
     page.renderPark('BADL');
     expect(document.querySelector('#answer-open').hidden).toBe(true);
   });
@@ -142,6 +142,12 @@ describe('crowd calendar page', () => {
     expect(monthsIn(parkCrowdFacts.seki.bestTime)).toEqual(both);
     expect(parkCrowdFacts.seki.bestTime).toBe('May, October');
     expect(parkCrowdFacts.seki.visits2025).toBe(SEQU.visits2025 + KICA.visits2025);
+  });
+
+  it('says so on the calendar when a park shares its page, and opens for the shared code', () => {
+    page.renderPark('KICA');
+    expect(document.querySelector('#answer-open').textContent).toContain('For Sequoia and Kings Canyon together, go in May and October.');
+    expect(read('when-to-go.html')).toContain(".replace('SEKI', 'SEQU')");
   });
 
   it('does not promise simple entry where you need a boat or a plane', () => {

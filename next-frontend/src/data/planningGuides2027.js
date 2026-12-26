@@ -316,7 +316,7 @@ export const PLANNING_GUIDES_2027 = [
             [GLAC, 'The 1st of each month, up to 13 months ahead'],
             [GRCA, 'The 1st of each month, 13 months ahead. Phantom Ranch, at the bottom of the canyon, normally uses its own lottery. It has been closed since August 29, 2026 after flooding, with no reopening date'],
             [YOSE, 'Every day, 366 days ahead'],
-            [KATM, 'Brooks Lodge gives out rooms by lottery. The one for 2028 closes on December 30, 2026, and any rooms left open to everyone on February 11, 2027'],
+            [KATM, 'Brooks Lodge gives out rooms by lottery. The deadline for 2028 was December 30, 2026, and any rooms left open to everyone on February 11, 2027'],
           ],
         },
       },
@@ -338,7 +338,7 @@ export const PLANNING_GUIDES_2027 = [
           'Angels Landing in Zion: $6 to apply for up to six people, then $3 per person if you win. Miss the seasonal lottery and you can still try the one the day before, which closes at 3 pm',
           'Half Dome in Yosemite: $10 to apply, then $10 per person. A daily lottery also runs two days before each hiking date while the cables are up, from late May to mid-October',
           'Grand Canyon backcountry camping: for each month, the first lottery opens on the 16th, five months before, and closes on the 1st, four months before. For a June hike, apply between January 16 and February 1',
-          'Great Smoky Mountains fireflies: apply in late April, hear back in early May, and go in late May or early June',
+          'Great Smoky Mountains fireflies: apply in late April, hear back in early May, and go in late May or early June (it was May 20 to 27 in 2026)',
           'Old Rag in Shenandoah is not a lottery, but you need a $2 ticket from March 1 to November 30. Half go on sale 30 days ahead and half five days ahead',
         ],
       },
@@ -436,7 +436,7 @@ export const PLANNING_GUIDES_2027 = [
         id: 'las-vegas-loop',
         heading: 'Las Vegas loop: Zion, Bryce Canyon and the Grand Canyon',
         paragraphs: [
-          `Allow 6 to 7 days. ${ZION} and ${BRCA} are close together, and the South Rim of the ${GRCA} is one longer drive away. Best from April to October. The South Rim stays open all year.`,
+          `Allow 6 to 7 days. ${ZION} and ${BRCA} are close together, and the South Rim of the ${GRCA} is one longer drive away. Roads and weather are easiest from April to October, which is also the busiest time. For fewer people, go in November. The South Rim stays open all year.`,
           'Not sure about the first two? See [Zion vs Bryce Canyon](/compare/zion-vs-bryce).',
         ],
         table: {
@@ -454,7 +454,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'Utah: all five parks in one line',
         paragraphs: [
           `Allow 7 to 9 days. Go from ${ZION} to ${BRCA}, ${CARE}, ${ARCH} and ${CANY}. Fly into Las Vegas and home from Grand Junction or Salt Lake City, so you do not have to drive all the way back.`,
-          'Spring and fall are more comfortable than summer. Our [7-day Utah itinerary](/itineraries/utah-mighty-5-7-day) shows it day by day.',
+          'Spring and fall are more comfortable than summer. May is the busiest month at three of the five, and November is quieter. Our [7-day Utah itinerary](/itineraries/utah-mighty-5-7-day) shows it day by day.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -481,7 +481,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'Colorado: four parks from Denver',
         paragraphs: [
           `Allow 8 days. This loop links ${ROMO}, ${GRSA}, ${MEVE} and ${BLCA}. The drives are long and cross mountain passes, so stop for the night between parks if you can.`,
-          'June to September is best. Mesa Verde’s cliff dwelling tours usually run from May to October.',
+          'September and early October are best. There are fewer people than in summer, and the sand at Great Sand Dunes is cooler. Mesa Verde’s cliff dwelling tours usually run from May to October.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -498,7 +498,7 @@ export const PLANNING_GUIDES_2027 = [
         id: 'south-dakota',
         heading: 'South Dakota: Badlands and Wind Cave',
         paragraphs: [
-          `Allow 3 days. ${BADL} and ${WICA} are an easy long weekend from Rapid City, and Mount Rushmore and Custer State Park are in the same area. May to September is best.`,
+          `Allow 3 days. ${BADL} and ${WICA} are an easy long weekend from Rapid City, and Mount Rushmore and Custer State Park are in the same area. May and September are best, because June to August is the busiest time.`,
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -514,7 +514,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'Desert Southwest: Tucson to El Paso',
         paragraphs: [
           `Allow 7 to 8 days. Start with ${SAGU}, which sits on both sides of Tucson, then drive east to ${CHIR}, ${WHSA}, ${CAVE} and ${GUMO}. Fly home from El Paso.`,
-          'October to April is best, because summer is very hot. White Sands sometimes closes for a few hours during missile tests, so check the day before.',
+          'November to February is best. Summer is very hot, and March is the busiest month at most of these parks. White Sands sometimes closes for a few hours during missile tests, so check the day before.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -532,7 +532,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'California: Yosemite, Kings Canyon and Sequoia',
         paragraphs: [
           `Allow 6 days, with 3 for ${YOSE} and 2 for ${SEKI}. Fly into San Francisco and home from Fresno, which is much closer to the last stop.`,
-          'June to October is best. Snow can close mountain roads or mean tire chains in the colder months. We have a [3-day Yosemite itinerary](/itineraries/yosemite-3-day) and a page on [Yosemite vs Sequoia](/compare/yosemite-vs-sequoia).',
+          'June to October is when every mountain road is usually open, and October is the quietest of those months. Snow can close mountain roads or mean tire chains in the colder months. We have a [3-day Yosemite itinerary](/itineraries/yosemite-3-day) and a page on [Yosemite vs Sequoia](/compare/yosemite-vs-sequoia).',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -548,7 +548,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'Washington: Mount Rainier, Olympic and North Cascades',
         paragraphs: [
           `Allow 7 to 8 days. ${MORA}, ${OLYM} and ${NOCA} make a loop from Seattle. Olympic needs the most time because its mountains, rainforest and beaches are far apart.`,
-          'July to September is best. Winter road closures were sending some of these routes a longer way when we checked, so look again before you go. Our [7-day Washington itinerary](/itineraries/washington-parks-7-day) covers all three.',
+          'September is best, with fewer people than July and August. Winter road closures were sending some of these routes a longer way when we checked, so look again before you go. Our [7-day Washington itinerary](/itineraries/washington-parks-7-day) covers all three.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -565,7 +565,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'South Florida: Everglades, Biscayne and Dry Tortugas',
         paragraphs: [
           `Allow 5 days. ${EVER} and ${BISC} are close to Miami. For ${DRTO} you drive to Key West and take a day trip by ferry or seaplane, so book that part first.`,
-          'December to April is best, when it is drier and there are fewer mosquitoes. Our [South Florida road trip](/blog/florida-national-parks-road-trip-everglades-biscayne-dry-tortugas-in-5-days) has the full plan.',
+          'December to April is best, when it is drier and there are fewer mosquitoes. December is the quietest of those months in the Everglades. Our [South Florida road trip](/blog/florida-national-parks-road-trip-everglades-biscayne-dry-tortugas-in-5-days) has the full plan.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -581,7 +581,7 @@ export const PLANNING_GUIDES_2027 = [
         heading: 'Appalachians: Shenandoah to Mammoth Cave',
         paragraphs: [
           `Allow 8 to 9 days. This one-way trip links ${SHEN}, ${NERI}, ${GRSM} and ${MACA}. Fly into Washington Dulles and home from Nashville or Louisville.`,
-          'October is the most popular month because of the fall color. Late April and May are quieter and full of wildflowers.',
+          'October is the busiest month at Shenandoah and Great Smoky Mountains, because of the fall color. Late April and May are quieter and full of wildflowers.',
         ],
         table: {
           headers: ['Drive', 'Distance and time'],
@@ -1019,7 +1019,7 @@ export const PLANNING_GUIDES_2027 = [
         paragraphs: [
           `${JEFF}: take MetroLink to 8th & Pine or Laclede’s Landing and walk about 10 minutes. From the airport the train takes around 28 minutes.`,
           `${INDU}: the South Shore Line stops at Dune Park, Beverly Shores and other stations inside or beside the park. Lake View Beach is about a mile on foot from Beverly Shores.`,
-          `${EVER} and ${BISC}: the city of Homestead runs a free trolley to both parks. It is running every day from December 26 to 31, 2026, then on Saturdays and Sundays from January 2 to March 28, 2027. Riders get into the parks free. It goes as far as Royal Palm and the Anhinga Trail, which is one of the best places to see alligators.`,
+          `${EVER} and ${BISC}: the city of Homestead runs a free trolley to both parks. It runs on Saturdays and Sundays from January 2 to March 28, 2027. Riders get into the parks free. It goes as far as Royal Palm and the Anhinga Trail, which is one of the best places to see alligators.`,
         ],
       },
       {

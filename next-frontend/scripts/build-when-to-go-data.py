@@ -194,7 +194,7 @@ RESERVATION_NOTES = {
     ),
     # nps.gov/cave/planyourvisit/permitsandreservations.htm
     "CAVE": (
-        "You can enter the park without a reservation. Going into the cavern needs a timed ticket, all year.",
+        "You can enter the park without a reservation. Going into the cavern needs a timed ticket, all year. It only holds your time, so you still buy an entrance ticket when you get there.",
         "Timed ticket needed for the cavern",
         ALL_YEAR,
     ),
@@ -224,7 +224,7 @@ RESERVATION_NOTES = {
     ),
     # nps.gov/deva/planyourvisit/fees.htm, learn/news/scottys-castle-tours-2026-2027.htm
     "DEVA": (
-        "You can enter the park without a reservation. You can only see Scotty’s Castle on a ticketed tour, on most weekends from October 10 to April 17 this season.",
+        "You can enter the park without a reservation. You can only see Scotty’s Castle from the outside, on a ticketed tour, on most weekends from October 10 to April 17 this season.",
         "",
         NO_MONTHS,
     ),
@@ -243,7 +243,7 @@ RESERVATION_NOTES = {
     # nps.gov/glac/learn/news/glacier-national-park-announces-2027-summer-operations.htm,
     # nps.gov/glac/planyourvisit/shuttle-service-2026.htm (July 1 to September 7 in 2026)
     "GLAC": (
-        "You can drive in without a reservation in 2026 and 2027. The Logan Pass shuttle needs a $1 ticket. In 2027 it runs from July 7 to September 12.",
+        "You can drive in without a reservation in 2026 and 2027. The Logan Pass shuttle needs a $1 ticket. In 2027 it runs from July 7 to September 12, and you can park at Logan Pass for up to 3 hours then.",
         "Ticket needed for the Logan Pass shuttle",
         months(7, 9),
     ),
@@ -261,7 +261,7 @@ RESERVATION_NOTES = {
     ),
     # nps.gov/grsm/planyourvisit/fees.htm and the 2026 firefly dates news release
     "GRSM": (
-        "You can enter the park without a reservation, but parking for more than 15 minutes needs a paid tag. Seeing the fireflies at Elkmont needs a pass from a lottery. It covered May 20 to 27 in 2026.",
+        "You can enter the park without a reservation, but parking for more than 15 minutes needs a paid tag. Seeing the fireflies at Elkmont needs a pass from a lottery. It covered May 20 to 27 in 2026. The park will give the 2027 dates in April.",
         "Lottery pass needed on firefly evenings",
         months(5, 5),
     ),
@@ -399,7 +399,7 @@ RESERVATION_NOTES = {
     ),
     # nps.gov/zion/planyourvisit/angels-landing-hiking-permits.htm, zion-canyon-shuttle-system.htm
     "ZION": (
-        "You can enter the park without a reservation. Hiking Angels Landing needs a permit, all year. From about March to November you ride the canyon shuttle instead of driving. It does not need a ticket.",
+        "You can enter the park without a reservation. Hiking Angels Landing needs a permit, all year. From about March to November, and in the week after Christmas, you ride the canyon shuttle instead of driving. It does not need a ticket.",
         "Permit needed to hike Angels Landing",
         ALL_YEAR,
     ),
@@ -418,7 +418,11 @@ SNOW = "snow"
 SKIP_NOTES = {
     # Summer: nps.gov/arch/planyourvisit/safety.htm (hottest July and August, often over 100),
     # weather.htm (average highs 93 in June, 100 in July, 97 in August)
-    "ARCH": [(months(6, 8), HEAT, "Summer days often top 100°F, and there is little shade.")],
+    "ARCH": [
+        (months(6, 8), HEAT, "Summer days often top 100°F, and there is little shade."),
+        # traffic.htm
+        (months(3, 3), "spring crowds", "The park says it is very busy from March through October, most of all around Easter."),
+    ],
     # Named: nps.gov/bibe/planyourvisit/weather.htm ("May through August are the hottest months")
     "BIBE": [(months(5, 8), HEAT, "The park says these are its hottest months, and days by the river pass 100°F.")],
     # Summer: nps.gov/cany/planyourvisit/safety.htm, weather.htm (same averages as Arches)
@@ -441,7 +445,7 @@ SKIP_NOTES = {
     # June 1 to September 30), hours.htm (summers over 100)
     "JOTR": [(months(6, 9), HEAT, "Summer days pass 100°F, and the park closes the 49 Palms Oasis trail to keep hikers safe.")],
     # Summer: nps.gov/pinn/planyourvisit/safety.htm (summer and early fall well above 100), weather.htm (July, August)
-    "PINN": [(months(6, 9), HEAT, "Days can go well above 100°F, and there is no water on the trails.")],
+    "PINN": [(months(6, 9), HEAT, "Days can go well above 100°F, and there is no water on most trails.")],
     # Summer: nps.gov/sagu/planyourvisit/weather.htm (late spring and summer), conditions.htm (mid-90s to low 110s;
     # summer hours June 1 to September 30)
     "SAGU": [(months(5, 9), HEAT, "Summer days run from the mid-90s to the low 110s. The park says to go outside only before 10 am or after 4 pm.")],
@@ -484,7 +488,7 @@ SKIP_NOTES = {
     # nps.gov/jeff/planyourvisit/weather.htm
     "JEFF": [(months(5, 5), "school trips", "The park says May is very busy with field trips and tour groups.")],
     # nps.gov/seki/planyourvisit/road-information.htm (fourth Friday in April to mid-November)
-    "KICA": [(months(12, 4), WINTER, "The road into the canyon at Cedar Grove usually opens in late April.")],
+    "KICA": [(months(12, 4), WINTER, "The road into the canyon at Cedar Grove usually opens in late April and closes in mid-November.")],
     # nps.gov/kova/faqs.htm (June may be too early, ice by mid to late September), planyourvisit/things2do.htm
     "KOVA": [(months(10, 6), "ice and cold", "The park says the river may still be frozen in June, and winter trips need survival skills.")],
     # nps.gov/lavo/planyourvisit/winter-road-closures-and-spring-clearing-update.htm (opened May 3 to July 26, 2010 to 2026)
@@ -507,57 +511,76 @@ SKIP_NOTES = {
 # What can still be closed or rough in the months that the page does pick, in a normal year unless it gives a date.
 # Read on nps.gov on December 26, 2026.
 OPEN_NOTES = {
+    # nps.gov/bibe/planyourvisit/basicinfo.htm
+    "BIBE": "The park says its busy season is November to April, when rooms and campsites are often full, so book ahead.",
     # nps.gov/brca/planyourvisit/weather.htm
-    "BRCA": "Heavy snow can still fall in March and April.",
+    "BRCA": "Heavy snow can still fall in March and April, and snowstorms are not unusual in October.",
+    # nps.gov/cany/planyourvisit/traffic.htm
+    "CANY": "The park says lines at the entrance can be long from March to November, so come early or late in the day.",
+    # nps.gov/care/planyourvisit/busy-season.htm
+    "CARE": "The park says March to June is a popular time, and trailhead parking often fills by 10 am.",
     # nps.gov/chis/planyourvisit/weather.htm, boating.htm, and the Island Packers page (April through early November)
     "CHIS": "Winter brings storms and rougher seas, and boats to Santa Rosa and San Miguel do not run then.",
+    # nps.gov/crla: Crater Lake Reflections, summer and fall 2026
+    "CRLA": "Eight miles of East Rim Drive were closed for repairs in 2026. The park says they will reopen in 2027 at the latest.",
     # nps.gov/dena/planyourvisit/hours.htm
     "DENA": "The park buses stop in mid-September, so go early in the month.",
     # nps.gov/deva/planyourvisit/conditions.htm
     "DEVA": "A flood on December 1, 2026 closed Artist’s Drive and other roads, so check what has opened again.",
     # nps.gov/drto/planyourvisit/drytortugasweather.htm
     "DRTO": "November to April is the windy season, so the sea can be rough.",
+    # Named: nps.gov/ever/planyourvisit/basicinfo.htm, svdirections.htm
+    "EVER": "The park says December to April is its busiest season. On winter weekends the parking at Shark Valley can fill up, so come early or on a weekday.",
     # nps.gov/gaar/planyourvisit/weather.htm
-    "GAAR": "Rivers usually start to freeze from mid-September, so go early in the month.",
-    # nps.gov/glba: lodge and tour boat dates for 2026
-    "GLBA": "The lodge and the tour boat ran only from about May 21 to September 8 in 2026.",
-    # nps.gov/grca/planyourvisit/directions_n_rim.htm, hours.htm
-    "GRCA": "The South Rim is open all year. North Rim roads are closed to cars from December 1 to May 14.",
-    # nps.gov/grsm/planyourvisit/seasonalroads.htm
-    "GRSM": "Kuwohi Road, to the park’s highest point, is closed from December to March.",
-    # nps.gov/grte/planyourvisit/roads.htm, spring.htm
-    "GRTE": "Teton Park Road opens on May 1. Lodges, restaurants and stores open in mid-May.",
+    "GAAR": "Rivers can freeze from mid-September, and float planes stop around September 23, so go early in the month.",
+    # nps.gov/glac/learn/news: 2027 summer operations; planyourvisit/hours.htm
+    "GLAC": "Going-to-the-Sun Road usually stays open to mid-October. Visitor centers close in late September and early October.",
+    # visitglacierbay.com lodge dates for 2027; nps.gov/glba lodge and tour boat dates for 2026
+    "GLBA": "Come in the last days of May or the first week of September. The lodge is only open from May 27 to September 7 in 2027, and the tour boat runs at about the same time.",
+    # nps.gov/grca/northrimstatus.htm, planyourvisit/roadclosures.htm, key-messages.htm (checked December 26, 2026)
+    "GRCA": "The South Rim is open all year. North Rim roads should open to cars again on May 15, 2027. Phantom Ranch and the North Kaibab Trail are closed after a flood in August 2026.",
+    # nps.gov/grsa/planyourvisit/conditions-to-expect.htm, grsm/planyourvisit/seasonalroads.htm
+    "GRSA": "The sand can still reach 150°F on early September afternoons, so go in the morning or evening.",
+    "GRSM": "Kuwohi Road, to the park’s highest point, is closed from December to March. Snow can close other high roads in winter too.",
+    # nps.gov/grte/planyourvisit/roads.htm, hours.htm, road-construction.htm
+    "GRTE": "Teton Park Road is usually open to cars from May 1 to October 31. Most lodges open during May and close by mid-October. Part of Moose-Wilson Road is closed from May 1 to June 19, 2027.",
     # nps.gov/gumo/planyourvisit/safety.htm, weather.htm
     "GUMO": "Winds are strongest from November to March, and September can bring heavy storms.",
     # nps.gov/isro/planyourvisit/directions.htm, hours.htm
-    "ISRO": "Ferries run only from about mid-May to the end of September.",
+    "ISRO": "Ferries run only from about mid-May to the end of September. Biting insects are worst in late June, and strong winds are common in fall.",
     # nps.gov/jotr/planyourvisit/weather.htm
-    "JOTR": "Flash floods are most common from July to October.",
+    "JOTR": "Most visitors come from October through May, so pick a weekday. Flash floods are most common from July to October.",
     # nps.gov/katm/planyourvisit/hours.htm
-    "KATM": "Brooks Camp has full services only from June 1 to September 17, and bears are seen there less often in June.",
+    "KATM": "Brooks Camp has full services only from June 1 to September 17, and bears are only rarely seen there in June.",
     # nps.gov/kefj/planyourvisit/hours.htm
     "KEFJ": "Visitor centers close after Labor Day, and fewer services are open in September.",
+    # nps.gov/kova/faqs.htm
+    "KOVA": "September is still a busy month here, but the others are busier or frozen. Go early in the month. Ice can start to form on the river by mid to late September.",
     # nps.gov/lavo/planyourvisit/winter-road-closures-and-spring-clearing-update.htm
     "LAVO": "Snow can close the main road for the season before the end of October.",
-    # nps.gov/mora/faqs.htm, 2026 Summer-Fall News
-    "MORA": "Sunrise and some other roads close for the season in October. In 2026, Sunrise closed on October 1.",
+    # nps.gov/meve/planyourvisit/cliff_dwelling_tours.htm, hours.htm
+    "MEVE": "Step House and Long House opened on May 22 in 2026. The museum is closed for repairs until late spring 2027.",
+    # nps.gov/mora: 2026 Summer-Fall News, planyourvisit/park-construction.htm
+    "MORA": "Sunrise closed for the season on October 1 in 2026, so plan on Paradise in October. Bridge work on the road to Sunrise is planned from 2027 to 2029.",
     # nps.gov/olym/planyourvisit/hours.htm
-    "OLYM": "Some roads and campgrounds are closed from October through May.",
-    # nps.gov/romo/planyourvisit/all-about-weather.htm
-    "ROMO": "Trail Ridge Road usually closes for the winter by mid-October.",
-    # nps.gov/seki/planyourvisit/weather.htm
-    "SEQU": "Snow can stay in the sequoia groves into May, and Mineral King Road closes from late October to late May.",
+    "OLYM": "The park lists June among its most popular months. Some roads and campgrounds are closed from October through May.",
+    # nps.gov/romo/planyourvisit/hours.htm, all-about-weather.htm
+    "ROMO": "The park counts late May through October among its busiest times, so come on a weekday. Trail Ridge Road usually closes for the winter by mid-October.",
+    # nps.gov/shen/planyourvisit/fall.htm, hours.htm
+    "SHEN": "The park says late September to November is its busiest season, so come on a weekday. In 2026 the visitor centers opened on May 1.",
+    # The rest of the year is either hurricane season or busier
+    "VIIS": "No month here is both quiet and outside hurricane season. May is the least busy of the others.",
     # nps.gov/voya/planyourvisit/hours.htm
     "VOYA": "Most visitor centers open in late May and close in late September.",
     # nps.gov/whsa/planyourvisit/hiking-safety-tips.htm
     "WHSA": "Sudden wind storms are common from February to May.",
     # nps.gov/yell/planyourvisit/parkroads.htm, seasons.htm
-    "YELL": "Most roads are closed to cars from early November to late April, and snow can close roads in May and October too.",
+    "YELL": "Roads open in stages from mid-April, and all are usually open by Memorial Day weekend. Dunraven Pass usually closes in mid-October, and most other roads close in early November.",
     # nps.gov/yose/planyourvisit/wroads.htm
-    "YOSE": "Tioga Road and Glacier Point Road are usually closed from November to late May or early June.",
+    "YOSE": "Tioga Road is usually closed from November to late May or June. Glacier Point Road also closes in November and usually opens in May.",
 }
 
-# A month needs at least a quarter fewer visits than the busiest one, and a very empty month usually means that
+# A month needs about a quarter fewer visits than the busiest one, or less, and a very empty month usually means that
 # the park is hard to visit then. These two are open all year, and the park itself points to its quiet months:
 # nps.gov/jeff/planyourvisit/weather.htm (winter), nps.gov/npsa/planyourvisit/basicinfo.htm (June to September).
 MOST_VISITS, FEWEST_VISITS = 7.5, 3
@@ -571,7 +594,7 @@ def skipped_months(code: str) -> list[int]:
 
 def best_months(code: str, p: dict) -> list[int]:
     """
-    Up to three months for fewer people, as 0-11: at least a quarter below the busiest month, with some visitors,
+    Up to three months for fewer people, as 0-11: about a quarter or more below the busiest month, with some visitors,
     and not left out by SKIP_NOTES. The lowest scores win. With none of those, the quietest month that is not
     left out.
     """
@@ -691,9 +714,12 @@ def shared_facts(parks: dict) -> dict:
         "visits2025": sum(p["visits2025"] for p in both),
         "monthCrowds": month_words(total),
         "reservations": parks["SEQU"]["permitSystem"].replace("the park ", "the parks ", 1),
-        "goodToKnow": OPEN_NOTES["SEQU"],
+        "goodToKnow": SHARED_PAGE_NOTE,
     }
 
+
+# nps.gov/seki/planyourvisit/weather.htm
+SHARED_PAGE_NOTE = "Snow can stay in the sequoia groves into May, and Mineral King Road closes from late October to late May."
 
 # NPS keeps Sequoia and Kings Canyon in one record, so both open the same park page.
 SHARED_RECORDS = {"SEQU": "SEKI", "KICA": "SEKI"}
@@ -752,6 +778,13 @@ def main() -> None:
             actual_m = parks[code]["visits2025"] / 1_000_000
             if abs(actual_m - expected_m) > 0.08:
                 print(f"Warning: {code} 2025 total {actual_m:.2f}M vs report {expected_m}M")
+
+    # The park page that Sequoia and Kings Canyon share names the months that suit both, so say so here too
+    both = [m for m in best_months("SEQU", parks["SEQU"]) if m in best_months("KICA", parks["KICA"])]
+    together = " and ".join(MONTH_NAMES[m] for m in both)
+    for code in SHARED_RECORDS:
+        shared_line = f"These months are for {parks[code]['name']} only. For Sequoia and Kings Canyon together, go in {together}."
+        OPEN_NOTES[code] = f"{shared_line} {SHARED_PAGE_NOTE}" if code == "SEQU" else shared_line
 
     for code, p in parks.items():
         p["permitSystem"], p["permitLabel"], p["permitMonths"] = RESERVATION_NOTES.get(code, DEFAULT_NOTE)

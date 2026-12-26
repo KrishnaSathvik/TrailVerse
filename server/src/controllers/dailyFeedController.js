@@ -86,6 +86,7 @@ const {
 } = require('../utils/dailyFeedDate');
 
 const { createDailyFeedCoordinator } = require('../services/dailyFeedCoordinator');
+const parkCrowdFacts = require('../data/parkCrowdFacts.json');
 const { quickStatsTopics, knownParkFacts, missingDataRule } = require('../utils/quickStatsTopics');
 
 // Haversine distance calculation function
@@ -742,15 +743,11 @@ async function getPersonalizedParkOfDay(user, feedDate = getFeedDateKey()) {
       weather = null;
     }
     
-    // Get must-do activities and crowd level with timeout
-    const [mustDo, crowdLevel] = await Promise.allSettled([
+    // Get must-do activities with timeout
+    const [mustDo] = await Promise.allSettled([
       Promise.race([
         getMustDoActivities(randomPark.parkCode),
         new Promise((_, reject) => setTimeout(() => reject(new Error('Activities API timeout')), 3000))
-      ]),
-      Promise.race([
-        getCrowdLevel(randomPark.parkCode),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Crowd API timeout')), 3000))
       ])
     ]);
     
@@ -770,7 +767,7 @@ async function getPersonalizedParkOfDay(user, feedDate = getFeedDateKey()) {
         icon: getWeatherIcon(weather.condition)
       } : null,
       mustDo: mustDo.status === 'fulfilled' ? mustDo.value : ['Visit the park', 'Explore nature', 'Take photos'],
-      crowdLevel: crowdLevel.status === 'fulfilled' ? crowdLevel.value : 'Moderate',
+      crowdLevel: getCrowdLevel(randomPark.parkCode),
       bestTime: getBestTimeOfDay(weather, randomPark)
     };
   } catch (error) {
@@ -1101,21 +1098,10 @@ async function getMustDoActivities(parkCode) {
   }
 }
 
-async function getCrowdLevel(parkCode) {
-  try {
-    // Get park data first
-    const park = await getNpsService().getParkByCode(parkCode);
-    if (!park) {
-      return 'Moderate';
-    }
-    
-    // Use enhanced park service for crowd prediction
-    const crowdData = await enhancedParkService.getCrowdLevel(park);
-    return crowdData.level;
-  } catch (error) {
-    console.warn('Could not fetch crowd data:', error.message);
-    return 'Moderate';
-  }
+/** How busy the park usually is this month, from the crowd calendar's visitor numbers. Null without them. */
+function getCrowdLevel(parkCode) {
+  const month = Number(getFeedDateKey().slice(5, 7)) - 1;
+  return parkCrowdFacts[String(parkCode).toLowerCase()]?.monthCrowds[month] || null;
 }
 
 function getBestTimeOfDay(weather, park) {
@@ -1450,7 +1436,7 @@ function getFallbackParkOfDay() {
     longitude: -119.5383,
     weather: null,
     mustDo: ['Visit Half Dome', 'See Yosemite Falls', 'Explore Mariposa Grove'],
-    crowdLevel: 'Moderate',
+    crowdLevel: getCrowdLevel('yose'),
     bestTime: 'Morning'
   };
 }
@@ -1671,7 +1657,7 @@ async function getAIQuickStatsInsights(park, weatherData, astroData) {
     console.warn('AI quick stats insights unavailable:', error.message);
     return [
       ...(park.elevation ? [`At ${park.elevation}, expect cooler temperatures and potential weather changes.`] : []),
-      ...(park.crowdLevel ? [`${park.crowdLevel} crowd levels suggest ${park.crowdLevel === 'Low' ? 'excellent' : 'moderate'} conditions for exploration.`] : []),
+      ...(park.crowdLevel ? [`Crowds are usually "${park.crowdLevel.toLowerCase()}" here this month, going by past visitor numbers.`] : []),
       `${park.bestTime || 'Morning'} offers optimal lighting and weather conditions for your visit.`,
       `With ${park.acres || 'extensive'} acres, plan to focus on key highlights and allow extra travel time.`
     ];

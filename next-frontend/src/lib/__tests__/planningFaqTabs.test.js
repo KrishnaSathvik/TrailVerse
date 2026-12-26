@@ -16,7 +16,7 @@ describe('planningFaqTabs', () => {
       hasPermitsTab: false,
     });
     expect(answer).not.toMatch(/Permits tab/i);
-    expect(answer).toMatch(/check the park’s website/i);
+    expect(answer).toMatch(/check before you book travel/i);
     expect(answer).not.toMatch(/official website/i);
     expect(answer).not.toMatch(/Recreation\.gov/i);
   });
@@ -28,7 +28,7 @@ describe('planningFaqTabs', () => {
       permits: [{ name: 'Half Dome Permit' }],
       hasPermitsTab: true,
     });
-    expect(answer).toMatch(/The Permits tab on this page lists/i);
+    expect(answer).toMatch(/The Permits tab on this page also lists/i);
     expect(answer).toMatch(/Permits tab/i);
     expect(answer).toMatch(/Half Dome Permit/);
   });
@@ -70,7 +70,7 @@ describe('planningFaqTabs', () => {
     expect(items[0].a).not.toMatch(/Permits tab/i);
     expect(items[0].href).toBe('/parks/carlsbad-caverns-national-park');
     expect(items[0].linkLabel).toBe('See Overview →');
-    expect(items[0].a).toMatch(/check the park’s website/i);
+    expect(items[0].a).toMatch(/check before you book travel/i);
   });
 
   it('rewrites busiest FAQ without contradictory crowd level', () => {

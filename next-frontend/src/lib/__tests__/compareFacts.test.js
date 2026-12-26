@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
+import { monthCrowds } from '@/lib/crowdCalendar';
 import { buildCompareRows, compareParkName, isSameRow } from '../compareFacts';
 
 const zion = {
@@ -77,6 +78,9 @@ describe('compare facts', () => {
     expect(row.label).toBe('Crowds this month');
     expect(row.cells[0]).toEqual({ status: 'ok', value: parkCrowdFacts.zion.monthCrowds[new Date().getMonth()] });
     expect(row.cells[1].value).toBe('Not listed');
+    // March, whatever today is
+    expect(monthCrowds('SAGU', 2)).toBe('Busiest');
+    expect(monthCrowds('yose', 0)).toBe('Quiet');
   });
 
   it('marks a row as the same only when every loaded value matches', () => {

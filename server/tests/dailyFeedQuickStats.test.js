@@ -58,7 +58,7 @@ test('elevation and crowds come back when the park record carries them', () => {
   expect(quickStatsTopics(park).count).toBe(4);
   expect(quickStatsTopics(park).list).toMatch(/1\. \*\*Elevation Impact[\s\S]*2\. \*\*Crowd Analysis[\s\S]*3\. \*\*Optimal Timing[\s\S]*4\. \*\*Park Scale/);
   expect(knownParkFacts(park)).toContain('- Elevation: 4,000 ft');
-  expect(knownParkFacts(park)).toContain('- Crowd Level: Low');
+  expect(knownParkFacts(park)).toContain('- Usual crowds this month (from past visitor numbers, not live): Low');
   expect(missingDataRule(park)).toBe('');
   expect(quickStatsTopics({ elevation: '4,000 ft' }).count).toBe(3);
 });

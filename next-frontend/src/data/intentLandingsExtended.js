@@ -75,7 +75,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Joshua Tree National Park',
         label: 'Joshua Tree, California',
         description:
-          'Dark enough for strong Milky Way work with iconic Joshua tree silhouettes — and close enough to LA that you share the desert with many other tripods. Keys View and Hidden Valley area pullouts are popular for a reason. Winter weekends fill campgrounds; weeknights and shoulder seasons buy you breathing room.',
+          'Dark enough for strong Milky Way work with iconic Joshua tree silhouettes — and close enough to LA that you share the desert with many other tripods. Keys View and Hidden Valley area pullouts are popular for a reason. March is the busiest month and winter weekends fill campgrounds; weeknights, May and October are quieter.',
       },
     ],
     faq: [
@@ -126,7 +126,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'Free entry, gentle waterfalls, and Cades Cove loop for wildlife from the car — one of the easiest family introductions to a major park. Junior Ranger booklets, picnic culture, and Gatlinburg or Townsend lodging close by. Crowds in summer and fall color weeks are real; mornings win.',
+          'No entrance fee (parking over 15 minutes needs a paid tag), gentle waterfalls, and Cades Cove loop for wildlife from the car — one of the easiest family introductions to a major park. Junior Ranger booklets, picnic culture, and Gatlinburg or Townsend lodging close by. Crowds in summer and fall color weeks are real; mornings win.',
       },
       {
         parkCode: 'grca',
@@ -140,7 +140,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Carriage roads for biking, tidepools, and Cadillac summit (reservation required in peak season) pack variety into a compact park. Bar Harbor supplies food and rainy-day backups — critical with children. Black flies in late spring are miserable; summer and early fall are the sweet spot.',
+          'Carriage roads for biking, tidepools, and Cadillac summit (driving up needed a booking from May 20 to October 25 in 2026) pack variety into a compact park. Bar Harbor supplies food and rainy-day backups — critical with children. Black flies in late spring are miserable. July to September is the busiest time, and October has fewer people.',
       },
       {
         parkCode: 'zion',
@@ -240,14 +240,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Smoky Mountains National Park',
         label: 'Great Smoky Mountains, Tennessee & North Carolina',
         description:
-          'No entrance fee, Smoky Mountain haze, and Cades Cove for a gentle wildlife loop — low friction for a first NPS stamp. Gatlinburg is tourist-heavy but convenient; stay north or west of the park if you prefer quieter evenings. Fall color weeks are crowded but unforgettable.',
+          'No entrance fee (just a paid tag to park over 15 minutes), Smoky Mountain haze, and Cades Cove for a gentle wildlife loop — low friction for a first NPS stamp. Gatlinburg is tourist-heavy but convenient; stay north or west of the park if you prefer quieter evenings. Fall color weeks are crowded but unforgettable.',
       },
       {
         parkCode: 'acad',
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Compact, drivable, and scenic from the first mile of Park Loop Road — ocean, forest, and Cadillac summit in one park. Bar Harbor is the base camp; reservations required for Cadillac in peak season. Fog and black flies are seasonal surprises; check the week you go.',
+          'Compact, drivable, and scenic from the first mile of Park Loop Road — ocean, forest, and Cadillac summit in one park. Bar Harbor is the base camp; driving up Cadillac needed a booking from May 20 to October 25 in 2026. Fog and black flies are seasonal surprises; check the week you go.',
       },
       {
         parkCode: 'shen',
@@ -261,7 +261,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Grand Teton National Park',
         label: 'Grand Teton, Wyoming',
         description:
-          'Often paired with Yellowstone but strong solo — Jenny Lake, Mormon Row, and Oxbow Bend deliver Tetons drama without Yosemite crowds. Jackson is the gateway; summer is peak. A first-timer who wants mountains over geysers should start here instead of both in one rushed loop.',
+          'Often paired with Yellowstone but strong solo — Jenny Lake, Mormon Row, and Oxbow Bend deliver big mountain drama close to the road. Jackson is the gateway. Summer is as busy as Yosemite, so May and October are the months for fewer people. A first-timer who wants mountains over geysers should start here instead of both in one rushed loop.',
       },
     ],
     faq: [
@@ -412,14 +412,14 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Grand Teton National Park',
         label: 'Grand Teton, Wyoming',
         description:
-          'Oxbow Bend and Mormon Row in fresh snow — the Tetons at their most graphic against white fields. Teton Park Road is plowed for winter wildlife viewing; many trails need skis or snowshoes. Jackson supplies après and gear rental; combine with a Yellowstone winter day if logistics allow.',
+          'Oxbow Bend and Mormon Row in fresh snow — the Tetons at their most graphic against white fields. Most of Teton Park Road is closed to cars from November through April; many trails need skis or snowshoes. Jackson supplies après and gear rental; combine with a Yellowstone winter day if logistics allow.',
       },
       {
         parkCode: 'romo',
         fullName: 'Rocky Mountain National Park',
         label: 'Rocky Mountain, Colorado',
         description:
-          'Bear Lake Road as a winter trail — snowshoeing and quiet forest when Trail Ridge is closed. Elk in Moraine Park and dramatic peaks when storms clear. Timed entry rules relax off-season, but avalanches and ice on trails demand basic winter skills. Estes Park for warmth and food after a cold loop.',
+          'Bear Lake Road stays open all year — snowshoeing and quiet forest when Trail Ridge is closed. Elk in Moraine Park and dramatic peaks when storms clear. There was no timed entry after mid-October in 2026, but avalanches and ice on trails demand basic winter skills. Estes Park for warmth and food after a cold loop.',
       },
       {
         parkCode: 'acad',
@@ -440,7 +440,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Death Valley National Park',
         label: 'Death Valley, California & Nevada',
         description:
-          'When summer closes the reasoning part of your brain, winter opens the park — Badwater, dunes, and Artist\'s Palette in tolerable temperatures. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
+          'When summer closes the reasoning part of your brain, winter opens the park — Badwater and the dunes in tolerable temperatures. A flood on December 1, 2026 closed Artist\'s Drive and other roads, so check what has opened again. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
       },
       {
         parkCode: 'olym',
@@ -512,7 +512,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Acadia National Park',
         label: 'Acadia, Maine',
         description:
-          'Carriage roads prohibit cars and welcome wheelchairs on crushed-stone paths — miles of forest and lake views on gentle grades. Cadillac Mountain requires reservation and has limited accessible summit options; Jordan Pond House area is a classic accessible stop. Shuttle season helps reduce parking walks.',
+          'Carriage roads prohibit cars and welcome wheelchairs on crushed-stone paths — miles of forest and lake views on gentle grades. Driving up Cadillac Mountain needed a booking from May 20 to October 25 in 2026, and it has limited accessible summit options; Jordan Pond House area is a classic accessible stop. Shuttle season helps reduce parking walks.',
       },
       {
         parkCode: 'grca',

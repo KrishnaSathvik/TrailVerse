@@ -738,7 +738,7 @@ const ParkDetailInner = ({
       href: reportHref('/reports/when-to-go.html', { park: park.parkCode?.toUpperCase() }),
       tag: 'Crowd Calendar',
       title: `When to Visit ${shortName}`,
-      text: 'Month-by-month crowd levels, shoulder seasons, and permit info.',
+      text: 'How busy each month is, the best months for fewer people, and what to reserve.',
       link: 'View Calendar',
       src: park.images?.[1]?.url || park.images?.[0]?.url,
     },
