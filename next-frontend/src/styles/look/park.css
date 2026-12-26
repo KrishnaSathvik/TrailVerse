@@ -14,7 +14,7 @@
 .park-back:hover { color: var(--text-primary); }
 .park-title { display: grid; gap: 20px; padding-block: 4px 20px; }
 .park-title h1 { overflow-wrap: anywhere; }
-.park-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 641px) { .park-actions { display: flex; flex-wrap: wrap; gap: 8px; } }
 /* The share menu opens over the page, so it needs a solid background */
 .park-actions .absolute { background: var(--raise) !important; }
 .park-photo { aspect-ratio: 16 / 9; border-radius: 24px; }

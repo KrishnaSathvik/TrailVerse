@@ -114,7 +114,7 @@
 @media (max-width: 639px) {
   /* Even rows of two; a third choice takes its own full row */
   .version-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .version-choices .tv-chip { justify-content: center; padding-inline: 6px; text-align: center; letter-spacing: -0.01em; }
+  .version-choices .tv-chip { justify-content: center; padding-inline: 6px; text-align: center; letter-spacing: -0.02em; }
   .version-choices .tv-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {

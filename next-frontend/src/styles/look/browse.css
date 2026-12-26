@@ -274,6 +274,7 @@ details.browse-index summary {
   gap: 12px;
   min-height: 52px;
   color: var(--text-primary);
+  font-size: 0.9375rem;
   font-weight: 500;
   list-style: none;
   cursor: pointer;
@@ -324,7 +325,9 @@ details.browse-index nav { gap: 14px; padding-block: 4px 16px; }
   .event-layout .browse-status { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; margin-block: 10px 12px; }
 }
 @media (max-width: 640px) {
-  .event-view button { width: 46px; justify-content: center; padding: 0; }
+  .event-filters__select select { padding-inline: 18px 34px; }
+  .event-filters__select svg { right: 14px; }
+  .event-view button { width: 44px; justify-content: center; padding: 0; }
   .event-view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 641px) and (max-width: 999px) {

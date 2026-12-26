@@ -42,7 +42,7 @@ export default function ExploreFilterFields({
       {browseLinks && (
         <details className="browse-index">
           <summary>
-            <span>Browse by state, activity &amp; more</span>
+            <span>Browse by state or activity</span>
             <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
           </summary>
           {browseLinks}

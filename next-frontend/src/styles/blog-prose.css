@@ -177,7 +177,7 @@
   }
 }
 @media (max-width: 640px) {
-  .blog-prose .blog-intro-link a { width: 100%; }
+  .blog-prose .blog-intro-link a { width: 100%; justify-content: center; border-radius: 26px; font-size: 0.9375rem; text-align: center; text-wrap: balance; }
 }
 
 @media print {
