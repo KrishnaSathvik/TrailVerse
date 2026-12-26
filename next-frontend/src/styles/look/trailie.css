@@ -127,6 +127,7 @@
 .version-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 639px) {
   .demo-trip .tv-btn { width: 100%; }
+  .demo-trip__changed { grid-column: 2; justify-self: start; }
   /* Even rows of two; a third choice takes its own full row */
   .version-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .version-choices .tv-chip { justify-content: center; padding-inline: 6px; text-align: center; letter-spacing: -0.02em; }
