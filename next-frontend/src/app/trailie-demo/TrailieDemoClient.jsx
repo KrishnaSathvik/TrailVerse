@@ -8,7 +8,7 @@ const TrailieInteractiveDemo = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="demo-panel demo-panel--loading">
+      <div className="demo-chat--loading">
         <DotSpinner size={40} label="Loading Trailie demo" />
       </div>
     ),

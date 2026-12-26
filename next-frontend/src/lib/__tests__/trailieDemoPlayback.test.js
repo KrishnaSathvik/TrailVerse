@@ -14,11 +14,10 @@ import {
   SCENARIO_KIND,
   isItineraryScenario,
   normalizePlaybackScenario,
-  playbackBeatsForTurn,
-  thinkingLabelForTurn,
   turnHasItinerary,
   validatePlaybackScenario,
 } from '../trailieDemoPlaybackSchema';
+import { splitDemoAnswer } from '../trailieDemoFold';
 import { assertNoInternalFields, FORBIDDEN_FIXTURE_FIELDS } from '../trailieDemoCapture';
 import { TRAILIE_DEMO_PROMPTS, TRAILIE_PERSONALIZED_PROMPTS } from '../trailieDemoPrompts';
 
@@ -162,26 +161,9 @@ describe('itinerary vs conversation playback', () => {
     }
   });
 
-  it('plays conversation turns as thinking → prose', () => {
-    const turn = { question: 'q', prose: 'a', plan: null };
-    expect(playbackBeatsForTurn(turn)).toEqual(['thinking', 'prose']);
-    expect(turnHasItinerary(turn)).toBe(false);
-  });
-
-  it('plays a captured itinerary turn with the intro before the finished plan', () => {
-    const turn = { question: 'q', prose: 'a', plan: { days: [{ day: 1, stops: [{ name: 'Trail' }] }] } };
-    expect(playbackBeatsForTurn(turn)).toEqual(['thinking', 'intro', 'prose']);
-    expect(playbackBeatsForTurn(turn).indexOf('intro')).toBeLessThan(
-      playbackBeatsForTurn(turn).indexOf('prose')
-    );
-  });
-
-  it('never invents an itinerary for a scenario with no captured plan', () => {
-    for (const scenario of scenarios) {
-      for (const turn of scenario.turns) {
-        if (!turn.plan) expect(playbackBeatsForTurn(turn)).toEqual(['thinking', 'prose']);
-      }
-    }
+  it('knows a captured plan from a plain answer', () => {
+    expect(turnHasItinerary({ question: 'q', prose: 'a', plan: null })).toBe(false);
+    expect(turnHasItinerary({ question: 'q', prose: 'a', plan: { days: [{ day: 1, stops: [{ name: 'Trail' }] }] } })).toBe(true);
   });
 
   it('rejects a conversation scenario that smuggles in a plan', () => {
@@ -193,11 +175,23 @@ describe('itinerary vs conversation playback', () => {
     });
     expect(validatePlaybackScenario(bad)).toContain('x turn 0: conversation scenarios must not carry a plan');
   });
+});
 
-  it('describes captured live-data examples without implying a current lookup', () => {
-    expect(thinkingLabelForTurn({ liveData: { web: true } })).toBe('Reviewing captured search results…');
-    expect(thinkingLabelForTurn({ liveData: { nps: true } })).toBe('Reviewing captured park data…');
-    expect(thinkingLabelForTurn({})).toBe('Trailie is thinking…');
+describe('folding long answers', () => {
+  const answers = scenarios.flatMap((s) => s.turns.map((turn, index) => [`${s.id} ${index + 1}`, turn.prose]));
+
+  it.each(answers)('%s keeps every recorded word', (_name, prose) => {
+    const { lead, rest } = splitDemoAnswer(prose);
+    expect(rest ? `${lead}\n\n${rest}` : lead).toBe(prose);
+    // Never cut between an introduction and the list it introduces.
+    expect(lead.trimEnd().endsWith(':')).toBe(false);
+    expect(lead.split(/\s+/).length).toBeLessThanOrEqual(120);
+  });
+
+  it('leaves the four short answers whole', () => {
+    expect(answers.filter(([, prose]) => !splitDemoAnswer(prose).rest).map(([name]) => name)).toEqual([
+      'road-trip 3', 'wildlife 3', 'st-john 2', 'chicago 3',
+    ]);
   });
 });
 
