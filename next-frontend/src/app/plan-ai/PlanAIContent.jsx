@@ -156,15 +156,9 @@ const PlanAIContent = ({ tripId }) => {
         type="button"
         onClick={handleStartNewChat}
         title="Start a new chat"
-        className="inline-flex h-[var(--public-control-height,44px)] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:gap-2 sm:rounded-xl sm:text-sm"
-        style={{
-          backgroundColor: 'transparent',
-          border: '1px solid var(--border)',
-          color: 'var(--text-secondary)',
-          '--tw-ring-color': 'var(--accent-green)',
-        }}
+        className="tv-btn tv-btn--sm"
       >
-        <NotePencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <NotePencil className="h-4 w-4" />
         <span>Chat</span>
       </button>
     </div>

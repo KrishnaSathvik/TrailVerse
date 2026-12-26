@@ -33,13 +33,6 @@ const TYPE_COLORS = {
   custom: stopTypeColor('custom'),
 };
 
-const DIFFICULTY_COLORS = {
-  easy: { bg: 'rgba(34,197,94,0.12)', text: '#16a34a' },
-  moderate: { bg: 'rgba(234,179,8,0.12)', text: '#ca8a04' },
-  hard: { bg: 'rgba(249,115,22,0.12)', text: '#ea580c' },
-  strenuous: { bg: 'rgba(239,68,68,0.12)', text: '#dc2626' },
-};
-
 function formatTime12(timeStr) {
   if (!timeStr) return '';
   if (!/^\d{1,2}:\d{2}$/.test(timeStr)) return timeStr;
@@ -64,7 +57,6 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
   const textareaRef = useRef(null);
 
   const Icon = TYPE_ICONS[stop.type] || MapPin;
-  const typeColor = TYPE_COLORS[stop.type] || 'var(--text-tertiary)';
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {
@@ -86,12 +78,8 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
     <div
       data-stop-id={stop.id}
       onClick={() => onClick?.(stop.id)}
-      className={`rounded-xl p-3 lg:p-3.5 group transition-shadow cursor-pointer ${isHighlighted ? 'ring-2 ring-[var(--accent-green)] animate-pulse' : ''}`}
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        border: '1px solid var(--border)',
-        borderLeft: `3px solid ${typeColor}`,
-      }}
+      className={`rounded-[16px] p-3 lg:p-3.5 group transition-shadow cursor-pointer ${isHighlighted ? 'ring-2 ring-[var(--accent-green)] animate-pulse' : ''}`}
+      style={{ backgroundColor: 'var(--raise)' }}
     >
       <div className="flex items-start gap-2">
         {/* Drag handle */}
@@ -104,16 +92,11 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
         </div>
 
         {/* Type icon */}
-        <div
-          className="mt-0.5 flex-shrink-0 flex items-center justify-center h-5 w-5 rounded-md"
-          style={{ backgroundColor: `${typeColor}15` }}
-        >
-          <Icon className="h-3 w-3" style={{ color: typeColor }} />
-        </div>
+        <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
+          <p className="text-sm font-medium leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
             {stop.name}
           </p>
 
@@ -121,13 +104,13 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
           {hasTime && (
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
               <Clock className="h-3 w-3 flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} />
-              <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                 {stop.timeWindow || (stop.startTime ? formatTime12(stop.startTime) : '')}
                 {(stop.timeWindow || stop.startTime) && stop.duration ? ' · ' : ''}
                 {stop.duration ? formatDuration(stop.duration) : ''}
               </p>
               {stop.drivingTimeFromPreviousMin > 0 && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'var(--surface-hover)', color: 'var(--text-tertiary)' }}>
+                <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   {formatTravelMinutes(stop.drivingTimeFromPreviousMin)} drive
                 </span>
               )}
@@ -138,27 +121,22 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
           {(stop.difficulty || stop.distanceMiles || stop.elevationGainFeet) && (
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
               {stop.difficulty && (
-                <span className="text-sm font-semibold px-1.5 py-0.5 rounded"
-                  style={{
-                    backgroundColor: DIFFICULTY_COLORS[stop.difficulty]?.bg || 'rgba(0,0,0,0.06)',
-                    color: DIFFICULTY_COLORS[stop.difficulty]?.text || 'var(--text-tertiary)'
-                  }}>
+                <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   {stop.difficulty}
                 </span>
               )}
               {stop.distanceMiles > 0 && (
-                <span className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
+                <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   {stop.distanceMiles}mi
                 </span>
               )}
               {stop.elevationGainFeet > 0 && (
-                <span className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
+                <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                   ↑{stop.elevationGainFeet.toLocaleString()}ft
                 </span>
               )}
               {stop.permitRequired && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: 'rgba(239,68,68,0.1)', color: '#dc2626' }}>
+                <span className="text-sm font-medium" style={{ color: 'var(--error-red)' }}>
                   Permit
                 </span>
               )}
@@ -182,7 +160,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
                 }}
                 placeholder="Add a note..."
                 rows={2}
-                className="w-full text-xs bg-transparent outline-none border rounded-lg p-2 resize-none"
+                className="w-full text-sm bg-transparent outline-none border rounded-[12px] p-2 resize-none"
                 style={{ color: 'var(--text-secondary)', borderColor: 'var(--accent-green)' }}
               />
               <div className="flex justify-end mt-1">
@@ -193,7 +171,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
             </div>
           ) : stop.note ? (
             <p
-              className="text-[11px] mt-1.5 cursor-pointer hover:opacity-80 leading-relaxed"
+              className="text-sm mt-1.5 cursor-pointer hover:opacity-80 leading-relaxed"
               style={{ color: 'var(--text-tertiary)' }}
               onClick={() => setIsEditing(true)}
             >
@@ -207,7 +185,7 @@ export default function StopCard({ stop, dayId, dragHandleProps, onRemove, onUpd
               href={stop.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[10px] font-medium mt-1.5 hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-medium mt-1.5 hover:underline"
               style={{ color: 'var(--link)' }}
               onClick={e => e.stopPropagation()}
             >

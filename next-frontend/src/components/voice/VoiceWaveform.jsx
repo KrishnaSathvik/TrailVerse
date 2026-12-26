@@ -28,7 +28,7 @@ export default function VoiceWaveform({
       ? 'var(--text-primary)'
       : variant === 'muted' || variant === 'idle'
         ? 'var(--text-tertiary)'
-        : 'var(--accent-green)';
+        : 'var(--link)';
 
   const inactive = variant === 'muted' || variant === 'idle';
   const heights = Array.from({ length: bars }, (_, i) => {

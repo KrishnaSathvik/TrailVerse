@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown } from '@components/icons';
 import { logDemoStarted } from '@/utils/analytics';
 import TrailieDemoCta from '@/components/trailie-demo/TrailieDemoCta';
 import TrailieDemoPlaybackStage from '@/components/trailie-demo/TrailieDemoPlaybackStage';
@@ -92,12 +93,7 @@ const DEMO_PLAYBACK_CACHE_VERSION = `v${playbackData.schemaVersion}-playback-v14
 
 const PHASE = { IDLE: 'idle', TYPING: 'typing', PLAYING: 'playing', PAUSED: 'paused', COMPLETE: 'complete' };
 
-export default function TrailieInteractiveDemo({
-  className = '',
-  showHeader = true,
-  showCta = true,
-  autoPlay = true,
-}) {
+export default function TrailieInteractiveDemo({ autoPlay = true }) {
   const [activeIndex, setActiveIndex] = useState(() =>
     readTrailieDemoLastActiveIndex(DEMO_PLAYBACK_CACHE_VERSION, SCENARIOS.length)
   );
@@ -106,6 +102,9 @@ export default function TrailieInteractiveDemo({
   const [typedQuestion, setTypedQuestion] = useState('');
   /** The turn currently being revealed, plus which beat it is on. */
   const [activeTurn, setActiveTurn] = useState(null);
+  /** An earlier answer the visitor went back to; null shows the newest one. */
+  const [pickedTurn, setPickedTurn] = useState(null);
+  const panelRef = useRef(null);
 
   const timersRef = useRef([]);
   const playbackTokenRef = useRef(0);
@@ -264,55 +263,52 @@ export default function TrailieInteractiveDemo({
 
   const isTyping = phase === PHASE.TYPING;
   const showMessagePane = completedTurns.length > 0 || Boolean(activeTurn);
+  const askedQuestions = [...completedTurns, activeTurn].filter(Boolean).map((turn) => turn.question);
+  const shownTurn = pickedTurn ?? (isTyping ? completedTurns.length : askedQuestions.length - 1);
+
+  /** Answers swap in place, so bring the panel's top back into view after a long one. */
+  const showTurn = (index) => {
+    setPickedTurn(index);
+    const top = panelRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top: top - 90 });
+  };
 
   return (
-    <div className={`w-full min-w-0 ${className}`}>
-      {showHeader && (
-        <div className="mb-5 sm:mb-6 shrink-0 text-center">
-          <h2
-            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
-            style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
-          >
-            Trailie conversations
-          </h2>
-          <p
-            className="mt-2 text-sm sm:text-base leading-relaxed text-pretty"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Explore five recorded conversations, from choosing a park to refining a trip.
-            Each includes real follow-up questions and Trailie’s answers.
-          </p>
+    <div ref={panelRef} className="demo-panel">
+      <div className="demo-rail tv-rail--sticky">
+        <div className="demo-topics tv-chips" role="tablist" aria-label="Demo scenarios">
+          {SCENARIOS.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={index === activeIndex}
+              onClick={() => {
+                showTurn(null);
+                handleSelectScenario(index);
+              }}
+              className="tv-chip"
+              style={{ order: index * 2 }}
+            >
+              {item.label}
+              <ChevronDown className="demo-topics__caret" aria-hidden="true" />
+            </button>
+          ))}
         </div>
-      )}
-
-      <div className="mb-5 shrink-0 border-b border-[var(--border)] pb-4 sm:mb-6" role="tablist" aria-label="Demo scenarios">
-        <div className="flex gap-2 overflow-x-auto pb-1 sm:gap-2.5 lg:justify-between">
-          {SCENARIOS.map((item, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectScenario(index)}
-                className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium lg:px-5 lg:font-semibold transition-colors"
-                style={{
-                  backgroundColor: isActive ? 'var(--accent-green)' : 'var(--surface)',
-                  color: isActive ? '#fff' : 'var(--text-primary)',
-                  borderWidth: '1px',
-                  borderColor: isActive ? 'var(--accent-green)' : 'var(--border)',
-                  boxShadow: isActive ? '0 10px 24px rgba(67, 160, 106, 0.15)' : 'none',
-                }}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+        {askedQuestions.length > 0 && (
+          <ol className="demo-questions" aria-label="Questions" style={{ order: activeIndex * 2 + 1 }}>
+            {askedQuestions.map((question, index) => (
+              <li key={question}>
+                <button type="button" aria-current={index === shownTurn || undefined} onClick={() => showTurn(index)}>
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
-      <div className="min-w-0">
+      <div className="demo-reply">
         <TrailieDemoPlaybackStage
           scenario={scenario}
           completedTurns={completedTurns}
@@ -320,30 +316,32 @@ export default function TrailieInteractiveDemo({
           typedQuestion={typedQuestion}
           activeTurn={activeTurn}
           showMessagePane={showMessagePane}
+          shownTurn={shownTurn}
         />
+
+        {phase === PHASE.PAUSED && (
+          <div className="demo-next">
+            <p aria-live="polite">
+              Question {completedTurns.length} of {scenario.turns.length}
+            </p>
+            <button
+              type="button"
+              className="tv-btn tv-btn--go"
+              onClick={() => {
+                showTurn(null);
+                if (phase === PHASE.PAUSED) playTurn(activeIndex, completedTurns.length, playbackTokenRef.current);
+              }}
+            >
+              Next question
+              <span className="tv-btn__arrow"><ArrowRight className="h-5 w-5" aria-hidden="true" /></span>
+            </button>
+          </div>
+        )}
+
+        {phase === PHASE.COMPLETE && !completedTurns.some(turn => (turn.canonicalPlan || turn.plan)?.days?.length) && (
+          <TrailieDemoCta askPrompt={scenario?.turns?.[0]?.question || null} />
+        )}
       </div>
-
-      {phase === PHASE.PAUSED && (
-        <div className="public-reading mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-[var(--text-secondary)]" aria-live="polite">
-            Question {completedTurns.length} of {scenario.turns.length}
-          </p>
-          <button type="button"
-            className="min-h-11 rounded-full bg-[var(--accent-green)] px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-green)]"
-            onClick={() => {
-              if (phase === PHASE.PAUSED) playTurn(activeIndex, completedTurns.length, playbackTokenRef.current);
-            }}>
-            Next question
-          </button>
-        </div>
-      )}
-
-      {showCta && phase === PHASE.COMPLETE && !completedTurns.some(turn => (turn.canonicalPlan || turn.plan)?.days?.length) && (
-        <TrailieDemoCta
-          className="public-reading mt-8 sm:mt-10 shrink-0"
-          askPrompt={scenario?.turns?.[0]?.question || null}
-        />
-      )}
     </div>
   );
 }

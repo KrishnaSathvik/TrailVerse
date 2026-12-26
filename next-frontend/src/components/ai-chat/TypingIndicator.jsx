@@ -7,8 +7,8 @@ const TypingIndicator = ({ text = 'Working on that…', sources = [], inlineAvat
 
   const brandHeader = (
     <span
-      className="text-sm font-semibold leading-none"
-      style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+      className="text-base font-medium leading-none"
+      style={{ color: 'var(--text-primary)' }}
     >
       Trailie
     </span>
@@ -19,7 +19,7 @@ const TypingIndicator = ({ text = 'Working on that…', sources = [], inlineAvat
       {isSearching ? (
         <Globe
           className="h-4 w-4 animate-spin"
-          style={{ color: 'var(--accent-blue, #0ea5e9)', animationDuration: '2s' }}
+          style={{ color: 'var(--link)', animationDuration: '2s' }}
         />
       ) : (
         <div className="flex items-center gap-1.5">
@@ -38,7 +38,7 @@ const TypingIndicator = ({ text = 'Working on that…', sources = [], inlineAvat
         </div>
       )}
 
-      <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+      <span className="text-[0.9375rem]" style={{ color: 'var(--text-secondary)' }}>
         {text}
       </span>
     </div>
@@ -71,13 +71,8 @@ const TypingIndicator = ({ text = 'Working on that…', sources = [], inlineAvat
       <TrailieAvatar />
       <div className="flex-1">
         <div
-          className="inline-block rounded-2xl rounded-tl-sm px-4 py-3 backdrop-blur-sm sm:px-5 sm:py-4"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderWidth: '1px',
-            borderColor: 'var(--border)',
-            boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-          }}
+          className="inline-block rounded-[20px] px-5 py-4"
+          style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
           {typingBody}
         </div>

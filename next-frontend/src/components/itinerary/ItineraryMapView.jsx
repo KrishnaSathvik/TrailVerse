@@ -298,7 +298,7 @@ function ItineraryMapViewInner({
         group.forEach(marker => { if (marker.zIndex !== 1000) releaseMarker(marker); });
         const badge = document.createElement('div');
         badge.textContent = `${group.length} stops`;
-        badge.style.cssText = 'border:2px solid white;border-radius:24px;background:#243b32;color:white;padding:10px 12px;font:600 12px system-ui;box-shadow:0 2px 6px #0003;cursor:pointer;white-space:nowrap';
+        badge.style.cssText = 'border:2px solid white;border-radius:24px;background:var(--accent-green);color:white;padding:10px 12px;font:500 14px var(--font-sans);box-shadow:0 2px 6px #0003;cursor:pointer;white-space:nowrap';
         const cluster = new window.google.maps.marker.AdvancedMarkerElement({ map: mapRef.current, position: anchor.position, content: badge, title: `${group.length} overlapping stops. Choose a stop`, gmpClickable: true, zIndex: 500 });
         cluster.addListener('click', () => {
           const list = document.createElement('div');
@@ -306,7 +306,7 @@ function ItineraryMapViewInner({
           group.forEach(marker => {
             const button = document.createElement('button');
             button.textContent = marker.title;
-            button.style.cssText = `display:block;width:100%;min-height:44px;text-align:left;background:white;color:#172f25;border:0;border-left:4px solid ${marker._color};padding:8px 12px;margin:4px 0;font:500 13px system-ui;cursor:pointer`;
+            button.style.cssText = `display:block;width:100%;min-height:44px;text-align:left;background:white;color:#172f25;border:0;border-left:4px solid ${marker._color};padding:8px 12px;margin:4px 0;font:500 14px var(--font-sans);cursor:pointer`;
             button.onclick = () => {
               infoWindowRef.current.close();
               marker.map = mapRef.current;

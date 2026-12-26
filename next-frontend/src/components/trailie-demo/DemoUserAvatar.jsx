@@ -13,7 +13,7 @@ export default function DemoUserAvatar({ className = '' }) {
   if (error) {
     return (
       <div
-        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-gray-200/80 ${className}`}
+        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className}`}
         style={{ backgroundColor: 'var(--surface)' }}
         aria-hidden="true"
       >
@@ -29,7 +29,7 @@ export default function DemoUserAvatar({ className = '' }) {
       width={32}
       height={32}
       decoding="async"
-      className={`shrink-0 rounded-full object-cover ring-2 ring-green-500/15 ${className}`}
+      className={`shrink-0 rounded-full object-cover ${className}`}
       onError={() => setError(true)}
     />
   );

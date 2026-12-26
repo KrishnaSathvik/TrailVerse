@@ -46,31 +46,30 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
     >
       <div className="mb-4 flex items-center justify-between gap-3 border-b pb-3" style={{ borderColor: 'var(--border)' }}>
         <div className="min-w-0">
-          <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Trip plan</p>
-          <p className="mt-1 truncate text-base font-semibold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
+          <p className="text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>Trip plan</p>
+          <p className="tv-h3 mt-1 truncate">
             {canonicalDestinationDisplay(plan.parkName) || 'Your trip plan'}
           </p>
-          <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
             {days.length} {days.length === 1 ? 'day' : 'days'}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowDays((v) => !v)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)] focus-visible:ring-offset-2"
-          style={{ color: 'var(--text-secondary)' }}
+          className="tv-btn tv-btn--sm shrink-0"
         >
-          {showDays ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          {showDays ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           {showDays ? 'Hide days' : 'Show days'}
         </button>
       </div>
 
       {issues.length > 0 && (
-        <div className="mb-4 border-l-2 pl-3.5" style={{ borderColor: '#b45309' }}>
+        <div className="mb-4 border-l-2 pl-3.5" style={{ borderColor: 'var(--icon-warning)' }}>
           {issues.map((issue, i) => (
             <p
               key={issue.code || issue.message || i}
-              className="flex items-start gap-1.5 text-xs"
+              className="flex items-start gap-1.5 text-sm"
               style={{ color: 'var(--text-secondary)' }}
             >
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -87,7 +86,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
           ))}
           {tripAlternatives.length > 0 ? (
             <div className="mt-5 border-l-2 pl-3.5" style={{ borderColor: 'var(--border)' }} aria-label="Backup plan">
-              <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                 Backup plan
               </p>
               <ul className="mt-1.5 space-y-1">
@@ -95,7 +94,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
                   const name = typeof alt === 'string' ? alt : alt.name;
                   const note = typeof alt === 'string' ? null : (alt.note || alt.when);
                   return (
-                    <li key={`${name}-${index}`} className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    <li key={`${name}-${index}`} className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                       {name}{note ? ` — ${note}` : ''}
                     </li>
                   );
@@ -108,7 +107,7 @@ function EarlyItineraryCard({ plan, pendingLabel = null, onMount }) {
 
       {pendingLabel ? (
         <p
-          className="mt-4 border-t pt-3 text-xs"
+          className="mt-4 border-t pt-3 text-sm"
           style={{ borderColor: 'var(--border)', color: 'var(--text-tertiary)' }}
           role="status"
         >

@@ -123,13 +123,7 @@ const ChatInput = ({
         Message
       </label>
       <div
-        className={`trailie-composer__surface flex gap-2 rounded-[22px] border p-1.5 transition-[border-color,box-shadow,background-color] focus-within:ring-2 focus-within:ring-offset-0 sm:p-2 ${isMultiline ? 'items-end' : 'items-center'}`}
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderColor: 'color-mix(in srgb, var(--text-primary) 16%, var(--border))',
-          boxShadow: '0 10px 30px rgba(31, 41, 35, 0.08)',
-          '--tw-ring-color': 'color-mix(in srgb, var(--accent-green) 36%, transparent)',
-        }}
+        className={`trailie-composer__surface ${isMultiline ? 'items-end' : 'items-center'}`}
       >
         <textarea
           id="chat-input"
@@ -142,7 +136,7 @@ const ChatInput = ({
           disabled={disabled}
           placeholder={placeholder}
           rows={1}
-          className="box-border min-w-0 flex-1 resize-none border-0 bg-transparent px-3 py-3 text-sm leading-normal outline-none shadow-none ring-0 transition-colors disabled:cursor-not-allowed disabled:opacity-100 scrollbar-thin focus:border-0 focus:outline-none focus:ring-0 sm:px-4 sm:text-base"
+          className="box-border min-w-0 flex-1 resize-none border-0 bg-transparent px-3 py-3.5 text-base leading-normal outline-none shadow-none ring-0 transition-colors disabled:cursor-not-allowed disabled:opacity-100 scrollbar-thin focus:border-0 focus:outline-none focus:ring-0 sm:px-4"
           style={{
             color: 'var(--text-primary)',
             height: `${inputHeight}px`,
@@ -155,15 +149,9 @@ const ChatInput = ({
         <button
           type="submit"
           disabled={!canSend}
-          className="box-border flex shrink-0 items-center justify-center rounded-2xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 hover:opacity-90 touch-manipulation"
-          style={{
-            width: `${SEND_SIZE}px`,
-            height: `${SEND_SIZE}px`,
-            backgroundColor: canSend ? 'var(--accent-green)' : 'var(--surface-hover)',
-            color: canSend ? 'white' : 'var(--text-tertiary)',
-            boxShadow: canSend ? '0 10px 24px rgba(67, 160, 106, 0.22)' : 'none',
-            '--tw-ring-color': 'var(--accent-green)',
-          }}
+          className="trailie-send touch-manipulation disabled:cursor-not-allowed"
+          data-ready={canSend || undefined}
+          style={{ width: `${SEND_SIZE}px`, height: `${SEND_SIZE}px` }}
           aria-label="Send message"
         >
           <Send className="h-5 w-5 shrink-0" weight="bold" />
@@ -172,10 +160,10 @@ const ChatInput = ({
 
       {message.length > 1500 && (
         <div
-          className="absolute -top-7 right-0 text-xs px-2 py-1 rounded-md"
+          className="absolute -top-9 right-0 rounded-full px-3 py-1 text-sm"
           style={{
             color: message.length > 2000 ? 'var(--error-red)' : 'var(--text-tertiary)',
-            backgroundColor: 'var(--surface)',
+            backgroundColor: 'var(--bg-secondary)',
           }}
         >
           {message.length} / 2000 characters

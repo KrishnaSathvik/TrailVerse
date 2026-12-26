@@ -54,17 +54,13 @@ export default function ContinueSharedTripButton({ shareId }) {
   return (
     <Button
       variant="secondary"
-      size="md"
+      size="lg"
       icon={MessageCircle}
       onClick={handleContinue}
       loading={pending}
       disabled={pending || loading}
       className="w-full sm:w-auto"
-      style={{
-        backgroundColor: 'transparent',
-        color: 'var(--text-primary)',
-        border: '1px solid var(--border)',
-      }}
+      style={{ whiteSpace: 'nowrap' }}
       data-testid="continue-shared-trip"
     >
       Continue this trip

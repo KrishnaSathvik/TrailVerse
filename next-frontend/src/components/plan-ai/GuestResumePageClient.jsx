@@ -47,14 +47,13 @@ export default function GuestResumePageClient({ anonymousId }) {
   if (error) {
     return (
       <PlanAIShell loadingMessage="">
-        <div className="mx-auto max-w-md px-4 py-16 text-center">
-          <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+        <div className="public-shell py-16">
+          <p className="mb-4 text-base" style={{ color: 'var(--text-secondary)' }}>
             {error}
           </p>
           <Link
             href="/plan-ai"
-            className="text-sm font-semibold underline underline-offset-2"
-            style={{ color: 'var(--link)' }}
+            className="tv-btn tv-btn--go"
           >
             Start a new chat with Trailie
           </Link>

@@ -22,24 +22,19 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
 
   return (
     <div
-      className="sticky top-0 z-20 px-4 py-2.5 border-b"
+      className="sticky top-0 z-20 border-b py-2.5"
       style={{
-        backgroundColor: 'var(--surface)',
+        backgroundColor: 'var(--bg-primary)',
         borderColor: 'var(--border)'
       }}
     >
-      <div className="flex items-center justify-between gap-3 max-w-5xl mx-auto">
+      <div className="flex items-center justify-between gap-3 public-shell">
         {/* Chips */}
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           {parkName && (
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--accent-green)/10',
-                color: 'var(--link)',
-                border: '1px solid',
-                borderColor: 'var(--accent-green)/20'
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
+              style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
               <MapPin className="h-3 w-3" />
               {parkName}
@@ -48,13 +43,8 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
 
           {dateRange && (
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                color: 'var(--text-secondary)',
-                border: '1px solid',
-                borderColor: 'var(--border)'
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
+              style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
               <Calendar className="h-3 w-3" />
               {dateRange}
@@ -63,13 +53,8 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
 
           {formData?.groupSize > 1 && (
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                color: 'var(--text-secondary)',
-                border: '1px solid',
-                borderColor: 'var(--border)'
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
+              style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
               <Users className="h-3 w-3" />
               {formData.groupSize} people
@@ -78,13 +63,8 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
 
           {formData?.budget && (
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--surface-hover)',
-                color: 'var(--text-secondary)',
-                border: '1px solid',
-                borderColor: 'var(--border)'
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium"
+              style={{ backgroundColor: 'var(--button-filled-bg)', color: 'var(--text-primary)' }}
             >
               <DollarSign className="h-3 w-3" />
               {formData.budget.charAt(0).toUpperCase() + formData.budget.slice(1)}
@@ -94,7 +74,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
           {/* Edit button */}
           <button
             onClick={onEdit}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors hover:opacity-80"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80"
             style={{
               color: 'var(--text-tertiary)',
               backgroundColor: 'var(--surface-hover)'
@@ -111,7 +91,7 @@ const TripContextBar = ({ parkName, formData, onEdit, selectedProvider, provider
           <select
             value={selectedProvider || ''}
             onChange={(e) => onProviderChange(e.target.value)}
-            className="text-xs px-2 py-1 rounded-md outline-none cursor-pointer flex-shrink-0"
+            className="text-sm px-2 py-1 rounded-md outline-none cursor-pointer flex-shrink-0"
             style={{
               backgroundColor: 'var(--surface-hover)',
               borderWidth: '1px',

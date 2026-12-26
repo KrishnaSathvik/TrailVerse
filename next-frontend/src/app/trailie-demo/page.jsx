@@ -1,7 +1,8 @@
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
+import PageTop from '@/components/common/PageTop';
+import DemoFlow from '@/components/trailie-demo/DemoFlow';
 import TrailieDemoClient from './TrailieDemoClient';
-import PublicPageHero from '@/components/common/PublicPageHero';
 
 export default function TrailieDemoPage() {
   return (
@@ -9,18 +10,18 @@ export default function TrailieDemoPage() {
       <Header />
 
       <main>
-        <PublicPageHero
-          eyebrow="Trailie demo"
-          icon="Sparkles"
-          iconColor="var(--icon-trailie)"
+        <PageTop
           title="See how Trailie plans in real conversations."
-          description="Explore five real Trailie conversations: choosing a park, combining Zion and Bryce, weighing a packed road trip, and refining Yellowstone and Glacier plans. These are recorded answers — try your own trip when you’re ready."
+          soft="in real conversations."
+          description="Explore five real Trailie conversations: choosing a park, a road trip through Zion and Bryce, wildlife in Yellowstone, changing one day on St. John, and Chicago in December. These are recorded answers. Try your own trip when you’re ready."
         />
 
-        <section className="public-shell pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pb-16">
-          <div className="public-full">
-            <TrailieDemoClient showHeader={false} showCta />
-          </div>
+        <section className="public-shell">
+          <DemoFlow />
+        </section>
+
+        <section className="public-shell tv-section">
+          <TrailieDemoClient />
         </section>
       </main>
 

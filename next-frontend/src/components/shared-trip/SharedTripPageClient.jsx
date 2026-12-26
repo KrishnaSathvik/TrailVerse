@@ -22,12 +22,7 @@ import { Compass } from '@components/icons';
 
 function SectionHeading({ children }) {
   return (
-    <h2
-      className="mb-5 border-b pb-2 text-lg font-bold sm:text-xl"
-      style={{ color: 'var(--text-primary)', borderColor: 'var(--border)' }}
-    >
-      {children}
-    </h2>
+    <h2 className="tv-h2 mb-6 !text-[2rem]">{children}</h2>
   );
 }
 
@@ -35,13 +30,12 @@ function BulletList({ items }) {
   if (!items?.length) return null;
 
   return (
-    <ul className="space-y-2">
+    <ul>
       {items.map((item, index) => {
         const text = typeof item === 'string' ? item : (item.name || item.label || item.notes || String(item));
         return (
-          <li key={`${text}-${index}`} className="flex gap-2 text-sm leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-            <span className="w-3 shrink-0 font-medium" style={{ color: 'var(--link)' }}>-</span>
-            <span>{text}</span>
+          <li key={`${text}-${index}`} className="border-t border-[var(--border)] py-3 text-base leading-relaxed text-[var(--text-primary)] first:border-t-0">
+            {text}
           </li>
         );
       })}
@@ -61,38 +55,16 @@ function EstimatedCostCard({ estimatedCost }) {
   return (
     <section className="mb-10">
       <SectionHeading>Estimated cost</SectionHeading>
-      <div
-        className="overflow-hidden rounded-xl"
-        style={{
-          backgroundColor: 'var(--surface-hover)',
-          border: '1px solid var(--border)',
-          borderLeftWidth: '4px',
-          borderLeftColor: 'var(--accent-green-dark)',
-        }}
-      >
+      <div className="tv-panel !py-2">
         {rows.map(([label, value], index) => {
           const isTotal = index === rows.length - 1 && estimatedCost.total;
           return (
             <div
               key={label}
-              className="flex items-center justify-between gap-4 px-5 py-3.5"
-              style={{
-                borderBottom: index < rows.length - 1 ? '1px solid var(--border)' : undefined,
-                backgroundColor: isTotal ? 'var(--accent-green-light)' : undefined,
-              }}
+              className="flex items-center justify-between gap-4 border-t border-[var(--border)] py-3.5 text-base first:border-t-0"
             >
-              <span
-                className="text-sm"
-                style={{ color: isTotal ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: isTotal ? 600 : 400 }}
-              >
-                {label}
-              </span>
-              <span
-                className="text-sm font-semibold"
-                style={{ color: isTotal ? 'var(--link)' : 'var(--text-primary)' }}
-              >
-                {value}
-              </span>
+              <span className={isTotal ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}>{label}</span>
+              <span className="font-medium text-[var(--text-primary)]">{value}</span>
             </div>
           );
         })}
@@ -185,21 +157,20 @@ export default function SharedTripPageClient({ trip, shareId }) {
       <Header />
 
       <main className="min-w-0">
-        <section className="border-b py-5 sm:py-8" style={{ borderColor: 'var(--border)' }}>
+        <section className="py-6 sm:py-10">
           <div className="public-shell min-w-0">
             {sampleItinerary ? (
               <ReturnNavLink
                 defaultHref="/itineraries"
                 defaultLabel="All sample itineraries"
-                className="mb-4 inline-flex max-w-full items-center gap-2 text-sm font-medium transition hover:opacity-80 sm:mb-5"
-                style={{ color: 'var(--text-secondary)' }}
+                className="mb-4 inline-flex max-w-full items-center gap-2 text-[0.9375rem] font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] sm:mb-5"
               />
             ) : null}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
                 <div
-                  className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-[var(--border)] sm:h-11 sm:w-11"
-                  style={{ backgroundColor: 'var(--surface)' }}
+                  className="h-11 w-11 shrink-0 overflow-hidden rounded-full"
+                  style={{ backgroundColor: 'var(--bg-tertiary)' }}
                 >
                   <img
                     src={SHARED_TRAVELER_AVATAR}
@@ -210,20 +181,19 @@ export default function SharedTripPageClient({ trip, shareId }) {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
+                  <p className="text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
                     Shared plan
                   </p>
                   <h1
-                    className="mt-1 text-xl font-bold leading-snug break-words sm:text-2xl lg:text-3xl"
-                    style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+                    className="tv-h1 tv-h1--text mt-1 break-words"
                   >
                     {tripTitle}
                   </h1>
-                  <p className="mt-2 text-sm leading-relaxed break-words" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="mt-3 text-base leading-relaxed break-words" style={{ color: 'var(--text-secondary)' }}>
                     {metaLine}
                   </p>
                   {scheduleLine ? (
-                    <p className="mt-1 text-sm break-words" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-1 text-base break-words" style={{ color: 'var(--text-secondary)' }}>
                       {scheduleLine}
                     </p>
                   ) : null}
@@ -247,17 +217,16 @@ export default function SharedTripPageClient({ trip, shareId }) {
           </div>
         </section>
 
-        <div className="public-shell min-w-0 py-8 sm:py-10">
+        <div className="public-shell min-w-0 pb-16 pt-2">
           {!hasSharedContent ? (
             <section
-              className="mb-10 rounded-2xl border p-6 text-center sm:p-8"
-              style={{ backgroundColor: 'var(--surface)', borderColor: 'transparent' }}
+              className="tv-panel mb-10"
               data-testid="shared-trip-empty"
             >
-              <h2 className="text-lg font-semibold sm:text-xl" style={{ color: 'var(--text-primary)' }}>
+              <h2 className="tv-h3">
                 No itinerary in this plan yet
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="mt-2 max-w-[44rem] text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 This plan was shared before Trailie finished a day-by-day itinerary. Ask whoever sent it
                 to share it again once the itinerary is ready — or start your own below.
               </p>

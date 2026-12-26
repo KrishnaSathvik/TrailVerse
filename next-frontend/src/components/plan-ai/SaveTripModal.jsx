@@ -175,7 +175,7 @@ export default function SaveTripModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="trailie-modal !z-[1000]"
       onClick={handleClose}
     >
       <div
@@ -184,38 +184,25 @@ export default function SaveTripModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-trip-form-title"
-        className="trailie-account-dialog relative flex max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-lg flex-col overflow-y-auto rounded-[1.75rem]"
-        style={{
-          backgroundColor: 'var(--bg-primary)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)'
-        }}
+        className="trailie-account-dialog trailie-modal__card flex max-h-[calc(100dvh-2rem)] min-w-0 !max-w-lg flex-col overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div
           className="shrink-0 px-5 pt-6 sm:px-8 sm:pt-8"
-          style={{
-            borderColor: 'var(--border)',
-            backgroundColor: 'var(--bg-primary)'
-          }}
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div
-                className="inline-flex items-center gap-3 text-sm font-semibold"
-                style={{
-                  color: 'var(--link)'
-                }}
+                className="inline-flex items-center gap-3 text-base font-medium"
               >
                 <TrailieAvatar className="!h-10 !w-10" />
                 Trailie
               </div>
-              <h2 id="save-trip-form-title" className="mt-4 text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <h2 id="save-trip-form-title" className="tv-h3 mt-4 !text-2xl">
                 {prompt.title}
               </h2>
-              <p className="mt-1 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>
+              <p className="mt-1.5 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 {prompt.subtitle}
               </p>
             </div>
@@ -223,12 +210,7 @@ export default function SaveTripModal({
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl transition-colors"
-              style={{
-                color: 'var(--text-secondary)',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--border)'
-              }}
+              className="trailie-icon-btn"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -244,26 +226,16 @@ export default function SaveTripModal({
           style={{ backgroundColor: 'var(--bg-primary)' }}
         >
           {/* Tab toggle */}
-          <div className="flex rounded-xl p-1 mb-5" style={{ backgroundColor: 'var(--surface-hover)' }}>
+          <div className="mb-5 flex rounded-full bg-[var(--bg-secondary)] p-1">
             <button
               onClick={switchToSignup}
-              className="flex-1 rounded-lg py-2 text-sm font-medium text-center transition"
-              style={{
-                backgroundColor: mode === 'signup' ? 'var(--surface)' : 'transparent',
-                color: mode === 'signup' ? 'var(--text-primary)' : 'var(--text-tertiary)',
-                boxShadow: mode === 'signup' ? 'var(--shadow)' : 'none',
-              }}
+              className={`flex-1 rounded-full py-2 text-center text-[0.9375rem] font-medium ${mode === 'signup' ? 'bg-[var(--raise)] text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
             >
               Create Account
             </button>
             <button
               onClick={switchToLogin}
-              className="flex-1 rounded-lg py-2 text-sm font-medium text-center transition"
-              style={{
-                backgroundColor: mode === 'login' ? 'var(--surface)' : 'transparent',
-                color: mode === 'login' ? 'var(--text-primary)' : 'var(--text-tertiary)',
-                boxShadow: mode === 'login' ? 'var(--shadow)' : 'none',
-              }}
+              className={`flex-1 rounded-full py-2 text-center text-[0.9375rem] font-medium ${mode === 'login' ? 'bg-[var(--raise)] text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
             >
               Sign In
             </button>
@@ -272,23 +244,19 @@ export default function SaveTripModal({
           {/* Signup success message */}
           {signupSuccess && (
             <div
-              className="flex items-start gap-3 rounded-xl p-3 mb-4"
-              style={{
-                backgroundColor: 'rgba(34, 197, 94, 0.08)',
-                border: '1px solid rgba(34, 197, 94, 0.25)',
-              }}
+              className="mb-4 flex items-start gap-3 rounded-[20px] bg-[var(--accent-green-light)] p-4"
             >
               <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--link)' }} />
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   Check your email!
                 </p>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                   We sent a verification link to <strong>{signupData.email}</strong>. Verify your email, then sign in below.
                 </p>
                 <button
                   onClick={switchToLogin}
-                  className="text-xs font-semibold mt-2 transition hover:opacity-80"
+                  className="text-sm font-medium mt-2 transition hover:opacity-80"
                   style={{ color: 'var(--link)' }}
                 >
                   Sign in now &rarr;
@@ -311,15 +279,11 @@ export default function SaveTripModal({
                       value={signupData.firstName}
                       onChange={e => handleSignupChange('firstName', e.target.value)}
                       placeholder="First name"
-                      className="min-w-0 w-full pl-11 pr-3 py-3 rounded-xl text-sm outline-none transition"
-                      style={{
-                        backgroundColor: 'var(--surface-hover)',
-                        border: `1px solid ${errors.firstName ? '#ef4444' : 'var(--border)'}`,
-                        color: 'var(--text-primary)',
-                      }}
+                      className="trailie-field !pl-11 !pr-4"
+                    data-error={errors.firstName || undefined}
                     />
                   </div>
-                  {errors.firstName && <p className="mt-1 text-xs text-red-400">{errors.firstName}</p>}
+                  {errors.firstName && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.firstName}</p>}
                 </div>
                 <div>
                   <label htmlFor="trip-signup-last-name" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">Last name</label>
@@ -332,15 +296,11 @@ export default function SaveTripModal({
                       value={signupData.lastName}
                       onChange={e => handleSignupChange('lastName', e.target.value)}
                       placeholder="Last name"
-                      className="min-w-0 w-full pl-11 pr-3 py-3 rounded-xl text-sm outline-none transition"
-                      style={{
-                        backgroundColor: 'var(--surface-hover)',
-                        border: `1px solid ${errors.lastName ? '#ef4444' : 'var(--border)'}`,
-                        color: 'var(--text-primary)',
-                      }}
+                      className="trailie-field !pl-11 !pr-4"
+                    data-error={errors.lastName || undefined}
                     />
                   </div>
-                  {errors.lastName && <p className="mt-1 text-xs text-red-400">{errors.lastName}</p>}
+                  {errors.lastName && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.lastName}</p>}
                 </div>
               </div>
 
@@ -355,15 +315,11 @@ export default function SaveTripModal({
                     value={signupData.email}
                     onChange={e => handleSignupChange('email', e.target.value)}
                     placeholder="Email address"
-                    className="min-w-0 w-full pl-11 pr-3 py-3 rounded-xl text-sm outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: `1px solid ${errors.email ? '#ef4444' : 'var(--border)'}`,
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field !pl-11 !pr-4"
+                    data-error={errors.email || undefined}
                   />
                 </div>
-                {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
+                {errors.email && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.email}</p>}
               </div>
 
               <div>
@@ -377,24 +333,20 @@ export default function SaveTripModal({
                     value={signupData.password}
                     onChange={e => handleSignupChange('password', e.target.value)}
                     placeholder="Password (8+ characters)"
-                    className="min-w-0 w-full pl-11 pr-10 py-3 rounded-xl text-sm outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: `1px solid ${errors.password ? '#ef4444' : 'var(--border)'}`,
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field !pl-11 !pr-12"
+                    data-error={errors.password || undefined}
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2"
+                    className="absolute right-1 top-1/2 inline-flex min-w-11 -translate-y-1/2 items-center justify-center"
                     style={{ color: 'var(--text-tertiary)' }}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
+                {errors.password && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.password}</p>}
               </div>
 
               <div>
@@ -408,15 +360,11 @@ export default function SaveTripModal({
                     value={signupData.confirmPassword}
                     onChange={e => handleSignupChange('confirmPassword', e.target.value)}
                     placeholder="Confirm password"
-                    className="min-w-0 w-full pl-11 pr-3 py-3 rounded-xl text-sm outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: `1px solid ${errors.confirmPassword ? '#ef4444' : 'var(--border)'}`,
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field !pl-11 !pr-4"
+                    data-error={errors.confirmPassword || undefined}
                   />
                 </div>
-                {errors.confirmPassword && <p className="mt-1 text-xs text-red-400">{errors.confirmPassword}</p>}
+                {errors.confirmPassword && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.confirmPassword}</p>}
               </div>
 
               <label className="flex items-start gap-2.5 cursor-pointer">
@@ -431,16 +379,16 @@ export default function SaveTripModal({
                     className="sr-only"
                   />
                   <div
-                    className="w-4 h-4 rounded border transition flex items-center justify-center"
+                    className="w-5 h-5 rounded-md border transition flex items-center justify-center"
                     style={{
-                      backgroundColor: agreeToTerms ? 'var(--accent-green)' : 'var(--surface-hover)',
-                      borderColor: agreeToTerms ? 'var(--accent-green)' : errors.terms ? '#ef4444' : 'var(--border)',
+                      backgroundColor: agreeToTerms ? 'var(--accent-green)' : 'var(--bg-secondary)',
+                      borderColor: agreeToTerms ? 'var(--accent-green)' : errors.terms ? 'var(--error-red)' : 'var(--border-hover)',
                     }}
                   >
                     {agreeToTerms && <Check className="h-3 w-3 text-white" />}
                   </div>
                 </div>
-                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                   I agree to the{' '}
                   <Link href="/terms" target="_blank" className="font-medium" style={{ color: 'var(--link)' }}>Terms</Link>
                   {' '}and{' '}
@@ -452,16 +400,16 @@ export default function SaveTripModal({
                 type="submit"
                 disabled={isLoading}
                 loading={isLoading}
-                variant="primary"
+                variant="success"
                 size="lg"
                 className="w-full"
               >
                 {isLoading ? 'Creating account...' : prompt.primaryCta}
               </Button>
 
-              <p className="text-center text-xs" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>
                 Already have an account?{' '}
-                <button type="button" onClick={switchToLogin} className="font-semibold" style={{ color: 'var(--link)' }}>
+                <button type="button" onClick={switchToLogin} className="font-medium" style={{ color: 'var(--link)' }}>
                   Sign in
                 </button>
               </p>
@@ -480,15 +428,11 @@ export default function SaveTripModal({
                     onChange={e => handleLoginChange('email', e.target.value)}
                     placeholder="Email address"
                     autoFocus={!signupSuccess}
-                    className="min-w-0 w-full pl-11 pr-3 py-3 rounded-xl text-sm outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: `1px solid ${errors.email ? '#ef4444' : 'var(--border)'}`,
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field !pl-11 !pr-4"
+                    data-error={errors.email || undefined}
                   />
                 </div>
-                {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
+                {errors.email && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.email}</p>}
               </div>
 
               <div>
@@ -502,39 +446,35 @@ export default function SaveTripModal({
                     value={loginData.password}
                     onChange={e => handleLoginChange('password', e.target.value)}
                     placeholder="Password"
-                    className="min-w-0 w-full pl-11 pr-10 py-3 rounded-xl text-sm outline-none transition"
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      border: `1px solid ${errors.password ? '#ef4444' : 'var(--border)'}`,
-                      color: 'var(--text-primary)',
-                    }}
+                    className="trailie-field !pl-11 !pr-12"
+                    data-error={errors.password || undefined}
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2"
+                    className="absolute right-1 top-1/2 inline-flex min-w-11 -translate-y-1/2 items-center justify-center"
                     style={{ color: 'var(--text-tertiary)' }}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
+                {errors.password && <p className="mt-1 text-sm text-[var(--error-red)]">{errors.password}</p>}
               </div>
 
               <Button
                 type="submit"
                 disabled={isLoading}
                 loading={isLoading}
-                variant="primary"
+                variant="success"
                 size="lg"
                 className="w-full"
               >
                 {isLoading ? 'Signing in...' : prompt.loginCta || `${prompt.secondaryCta} & Save`}
               </Button>
 
-              <div className="flex items-center justify-between text-xs">
-                <button type="button" onClick={switchToSignup} className="font-semibold" style={{ color: 'var(--link)' }}>
+              <div className="flex items-center justify-between text-sm">
+                <button type="button" onClick={switchToSignup} className="font-medium" style={{ color: 'var(--link)' }}>
                   Create account
                 </button>
                 <Link href="/forgot-password" target="_blank" style={{ color: 'var(--text-tertiary)' }}>

@@ -6,9 +6,9 @@ export default function ConversationRecoveryNotice({ recovery, notice, busy = fa
   const missing = recovery?.deviceOnlyMessages || [];
   const showRecovery = missing.some(m => m.role === 'user' && m.content?.trim() && !m.hiddenFromUi);
   if (!showRecovery && !notice) return null;
-  const actionClass = 'min-h-11 px-1 text-xs underline underline-offset-2 disabled:opacity-50';
+  const actionClass = 'min-h-11 px-1 text-sm font-medium text-[var(--link)] hover:underline underline-offset-2 disabled:opacity-50';
   return (
-    <div className="mb-1 text-xs leading-5 text-[var(--text-secondary)]" aria-label="Conversation status">
+    <div className="mb-1 text-sm leading-6 text-[var(--text-secondary)]" aria-label="Conversation status">
       {showRecovery && <>
         <div className="flex flex-wrap items-center gap-x-2">
           <span>{missing.length} {missing.length === 1 ? 'message from this device wasn’t' : 'messages from this device weren’t'} saved</span>

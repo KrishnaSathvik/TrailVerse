@@ -34,12 +34,12 @@ export default function AdjustTrip({ onSubmit, current = false, disabled = false
         : '';
   return (
     <section aria-label="Adjust your trip" data-adjust-state={status} className="mt-6 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
-      <h4 className="text-base font-semibold">Want to adjust anything?</h4>
-      <p className="mt-1 text-sm text-[var(--text-secondary)]">Pick a suggestion to edit in your message, or tell Trailie what to change below.</p>
+      <h4 className="tv-h3">Want to adjust anything?</h4>
+      <p className="mt-1 text-base text-[var(--text-secondary)]">Pick a suggestion to edit in your message, or tell Trailie what to change below.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {ADJUST_SUGGESTIONS.map(([label, message]) => (
           <button key={label} type="button" disabled={blocked} onClick={() => send(message)}
-            className="inline-flex min-h-10 items-center rounded-full border border-[var(--border)] px-4 text-sm transition hover:border-[var(--accent-green)] disabled:cursor-default disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-green)]">
+            className="tv-btn tv-btn--sm disabled:cursor-default disabled:opacity-50">
             {label}
           </button>
         ))}

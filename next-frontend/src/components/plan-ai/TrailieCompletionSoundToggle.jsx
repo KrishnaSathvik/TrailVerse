@@ -17,13 +17,10 @@ export default function TrailieCompletionSoundToggle({
     <button
       type="button"
       onClick={onToggle}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition"
+      className="trailie-icon-btn"
       style={{
         backgroundColor: enabled ? 'var(--accent-green)' : offBackground,
-        borderWidth: '1px',
-        borderColor: enabled ? 'var(--accent-green)' : 'var(--border)',
         color: enabled ? '#fff' : 'var(--text-secondary)',
-        boxShadow: enabled ? undefined : 'var(--shadow)',
       }}
       aria-pressed={enabled}
       aria-label={enabled ? ariaLabelOn : ariaLabelOff}

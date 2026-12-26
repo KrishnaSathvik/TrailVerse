@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Neutral processing indicator — three charcoal dots.
+ * Neutral processing indicator — three quiet dots.
  * Used for Thinking and Checking park information (not audio).
  */
 export default function VoiceThinkingDots({ className = '', size = 'md' }) {

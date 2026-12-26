@@ -12,7 +12,7 @@ export default function TrailieRankedList({ items = [], ariaLabel = 'Recommendat
         const detail = item.detail || item.note || item.description;
         return (
           <li key={item.id || item.code || `${title}-${index}`} className="min-w-0">
-            <p className="text-sm font-semibold leading-6" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-base font-medium leading-6" style={{ color: 'var(--text-primary)' }}>
               <span className="tabular-nums" style={{ color: 'var(--text-tertiary)' }}>{index + 1}. </span>
               {title}
               {meta ? (
@@ -20,7 +20,7 @@ export default function TrailieRankedList({ items = [], ariaLabel = 'Recommendat
               ) : null}
             </p>
             {detail ? (
-              <p className="mt-0.5 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{detail}</p>
+              <p className="mt-0.5 text-[0.9375rem] leading-6" style={{ color: 'var(--text-secondary)' }}>{detail}</p>
             ) : null}
           </li>
         );

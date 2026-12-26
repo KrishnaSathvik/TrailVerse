@@ -391,6 +391,15 @@ describe('TrailieInteractiveDemo', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('shows one answer at a time and goes back to an earlier question', () => {
+    render(<TrailieInteractiveDemo />);
+    runPlaybackToCompletion();
+    const answers = screen.getAllByLabelText('Assistant message');
+    expect(answers.map((answer) => !answer.closest('[hidden]'))).toEqual([false, false, true]);
+    act(() => screen.getByRole('button', { name: SCENARIOS[0].turns[0].question }).click());
+    expect(answers.map((answer) => !answer.closest('[hidden]'))).toEqual([true, false, false]);
+  });
+
   it('hands local preferences and the sample itinerary to a new trip without changing the fixture', () => {
     const before = JSON.stringify(SCENARIOS);
     render(<TrailieInteractiveDemo />);

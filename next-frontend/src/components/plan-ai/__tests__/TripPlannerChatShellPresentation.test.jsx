@@ -15,7 +15,7 @@ describe('TripPlannerChat — Phase 7B shell presentation', () => {
   it('keeps sync-needed readable on phones instead of hiding it below sm', () => {
     expect(SOURCE).not.toMatch(/hidden items-center gap-2 text-\[11px\] font-medium sm:inline-flex/);
     expect(SOURCE).toMatch(/data-testid=\{chatStatus\.tone === 'sync-needed' \? 'sync-needed-status'/);
-    expect(SOURCE).toMatch(/inline-flex min-w-0 max-w-full items-center text-\[11px\]/);
+    expect(SOURCE).toMatch(/inline-flex min-w-0 max-w-full items-center text-sm/);
   });
 
   it('wraps composer utilities instead of using a horizontal overflow strip', () => {

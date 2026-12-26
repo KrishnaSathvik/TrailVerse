@@ -14,8 +14,8 @@ const PREVIEW_BOTTOM_BREATHING_PX = 24;
 const DEFAULT_TRAILIE_FIT_PADDING = { top: 48, right: 56, bottom: 80, left: 24 };
 
 const REQUIREMENT_STYLE = {
-  action_required: { Icon: AlertCircle, bg: 'rgba(217,119,6,0.09)', border: 'rgba(217,119,6,0.28)', title: '#b45309', icon: '#d97706' },
-  condition_check: { Icon: Info, bg: 'rgba(59,130,246,0.07)', border: 'rgba(59,130,246,0.22)', title: 'var(--text-primary)', icon: '#3b82f6' },
+  action_required: { Icon: AlertCircle, icon: 'var(--icon-warning)' },
+  condition_check: { Icon: Info, icon: 'var(--text-tertiary)' },
 };
 
 function isPhoneSheetViewport() {
@@ -49,16 +49,15 @@ function StopRequirement({ stop }) {
         return (
           <div
             key={requirement.id}
-            className="flex min-w-0 items-start gap-1.5 rounded-lg px-1.5 py-1 sm:px-2 sm:py-1.5"
-            style={{ backgroundColor: style.bg, border: `1px solid ${style.border}` }}
+            className="flex min-w-0 items-start gap-1.5"
           >
-            <Icon className="mt-0.5 h-3 w-3 shrink-0" style={{ color: style.icon }} />
+            <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: style.icon }} />
             <div className="min-w-0">
-              <p className="line-clamp-2 text-[11px] font-semibold leading-snug sm:line-clamp-none" style={{ color: style.title }}>
+              <p className="line-clamp-2 text-sm font-medium leading-snug sm:line-clamp-none" style={{ color: 'var(--text-primary)' }}>
                 {requirement.title}
               </p>
               {requirement.requirement ? (
-                <p className="mt-0.5 hidden text-[11px] leading-relaxed sm:block" style={{ color: 'var(--text-secondary)' }}>
+                <p className="mt-0.5 hidden text-sm leading-relaxed sm:block" style={{ color: 'var(--text-secondary)' }}>
                   {requirement.requirement}
                 </p>
               ) : null}
@@ -81,24 +80,23 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
     <div
       ref={cardRef}
       data-testid="stop-preview-card"
-      className="pointer-events-auto absolute bottom-2 left-2 right-14 z-10 min-w-0 max-h-[11.5rem] overflow-hidden rounded-xl px-2.5 py-2 shadow-xl sm:bottom-4 sm:left-4 sm:right-auto sm:w-80 sm:max-h-none sm:overflow-visible sm:px-3 sm:py-3"
-      style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+      className="pointer-events-auto absolute bottom-2 left-2 right-14 z-10 min-w-0 max-h-[11.5rem] overflow-y-auto rounded-[20px] px-4 py-3 sm:bottom-4 sm:left-4 sm:right-auto sm:w-80 sm:max-h-none sm:overflow-visible sm:px-5 sm:py-4"
+      style={{ backgroundColor: 'var(--raise)' }}
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2">
           <span
-            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-            style={{ backgroundColor: 'var(--accent-green)', color: '#fff' }}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
           >
             {stop.pinNumber}
           </span>
           <div className="min-w-0">
-            <h4 className="break-words text-sm font-semibold leading-snug sm:truncate" style={{ color: 'var(--text-primary)' }}>
+            <h4 className="break-words text-base font-medium leading-snug sm:truncate" style={{ color: 'var(--text-primary)' }}>
               {stop.name}
             </h4>
-            {stop.mapAnchor?.name ? <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>Map pin: {stop.mapAnchor.name}</p> : null}
+            {stop.mapAnchor?.name ? <p className="mt-0.5 text-sm" style={{ color: 'var(--text-secondary)' }}>Map pin: {stop.mapAnchor.name}</p> : null}
             {meta ? (
-              <p className="mt-0.5 truncate text-[11px] font-medium" style={{ color: 'var(--link)' }}>
+              <p className="mt-0.5 truncate text-sm" style={{ color: 'var(--text-tertiary)' }}>
                 {meta}
               </p>
             ) : null}
@@ -108,13 +106,13 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
           type="button"
           onClick={onClose}
           aria-label="Close stop preview"
-          className="shrink-0 rounded-full p-1 transition-colors hover:bg-[var(--surface-hover)]"
+          className="trailie-icon-btn trailie-icon-btn--plain -mr-3 -mt-2.5"
         >
-          <X className="h-3.5 w-3.5" style={{ color: 'var(--text-tertiary)' }} />
+          <X className="h-4 w-4" />
         </button>
       </div>
       {note ? (
-        <p className="mt-1.5 line-clamp-2 min-w-0 text-xs leading-snug sm:mt-2 sm:line-clamp-none sm:leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        <p className="mt-1.5 line-clamp-2 min-w-0 text-sm leading-snug sm:mt-2 sm:line-clamp-none sm:leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           {note}
         </p>
       ) : null}
@@ -123,8 +121,7 @@ function StopPreviewCard({ stop, dayNumber, onViewInItinerary, onClose, cardRef 
         <button
           type="button"
           onClick={() => onViewInItinerary(stop.id)}
-          className="mt-1.5 text-xs font-semibold sm:mt-2.5"
-          style={{ color: 'var(--link)' }}
+          className="tv-more !text-[0.9375rem]"
         >
           View in itinerary →
         </button>
@@ -257,24 +254,22 @@ export default function TripMapSheet({
         onClick={onClose}
       />
       <div
-        className="absolute inset-0 flex flex-col sm:inset-6 sm:rounded-2xl sm:shadow-2xl md:inset-10 lg:inset-x-20 lg:inset-y-10"
-        style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border)' }}
+        className="absolute inset-0 flex flex-col sm:inset-6 sm:overflow-hidden sm:rounded-[24px] md:inset-10 lg:inset-x-20 lg:inset-y-10"
+        style={{ backgroundColor: 'var(--bg-primary)' }}
       >
         {/* Header: title + close stay on one row; day tabs are the next row. */}
         <div
-          className="flex shrink-0 flex-nowrap items-center justify-between gap-2 border-b px-3 py-2 sm:px-4 sm:py-3"
-          style={{ borderColor: 'var(--border)' }}
+          className="flex shrink-0 flex-nowrap items-center justify-between gap-2 px-4 pt-3 sm:px-6 sm:pt-4"
           data-testid="trip-map-header"
         >
           <div className="min-w-0 flex-1">
             <h2
-              className="truncate text-sm font-semibold"
-              style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}
+              className="tv-h3 truncate"
             >
               Trip map{plan?.parkName ? ` · ${plan.parkName}` : ''}
             </h2>
             {coverageCaption ? (
-              <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-tertiary)' }}>{coverageCaption}</p>
+              <p className="mt-0.5 truncate text-sm" style={{ color: 'var(--text-tertiary)' }}>{coverageCaption}</p>
             ) : null}
           </div>
           <button
@@ -282,13 +277,13 @@ export default function TripMapSheet({
             onClick={onClose}
             aria-label="Close trip map"
             data-testid="trip-map-close"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-hover)]"
+            className="trailie-icon-btn h-11 w-11 shrink-0"
           >
-            <X className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b px-4 py-2" style={{ borderColor: 'var(--border)' }}>
+        <div className="trailie-tabs !flex-none px-4 py-3 sm:px-6">
           <DayTab label="All" active={activeDayId === 'all'} onClick={() => setActiveDayId('all')} />
           {(mapModel?.days || []).map((day) => (
             <DayTab
@@ -317,11 +312,11 @@ export default function TripMapSheet({
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6">
               <div
                 data-testid="trip-map-runtime-unavailable"
-                className="pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-4 py-5 text-center shadow-lg"
-                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+                className="pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-[20px] px-5 py-5 text-center"
+                style={{ backgroundColor: 'var(--raise)' }}
               >
                 <AlertCircle className="h-5 w-5" style={{ color: 'var(--text-tertiary)' }} />
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   {mapsRuntime.travelerMessage || MAPS_RUNTIME_TRAVELER_MESSAGE}
                 </p>
               </div>
@@ -329,11 +324,11 @@ export default function TripMapSheet({
           ) : visibleMappedCount === 0 ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
               <div
-                className="pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-4 py-5 text-center shadow-lg"
-                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+                className="pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-[20px] px-5 py-5 text-center"
+                style={{ backgroundColor: 'var(--raise)' }}
               >
                 <MapPin className="h-5 w-5" style={{ color: 'var(--text-tertiary)' }} />
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   No mapped stops here yet — coordinates for these stops
                   are not confirmed, so we are not guessing at a pin.
                 </p>
@@ -361,12 +356,8 @@ function DayTab({ label, active, disabled, onClick }) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors disabled:opacity-40"
-      style={{
-        backgroundColor: active ? 'var(--accent-green)' : 'transparent',
-        color: active ? '#fff' : 'var(--text-secondary)',
-        border: `1px solid ${active ? 'var(--accent-green)' : 'var(--border)'}`,
-      }}
+      aria-pressed={active}
+      className="trailie-tab disabled:opacity-40"
     >
       {label}
     </button>

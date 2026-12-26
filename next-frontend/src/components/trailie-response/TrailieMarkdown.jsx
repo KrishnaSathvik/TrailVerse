@@ -44,7 +44,7 @@ function ResponsiveComparisonTable({ children }) {
     <div className="trailie-table-breakout my-4 w-full min-w-0 max-w-[var(--public-rich-width)]">
       <span
         aria-hidden="true"
-        className="mb-1.5 block text-[11px] font-medium tracking-wide md:hidden"
+        className="mb-1.5 block text-sm font-medium md:hidden"
         style={{ color: 'var(--text-secondary)' }}
       >
         Swipe to compare →
@@ -54,7 +54,7 @@ function ResponsiveComparisonTable({ children }) {
         aria-label="Comparison table"
         tabIndex={0}
         data-column-count={columns || undefined}
-        className="w-full max-w-full overflow-hidden border-y max-md:overflow-x-auto max-md:overscroll-x-contain md:overflow-visible [-webkit-overflow-scrolling:touch] [&_table]:!my-0"
+        className="w-full max-w-full overflow-hidden border-b max-md:overflow-x-auto max-md:overscroll-x-contain md:overflow-visible [-webkit-overflow-scrolling:touch] [&_table]:!my-0"
         style={{ borderColor: 'var(--border)' }}
       >
         <table className="table-fixed w-full min-w-[34rem] border-collapse text-sm md:min-w-0 !my-0 [&_tr:last-child_td]:border-b-0">
@@ -88,11 +88,10 @@ export default function TrailieMarkdown({
     table: ResponsiveComparisonTable,
     th: ({ children }) => (
       <th
-        className="border-x-0 border-b px-3 py-3 text-left align-top text-sm font-semibold whitespace-normal md:px-4 md:text-sm"
+        className="border-x-0 border-b py-3 pl-0 pr-4 text-left align-top text-[0.9375rem] font-medium whitespace-normal"
         style={{
           borderColor: 'var(--border)',
-          backgroundColor: 'color-mix(in srgb, var(--accent-green) 6%, var(--surface))',
-          fontFamily: 'var(--font-display)',
+          color: 'var(--text-tertiary)',
         }}
       >
         {children}
@@ -100,7 +99,7 @@ export default function TrailieMarkdown({
     ),
     td: ({ children }) => (
       <td
-        className="border-x-0 border-b px-3 py-3 align-top text-sm leading-relaxed whitespace-normal md:px-4 md:text-sm"
+        className="border-x-0 border-b py-3 pl-0 pr-4 align-top text-[0.9375rem] leading-relaxed whitespace-normal"
         style={{ borderColor: 'var(--border)' }}
       >
         {children}
