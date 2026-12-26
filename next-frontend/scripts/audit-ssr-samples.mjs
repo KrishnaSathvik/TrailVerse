@@ -81,17 +81,6 @@ const SAMPLES = [
     forbidBody: ['BETA'],
   },
   {
-    id: 'T1-testimonials',
-    tier: '1',
-    path: '/testimonials',
-    expect: 'strong',
-    titleIncludes: 'Traveler Stories',
-    h1Includes: 'Traveler Stories',
-    bodyAny: ['travelers', 'review', 'TrailVerse'],
-    bodyMinMatches: 2,
-    forbidBody: ['BETA', 'enable JavaScript'],
-  },
-  {
     id: 'T1-magazine',
     tier: '1',
     path: '/magazine',

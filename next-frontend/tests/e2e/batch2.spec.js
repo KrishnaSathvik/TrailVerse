@@ -8,10 +8,11 @@ test.describe('Batch 2 Migration Routes', () => {
     await expect(page.locator('text=Lost in the Wilderness')).toBeVisible();
   });
 
-  test('Testimonials page loads', async ({ page }) => {
+  test('Old testimonials address goes to the home page', async ({ page }) => {
     const response = await page.goto('/testimonials');
     expect(response.status()).toBe(200);
-    await expect(page.locator('h1:has-text("Traveler Stories")')).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(page.locator('#landing-mentions-heading')).toBeVisible();
   });
 
   test('Unsubscribe page loads with email param', async ({ page }) => {

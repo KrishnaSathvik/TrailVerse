@@ -84,7 +84,7 @@ export default function TermsPageContent() {
         <>
           <p>These terms cover TrailVerse website features, Trailie text and voice planning, and our tools accessed through ChatGPT or Claude. Guest allowances, rate limits, data coverage, and host-app availability can differ. A free TrailVerse account does not include a third-party subscription.</p>
           <p>Our planning tools provide information and suggestions; they do not make reservations, purchase permits, or guarantee availability. Connected-app conversations do not automatically sync to website trip history.</p>
-          <p>A public trip link exposes the shared itinerary and conversation to anyone with the link. Review it before sharing. Reviews and approved testimonials are public. See the Privacy Policy for processing, retention, and account deletion details.</p>
+          <p>A public trip link exposes the shared itinerary and conversation to anyone with the link. Review it before sharing. Reviews and comments are public. See the Privacy Policy for processing, retention, and account deletion details.</p>
           <p>Installing the web app does not make all features available offline. Download a plan before travel; chat, account requests, and current conditions require internet access.</p>
         </>
       )
@@ -114,7 +114,6 @@ export default function TermsPageContent() {
           <ul>
             <li>Blog comments support nested replies, likes, and edits</li>
             <li>Respectful and constructive engagement is required</li>
-            <li>Testimonials are subject to admin moderation before display</li>
             <li>We reserve the right to remove inappropriate content without notice</li>
           </ul>
         </>

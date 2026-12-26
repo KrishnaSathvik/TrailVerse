@@ -26,7 +26,7 @@ describe('isNavPathActive', () => {
     expect(activeFor(pathname)).toEqual(expected);
   });
 
-  it.each(['/', '/about', '/faq', '/features', '/where-next', '/guides', '/guides/first-trip', '/itineraries/zion-3-day', '/privacy', '/terms', '/testimonials', '/chatgpt', '/mcp', '/mapping', '/parks-for-families', '/blogroll'])(
+  it.each(['/', '/about', '/faq', '/features', '/where-next', '/guides', '/guides/first-trip', '/itineraries/zion-3-day', '/privacy', '/terms', '/chatgpt', '/mcp', '/mapping', '/parks-for-families', '/blogroll'])(
     'leaves nothing active on %s',
     (pathname) => {
       expect(activeFor(pathname)).toEqual([]);

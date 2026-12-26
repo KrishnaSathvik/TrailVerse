@@ -101,7 +101,6 @@ export function buildLlmsTxt() {
   lines.push(`- [About](${BASE}/about)`);
   lines.push(`- [Features](${BASE}/features)`);
   lines.push(`- [FAQ](${BASE}/faq)`);
-  lines.push(`- [Testimonials](${BASE}/testimonials)`);
   lines.push(`- [Magazine](${BASE}/magazine)`);
   lines.push(`- [Newsletter](${BASE}/newsletter)`);
   lines.push(`- [Privacy policy](${BASE}/privacy)`);

@@ -64,6 +64,7 @@ const nextConfig = {
       { source: '/search', destination: '/explore', permanent: true },
       { source: '/parks', destination: '/explore', permanent: true },
       { source: '/activity', destination: '/explore', permanent: true },
+      { source: '/testimonials', destination: '/', permanent: true },
       { source: '/blog/', destination: '/blog', permanent: true },
 
       // Legacy blog category path Google indexed (flat slug is canonical)

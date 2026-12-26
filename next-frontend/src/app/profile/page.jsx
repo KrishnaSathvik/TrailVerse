@@ -6,11 +6,9 @@ import Header from '@components/common/Header';
 import Footer from '@components/common/Footer';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import Spinner from '@components/common/Spinner';
-import Button from '@components/common/Button';
 import SavedParks from '@components/profile/SavedParks';
 import VisitedParks from '@components/profile/VisitedParks';
 import SavedEvents from '@components/profile/SavedEvents';
-import UserTestimonials from '@components/profile/UserTestimonials';
 import UserReviews from '@components/profile/UserReviews';
 import FavoriteBlogs from '@components/profile/FavoriteBlogs';
 import ProfileHero from '@components/profile/ProfileHero';
@@ -21,7 +19,7 @@ import ProfileSettingsTab from '@components/profile/ProfileSettingsTab';
 import ChangePasswordDialog from '@components/profile/ChangePasswordDialog';
 import DeleteAccountDialog from '@components/profile/DeleteAccountDialog';
 import ParkExploreTabs from '@components/park-details/ParkExploreTabs';
-import { Clock, Compass, Heart, MapPin, MessageSquare, Settings, Star, User } from '@components/icons';
+import { Clock, Compass, Heart, MapPin, Settings, Star, User } from '@components/icons';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useFavorites } from '@hooks/useFavorites';
@@ -235,7 +233,6 @@ const ProfilePage = () => {
     { id: 'favorites', label: 'Favorites', icon: Heart, iconColor: 'var(--error)' },
     { id: 'adventures', label: 'Visited Parks', icon: Compass, iconColor: 'var(--icon-discovery)' },
     { id: 'reviews', label: 'My Reviews', icon: Star, iconColor: 'var(--icon-travel)' },
-    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare, iconColor: 'var(--icon-event)' },
     { id: 'settings', label: 'Settings', icon: Settings, iconColor: 'var(--icon-water)' }
   ], []);
   const validTabIds = useMemo(() => tabs.map((tab) => tab.id), [tabs]);
@@ -1209,28 +1206,6 @@ const ProfilePage = () => {
                 error={reviewsError}
                 onRefresh={refetchReviews}
               />
-            </ProfilePanel>
-          )}
-
-          {activeTab === 'testimonials' && (
-            <ProfilePanel
-              tab="testimonials"
-              title="Testimonials"
-              description="Share your experiences and help other explorers"
-              actions={(
-                <Button
-                  onClick={() => {
-                    // Trigger the testimonial form in UserTestimonials component
-                    window.dispatchEvent(new CustomEvent('openTestimonialForm'));
-                  }}
-                  variant="success"
-                  size="md"
-                >
-                  Submit Testimonial
-                </Button>
-              )}
-            >
-              <UserTestimonials />
             </ProfilePanel>
           )}
 

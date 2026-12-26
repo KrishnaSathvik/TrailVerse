@@ -161,7 +161,6 @@ const FROM_LABEL_BY_PREFIX = [
   ['/features', 'Features'],
   ['/about', 'About'],
   ['/faq', 'FAQ'],
-  ['/testimonials', 'Testimonials'],
   ['/newsletter', 'Newsletter'],
 ];
 

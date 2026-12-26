@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { RefreshCw } from '@components/icons';
 import AdminShell from '@components/admin/AdminShell';
 import TestimonialsManagement from '@components/admin/TestimonialsManagement';
@@ -46,7 +45,7 @@ export default function AdminCommunityPage() {
   return (
     <AdminShell
       title="Community"
-      subtitle="Review visitor testimonials before they appear on the site."
+      subtitle="Stories visitors sent in. None of them show on the site."
       actions={
         <button type="button" onClick={refresh} className="tv-btn tv-btn--sm">
           <RefreshCw className="h-4 w-4" />
@@ -59,13 +58,6 @@ export default function AdminCommunityPage() {
           <AdminKpi key={kpi.label} label={kpi.label} value={kpi.value} />
         ))}
       </div>
-
-      {stats.pending > 0 && (
-        <div className="admin-note">
-          <span>{stats.pending} testimonial{stats.pending === 1 ? '' : 's'} waiting for approval</span>
-          <Link href="/testimonials" className="tv-more">See public page →</Link>
-        </div>
-      )}
 
       {loading ? (
         <AdminLoading label="Loading testimonials…" />

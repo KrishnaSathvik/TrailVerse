@@ -14,7 +14,6 @@ const INFO_PATHS = new Set([
   '/terms',
   '/faq',
   '/features',
-  '/testimonials',
   '/newsletter',
   '/contact',
 ]);

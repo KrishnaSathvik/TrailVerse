@@ -15,7 +15,7 @@ const { protect, admin, optionalAuth } = require('../middleware/auth');
 router.get('/stats', protect, admin, getTestimonialStats);
 
 // Public routes
-router.get('/', getTestimonials);
+router.get('/', optionalAuth, getTestimonials);
 
 // Public submission (optional auth links testimonial to account when logged in)
 router.post('/', optionalAuth, createTestimonial);

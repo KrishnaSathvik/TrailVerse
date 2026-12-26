@@ -3,9 +3,8 @@ import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import LandingDailyFeedClient from './LandingDailyFeedClient';
 import LandingPopularBlogsSection from '@/components/landing/LandingPopularBlogsSection';
-import LandingPressMentions from '@/components/landing/LandingPressMentions';
+import LandingMentions from '@/components/landing/LandingMentions';
 import { withNewParkSpotlight } from '@/lib/landingSpotlight';
-import LandingTestimonialsClient from '@/components/testimonials/LandingTestimonialsClient';
 import IconGlyph from '@/components/common/IconGlyph';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { getBlogPostsServer } from '@/lib/blogApi';
@@ -13,7 +12,7 @@ import Headline from '@/components/common/Headline';
 import PhotoRing from '@/components/landing/PhotoRing';
 import LandingHeroCta from './LandingHeroCta';
 import LandingFeaturedParks from './LandingFeaturedParks';
-import { getLandingDailyFeedServer, getLandingTestimonialsServer } from '@/lib/landingApi';
+import { getLandingDailyFeedServer } from '@/lib/landingApi';
 import { LANDING_SECTION } from '@/lib/landingLayout';
 import {
   LANDING_HERO_HEADLINE,
@@ -66,10 +65,9 @@ async function getAllParks() {
 const featuredParkCodes = ['yell', 'yose', 'grca', 'zion', 'glac', 'acad'];
 
 export default async function LandingPage() {
-  const [allParks, popularBlogsData, landingTestimonials, landingDailyFeed] = await Promise.all([
+  const [allParks, popularBlogsData, landingDailyFeed] = await Promise.all([
     getAllParks(),
     getBlogPostsServer({ limit: 2, page: 1, sortBy: 'views' }),
-    getLandingTestimonialsServer(3),
     getLandingDailyFeedServer(),
   ]);
   const popularBlogs = popularBlogsData?.data || [];
@@ -117,9 +115,7 @@ export default async function LandingPage() {
 
         <LandingPopularBlogsSection posts={popularBlogs} />
 
-        <LandingPressMentions />
-
-        <LandingTestimonialsClient limit={3} initialTestimonials={landingTestimonials} />
+        <LandingMentions />
       </main>
 
       <Footer />

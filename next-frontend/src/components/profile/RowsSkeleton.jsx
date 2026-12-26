@@ -1,4 +1,4 @@
-/** Holds the room of a few rows while reviews or testimonials load. */
+/** Holds the room of a few rows while reviews load. */
 export default function RowsSkeleton() {
   return (
     <div className="profile-rows profile-rows--wide animate-pulse" aria-hidden="true">

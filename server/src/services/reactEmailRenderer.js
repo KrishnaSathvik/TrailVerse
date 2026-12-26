@@ -203,7 +203,6 @@ class ReactEmailRenderer {
       compareUrl,
       chatgptUrl,
       exploreUrl,
-      testimonialsUrl,
       unsubscribeUrl
     } = data;
 
@@ -216,7 +215,6 @@ class ReactEmailRenderer {
       compareUrl: compareUrl || `${base}/compare`,
       chatgptUrl: chatgptUrl || 'https://chatgpt.com/plugins/trailverse',
       exploreUrl: exploreUrl || `${base}/explore`,
-      testimonialsUrl: testimonialsUrl || `${base}/testimonials`,
       unsubscribeUrl: unsubscribeUrl || `${base}/unsubscribe`
     });
 
