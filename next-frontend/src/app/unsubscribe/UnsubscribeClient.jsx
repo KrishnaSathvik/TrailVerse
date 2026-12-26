@@ -203,6 +203,9 @@ const UnsubscribeContent = () => {
     return (
       <>
         <InfoPageHeader
+          eyebrow="TrailVerse emails"
+          icon="Mail"
+          iconColor="var(--icon-discovery)"
           title="Email Preferences"
           soft="Preferences"
           description="Enter your email address to manage your TrailVerse subscriptions."
@@ -239,6 +242,9 @@ const UnsubscribeContent = () => {
   return (
     <>
       <InfoPageHeader
+        eyebrow="TrailVerse emails"
+        icon="Mail"
+        iconColor="var(--icon-discovery)"
         title="Email Preferences"
         soft="Preferences"
         description={<>Manage your TrailVerse email subscriptions for <span className="break-words font-medium" style={{ color: 'var(--text-primary)' }}>{email}</span>.</>}

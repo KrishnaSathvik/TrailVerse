@@ -2,7 +2,7 @@
 
 /* ---------- Demo page: from questions to a trip ---------- */
 .demo-flow { padding: 44px 16px 16px; border-radius: 24px; background: var(--bg-secondary); }
-.demo-flow > h2 { margin-bottom: 28px; text-align: center; }
+.demo-flow > h2 { margin-bottom: 28px; text-align: center; text-wrap: balance; }
 .demo-flow__stage { display: grid; justify-items: center; }
 .demo-flow__asks { position: relative; }
 .demo-flow__asks svg { display: none; }
@@ -112,7 +112,7 @@
 @media (max-width: 639px) {
   /* Even rows of two; a third choice takes its own full row */
   .version-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .version-choices .tv-chip { justify-content: center; padding-inline: 10px; text-align: center; }
+  .version-choices .tv-chip { justify-content: center; padding-inline: 6px; text-align: center; letter-spacing: -0.01em; }
   .version-choices .tv-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {

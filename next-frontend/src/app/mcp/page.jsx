@@ -99,7 +99,7 @@ export default function MCPPage() {
           >
             <div className="info-rows">
               {tools.map((tool) => (
-                <InfoRow key={tool.title} title={tool.title}>
+                <InfoRow key={tool.title} icon={tool.icon} title={tool.title}>
                   <p>{tool.description}</p>
                 </InfoRow>
               ))}
