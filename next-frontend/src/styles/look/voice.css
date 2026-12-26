@@ -84,6 +84,12 @@
     border-radius: 28px 28px 0 0;
   }
 }
+/* A phone on its side: use the height there is, so Mute and End always stay in view */
+@media (max-height: 500px) {
+  .trailie-voice-dock { max-height: calc(100dvh - 12px); }
+  .trailie-voice-dock .trailie-voice-head { padding-block: 12px 4px; }
+}
+:is(.trailie-voice-idle, .trailie-voice-gate) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .trailie-voice-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; }
 .trailie-voice-dock .trailie-voice-head { padding: 20px 20px 8px; }
 .trailie-voice-who { display: flex; min-width: 0; align-items: center; gap: 12px; }
@@ -180,7 +186,8 @@
 /* The whole width scrolls; the text keeps the column */
 .trailie-voice-convo { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }
 .trailie-voice-convo__column { padding-block: 32px 16px; }
-.trailie-voice-convo--empty { display: flex; align-items: center; }
+.trailie-voice-convo--empty { display: flex; }
+.trailie-voice-convo--empty > * { margin-block: auto; }
 .trailie-voice-ask { display: flex; justify-content: flex-end; margin-bottom: 28px; }
 .trailie-voice-ask > span:last-child {
   max-width: min(36rem, 88%);

@@ -14,7 +14,7 @@ export default function VoiceConversation({ transcript = [], emptyHint = null })
 
   useEffect(() => {
     const el = scrollerRef.current;
-    if (!el || !stickRef.current) return;
+    if (!el || !transcript.length || !stickRef.current) return;
     el.scrollTop = el.scrollHeight;
   }, [transcript]);
 
