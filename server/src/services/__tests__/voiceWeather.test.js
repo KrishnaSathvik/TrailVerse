@@ -1,7 +1,7 @@
 jest.mock('../enhancedParkService', () => ({ getWeatherOutlook: jest.fn() }));
-jest.mock('../geocodePlaceService', () => ({ geocodePlace: jest.fn(), normalizeRegionList: value => [{ code: { utah: 'ut', guam: 'gu' }[String(value).toLowerCase()] }] }));
+jest.mock('../geocodePlaceService', () => ({ geocodePlace: jest.fn(), geocodeCandidatesWithOpenMeteo: jest.fn(), extractExplicitRegionFromPlaceText: place => (/Puerto Rico/.test(place) ? { code: 'pr' } : null), normalizeRegionList: value => [{ code: { utah: 'ut', guam: 'gu' }[String(value).toLowerCase()] }] }));
 const service = require('../enhancedParkService');
-const { geocodePlace } = require('../geocodePlaceService');
+const { geocodeCandidatesWithOpenMeteo, geocodePlace } = require('../geocodePlaceService');
 const { VOICE_WEATHER_TOOL, voiceWeather } = require('../voiceWeather');
 
 const day = { date: '2026-12-28', highF: 41, lowF: 25, description: 'clear sky', precipChance: 10, rainIn: 0, snow: false };
@@ -19,6 +19,8 @@ test('answers for a town or a state park, with the place that was found', async 
   expect(text).toContain('Now: 41°F, clear sky, wind 5 mph.');
   expect(text).toContain('The forecast ends on Mon, Dec 28.');
   expect(JSON.stringify(log.mock.calls)).not.toContain('Moab');
+  expect(text).not.toMatch(/named no state/);
+  expect(await voiceWeather({ place: 'Moab' })).toMatch(/say which state/);
 });
 
 test('a failed check is said as failed and an estimate is never used', async () => {
@@ -44,6 +46,16 @@ test('asks instead of guessing when the place is missing, abroad, unknown or a w
   geocodePlace.mockResolvedValue({ name: 'Banff, Alberta, Canada', lat: 51, lon: -115, countryCode: 'CA' });
   expect(await voiceWeather({ place: 'Banff' })).toMatch(/No U.S. place matched/);
   expect(service.getWeatherOutlook).not.toHaveBeenCalled();
+});
+
+test('a town in a U.S. territory uses the place search that covers it', async () => {
+  geocodePlace.mockResolvedValue({ name: 'San Juan, San Juan, Puerto Rico', lat: 18.46, lon: -66.1, countryCode: 'PR' });
+  service.getWeatherOutlook.mockResolvedValue({ current: null, forecast: [day] });
+  expect(await voiceWeather({ place: 'San Juan, Puerto Rico' })).toContain('San Juan');
+  await geocodePlace.mock.calls[0][1].geocodeCandidates('San Juan, Puerto Rico', {});
+  expect(geocodeCandidatesWithOpenMeteo).toHaveBeenCalledTimes(1);
+  await voiceWeather({ place: 'Moab, Utah' });
+  expect(geocodePlace.mock.calls[1][1].geocodeCandidates).toBeUndefined();
 });
 
 test('the traveler\'s own location works without a place name', async () => {

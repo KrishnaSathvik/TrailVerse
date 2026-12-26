@@ -6,7 +6,9 @@
  */
 
 const enhancedParkService = require('./enhancedParkService');
-const { geocodePlace, normalizeRegionList } = require('./geocodePlaceService');
+const {
+  extractExplicitRegionFromPlaceText, geocodeCandidatesWithOpenMeteo, geocodePlace, normalizeRegionList,
+} = require('./geocodePlaceService');
 const { isUsJurisdiction } = require('../utils/usPlanGeography');
 const { WEATHER_CHECK_FAILED } = require('./voiceParkFacts');
 const { forecastText } = require('./weatherOutlook');
@@ -39,6 +41,8 @@ function weatherText(name, weather) {
 
 // Small enough for one forecast, or better known as a city.
 const REGIONS_WITH_ONE_FORECAST = new Set(['ny', 'dc', 'vi', 'gu', 'as', 'mp']);
+// The first place search only covers the states, so a territory's towns come from the second one.
+const TERRITORIES = new Set(['pr', 'vi', 'gu', 'as', 'mp']);
 function isWholeState(place) {
   const code = place.includes(',') ? null : normalizeRegionList(place)[0]?.code;
   return Boolean(code) && !REGIONS_WITH_ONE_FORECAST.has(code);
@@ -56,14 +60,18 @@ async function locate({ place, latitude, longitude }) {
   if (isWholeState(name)) return { ask: `${name} is a whole state. Ask which town or park in it they mean.` };
   let found;
   try {
-    found = await geocodePlace(name, { reportFailure: true });
+    const territory = TERRITORIES.has(extractExplicitRegionFromPlaceText(name)?.code);
+    found = await geocodePlace(name, {
+      reportFailure: true,
+      ...(territory && { geocodeCandidates: (query, { signal }) => geocodeCandidatesWithOpenMeteo(query, signal) }),
+    });
   } catch {
     return { ask: `The place lookup for "${name}" failed just now. Say the weather could not be checked.` };
   }
   if (!found || /^(united states|usa)$/i.test(found.name || '') || (found.countryCode && !isUsJurisdiction(found.countryCode))) {
     return { ask: `No U.S. place matched "${name}". Say so, and ask for the nearest town.` };
   }
-  return { name: found.name ? `${name} (found as: ${found.name})` : name, lat: found.lat, lon: found.lon };
+  return { name: found.name ? `${name} (found as: ${found.name})` : name, lat: found.lat, lon: found.lon, noState: !name.includes(',') };
 }
 
 async function voiceWeather(args = {}) {
@@ -75,7 +83,8 @@ async function voiceWeather(args = {}) {
   const weather = await enhancedParkService.getWeatherOutlook({ latitude: spot.lat, longitude: spot.lon }).catch(() => null);
   const checked = weather?.source === 'fallback' ? null : weather;
   console.log('[Voice] Weather lookup', { found: true, current: Boolean(checked?.current), days: checked?.forecast?.length || 0 });
-  return weatherText(spot.name, checked);
+  const text = weatherText(spot.name, checked);
+  return spot.noState ? `${text}\nThey named no state, so say which state this place is in.` : text;
 }
 
 module.exports = { VOICE_WEATHER_TOOL, voiceWeather, weatherText };
