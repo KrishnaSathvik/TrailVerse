@@ -210,7 +210,9 @@ function buildQualitativeSummary(segment) {
     .trim();
 
   if (stripped.length < 12) return null;
-  const sentence = stripped.split(/(?<=[.!?])\s+/)[0]?.trim() || stripped;
+  // "Winters are generally mild" makes no sense without its first word, so keep it whole.
+  const text = /^[a-z]/.test(stripped) ? segment.trim() : stripped;
+  const sentence = text.split(/(?<=[.!?])\s+/)[0]?.trim() || text;
   if (sentence.length > 140) {
     return `${sentence.slice(0, 137).trim()}…`;
   }

@@ -61,6 +61,7 @@
 @media (min-width: 1000px) {
   .tv-top { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; padding-block: 52px 40px; }
   .tv-top--single { grid-template-columns: minmax(0, 1fr); }
+  .tv-top--long { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 /* Section headline with a link on the right */
@@ -373,5 +374,5 @@ a:hover > .tv-pic img,
   .landing-parks .tv-pic { margin-bottom: 10px; border-radius: 16px; }
   .landing-parks .tv-h3 { font-size: 1.0625rem; }
   .landing-parks .tv-h3 .tv-soft { display: block; font-size: 0.9375rem; }
-  .landing-parks .tv-tag { top: 8px; left: 8px; padding: 6px 10px; font-size: 0.78rem; }
+  .landing-parks .tv-tag { top: 8px; left: 8px; padding: 6px 10px; font-size: 0.8125rem; }
 }

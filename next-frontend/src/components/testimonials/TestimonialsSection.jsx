@@ -131,7 +131,7 @@ function TestimonialsHeading() {
   return (
     <div className="tv-head">
       <h2 className="tv-h2">
-        What travelers<br />
+        What travelers{' '}<br />
         <span className="tv-soft">are saying.</span>
       </h2>
       <Link href="/testimonials" className="tv-more">

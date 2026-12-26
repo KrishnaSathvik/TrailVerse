@@ -19,7 +19,7 @@ export default function ParkPermitsTab({ permits = [], loading = false }) {
             <ParkItem
               key={permit.id}
               title={permit.name}
-              facts={[permit.type, permit.facilityName]}
+              facts={[permit.type, permit.facilityName !== permit.name && permit.facilityName]}
               action={permit.reservationUrl ? { href: permit.reservationUrl, label: 'Reserve' } : null}
             >
               {permit.description && (

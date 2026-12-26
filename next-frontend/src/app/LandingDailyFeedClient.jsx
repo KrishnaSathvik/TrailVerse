@@ -75,7 +75,7 @@ export default function LandingDailyFeedClient({ initialDailyFeed = null }) {
 
           <div className="min-w-0">
             <h2 className="tv-h2">
-              Park of the day<br />
+              Park of the day{' '}<br />
               <span className="tv-soft">
                 {park.name}{park.states ? `, ${stateListLabel(park.states)}` : ''}
               </span>

@@ -101,7 +101,7 @@ export default async function LandingPage() {
         <section className={LANDING_SECTION}>
           <div className="tv-head">
             <h2 className="tv-h2">
-              Start exploring<br />
+              Start exploring{' '}<br />
               <span className="tv-soft">iconic destinations.</span>
             </h2>
             <Link href="/explore" className="tv-more">

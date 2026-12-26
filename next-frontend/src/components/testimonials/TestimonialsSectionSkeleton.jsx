@@ -6,7 +6,7 @@ export default function TestimonialsSectionSkeleton({ showTitle = true }) {
       {showTitle ? (
         <div className="tv-head">
           <h2 className="tv-h2">
-            What travelers<br />
+            What travelers{' '}<br />
             <span className="tv-soft">are saying.</span>
           </h2>
         </div>

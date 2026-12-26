@@ -11,7 +11,7 @@ export default function TestimonialBadge({ testimonial }) {
 
   return (
     <div
-      className="mt-3 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs"
+      className="mt-3 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[0.8125rem]"
       style={
         isPrimary
           ? { backgroundColor: 'var(--accent-green)', color: 'white' }

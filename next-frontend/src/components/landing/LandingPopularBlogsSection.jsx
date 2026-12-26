@@ -20,7 +20,7 @@ export default function LandingPopularBlogsSection({ posts = [] }) {
     <section className={LANDING_SECTION}>
       <div className="tv-head">
         <h2 className="tv-h2">
-          Most-read<br />
+          Most-read{' '}<br />
           <span className="tv-soft">park guides.</span>
         </h2>
         <Link href="/blog" className="tv-more">

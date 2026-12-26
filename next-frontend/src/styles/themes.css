@@ -29,7 +29,7 @@
   --icon-nature: #047857;
   --icon-discovery: #0369A1;
   --icon-water: #0284C7;
-  --icon-travel: #B45309;
+  --icon-travel: #A84D07;
   --icon-trailie: #047857;
   --icon-event: #EA580C;
   --icon-warning: #d97706;
@@ -260,7 +260,7 @@ html:not(.theme-ready) *::after {
   --icon-nature: #047857;
   --icon-discovery: #0369A1;
   --icon-water: #0284C7;
-  --icon-travel: #B45309;
+  --icon-travel: #A84D07;
   --icon-trailie: #047857;
   --icon-event: #EA580C;
   --icon-warning: #d97706;
