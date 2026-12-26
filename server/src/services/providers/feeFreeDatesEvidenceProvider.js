@@ -81,6 +81,8 @@ function createFeeFreeDatesEvidenceProvider({ calendarSource = null, calendarMet
           normalizedValue: {
             year, version, days: raw.days.map((day) => ({ date: day.date, label: day.label })),
             waives: 'entrance_fees_only', reservationsAndPermitsWaived: false,
+            // Since 2026 the free days are for US citizens and residents. Everyone else pays the usual fees.
+            freeFor: 'US citizens and residents',
           },
           unit: null, status, subjectId: entityId, objectId: 'nps:policy:fee-free-entrance', qualifiers,
         },
