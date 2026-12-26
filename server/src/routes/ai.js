@@ -278,7 +278,13 @@ const { resolveDestinationDisplayName } = require('../utils/resolvedDestinationD
 const { correctItinerary, computeConfidence, scoreItinerary } = require('../utils/itineraryCorrector');
 const { logAIRequest, extractParksMentioned } = require('../utils/aiLogger');
 const { TRAILIE_VOICE_INSTRUCTIONS } = require('../prompts');
-const { getVoiceConfig } = require('../config/voiceConfig');
+const { TRAILIE_LIVE_INSTRUCTIONS, TRAILIE_LIVE_BACKEND_INSTRUCTIONS } = require('../prompts/voiceLivePrompt');
+const { callLimitSeconds, engineFor, getLiveVoiceConfig, getVoiceConfig } = require('../config/voiceConfig');
+const { createRealtimeCall, limitCall } = require('../services/voiceCallLimit');
+const { buildLiveSession, createLiveSession, isSdpOffer } = require('../services/voiceLiveSession');
+const {
+  ALERTS_CHECK_FAILED, WEATHER_CHECK_FAILED, checkedAlerts, checkedWeather, forecastLine,
+} = require('../services/voiceParkFacts');
 const {
   createVoiceToolSession,
   validateVoiceToolSession,
@@ -3810,18 +3816,14 @@ router.get('/analytics', protect, getAIAnalytics);
 router.get('/learning-insights', protect, getLearningInsights);
 
 // ============================================
-// Voice: OpenAI Realtime API ephemeral session
+// Voice: Talk to Trailie calls
 // ============================================
 
 const voiceSessionRateLimit = new Map(); // key → { count, resetAt }
 const ANON_VOICE_FREE_SESSIONS = 3; // free voice sessions before requiring login
 
-router.post('/realtime-session', optionalAuth, async (req, res) => {
-  try {
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(503).json({ error: 'Voice feature not configured' });
-    }
-
+/** Counts this call against the free and hourly limits. Sends the refusal itself and returns false when over. */
+function admitVoiceSession(req, res) {
     const isAuthenticated = !!req.user;
     console.log(`[Voice] Session request — authenticated: ${isAuthenticated}, user: ${req.user?.email || 'anonymous'}, ip: ${req.ip}`);
 
@@ -3837,12 +3839,13 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
       }
       anonBucket.count++;
       if (anonBucket.count > ANON_VOICE_FREE_SESSIONS) {
-        return res.status(401).json({
+        res.status(401).json({
           error: 'Sign up for free to keep using Trailie Voice.',
           authRequired: true,
           sessionsUsed: anonBucket.count - 1,
           freeLimit: ANON_VOICE_FREE_SESSIONS,
         });
+        return false;
       }
     }
 
@@ -3856,9 +3859,10 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
     }
     bucket.count++;
     if (bucket.count > 10) {
-      return res.status(429).json({
+      res.status(429).json({
         error: 'Rate limit exceeded. Voice sessions are limited to 10 per hour.',
       });
+      return false;
     }
 
     // Clean up stale entries periodically (every 100 requests)
@@ -3867,13 +3871,18 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
         if (now > b.resetAt) voiceSessionRateLimit.delete(key);
       }
     }
+    return true;
+}
 
-    // Build instructions — inject park context if provided
+/** What this caller's page, date and place add to the prompt. `lookup` is how this engine is told to look things up. */
+async function buildVoiceContext(req, { lookup }) {
+    const isAuthenticated = !!req.user;
+    // Inject park context if provided
     const rawParkCode = req.body?.parkCode;
     const parkCode = typeof rawParkCode === 'string'
       ? rawParkCode.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10)
       : null;
-    let instructions = TRAILIE_VOICE_INSTRUCTIONS;
+    let instructions = '';
     // Traveler-calendar date for voice (shared resolver; a missing zone is stated as a fallback).
     const voiceDate = voiceDateContext(new Date(), req.body?.timeZone);
 
@@ -3883,18 +3892,18 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
         const enhancedParkService = require('../services/enhancedParkService');
         const [parkResult, alertsResult, weatherResult] = await Promise.allSettled([
           getNpsService().getParkByCode(parkCode),
-          getNpsService().getParkAlerts(parkCode),
+          getNpsService().getParkAlerts(parkCode, { strict: true }),
           getNpsService().getParkByCode(parkCode).then(p =>
             p?.latitude && p?.longitude ? enhancedParkService.getWeatherData(p) : null
           ),
         ]);
 
         const park = parkResult.status === 'fulfilled' ? parkResult.value : null;
-        const alerts = alertsResult.status === 'fulfilled' ? alertsResult.value : [];
-        const weather = weatherResult.status === 'fulfilled' ? weatherResult.value : null;
+        const alerts = checkedAlerts(alertsResult);
+        const weather = checkedWeather(weatherResult);
 
         if (park) {
-          let dataBlock = `\n\n--- LIVE PARK DATA (pre-loaded for this session — reuse when fresh and relevant; refresh with get_park_details if a time-sensitive claim needs confirmation) ---`;
+          let dataBlock = `\n\n--- LIVE PARK DATA (pre-loaded for this session — reuse when fresh and relevant; ${lookup} if a time-sensitive claim needs confirmation) ---`;
           dataBlock += `\nPark: ${park.fullName} (${parkCode})`;
           dataBlock += `\nState: ${park.states || 'N/A'}`;
           if (park.description) dataBlock += `\nOverview: ${park.description}`;
@@ -3920,16 +3929,15 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
             const w = weather.current;
             dataBlock += `\nWeather right now: ${Math.round(w.tempF || w.temp)}°F, ${w.description || w.condition || 'N/A'}`;
             if (w.humidity) dataBlock += `, humidity ${w.humidity}%`;
+          } else {
+            dataBlock += `\n${WEATHER_CHECK_FAILED}`;
           }
-          if (weather?.forecast?.length > 0) {
-            const next3 = weather.forecast.slice(0, 3).map(f =>
-              `${f.date || f.day}: ${Math.round(f.highF || f.high)}°/${Math.round(f.lowF || f.low)}° ${f.description || f.condition || ''}`
-            ).join(' | ');
-            dataBlock += `\nForecast: ${next3}`;
-          }
+          if (weather?.forecast?.length > 0) dataBlock += `\nForecast: ${forecastLine(weather.forecast)}`;
 
           // Alerts
-          if (alerts.length > 0) {
+          if (!alerts) {
+            dataBlock += `\n${ALERTS_CHECK_FAILED}`;
+          } else if (alerts.length > 0) {
             dataBlock += `\nActive alerts (${alerts.length}):`;
             alerts.slice(0, 5).forEach(a => {
               dataBlock += `\n  - [${a.category}] ${a.title}`;
@@ -3943,15 +3951,15 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
           if (activities) dataBlock += `\nActivities: ${activities}`;
 
           dataBlock += `\n--- END LIVE DATA ---`;
-          dataBlock += `\n\nThe user is viewing ${park.fullName}. Prefer the data above for THIS park when it answers the question. Call get_park_details if freshness is unclear for weather, alerts, fees, or hours. Call other tools when the user asks about a different park, wants search/comparison, or asks about events/programs.`;
+          dataBlock += `\n\nThe user is viewing ${park.fullName}. Prefer the data above for THIS park when it answers the question. Otherwise ${lookup}, also when freshness is unclear for weather, alerts, fees, or hours. Look up again when the user asks about a different park, wants search/comparison, or asks about events/programs.`;
 
           instructions += dataBlock;
         } else {
-          instructions += `\n\nThe user is currently viewing the park with code "${parkCode}". Use get_park_details to fetch live data if they ask about it.`;
+          instructions += `\n\nThe user is currently viewing the park with code "${parkCode}". If they ask about it, ${lookup}.`;
         }
       } catch (prefetchErr) {
         console.error('[Voice] Park pre-fetch failed (non-blocking):', prefetchErr.message);
-        instructions += `\n\nThe user is currently viewing the park with code "${parkCode}". Use get_park_details to fetch live data if they ask about it.`;
+        instructions += `\n\nThe user is currently viewing the park with code "${parkCode}". If they ask about it, ${lookup}.`;
       }
     }
 
@@ -4012,15 +4020,14 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
         instructions += `\n\nIMPORTANT — SIGN-UP NUDGE: This is the user's last free voice chat. After answering their FIRST question, naturally mention: "By the way, this is your last free voice chat — sign up at TrailVerse to keep talking. It's free." Keep it casual, one sentence, then continue helping. Do NOT lead with the nudge — answer their question first.`;
       }
     }
+    return instructions;
+}
 
+/** What the backup engine is told: the prompts, the voice and the lookups the browser runs. */
+async function buildRealtimeSession(req) {
+    const instructions = TRAILIE_VOICE_INSTRUCTIONS
+      + await buildVoiceContext(req, { lookup: 'refresh with get_park_details' });
     const voiceConfig = getVoiceConfig();
-    const toolSession = createVoiceToolSession({
-      userId: req.user?.id || null,
-      ip: req.ip || req.connection?.remoteAddress || null,
-    });
-
-    // Request ephemeral token from OpenAI
-    const fetch = require('node-fetch');
     const sessionBody = {
       session: {
         type: 'realtime',
@@ -4036,8 +4043,9 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
             // Async user speech → text for the conversation UI. Off by default in Realtime;
             // without this, immersive/dock never receive user turns.
             transcription: {
-              model: 'gpt-4o-mini-transcribe',
-              language: 'en',
+              model: 'gpt-transcribe',
+              languages: ['en'],
+              keywords: ['Trailie', 'TrailVerse'],
             },
             // create_response: false — client creates responses after committed speech.
             // eagerness omitted → OpenAI default (medium). interrupt_response follows VOICE_BARGE_IN.
@@ -4055,7 +4063,7 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
             {
               type: 'function',
               name: 'get_park_details',
-              description: 'Get live details about a national park including weather, alerts, fees, hours, and activities. Use this when the user asks about a specific park.',
+              description: 'Get live details about a national park: current weather, a forecast for the next few days, alerts, fees, hours, and activities. Use this when the user asks about a specific park.',
               parameters: {
                 type: 'object',
                 properties: {
@@ -4073,7 +4081,7 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
                 properties: {
                   state: { type: 'string', description: 'Two-letter state code to filter by, e.g. "CA", "UT", "CO"' },
                   activity: { type: 'string', description: 'Activity to filter by, e.g. "hiking", "camping", "stargazing"' },
-                  query: { type: 'string', description: 'Search keyword or phrase' },
+                  query: { type: 'string', description: 'A place, feature or trait to match, e.g. "waterfalls". It matches words, so never pass a whole question such as "best parks to visit right now"' },
                 },
               },
             },
@@ -4116,41 +4124,119 @@ router.post('/realtime-session', optionalAuth, async (req, res) => {
       sessionBody.session.reasoning = { effort: voiceConfig.reasoningEffort };
     }
 
-    const response = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+    const { model, voice, bargeIn } = voiceConfig;
+    return { session: sessionBody.session, voiceMeta: { model, voice, bargeIn } };
+}
+
+const openToolSession = (req, options = {}) => createVoiceToolSession({
+  userId: req.user?.id || null,
+  ip: req.ip || req.connection?.remoteAddress || null,
+  ...options,
+});
+
+/** A short-lived key the browser uses to reach OpenAI Realtime by itself. The server can't end that call. */
+async function mintRealtimeSession(req) {
+    const { session, voiceMeta } = await buildRealtimeSession(req);
+    const response = await require('node-fetch')('https://api.openai.com/v1/realtime/client_secrets', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(sessionBody),
+      body: JSON.stringify({ session }),
     });
 
     if (!response.ok) {
       const errBody = await response.text();
       console.error('[Voice] OpenAI session error:', response.status, errBody);
-      return res.status(502).json({ error: 'Failed to create voice session' });
+      return null;
     }
 
     const sessionData = await response.json();
-    console.log('[Voice] Session created successfully', {
-      model: voiceConfig.model,
-      voice: voiceConfig.voice,
-      bargeIn: voiceConfig.bargeIn,
-      keys: Object.keys(sessionData),
+    const toolSession = openToolSession(req);
+    console.log('[Voice] Session created successfully', { ...voiceMeta, keys: Object.keys(sessionData) });
+    return { ...sessionData, toolToken: toolSession.token, toolTokenExpiresAt: toolSession.expiresAt, voiceMeta };
+}
+
+/** Starts a call on the backup engine. The server places it, so the server can also end it. */
+async function startRealtimeCall(req, limitSeconds) {
+  try {
+    const { session, voiceMeta } = await buildRealtimeSession(req);
+    const { id, sdp } = await createRealtimeCall({ sdp: req.body.sdp, session, apiKey: process.env.OPENAI_API_KEY });
+    limitCall({ engine: 'realtime', id, limitSeconds, apiKey: process.env.OPENAI_API_KEY });
+    const toolSession = openToolSession(req, { ttlMs: (limitSeconds + 60) * 1000 });
+    console.log('[Voice] Realtime call started', { ...voiceMeta, limitSeconds });
+    return { engine: 'realtime', sdp, toolToken: toolSession.token, voiceMeta };
+  } catch (err) {
+    console.error('[Voice] Realtime call failed:', err.message);
+    return null;
+  }
+}
+
+/** Starts a GPT-Live call. Returns null when it can't, so the caller uses the backup. */
+async function startLiveSession(req, limitSeconds) {
+  const config = getLiveVoiceConfig();
+  try {
+    const context = await buildVoiceContext(req, { lookup: 'look it up again' });
+    const { id, sdp } = await createLiveSession({
+      sdp: req.body.sdp,
+      apiKey: process.env.OPENAI_API_KEY,
+      fetchImpl: require('node-fetch'),
+      session: buildLiveSession({
+        config,
+        instructions: TRAILIE_LIVE_INSTRUCTIONS + context,
+        backendInstructions: TRAILIE_LIVE_BACKEND_INSTRUCTIONS + context,
+      }),
     });
-    res.json({
-      ...sessionData,
-      toolToken: toolSession.token,
-      toolTokenExpiresAt: toolSession.expiresAt,
-      voiceMeta: {
-        model: voiceConfig.model,
-        voice: voiceConfig.voice,
-        bargeIn: voiceConfig.bargeIn,
-      },
-    });
+    limitCall({ engine: 'live', id, limitSeconds, apiKey: process.env.OPENAI_API_KEY });
+    console.log('[Voice] Live session created', { model: config.model, backend: config.backendModel, voice: config.voice, limitSeconds });
+    return { engine: 'live', sdp, voiceMeta: { model: config.model, voice: config.voice, bargeIn: true } };
+  } catch (err) {
+    console.error('[Voice] Live session failed, using the backup:', err.message);
+    return null;
+  }
+}
+
+/**
+ * Starts a call on whichever engine this caller gets (config/voiceConfig.js).
+ * The browser sends its WebRTC offer, which either engine can answer.
+ */
+router.post('/voice-session', optionalAuth, async (req, res) => {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(503).json({ error: 'Voice feature not configured' });
+    }
+    if (!isSdpOffer(req.body?.sdp)) {
+      return res.status(400).json({ error: 'Missing call offer' });
+    }
+    if (!admitVoiceSession(req, res)) return undefined;
+
+    const engine = engineFor({ isAdmin: req.user?.role === 'admin', backup: req.body.backup === true });
+    const guest = !req.user;
+    const limitSeconds = callLimitSeconds({ signedIn: !guest });
+    const call = (engine === 'live' && await startLiveSession(req, limitSeconds)) || await startRealtimeCall(req, limitSeconds);
+    if (!call) return res.status(502).json({ error: 'Failed to create voice session' });
+    return res.json({ ...call, limit: { seconds: limitSeconds, guest } });
   } catch (err) {
     console.error('[Voice] Session creation error:', err);
-    res.status(500).json({ error: 'Internal server error' });
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// The way in for pages without the call limit's warning and ending. The browser places this call
+// itself, so nothing here ends it. Remove it once every page starts calls through /voice-session.
+router.post('/realtime-session', optionalAuth, async (req, res) => {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(503).json({ error: 'Voice feature not configured' });
+    }
+    if (!admitVoiceSession(req, res)) return undefined;
+    const session = await mintRealtimeSession(req);
+    if (!session) return res.status(502).json({ error: 'Failed to create voice session' });
+    return res.json(session);
+  } catch (err) {
+    console.error('[Voice] Session creation error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -4185,15 +4271,15 @@ router.post('/voice-tool', async (req, res) => {
 
         const [parkResult, alertsResult, weatherResult] = await Promise.allSettled([
           getNpsService().getParkByCode(parkCode),
-          getNpsService().getParkAlerts(parkCode),
+          getNpsService().getParkAlerts(parkCode, { strict: true }),
           getNpsService().getParkByCode(parkCode).then(p =>
             p?.latitude && p?.longitude ? enhancedParkService.getWeatherData(p) : null
           ),
         ]);
 
         const park = parkResult.status === 'fulfilled' ? parkResult.value : null;
-        const alerts = alertsResult.status === 'fulfilled' ? alertsResult.value : [];
-        const weather = weatherResult.status === 'fulfilled' ? weatherResult.value : null;
+        const alerts = checkedAlerts(alertsResult);
+        const weather = checkedWeather(weatherResult);
 
         if (!park) return res.json({ result: `Could not find park with code "${parkCode}".` });
 
@@ -4212,10 +4298,15 @@ router.post('/voice-tool', async (req, res) => {
 
         if (weather?.current) {
           const w = weather.current;
-          text += `\nWeather: ${Math.round(w.tempF || w.temp)}°F, ${w.description || w.condition || 'N/A'}`;
+          text += `\nWeather right now: ${Math.round(w.tempF || w.temp)}°F, ${w.description || w.condition || 'N/A'}`;
+        } else {
+          text += `\n${WEATHER_CHECK_FAILED}`;
         }
+        if (weather?.forecast?.length > 0) text += `\nForecast: ${forecastLine(weather.forecast)}`;
 
-        if (alerts.length > 0) {
+        if (!alerts) {
+          text += `\n${ALERTS_CHECK_FAILED}`;
+        } else if (alerts.length > 0) {
           // Only include closures and warnings — skip informational alerts
           const important = alerts.filter(a => a.category === 'Danger' || a.category === 'Caution' || a.category === 'Park Closure');
           const toShow = important.length > 0 ? important.slice(0, 2) : alerts.slice(0, 2);
@@ -4258,7 +4349,7 @@ router.post('/voice-tool', async (req, res) => {
           parkCodes.map(async (code) => {
             const [park, alerts, weather] = await Promise.allSettled([
               getNpsService().getParkByCode(code),
-              getNpsService().getParkAlerts(code),
+              getNpsService().getParkAlerts(code, { strict: true }),
               getNpsService().getParkByCode(code).then(p =>
                 p?.latitude && p?.longitude ? enhancedParkService.getWeatherData(p) : null
               ),
@@ -4266,8 +4357,8 @@ router.post('/voice-tool', async (req, res) => {
             return {
               code,
               park: park.status === 'fulfilled' ? park.value : null,
-              alerts: alerts.status === 'fulfilled' ? alerts.value : [],
-              weather: weather.status === 'fulfilled' ? weather.value : null,
+              alerts: checkedAlerts(alerts),
+              weather: checkedWeather(weather),
             };
           })
         );
@@ -4280,7 +4371,7 @@ router.post('/voice-tool', async (req, res) => {
           text += `${park.fullName}: `;
           if (weather?.current) text += `${Math.round(weather.current.tempF || weather.current.temp)}°F, `;
           if (mainFee) text += `$${mainFee.cost} entry, `;
-          text += `${alerts.length} alerts\n`;
+          text += alerts ? `${alerts.length} alerts\n` : 'alerts check failed\n';
         }
 
         return res.json({ result: text.trim() });

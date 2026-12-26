@@ -152,3 +152,20 @@ describe('WP5A shadow-only NPS evidence seam', () => {
     expect(service.endpointCache.get('alerts_yose')).toBeUndefined();
   });
 });
+
+describe('park alerts when NPS turns the check away', () => {
+  const turnedAway = () => {
+    const svc = new NPSService({ apiKey: 'test-nps-key-not-used-for-network' });
+    svc._ensureBulkDataLoaded = async () => null;
+    svc.api = { get: async () => { throw Object.assign(new Error('rate limited'), { response: { status: 429 } }); } };
+    return svc;
+  };
+
+  it('stays an empty list for the website', async () => {
+    expect(await turnedAway().getParkAlerts('yose')).toEqual([]);
+  });
+
+  it('is reported as a failed check when asked strictly', async () => {
+    await expect(turnedAway().getParkAlerts('yose', { strict: true })).rejects.toThrow('yose');
+  });
+});

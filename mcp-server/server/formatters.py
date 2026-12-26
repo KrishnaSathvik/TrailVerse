@@ -1043,6 +1043,16 @@ def format_park_details(
             for a in info_alerts:
                 text_lines.append(_format_alert_markdown(a, high_priority=False))
 
+    # None means the check itself failed; an empty list means NPS lists none.
+    if alerts is None:
+        text_lines.append("\n## Active Alerts")
+        text_lines.append(
+            "The NPS alerts check failed just now, so alerts and closures are unknown. "
+            f"Check the [NPS alerts page]({nps_alerts_url(park_code)}) before going."
+        )
+    elif not alert_list:
+        text_lines.append("\nNPS lists no active alerts for this park right now.")
+
     text_lines.append(
         "\n_These are the alerts NPS has posted. Whether a specific road, trail or parking "
         "area is open today can be on the park's own conditions pages: get_live_conditions "
@@ -1513,7 +1523,10 @@ def format_compare(
 
         # temperature: nested in weather.current
         weather = p.get("weather") or {}
-        current_wx = weather.get("current") or {} if isinstance(weather, dict) else {}
+        # When its weather service fails, the backend sends an estimate marked "fallback".
+        # That is not a reading, so the temperature is left out.
+        real_wx = isinstance(weather, dict) and weather.get("source") != "fallback"
+        current_wx = weather.get("current") or {} if real_wx else {}
         temp = p.get("currentTempF") or current_wx.get("temperature")
 
         # entrance fee: nested in entranceFees array

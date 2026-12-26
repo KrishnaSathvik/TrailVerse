@@ -1,4 +1,6 @@
 const {
+  engineFor,
+  getLiveVoiceConfig,
   getVoiceConfig,
   resolveVoiceRealtimeModel,
   resolveVoiceName,
@@ -38,5 +40,38 @@ describe('voiceConfig', () => {
     expect(resolveVoiceBargeIn()).toBe(true);
     process.env.VOICE_BARGE_IN = 'false';
     expect(resolveVoiceBargeIn()).toBe(false);
+  });
+
+  describe('engine', () => {
+    it('by default only admins get the new engine', () => {
+      delete process.env.VOICE_ENGINE;
+      expect(engineFor({ isAdmin: true })).toBe('live');
+      expect(engineFor({ isAdmin: false })).toBe('realtime');
+      expect(engineFor()).toBe('realtime');
+    });
+
+    it('VOICE_ENGINE turns it on for everyone or off for everyone', () => {
+      process.env.VOICE_ENGINE = 'live';
+      expect(engineFor({ isAdmin: false })).toBe('live');
+      process.env.VOICE_ENGINE = 'realtime';
+      expect(engineFor({ isAdmin: true })).toBe('realtime');
+    });
+
+    it('a typo never turns the new engine on for visitors', () => {
+      process.env.VOICE_ENGINE = 'yes';
+      expect(engineFor({ isAdmin: false })).toBe('realtime');
+    });
+
+    it('a caller can ask for the backup', () => {
+      process.env.VOICE_ENGINE = 'live';
+      expect(engineFor({ backup: true })).toBe('realtime');
+    });
+
+    it('defaults to GPT-Live-1.2 and refuses unknown models', () => {
+      delete process.env.VOICE_LIVE_MODEL;
+      expect(getLiveVoiceConfig().model).toBe('gpt-live-1.2');
+      process.env.VOICE_LIVE_MODEL = 'gpt-live-1';
+      expect(getLiveVoiceConfig().model).toBe('gpt-live-1.2');
+    });
   });
 });

@@ -14,9 +14,9 @@ function pruneExpired(now = Date.now()) {
   }
 }
 
-function createVoiceToolSession({ userId = null, ip = null } = {}) {
+function createVoiceToolSession({ userId = null, ip = null, ttlMs = null } = {}) {
   pruneExpired();
-  const { sessionTtlMs } = getVoiceConfig();
+  const sessionTtlMs = ttlMs || getVoiceConfig().sessionTtlMs;
   const token = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
   sessions.set(token, {
