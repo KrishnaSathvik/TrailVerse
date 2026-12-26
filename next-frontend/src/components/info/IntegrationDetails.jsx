@@ -1,7 +1,5 @@
 import { InfoChapter, InfoRow } from './InfoLayout';
 
-export const INTEGRATION_DETAILS_CONTENTS = { id: 'integration-details', title: 'Access, follow-ups, and your data' };
-
 export default function IntegrationDetails({ host }) {
   return (
     <InfoChapter headingId="integration-details" title="Access, follow-ups, and your data" soft="and your data">

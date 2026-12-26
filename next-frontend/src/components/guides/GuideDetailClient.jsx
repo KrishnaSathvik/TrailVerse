@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import ContentsBar from '@/components/common/ContentsBar';
 import Headline from '@/components/common/Headline';
 import ShareButtons from '@/components/common/ShareButtons';
 import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
@@ -77,10 +76,6 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
     .filter(Boolean);
   const planCta = getGuidePlanCta(guide);
   const hasFaq = guide.faq?.length > 0;
-  const contents = [
-    ...guide.sections.map((section) => ({ id: toSectionId(section), title: section.heading })),
-    ...(hasFaq ? [{ id: 'faq', title: 'Frequently asked questions' }] : []),
-  ];
 
   return (
     <article className="public-shell">
@@ -116,8 +111,6 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
       </header>
 
       <div className="tv-read">
-        <ContentsBar label="In this guide" items={contents} />
-
         <div>
           <div id="quick-answer" className="guide-answer">
             <p style={{ color: 'var(--text-tertiary)' }}>Quick answer</p>

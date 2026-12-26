@@ -146,7 +146,7 @@ const outcomeSections = [
 const alsoAvailable = [
   {
     icon: 'MessageSquare',
-    title: 'TrailVerse for ChatGPT',
+    title: 'Trailie Trip Planner for ChatGPT',
     description: 'Use eight tools inside ChatGPT to plan trips, find NPS sites, events and things to do, compare parks, check live conditions, and get booking links. Planning can use relevant web evidence beyond the NPS catalog. No TrailVerse account is required.',
     href: 'https://chatgpt.com/plugins/plugin_asdk_app_69e9c67943c08191a37c464b803ebdbe',
     cta: 'Open in ChatGPT',
@@ -167,12 +167,6 @@ const planningNotes = [
   { icon: 'GripVertical', title: 'Take a copy with you', description: 'Use the workspace to refine your itinerary and download a PDF before losing reception. Installing the app does not make every feature available offline.', comparison: 'Chat and current conditions need internet access.' },
   { icon: 'Share2', title: 'Share deliberately', description: 'A public trip link lets anyone with the link view the shared itinerary and conversation. Check the content before sending it.', comparison: 'Keep sensitive information out of shared trips.' },
   { icon: 'MessageCircle', title: 'Choose where to plan', description: 'Website guest chat, signed-in planning, voice, and connected apps have different access and usage limits. External chats do not automatically sync to website history.', comparison: 'Use a website account for saved trips and the workspace.' },
-];
-
-const contents = [
-  ...outcomeSections.map(({ id, category }) => ({ id, title: category })),
-  { id: 'other-apps', title: 'Also Available Outside the Website' },
-  { id: 'know-before', title: 'Know before you plan' },
 ];
 
 function Benefits({ items }) {
@@ -209,7 +203,7 @@ export default function FeaturesPage() {
         </p>
       </InfoPageHeader>
 
-      <InfoChapters contents={contents}>
+      <InfoChapters>
         {outcomeSections.map((section) => (
           <InfoChapter key={section.id} id={section.id} title={section.category} lead={section.description}>
             <div className="info-rows">

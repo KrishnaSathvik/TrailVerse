@@ -203,7 +203,7 @@ export const INTENT_LANDINGS = [
       },
       {
         q: 'Can I plan a photography trip in ChatGPT with live park data?',
-        a: 'Yes — the TrailVerse ChatGPT app pulls live alerts, weather, and park details so your shot list reflects current conditions, not outdated training data.',
+        a: 'Yes — Trailie Trip Planner, our ChatGPT app, pulls live alerts, weather, and park details so your shot list reflects current conditions, not outdated training data.',
       },
     ],
     relatedLinks: [

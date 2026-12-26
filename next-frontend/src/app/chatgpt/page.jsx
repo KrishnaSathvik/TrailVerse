@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import IntegrationDetails, { INTEGRATION_DETAILS_CONTENTS } from '@/components/info/IntegrationDetails';
+import IntegrationDetails from '@/components/info/IntegrationDetails';
 import { INTEGRATION_CAPABILITIES } from '@/data/integrationCapabilities';
 import InfoPageHeader from '@/components/info/InfoPageHeader';
 import { InfoChapter, InfoChapters, InfoEnd, InfoRow } from '@/components/info/InfoLayout';
@@ -10,22 +10,22 @@ import { TrackedCtaLink, TrackedOutboundLink } from '@/components/distribution/D
 const DIST_CHANNEL = 'chatgpt';
 
 export const metadata = {
-  title: 'TrailVerse for ChatGPT — Trailie NPS Trip Planner',
+  title: 'Trailie Trip Planner for ChatGPT — National Park Trips',
   description:
-    'Install the TrailVerse ChatGPT app — live NPS data for 470+ sites plus AI trip planning for US destinations beyond the NPS catalog. Alerts, weather, compare, search, and events. No TrailVerse account required.',
+    'Add Trailie Trip Planner to ChatGPT, powered by TrailVerse — plan national park trips with live NPS data for 470+ sites, plus US destinations beyond the NPS catalog. Alerts, weather, compare, search, and events. No TrailVerse account required.',
   openGraph: {
-    title: 'TrailVerse for ChatGPT — Trailie NPS Trip Planner',
+    title: 'Trailie Trip Planner for ChatGPT — National Park Trips',
     description:
-      'Trailie in ChatGPT — 470+ NPS sites with live data, plus day-by-day trip planning for US destinations beyond the NPS catalog.',
+      'Plan national park trips with Trailie in ChatGPT — 470+ NPS sites with live data, plus day-by-day trip planning for US destinations beyond the NPS catalog.',
     url: 'https://www.nationalparksexplorerusa.com/chatgpt',
     type: 'website',
-    images: [{ url: '/og-image-trailverse.jpg', width: 1200, height: 630, alt: 'TrailVerse for ChatGPT' }],
+    images: [{ url: '/og-image-trailverse.jpg', width: 1200, height: 630, alt: 'Trailie Trip Planner for ChatGPT' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TrailVerse for ChatGPT — Trailie NPS Trip Planner',
+    title: 'Trailie Trip Planner for ChatGPT — National Park Trips',
     description:
-      'Live NPS data and AI trip planning in ChatGPT — 470+ sites plus state parks, cities, and road trips.',
+      'Live national park data and AI trip planning in ChatGPT — 470+ NPS sites plus state parks, cities, and road trips.',
     images: ['/og-image-trailverse.jpg'],
   },
   alternates: {
@@ -50,13 +50,6 @@ const examplePrompts = [
   'Plan a 3-day photography road trip through Utah\u2019s parks',
 ];
 
-const contents = [
-  { id: 'tools', title: 'Eight tools for your trip' },
-  { id: 'install', title: 'Get Started in ChatGPT' },
-  { id: 'example-prompts', title: 'Example Prompts' },
-  INTEGRATION_DETAILS_CONTENTS,
-];
-
 export default function ChatGPTPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
@@ -67,11 +60,11 @@ export default function ChatGPTPage() {
           icon="Globe"
           iconColor="var(--icon-discovery)"
           eyebrow="Integrations"
-          title="TrailVerse for ChatGPT"
+          title="Trailie Trip Planner for ChatGPT"
           soft="for ChatGPT"
           description={<>
             Live data for <strong className="font-medium text-[var(--text-primary)]">470+ NPS parks and sites</strong> inside ChatGPT
-            with <strong className="font-medium text-[var(--text-primary)]">Trailie</strong> — plus day-by-day trip planning for{' '}
+            with <strong className="font-medium text-[var(--text-primary)]">Trailie</strong>, powered by TrailVerse — plus day-by-day trip planning for{' '}
             <strong className="font-medium text-[var(--text-primary)]">US destinations beyond the NPS catalog</strong>, including state parks, cities,
             and road trips.
           </>}
@@ -88,7 +81,7 @@ export default function ChatGPTPage() {
           </TrackedOutboundLink>
         </InfoPageHeader>
 
-        <InfoChapters contents={contents}>
+        <InfoChapters>
           <InfoChapter
             id="tools"
             title="Eight tools for your trip"
@@ -117,10 +110,10 @@ export default function ChatGPTPage() {
                   <TrackedOutboundLink
                     channel={DIST_CHANNEL}
                     ctaId="install_step_app_link"
-                    label="TrailVerse app on ChatGPT"
+                    label="Trailie Trip Planner listing in ChatGPT"
                     href={CHATGPT_APP_URL}
                   >
-                    TrailVerse app on ChatGPT
+                    Trailie Trip Planner listing in ChatGPT
                   </TrackedOutboundLink>{' '}
                   (sign in if prompted)
                 </li>
@@ -165,7 +158,7 @@ export default function ChatGPTPage() {
                 >
                   ChatGPT plugins
                 </TrackedOutboundLink>{' '}
-                and search <strong>TrailVerse</strong>, or type <strong>@TrailVerse</strong> in a new chat.
+                and search <strong>Trailie Trip Planner</strong>, or type <strong>@Trailie Trip Planner</strong> in a new chat.
               </p>
               <p>
                 Prefer Claude?{' '}
@@ -194,7 +187,7 @@ export default function ChatGPTPage() {
           as="h3"
           title="Ready to explore?"
           text={<>
-            Open TrailVerse in ChatGPT — live NPS data from 470+ sites and trip planning for
+            Open Trailie Trip Planner in ChatGPT — live NPS data from 470+ sites and trip planning for
             US destinations beyond the NPS catalog.
           </>}
         >

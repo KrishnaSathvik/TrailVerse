@@ -19,7 +19,7 @@ const policySections = [
     "id": "introduction",
     "title": "About this policy",
     "paragraphs": [
-      "This policy explains how TrailVerse handles information when you browse parks, create an account, use Trailie, submit content, subscribe to emails, or use the TrailVerse ChatGPT app or Claude connector. TrailVerse is independent of the National Park Service.",
+      "This policy explains how TrailVerse handles information when you browse parks, create an account, use Trailie, submit content, subscribe to emails, or use the Trailie Trip Planner ChatGPT app or our Claude connector. TrailVerse is independent of the National Park Service.",
       `Questions or requests about your information can be sent to ${SUPPORT_EMAIL}.`
     ]
   },

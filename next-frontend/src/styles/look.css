@@ -118,7 +118,7 @@
   .tv-rail--sticky::-webkit-scrollbar { display: none; }
 }
 
-/* Contents bar: one row that opens to the page's sections */
+/* Contents bar on blog posts: one row that opens to the post's sections */
 .tv-toc { margin-bottom: 36px; border-radius: 20px; background: var(--bg-secondary); }
 .tv-toc > summary {
   display: flex;

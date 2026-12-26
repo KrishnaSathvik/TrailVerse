@@ -29,7 +29,7 @@
   .info-part { padding-block: 36px; }
 }
 
-/* Pages with a contents bar: chapters stacked under it */
+/* Chapters stacked in one column */
 #integration-details,
 .info-chapter { scroll-margin-top: calc(var(--site-header-height) + 24px); }
 .info-chapter + * { margin-top: 56px; }

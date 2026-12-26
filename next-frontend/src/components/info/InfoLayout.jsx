@@ -1,6 +1,5 @@
 import Headline from '@/components/common/Headline';
 import IconGlyph from '@/components/common/IconGlyph';
-import ContentsBar from '@/components/common/ContentsBar';
 
 /** Section heading with its text under it, in the centered column. */
 export function InfoSection({ title, soft, lead, icon, iconColor = 'var(--icon-trailie)', as: Heading = 'h2', headingId, id, children, ...rest }) {
@@ -16,12 +15,11 @@ export function InfoSection({ title, soft, lead, icon, iconColor = 'var(--icon-t
   );
 }
 
-/** Contents bar, then the chapters in the centered column. */
-export function InfoChapters({ contents, className = '', children }) {
+/** Chapters stacked in the centered column. */
+export function InfoChapters({ className = '', children }) {
   return (
     <div className={`public-shell ${className}`.trim()}>
       <div className="tv-read">
-        <ContentsBar items={contents} />
         {children}
       </div>
     </div>

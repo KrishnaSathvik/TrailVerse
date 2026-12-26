@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import IntegrationDetails, { INTEGRATION_DETAILS_CONTENTS } from '@/components/info/IntegrationDetails';
+import IntegrationDetails from '@/components/info/IntegrationDetails';
 import { INTEGRATION_CAPABILITIES } from '@/data/integrationCapabilities';
 import InfoPageHeader from '@/components/info/InfoPageHeader';
 import { InfoChapter, InfoChapters, InfoEnd, InfoRow } from '@/components/info/InfoLayout';
@@ -50,13 +50,6 @@ const examplePrompts = [
 
 const MCP_URL = 'https://mcp.nationalparksexplorerusa.com/mcp';
 
-const contents = [
-  { id: 'tools', title: 'Eight tools for your trip' },
-  { id: 'install', title: 'Connect TrailVerse' },
-  { id: 'example-prompts', title: 'Example Prompts' },
-  INTEGRATION_DETAILS_CONTENTS,
-];
-
 export default function MCPPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
@@ -86,7 +79,7 @@ export default function MCPPage() {
           </TrackedCtaLink>
         </InfoPageHeader>
 
-        <InfoChapters contents={contents}>
+        <InfoChapters>
           <InfoChapter
             id="tools"
             title="Eight tools for your trip"
@@ -154,10 +147,10 @@ export default function MCPPage() {
               <TrackedCtaLink
                 channel={DIST_CHANNEL}
                 ctaId="cross_link_chatgpt"
-                label="Open the TrailVerse ChatGPT app"
+                label="Open Trailie Trip Planner for ChatGPT"
                 href="/chatgpt"
               >
-                Open the TrailVerse ChatGPT app
+                Open Trailie Trip Planner for ChatGPT
               </TrackedCtaLink>
             </p>
           </InfoChapter>
@@ -183,10 +176,10 @@ export default function MCPPage() {
             <TrackedCtaLink
               channel={DIST_CHANNEL}
               ctaId="footer_cross_link_chatgpt"
-              label="Open the TrailVerse ChatGPT app"
+              label="Open Trailie Trip Planner for ChatGPT"
               href="/chatgpt"
             >
-              Open the TrailVerse ChatGPT app
+              Open Trailie Trip Planner for ChatGPT
             </TrackedCtaLink>
           </>}
         >
