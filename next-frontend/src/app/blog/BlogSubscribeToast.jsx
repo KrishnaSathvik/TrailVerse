@@ -15,9 +15,9 @@ function BlogSubscribeToastInner() {
     const subscribeError = searchParams.get('subscribe_error');
 
     if (subscribed === 'true') {
-      setToast({ type: 'success', message: "You're in. Where Next? will send one destination worth considering each week." });
+      setToast({ type: 'success', message: "You're in. We'll email you when a new post is published." });
     } else if (unsubscribed === 'true') {
-      setToast({ type: 'success', message: "You've been unsubscribed from Where Next?." });
+      setToast({ type: 'success', message: "You've been unsubscribed from new post emails." });
     } else if (subscribeError) {
       setToast({ type: 'error', message: subscribeError === 'expired'
         ? 'That confirmation link has expired. Submit your email again to get a new one.'

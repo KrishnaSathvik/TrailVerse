@@ -17,7 +17,7 @@ export default function NewsletterSignupSlot() {
       <div role="status" aria-live="polite">
         <h2 className="tv-h3">You&apos;re in.</h2>
         <p className="info-small mt-1">
-          Welcome to Where Next? Your subscription is confirmed.
+          Your subscription is confirmed. We’ll email you when a new post is published.
         </p>
         <Link href="/explore" className="tv-more mt-2">Keep exploring TrailVerse →</Link>
       </div>
@@ -28,7 +28,7 @@ export default function NewsletterSignupSlot() {
     <div>
       {unsubscribed ? (
         <p className="info-small mb-4" role="status">
-          You&apos;ve been unsubscribed from Where Next?.
+          You&apos;ve been unsubscribed from new post emails.
         </p>
       ) : null}
       {unsubscribeError ? (

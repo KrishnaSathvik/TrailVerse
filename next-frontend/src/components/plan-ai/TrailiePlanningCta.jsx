@@ -57,7 +57,7 @@ export default function TrailiePlanningCta({
           </Button>
           <Link
             href={compareHref}
-            className="tv-btn"
+            className="tv-btn max-sm:!px-4 max-sm:!text-[0.9375rem]"
           >
             <Compare className="h-4 w-4 shrink-0" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
             {compareLabel}

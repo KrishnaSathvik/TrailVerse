@@ -234,7 +234,7 @@
   .cmp--wide .cmp-row { grid-template-columns: repeat(var(--n), 158px); width: max-content; }
   .cmp--wide .cmp-row > .cmp-label {
     position: sticky;
-    left: var(--public-gutter);
+    left: 0;
     width: calc(100vw - 2 * var(--public-gutter));
   }
 

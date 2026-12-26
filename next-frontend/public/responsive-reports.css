@@ -177,6 +177,8 @@ html.dark-mode .site-footer__social .site-footer__map { color: var(--link); }
   .site-footer__brand { grid-column: auto; }
 }
 
+[data-more] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+
 /* Back link of the magazine */
 .nav-back {
   display: inline-flex;

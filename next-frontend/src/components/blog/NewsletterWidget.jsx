@@ -26,8 +26,8 @@ function signupAttribution({ pagePath, parkCode }) {
 function copyForSource(source) {
   if (source === 'newsletter-page') {
     return {
-      title: 'Join the newsletter',
-      body: 'Leave your email and confirm your subscription to join the Where Next? list.',
+      title: 'Get new posts by email',
+      body: 'Leave your email, confirm it, and we’ll send you each new TrailVerse post.',
       cta: 'Join free →',
       loading: 'Joining…',
     };
@@ -35,8 +35,8 @@ function copyForSource(source) {
 
   return {
     title: 'Not sure where to go next?',
-    body: 'Join the Where Next? list for timely destinations, useful travel updates, and trip ideas.',
-    cta: 'Join Where Next? →',
+    body: 'Get new TrailVerse posts by email: park guides, travel updates, and trip ideas.',
+    cta: 'Join free →',
     loading: 'Joining…',
   };
 }
@@ -125,7 +125,7 @@ export default function NewsletterWidget({
       if (data.success) {
         logNewsletterSignup('newsletter_signup_success', props);
         setStatus('success');
-        setMessage('We sent you a confirmation link. Click it to finish joining Where Next?.');
+        setMessage('We sent you a confirmation link. Click it to start getting new posts.');
         setEmail('');
       } else {
         logNewsletterSignup('newsletter_signup_error', props);

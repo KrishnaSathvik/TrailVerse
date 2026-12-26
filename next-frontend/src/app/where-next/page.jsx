@@ -8,7 +8,7 @@ import NewsletterLanding from '../newsletter/NewsletterLanding';
 export const metadata = {
   title: 'Where Next? — Destinations & Newsletter | TrailVerse',
   description:
-    'Pick your next destination, see community travel picks, and join the Where Next? newsletter. No account required.',
+    'Pick your next destination, see community travel picks, and get new TrailVerse posts by email. No account required.',
   robots: indexablePageRobots,
   alternates: {
     canonical: siteCanonical('/where-next'),

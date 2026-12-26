@@ -15,7 +15,7 @@
   }
 
   // More menu
-  var button = header.querySelector('[data-more]');
+  var button = header.querySelector('[data-more-button]');
   var menu = document.getElementById('site-more-menu');
   function setMenu(open) {
     menu.hidden = !open;
@@ -56,6 +56,16 @@
     });
   });
   show();
+
+  // Rows that swipe fade at the edge while more is hidden (the same as hooks/useSwipeHint.js)
+  document.querySelectorAll('.qp-chips, .cal-grid-wrap').forEach(function (row) {
+    function update() {
+      row.toggleAttribute('data-more', row.scrollWidth - row.clientWidth - row.scrollLeft > 8);
+    }
+    row.addEventListener('scroll', update, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(update).observe(row);
+    update();
+  });
 
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();

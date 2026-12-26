@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import {
   X, MapPin, Calendar, Users, ChevronDown,
-  ArrowRight, ArrowLeft, Tent, Utensils
+  ArrowRight, ArrowLeft, Tent, Home
 } from '@components/icons';
 import { touchFormField } from '@/lib/formDataProvenance';
 
@@ -354,7 +354,7 @@ const QuickFillModal = ({
               <div className="grid grid-cols-2 gap-3">
                 {['camping', 'lodging'].map((type) => {
                   const isSelected = formData.accommodation === type;
-                  const AccomIcon = type === 'camping' ? Tent : Utensils;
+                  const AccomIcon = type === 'camping' ? Tent : Home;
                   return (
                     <button
                       key={type}
