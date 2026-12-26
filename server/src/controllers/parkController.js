@@ -320,7 +320,11 @@ exports.getMapCampgrounds = async (req, res, next) => {
   }
 };
 
-exports.getParkAlerts = makeTabHandler((...args) => getNpsService().getParkAlerts(...args), 'alerts');
+// The assistants (ChatGPT, Claude and voice) must hear that a check failed, not "no alerts".
+exports.getParkAlerts = (req, res, next) => makeTabHandler(
+  parkCode => (req.isTrustedMcp ? getNpsService().getParkAlerts(parkCode, { strict: true }) : getNpsService().getParkAlerts(parkCode)),
+  'alerts',
+)(req, res, next);
 exports.getParkActivities = makeTabHandler((...args) => getNpsService().getParkActivities(...args), 'activities');
 exports.getParkCampgrounds = makeTabHandler((...args) => getNpsService().getParkCampgrounds(...args), 'campgrounds');
 exports.getParkVisitorCenters = makeTabHandler((...args) => getNpsService().getParkVisitorCenters(...args), 'visitorCenters');

@@ -6,6 +6,37 @@ const { safeCacheSet } = require('../utils/safeCacheSet');
 const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY;
 const OPENWEATHER_BASE = 'https://api.openweathermap.org/data/2.5';
 
+const FORECAST_MIN_SLOTS = 6; // of 8 a day: OpenWeather sends one reading every 3 hours
+
+/**
+ * Daily highs and lows from OpenWeather's 3-hour readings, on the park's own
+ * calendar. A day with too few readings (what is left of today, or the last
+ * day) is left out: its high and low would not be that day's.
+ */
+function dailyForecast(forecast) {
+  const readings = Array.isArray(forecast?.list) ? forecast.list : [];
+  const offsetSeconds = Number(forecast?.city?.timezone) || 0;
+  const days = new Map();
+  for (const reading of readings) {
+    const temp = reading?.main?.temp;
+    if (!Number.isFinite(reading?.dt) || !Number.isFinite(temp)) continue;
+    const local = new Date((reading.dt + offsetSeconds) * 1000);
+    const date = local.toISOString().slice(0, 10);
+    const day = days.get(date) || { temps: [], conditions: [] };
+    day.temps.push(temp);
+    const hour = local.getUTCHours();
+    const description = reading.weather?.[0]?.description;
+    if (description && hour >= 6 && hour < 21) day.conditions.push(description);
+    days.set(date, day);
+  }
+  return [...days].filter(([, day]) => day.temps.length >= FORECAST_MIN_SLOTS).map(([date, day]) => {
+    const counts = new Map();
+    for (const name of day.conditions) counts.set(name, (counts.get(name) || 0) + 1);
+    const description = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    return { date, highF: Math.round(Math.max(...day.temps)), lowF: Math.round(Math.min(...day.temps)), description };
+  });
+}
+
 class EnhancedParkService {
   constructor() {
     // weather/crowd/best-time/facilities × ~470 parks needs more than 300 keys
@@ -104,6 +135,7 @@ class EnhancedParkService {
           visibility: current.visibility ? Math.round(current.visibility / 1609.34) : 10 // Convert meters to miles
         },
         seasonal: seasonalData,
+        forecast: dailyForecast(forecast),
         lastUpdated: new Date().toISOString()
       };
 

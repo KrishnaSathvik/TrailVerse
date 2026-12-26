@@ -230,7 +230,8 @@ TOPIC_LABELS = {
 
 
 def format_live_conditions(
-    resp: dict[str, Any], *, nps_alerts: list[str | dict[str, Any]] | None = None
+    resp: dict[str, Any], *, nps_alerts: list[str | dict[str, Any]] | None = None,
+    alerts_failed: bool = False,
 ) -> tuple[dict[str, Any], str]:
     data = _data(resp) or {}
     park = (data.get("park") or {}).get("name") or "this park"
@@ -249,6 +250,8 @@ def format_live_conditions(
     if nps_alerts:
         lines.append("\n## NPS alerts")
         lines.extend(f"- {_alert_line(a)}" for a in nps_alerts)
+    elif alerts_failed:
+        lines.append("\nThe NPS alerts check failed just now, so alerts and closures are unknown.")
     if findings:
         lines.append("\n## From the park's official pages")
         for f in findings:

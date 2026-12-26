@@ -1428,7 +1428,9 @@ class NPSService {
   }
 
   // Get park alerts — bulk snapshot first, then per-park NPS call
-  async getParkAlerts(parkCode) {
+  // An empty list means NPS lists none. With `strict`, a check that could not
+  // run throws instead, so a spoken answer never turns a failure into "no alerts".
+  async getParkAlerts(parkCode, { strict = false } = {}) {
     const code = this._normalizeParkCode(parkCode);
     const cacheKey = `alerts_${parkCode}`;
     const cached = this._getEndpointCache(cacheKey, 'alerts');
@@ -1460,6 +1462,7 @@ class NPSService {
       if (fallback?.length) return fallback;
       if (error.response?.status === 429) {
         console.warn(`⚠️ NPS 429 on alerts for ${code}`);
+        if (strict) throw new Error(`Alerts check for ${code} was rate limited`);
         return [];
       }
       console.error(`❌ NPS API Error (getParkAlerts for ${code}):`, error.message);

@@ -46,3 +46,24 @@ test('route hides upstream errors', async () => {
   const res = response(); await getParkWeather({ params: { parkCode: 'acad' } }, res, jest.fn());
   expect(res.status).toHaveBeenCalledWith(503); expect(JSON.stringify(res.json.mock.calls)).not.toContain('private-weather-test-sentinel');
 });
+test('daily forecast uses the park\'s own days and leaves out partial ones', async () => {
+  // Midnight Dec 27 at UTC-5, then a reading every 3 hours: 8 for the 27th, 8 for the 28th, 3 for the 29th.
+  const start = Date.UTC(2026, 11, 27, 5) / 1000;
+  const list = Array.from({ length: 19 }, (_, i) => ({
+    dt: start + i * 3 * 3600, main: { temp: 20 + (i % 8) }, weather: [{ description: i < 8 ? 'light snow' : 'clear sky' }],
+  }));
+  axios.get.mockResolvedValueOnce({ data: current }).mockResolvedValueOnce({ data: { city: { timezone: -5 * 3600 }, list } });
+  const { forecast } = await service.getWeatherData(park);
+  expect(forecast).toEqual([
+    { date: '2026-12-27', highF: 27, lowF: 20, description: 'light snow' },
+    { date: '2026-12-28', highF: 27, lowF: 20, description: 'clear sky' },
+  ]);
+});
+test('a failed provider has no forecast and stays marked as a stand-in', async () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  axios.get.mockRejectedValue(new Error('down'));
+  const result = await service.getWeatherData(park);
+  expect(result.source).toBe('fallback');
+  expect(result.forecast).toBeUndefined();
+  log.mockRestore();
+});
