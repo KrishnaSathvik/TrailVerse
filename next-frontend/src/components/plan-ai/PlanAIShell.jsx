@@ -26,9 +26,8 @@ export default function PlanAIShell({
       <main className="relative flex flex-1 flex-col">
         {showChromeBar && (
           <section
-            className="relative z-30 shrink-0 border-b py-2 sm:py-4"
+            className="relative z-30 shrink-0 chat-head--line py-2 sm:py-4"
             style={{
-              borderColor: 'var(--border)',
               backgroundColor: 'var(--bg-primary)',
             }}
           >

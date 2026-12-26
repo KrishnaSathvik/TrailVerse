@@ -4044,10 +4044,9 @@ ${[
       </div>
 
       {/* Composer — the primary interaction surface; utilities remain secondary. */}
-      <div className={`sticky bottom-0 z-20 flex-shrink-0 chat-input-area ${isWelcomeState ? '' : 'border-t'}`}
+      <div className={`sticky bottom-0 z-20 flex-shrink-0 chat-input-area ${isWelcomeState ? '' : 'chat-input-area--line'}`}
           style={{
             backgroundColor: 'var(--bg-primary)',
-            borderColor: 'var(--border)',
             paddingBottom: 'env(safe-area-inset-bottom, 12px)'
           }}
         >

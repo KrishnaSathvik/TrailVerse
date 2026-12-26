@@ -18,8 +18,8 @@ export default function PageTop({
   className = '',
 }) {
   const hasSide = Boolean(description || actions || children);
-  // Long intros get a wider column, so they don't tower over the headline.
-  const isLong = typeof description === 'string' && description.length > 170;
+  // Long intros beside a short headline get a wider column, so they don't tower over it.
+  const isLong = typeof description === 'string' && description.length > 170 && title.length <= 24;
   const top = (
     <div id={id} className={`tv-top ${hasSide ? '' : 'tv-top--single'} ${isLong ? 'tv-top--long' : ''} ${className}`.trim()}>
       <div className="min-w-0">

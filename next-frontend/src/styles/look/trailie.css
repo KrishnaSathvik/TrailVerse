@@ -341,3 +341,16 @@
 .trailie-voice-immersive-pulse--listen { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-green) 22%, transparent) !important; }
 .trailie-voice-immersive-pulse--speak { box-shadow: 0 0 0 5px var(--surface-active) !important; }
 .trailie-voice-immersive-pulse--think { border: 0 !important; background: var(--button-filled-bg) !important; }
+
+/* The lines under the chat title and above the message box start and end with the text */
+.chat-head--line::after,
+.chat-input-area--line::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: min(100% - 2 * var(--public-gutter), var(--public-rich-width));
+  border-top: 1px solid var(--border);
+  transform: translateX(-50%);
+}
+.chat-head--line::after { bottom: 0; }
+.chat-input-area--line::before { top: 0; }
