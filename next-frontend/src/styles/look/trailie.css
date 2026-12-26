@@ -108,6 +108,8 @@
   text-wrap: pretty;
 }
 .demo-reply { min-width: 0; margin-top: 16px; padding: 22px 16px 18px; border-radius: 18px; background: var(--raise); }
+/* Part of the answer, not a second box inside it */
+.demo-reply .version-panel { padding: 28px 0 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
 .version-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 639px) {
   /* Even rows of two; a third choice takes its own full row */
@@ -116,13 +118,12 @@
   .version-choices .tv-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
-  /* One box on phones: the answer. Nothing around it and no second box inside it. */
+  /* One box on phones: the answer. Nothing around it. */
   .demo-panel { --demo-pad: 0px; padding-top: 0; background: none; }
   .demo-topics { margin-inline: calc(var(--public-gutter) * -1); padding-inline: var(--public-gutter); }
   .demo-topics .tv-chip { background: var(--button-filled-bg); }
   .demo-questions { padding-inline: 0; }
   .demo-reply { background: var(--bg-secondary); }
-  .demo-reply .version-panel { padding: 24px 0 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
 }
 .demo-stage__title { margin-bottom: 20px; color: var(--text-tertiary); font-size: 0.9375rem; }
 .demo-next { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--text-tertiary); font-size: 0.9375rem; }

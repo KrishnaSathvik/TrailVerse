@@ -937,10 +937,13 @@ const ParkDetailInner = ({
               <div>
                 <TabHeading>About {park.fullName}</TabHeading>
                 {seoLeadLine && <p className="park-text">{seoLeadLine}</p>}
-                <p
-                  className="park-text"
-                  dangerouslySetInnerHTML={{ __html: processHtmlContent(park.description) }}
-                />
+                {/* Empty in the park data for a few parks, Yellowstone among them */}
+                {park.description?.trim() && (
+                  <p
+                    className="park-text"
+                    dangerouslySetInnerHTML={{ __html: processHtmlContent(park.description) }}
+                  />
+                )}
                 <ParkOverviewWeather weatherInfo={park.weatherInfo} />
                 <ParkOverviewVisitInfo park={park} />
               </div>
