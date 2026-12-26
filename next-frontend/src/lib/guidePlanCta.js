@@ -5,6 +5,48 @@
 
 /** @type {Record<string, GuidePlanCta>} */
 export const GUIDE_PLAN_CTAS = {
+  'national-park-entrance-fees-2027': {
+    title: 'Know the fee? Plan the days',
+    body:
+      'Tell Trailie which parks you are thinking about and when. It builds the days around them and shows the current alerts.',
+    planLabel: 'Plan my trip with Trailie',
+    compareLabel: 'Compare parks',
+  },
+  'when-to-book-national-parks-2027': {
+    title: 'Pick your dates, then book in order',
+    body:
+      'Give Trailie your month and your parks. You get a day-by-day plan with links to the campgrounds and permits you need to book.',
+    planLabel: 'Plan my 2027 trip',
+    compareLabel: 'Compare parks',
+  },
+  'national-park-road-trips': {
+    title: 'Found a route you like?',
+    body:
+      'Tell Trailie the route, your dates and where you start. It lays out the days, the drives and where to stop for the night.',
+    planLabel: 'Plan my road trip',
+    compareLabel: 'Compare the parks',
+  },
+  'how-many-days-in-each-national-park': {
+    title: 'Got a number of days? Fill them in',
+    body:
+      'Tell Trailie the park and how long you have. It plans each day at a pace that suits you, and you can change anything.',
+    planLabel: 'Plan my days with Trailie',
+    compareLabel: 'Compare parks',
+  },
+  'best-airports-for-national-parks': {
+    title: 'Know where you land? Plan from there',
+    body:
+      'Give Trailie your airport and your dates. It plans the drive to the park and the days once you arrive.',
+    planLabel: 'Plan my trip with Trailie',
+    compareLabel: 'Compare parks',
+  },
+  'national-parks-without-a-car': {
+    title: 'Plan a trip without driving',
+    body:
+      'Tell Trailie you will not have a car. It plans around the trains, buses and shuttles that run in your month.',
+    planLabel: 'Plan a car-free trip',
+    compareLabel: 'Compare parks',
+  },
   'best-free-national-park-trip-planner': {
     title: 'Plan a free park trip',
     body:

@@ -93,6 +93,11 @@ export default async function GuideDetailPage({ params }) {
 
   const faqSchema = buildFaqSchema(guide);
   const canonicalUrl = getGuideCanonicalUrl(guide);
+  // Cards only need these fields; the rest of each guide stays off this page.
+  const relatedGuides = (guide.relatedSlugs || [])
+    .map((relatedSlug) => getGuideBySlug(relatedSlug))
+    .filter(Boolean)
+    .map(({ slug: relatedSlug, title, hubExcerpt, category }) => ({ slug: relatedSlug, title, hubExcerpt, category }));
 
   return (
     <>
@@ -104,7 +109,7 @@ export default async function GuideDetailPage({ params }) {
         <Header />
 
         <main>
-          <GuideDetailClient guide={guide} canonicalUrl={canonicalUrl} />
+          <GuideDetailClient guide={guide} relatedGuides={relatedGuides} canonicalUrl={canonicalUrl} />
         </main>
 
         <Footer />
