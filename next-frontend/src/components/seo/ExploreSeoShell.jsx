@@ -14,14 +14,8 @@ export default function ExploreSeoShell({ nationalParksCount = 64, totalSitesCou
   );
 }
 
-/** Server-rendered links by state, activity, type and trip style, under the results.
- * On phones CSS hides this copy; the Filters window shows the same links. */
+/** Links by state, activity, type and trip style, kept in the server HTML for crawlers.
+ * Readers get the same links in the filters, which only render in the browser. */
 export function ExploreBrowseIndex() {
-  return (
-    <div className="public-shell browse-index-wide mt-14">
-      <div className="browse-index">
-        <SeoBrowseLinks fromPath="/explore" />
-      </div>
-    </div>
-  );
+  return <div hidden><SeoBrowseLinks fromPath="/explore" /></div>;
 }

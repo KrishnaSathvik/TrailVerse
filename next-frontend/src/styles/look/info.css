@@ -1,9 +1,9 @@
 /* New look: park topics and information pages. Shared pieces live in ../look.css. */
 
-/* ---------- Sections: heading left, text right ---------- */
+/* ---------- Sections: heading, then text ---------- */
 .info-main { padding-bottom: 28px; }
 .info-part { padding-block: 26px; scroll-margin-top: calc(var(--site-header-height) + 16px); }
-.info-part > :first-child:not(:last-child) { margin-bottom: 18px; }
+.info-part__body { margin-top: 20px; }
 .info-h2 {
   color: var(--text-primary);
   font-size: clamp(1.75rem, 2.7vw, 2.25rem);
@@ -26,30 +26,22 @@
 }
 @media (min-width: 1000px) {
   .info-main { padding-bottom: 44px; }
-  .info-part { padding-block: 40px; }
-  .info-part > :first-child:not(:last-child) { margin-bottom: 0; }
+  .info-part { padding-block: 36px; }
 }
 
-/* Pages with a contents list: chapters stacked in the right column */
+/* Pages with a contents bar: chapters stacked under it */
 #integration-details,
 .info-chapter { scroll-margin-top: calc(var(--site-header-height) + 24px); }
 .info-chapter + * { margin-top: 56px; }
 .info-chapter > .info-h2 { margin-bottom: 16px; }
 .info-chapter > .info-h2 + .info-lead { margin-top: 0; margin-bottom: 24px; }
 @media (min-width: 1000px) { .info-chapter + * { margin-top: 76px; } }
-/* The list is open from the first paint on larger screens, closed on phones */
-@media (min-width: 641px) {
-  .info-toc:not([data-ready])::details-content { content-visibility: visible; block-size: auto; }
-}
 
 /* ---------- Rows with thin lines ---------- */
 .info-row { padding-block: 22px; border-top: 1px solid var(--border); }
 .info-rows > .info-row:first-child { padding-top: 0; border-top: 0; }
 .info-row > :first-child { margin-bottom: 8px; }
-@media (min-width: 641px) {
-  .info-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 32px; padding-block: 26px; }
-  .info-row > :first-child { margin-bottom: 0; }
-}
+@media (min-width: 641px) { .info-row { padding-block: 26px; } }
 
 /* Short facts under a row's text */
 .info-points { display: grid; gap: 4px 24px; margin-top: 14px; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.5; }
@@ -130,11 +122,9 @@ a:hover > .info-pairs__name { text-decoration: underline; text-underline-offset:
 
 /* ---------- Closing panel ---------- */
 .info-end { margin-top: 26px; }
-.info-end > .tv-panel { display: grid; gap: 14px 48px; }
 .info-end__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 @media (min-width: 1000px) {
   .info-end { margin-top: 40px; }
-  .info-end > .tv-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding: 44px 48px; }
 }
 @media (max-width: 480px) { .info-end__actions > * { width: 100%; } }
 
@@ -171,23 +161,13 @@ a:hover > .info-pairs__name { text-decoration: underline; text-underline-offset:
 .info-switch:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 999px; }
 
 /* ---------- Park topics ---------- */
-/* A column, not a grid: the panel can only stay in view inside the full rail */
-.topic-rail { display: flex; flex-direction: column; align-self: stretch; gap: 28px; margin-bottom: 52px; }
-@media (min-width: 641px) and (max-width: 999px) {
-  .topic-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; }
-}
-@media (min-width: 1000px) {
-  .topic-rail { margin-bottom: 0; }
-  .topic-ask { position: sticky; top: calc(var(--site-header-height) + 24px); padding: 26px; }
-}
+.topic-intro { display: grid; gap: 28px; margin-bottom: 52px; }
+@media (min-width: 641px) { .topic-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; } }
+@media (min-width: 1000px) { .topic-intro { margin-bottom: 72px; } }
 .topic-loading { border-radius: 20px; background: var(--skeleton); }
 
 /* ---------- Where Next ---------- */
 .wn { display: grid; gap: 52px; align-items: start; padding-block: 8px 44px; }
-@media (min-width: 1000px) {
-  .wn { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 48px; padding-block: 12px 62px; }
-}
-@media (min-width: 1280px) { .wn { gap: 72px; } }
 .wn .tv-h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); overflow-wrap: anywhere; }
 .wn-search {
   display: flex;
@@ -252,7 +232,7 @@ fieldset:disabled .wn-seasons { opacity: 0.6; }
 .wn-news form :is(input, button) { min-height: 52px !important; border-radius: 999px !important; }
 .wn-news form input { background: var(--raise) !important; border-color: transparent !important; }
 .wn-news form input:focus { border-color: var(--link) !important; }
-@media (max-width: 640px), (min-width: 1000px) {
+@media (max-width: 640px) {
   .wn-news form { flex-direction: column !important; }
   .wn-news form :is(input, button) { flex: none; width: 100%; }
 }

@@ -22,14 +22,6 @@ import { buildParkBreadcrumbList } from '@/lib/breadcrumbs';
 /** Segment config must be a build-time literal (not imported). Sync with PARK_PAGE_REVALIDATE_SECONDS. */
 export const revalidate = 604800;
 
-/** Server-formatted so the client hydrates the identical "as of" string. */
-const AS_OF_FORMAT = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'America/Los_Angeles',
-});
-
 export async function generateStaticParams() {
   // Generate each park once on demand, then serve its ISR cache. Building every
   // park at once exhausts the public API rate limit and can create false 404s.
@@ -204,7 +196,6 @@ export default async function ParkPage({ params }) {
         stateHubSlug={stateHubSlug}
         planningSnapshot={planningSnapshot}
         planningFaqItems={planningFaqItems}
-        dataAsOfLabel={AS_OF_FORMAT.format(new Date())}
       />
     </>
   );

@@ -31,7 +31,7 @@ export default function OfflinePage() {
 
   return (
     <main className="public-shell min-h-dvh" style={{ backgroundColor: "var(--bg-primary)" }}>
-      <section className="tv-section">
+      <section className="tv-section tv-read">
         <p className="tv-eyebrow">
           <WifiOff className="h-4 w-4" style={{ color: "var(--icon-warning)" }} aria-hidden="true" />
           No Connection
@@ -61,10 +61,10 @@ export default function OfflinePage() {
         </p>
       </section>
 
-      <section className="tv-section tv-duo">
+      <section className="tv-section tv-read">
         <div className="mb-6">
           <h3 className="tv-h3">What You Can Still Do</h3>
-          <p className="mt-2 max-w-[34rem]" style={{ color: "var(--text-tertiary)" }}>
+          <p className="mt-2" style={{ color: "var(--text-tertiary)" }}>
             Pages you&apos;ve already visited are cached and may still be available.
             Try navigating to a previously viewed park page.
           </p>

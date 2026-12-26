@@ -188,8 +188,8 @@ export default function WhereNextClient({ children }) {
 
   return (
     <main className="info-main">
-      <PublicPageHero eyebrow="Trip Finder" icon="Compass" iconColor="var(--icon-discovery)" title="Where Next?" soft="Next?" description="A place you’ve been dreaming of. A trip you haven’t planned yet. Start here." />
-      <div className="public-shell wn">
+      <PublicPageHero read eyebrow="Trip Finder" icon="Compass" iconColor="var(--icon-discovery)" title="Where Next?" soft="Next?" description="A place you’ve been dreaming of. A trip you haven’t planned yet. Start here." />
+      <div className="public-shell"><div className="tv-read wn">
         <section className="min-w-0" aria-label="Choose your next destination">
           {step === 'search' && (
             <>
@@ -311,7 +311,7 @@ export default function WhereNextClient({ children }) {
           {error && <p role="alert" className="mt-4 text-base" style={{ color: 'var(--error)' }}>{error}</p>}
         </section>
         {children}
-      </div>
+      </div></div>
     </main>
   );
 }

@@ -211,7 +211,7 @@ const UnsubscribeContent = () => {
           description="Enter your email address to manage your TrailVerse subscriptions."
         />
         <section className="public-shell">
-          <div className="tv-panel">
+          <div className="tv-panel tv-read">
             {status}
             <form onSubmit={handleEmailSubmit}>
               <label htmlFor="email-input" className="info-field-label">
@@ -250,6 +250,7 @@ const UnsubscribeContent = () => {
         description={<>Manage your TrailVerse email subscriptions for <span className="break-words font-medium" style={{ color: 'var(--text-primary)' }}>{email}</span>.</>}
       />
       <section className="public-shell">
+        <div className="tv-read">
         <div className="tv-panel">
           {status}
           <div className="flex items-center justify-between gap-6 border-b pb-6" style={{ borderColor: 'var(--border)' }}>
@@ -290,6 +291,7 @@ const UnsubscribeContent = () => {
           <ArrowLeft className="h-4 w-4" />
           Back to TrailVerse
         </a>
+        </div>
       </section>
     </>
   );

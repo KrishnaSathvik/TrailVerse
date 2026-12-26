@@ -3,7 +3,8 @@ import IconGlyph from './IconGlyph';
 
 /**
  * Top of every page: headline on the left, intro and buttons on the right on desktop,
- * one column below 1000px. Sits on the shared page edges.
+ * one column below 1000px. Sits on the shared page edges. `read`: one centered column
+ * at every width, for pages people read (.tv-read).
  */
 export default function PageTop({
   title,
@@ -18,13 +19,14 @@ export default function PageTop({
   id,
   size = 'lg',
   shell = true,
+  read = false,
   className = '',
 }) {
   const hasSide = Boolean(description || actions || children);
   // Long intros beside a short headline get a wider column, so they don't tower over it.
   const isLong = typeof description === 'string' && description.length > 170 && title.length <= 24;
   const top = (
-    <div id={id} className={`tv-top ${hasSide ? '' : 'tv-top--single'} ${isLong ? 'tv-top--long' : ''} ${className}`.trim()}>
+    <div id={id} className={`tv-top ${read ? 'tv-read' : hasSide ? '' : 'tv-top--single'} ${isLong && !read ? 'tv-top--long' : ''} ${className}`.trim()}>
       <div className="min-w-0">
         {back}
         {eyebrow && (

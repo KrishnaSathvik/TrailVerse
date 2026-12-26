@@ -97,7 +97,6 @@ const ParkDetailInner = ({
   stateHubSlug = null,
   planningSnapshot = null,
   planningFaqItems = [],
-  dataAsOfLabel = null,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -1102,9 +1101,6 @@ const ParkDetailInner = ({
               <ParkAlertsSummary
                 parkName={park.fullName}
                 alerts={alerts}
-                asOfLabel={dataAsOfLabel}
-                isLive={alertsQuery.isFetchedAfterMount}
-                npsUrl={park.url}
                 onViewAll={() => handleTabChange('alerts')}
               />
             </div>

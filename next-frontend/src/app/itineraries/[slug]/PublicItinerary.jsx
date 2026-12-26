@@ -49,24 +49,21 @@ export default function PublicItinerary({ sample }) {
     requestAnimationFrame(() => document.getElementById(dayId)?.scrollIntoView());
   }, []);
 
-  const railRef = useRef(null);
   const chipsRef = useRef(null);
   const sections = [
     ...(overview.length ? [{ id: 'overview', label: 'Overview' }] : []),
     ...plan.days.map((day, index) => {
-      const heading = getSharedDayHeading(day, index);
-      return { id: map.days[index].id, label: heading.badge, title: heading.title };
+      return { id: map.days[index].id, label: getSharedDayHeading(day, index).badge };
     }),
     { id: 'before-you-go', label: 'Before you go' },
   ];
   const active = useActiveSection(sections.map((section) => section.id));
-  useKeepActiveInView(railRef, active);
   useKeepActiveInView(chipsRef, active);
   const current = (id) => (active === id ? 'location' : undefined);
 
   return (
     <div className="public-shell pb-16">
-      <header className="article-top">
+      <header className="article-top tv-read">
         <nav aria-label="Breadcrumb" className="article-crumbs">
           <Link href="/itineraries">Sample itineraries</Link>
           <span aria-hidden="true">/</span>
@@ -76,45 +73,43 @@ export default function PublicItinerary({ sample }) {
         <h1 className="tv-h1" style={{ marginBottom: 0 }}>{title}</h1>
         <p className="tv-h1 tv-soft" style={{ marginTop: 0 }}>Planned by Trailie</p>
 
-        <div className="tv-duo trip-top">
-          <figure className="trip-ask">
-            <figcaption>What we asked Trailie</figcaption>
-            <blockquote>“{sample.prompt}”</blockquote>
-            <Link
-              href={planSimilarHref(sample)}
-              prefetch={false}
-              rel="nofollow"
-              onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
-              className="tv-btn tv-btn--go"
-            >
-              <span className="hidden sm:inline">Ask Trailie to plan your own version of this trip&nbsp;→</span>
-              <span className="sm:hidden">Plan your own version&nbsp;→</span>
-            </Link>
-          </figure>
+        <figure className="trip-ask">
+          <figcaption>What we asked Trailie</figcaption>
+          <blockquote>“{sample.prompt}”</blockquote>
+          <Link
+            href={planSimilarHref(sample)}
+            prefetch={false}
+            rel="nofollow"
+            onClick={() => captureNavigation('itinerary_intro', '/plan-ai')}
+            className="tv-btn tv-btn--go"
+          >
+            <span className="hidden sm:inline">Ask Trailie to plan your own version of this trip&nbsp;→</span>
+            <span className="sm:hidden">Plan your own version&nbsp;→</span>
+          </Link>
+        </figure>
 
-          <dl className="trip-facts">
-            <div>
-              <dt>Length</dt>
-              <dd>{plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}</dd>
+        <dl className="trip-facts">
+          <div>
+            <dt>Length</dt>
+            <dd>{plan.days.length} {plan.days.length === 1 ? 'day' : 'days'}</dd>
+          </div>
+          {bases && (
+            <div className="trip-facts__stays">
+              <dt>Stays</dt>
+              <dd>{bases}</dd>
             </div>
-            {bases && (
-              <div className="trip-facts__stays">
-                <dt>Stays</dt>
-                <dd>{bases}</dd>
-              </div>
-            )}
-            {sample.tags.length > 0 && (
-              <div>
-                <dt>Trip style</dt>
-                <dd>{sample.tags.join(', ')}</dd>
-              </div>
-            )}
-          </dl>
-        </div>
+          )}
+          {sample.tags.length > 0 && (
+            <div>
+              <dt>Trip style</dt>
+              <dd>{sample.tags.join(', ')}</dd>
+            </div>
+          )}
+        </dl>
       </header>
 
       {hero && (
-        <figure className="trip-photo trip-hero">
+        <figure className="trip-photo trip-hero tv-read tv-read--wide">
           <div className="tv-pic article-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={hero.url} alt={hero.alt} />
@@ -123,34 +118,21 @@ export default function PublicItinerary({ sample }) {
         </figure>
       )}
 
-      <SwipeRow as="nav" ref={chipsRef} aria-label="Trip days" className="tv-chips trip-chips">
-        {sections.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} aria-current={current(id)} className="tv-chip">{label}</a>
-        ))}
+      <div className="trip-bar">
+        <SwipeRow as="nav" ref={chipsRef} aria-label="Trip days" className="trip-bar__days">
+          {sections.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} aria-current={current(id)} className="tv-chip">{label}</a>
+          ))}
+        </SwipeRow>
         {map.hasAnyMappedStop && (
-          <button type="button" onClick={() => openMap()} className="tv-chip">
-            <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />Map
+          <button type="button" onClick={() => openMap()} className="tv-chip shrink-0" aria-label="View map">
+            <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
+            <span><span className="hidden sm:inline">View </span><span className="max-sm:capitalize">map</span></span>
           </button>
         )}
-      </SwipeRow>
+      </div>
 
-      <div className="tv-duo">
-        <div ref={railRef} className="tv-rail tv-rail--sticky trip-days">
-          <nav aria-label="Trip days">
-            {sections.map(({ id, label, title: dayTitle }) => (
-              <a key={id} href={`#${id}`} aria-current={current(id)} className={dayTitle ? 'trip-days__day' : undefined}>
-                <span>{label}</span>{dayTitle && <> <span>{dayTitle}</span></>}
-              </a>
-            ))}
-          </nav>
-          {map.hasAnyMappedStop && (
-            <button type="button" onClick={() => openMap()} className="tv-btn mt-4">
-              <MapIcon className="h-5 w-5" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />View map
-            </button>
-          )}
-        </div>
-
-        <div className="article-main min-w-0">
+      <div className="tv-read">
           {overview.length > 0 && (
             <section id="overview" aria-label="Overview" className="trip-section trip-overview">
               <h2>Overview</h2>
@@ -188,7 +170,6 @@ export default function PublicItinerary({ sample }) {
             )}
             <Link href="/itineraries" className="tv-more mt-7">Browse more sample itineraries →</Link>
           </section>
-        </div>
       </div>
 
       {mapView && (

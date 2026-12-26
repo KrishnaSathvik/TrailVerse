@@ -57,22 +57,14 @@
 }
 .blog-prose .blog-intro-link a:hover { background: var(--accent-green-dark); }
 
-/* A stop in the day: the time sits in its own column (utils/blogPresentation.js) */
-.blog-prose .blog-stop { padding: 30px 0 30px 152px; border-top: 1px solid var(--border); }
+/* A stop in the day: the time sits above its heading (utils/blogPresentation.js) */
+.blog-prose .blog-stop { padding: 28px 0; border-top: 1px solid var(--border); }
 .blog-prose .blog-stop + .blog-stop,
 .blog-prose .blog-stop + * { margin-top: 0; }
 .blog-prose .blog-stop + :is(h1, h2) { margin-top: 42px; }
 .blog-prose .blog-stop > :is(h3, h4) { margin: 0 0 10px; font-size: 1.4375rem; line-height: 1.25; }
 .blog-prose .blog-stop > :is(h3, h4) + * { margin-top: 0; }
-.blog-stop__time {
-  float: left;
-  width: 136px;
-  margin-left: -152px;
-  color: var(--text-tertiary);
-  font-size: 1.125rem;
-  letter-spacing: -0.02em;
-  line-height: 1.8rem;
-}
+.blog-stop__time { display: block; margin-bottom: 4px; color: var(--text-tertiary); font-size: 1rem; letter-spacing: -0.01em; line-height: 1.4; }
 
 /* Quotes and notes are flat panels */
 .blog-prose blockquote,
@@ -108,28 +100,38 @@
 .blog-prose li:has(> :is(input, label)) { padding-left: 0; }
 .blog-prose li:has(> :is(input, label))::before { content: none; }
 
+/* Checklists: blocks to tick */
+.blog-prose .blog-check { margin-bottom: 8px; padding-left: 0; }
+.blog-prose .blog-check::before { content: none; }
+.blog-check label { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1.0625rem; line-height: 1.5; cursor: pointer; transition: background-color 0.15s; }
+.blog-check label:hover { background: var(--bg-tertiary); }
+.blog-check input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; border: 1.5px solid var(--text-tertiary); border-radius: 7px; background-color: transparent; color: var(--accent-green); cursor: pointer; }
+.blog-check input:checked { border-color: transparent; background-color: currentColor !important; }
+.blog-check input:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.blog-check span { min-width: 0; }
+.blog-check input:checked + span { color: var(--text-tertiary); text-decoration: line-through; }
+
 /* Photos */
 .blog-prose img { max-width: 100%; height: auto; border-radius: 20px; }
 .blog-prose :is(figure, p:has(> img)) { margin-block: 32px; }
 .blog-prose figcaption { margin-top: 10px; color: var(--text-tertiary); font-size: 0.875rem; }
 
-/* Tables: rows with thin lines, no box */
-.blog-prose .blog-table-wrap { max-width: 100%; overflow-x: auto; }
+/* Tables: outlined, a filled header row, lines and light stripes between rows */
+.blog-prose .blog-table-wrap { max-width: 100%; margin-block: 28px; overflow-x: auto; border: 1px solid var(--border-hover); border-radius: 18px; }
 .blog-prose table { width: 100% !important; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
-.blog-prose :is(th, td) { padding: 14px 18px 14px 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
-.blog-prose :is(th, td):last-child { padding-right: 0; }
+.blog-prose :is(th, td) { padding: 14px 18px; border-top: 1px solid var(--border-hover); text-align: left; vertical-align: top; }
+.blog-prose :is(th, td) + :is(th, td) { border-left: 1px solid var(--border); }
+.blog-prose :is(thead, table:not(:has(thead)) tbody) > tr:first-child > * { border-top: 0; }
 .blog-prose td:first-child,
 .blog-prose tbody th { color: var(--text-primary); font-weight: 500; }
-.blog-prose :is(thead, .blog-table-header-row, tr:first-child:has(> th + th)) th {
-  padding-top: 0;
-  padding-bottom: 10px;
-  border-top: 0;
-  color: var(--text-tertiary);
-  font-weight: 400;
-  vertical-align: bottom;
-}
+.blog-prose tbody > tr:nth-child(even) > td { background: color-mix(in srgb, var(--bg-secondary) 55%, transparent); }
+.blog-prose :is(thead, .blog-table-header-row, tr:first-child:has(> th + th)) th { background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9375rem; font-weight: 500; vertical-align: bottom; }
 .blog-prose .blog-table-scroll :is(th, td):first-child:nth-last-child(2) { width: 34%; }
 .blog-prose .blog-table-wrap + .blog-stop { margin-top: 36px; }
+@media (min-width: 1000px) {
+  /* Four or more columns: as wide as the photos, still centered on the text */
+  :is(.blog-prose, .blog-prose .blog-stop) > .blog-table-wide { width: var(--read-wide, 62rem); max-width: none; margin-inline: calc((100% - var(--read-wide, 62rem)) / 2); }
+}
 
 /* Smaller marks that older posts use */
 .blog-prose hr { margin-block: 44px; border: 0; border-top: 1px solid var(--border); }
@@ -149,7 +151,6 @@
 
   .blog-prose .blog-stop { padding: 24px 0; }
   .blog-prose .blog-stop + :is(h1, h2) { margin-top: 28px; }
-  .blog-stop__time { display: block; float: none; width: auto; margin: 0 0 4px; font-size: 1rem; line-height: 1.4; }
 
   /* Three or more columns: every row becomes one short entry */
   .blog-prose .blog-table-stack { display: block; min-width: 0 !important; }
@@ -159,11 +160,12 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 10px 12px;
-    padding: 18px 0;
-    border-top: 1px solid var(--border);
+    padding: 18px;
+    border-top: 1px solid var(--border-hover);
   }
-  .blog-prose .blog-table-stack tbody > :is(tr:first-child, .blog-table-header-row + tr) { padding-top: 0; border-top: 0; }
-  .blog-prose .blog-table-stack tr > * { display: block; grid-column: 1 / -1; width: auto !important; min-width: 0; padding: 0; border: 0; overflow-wrap: break-word; }
+  .blog-prose .blog-table-stack tbody > :is(tr:first-child, .blog-table-header-row + tr) { border-top: 0; }
+  .blog-prose .blog-table-stack tbody > tr:nth-child(even) { background: color-mix(in srgb, var(--bg-secondary) 55%, transparent); }
+  .blog-prose .blog-table-stack tr > * { display: block; grid-column: 1 / -1; width: auto !important; min-width: 0; padding: 0; border: 0 !important; background: none !important; overflow-wrap: break-word; }
   .blog-prose .blog-table-stack [data-span='2'] { grid-column: span 2; }
   .blog-prose .blog-table-stack [data-span='3'] { grid-column: span 3; }
   .blog-prose .blog-table-stack tr > :first-child { font-size: 1.125rem; letter-spacing: -0.02em; }

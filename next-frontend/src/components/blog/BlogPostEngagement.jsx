@@ -8,7 +8,7 @@ import NewsletterWidget from '@/components/blog/NewsletterWidget';
 
 /**
  * Post footer: tags, like, save, comments and the author line up with the text;
- * the newsletter closes the page in a full-width panel.
+ * the newsletter closes the page in a panel.
  */
 export default function BlogPostEngagement({ post, onPostUpdate }) {
   const router = useRouter();
@@ -17,8 +17,7 @@ export default function BlogPostEngagement({ post, onPostUpdate }) {
 
   return (
     <footer>
-      <div className="tv-duo">
-        <div className="article-main">
+      <div className="tv-read">
           <section aria-label="Engage with this post">
             {tags.length > 0 && (
               <div className="article-tags">
@@ -46,11 +45,10 @@ export default function BlogPostEngagement({ post, onPostUpdate }) {
             <section className="article-divider" aria-label="About the author">
               <AuthorBioCard author={post.author} />
             </section>
-          ) : null}
-        </div>
+ ) : null}
       </div>
 
-      <section className="mt-14 lg:mt-18" aria-label="Where Next? newsletter signup">
+      <section className="tv-read mt-14 lg:mt-18" aria-label="Where Next? newsletter signup">
         <NewsletterWidget source="blog-footer" sourceDetail={post.category} category={post.category} embedded />
       </section>
     </footer>

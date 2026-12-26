@@ -42,7 +42,7 @@ function IntentLandingWithNavigation(props) {
   );
 }
 
-/** Trailie panel beside the parks; stays in view while the list scrolls on desktop. */
+/** Trailie panel between the quick answer and the parks. */
 function TopicPlanPanel({ landing }) {
   const planCta = getIntentPlanCta(landing);
   return (
@@ -92,6 +92,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
   return (
     <article>
       <PageTop
+        read
         title={landing.title}
         soft={softEnding(landing.title)}
         eyebrow={landing.category}
@@ -115,8 +116,8 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
         ) : null}
       />
 
-      <div className="public-shell tv-duo">
-        <div className="topic-rail">
+      <div className="public-shell">
+        <div className="tv-read topic-intro">
           {landing.quickAnswer ? (
             <div id="quick-answer" className="scroll-mt-28">
               <p className="info-small mb-1.5">Quick answer</p>
@@ -129,9 +130,8 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
           <TopicPlanPanel landing={landing} />
         </div>
 
-        <div className="min-w-0">
           {landing.standouts?.length > 0 ? (
-            <section id="standouts" className="info-chapter">
+            <section id="standouts" className="info-chapter tv-read">
               <h2 className="info-h2">The standouts</h2>
               <ul className="info-rows">
                 {landing.standouts.map((item) => (
@@ -141,7 +141,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
             </section>
           ) : null}
 
-          <section id="ranked-parks" className="info-chapter">
+          <section id="ranked-parks" className="info-chapter tv-read tv-read--wide">
             <h2 className="info-h2">Top matches</h2>
             <p className="info-lead">
               Sorted by how well each park fits this trip type — scenic views, pace, season, terrain, and
@@ -152,7 +152,6 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
               <IntentTopMatches landing={landing} initialParks={[]} fromPath={returnFrom} />
             )}
           </section>
-        </div>
       </div>
 
       <div className="pb-8 pt-10 lg:pt-14">

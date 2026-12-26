@@ -1,27 +1,29 @@
 import Headline from '@/components/common/Headline';
 import IconGlyph from '@/components/common/IconGlyph';
-import InfoContents from './InfoContents';
+import ContentsBar from '@/components/common/ContentsBar';
 
-/** Section heading on the left, its text on the right; stacked below 1000px. */
+/** Section heading with its text under it, in the centered column. */
 export function InfoSection({ title, soft, lead, icon, iconColor = 'var(--icon-trailie)', as: Heading = 'h2', headingId, id, children, ...rest }) {
   return (
-    <section id={id} className="public-shell tv-duo info-part" {...rest}>
-      <div>
+    <section id={id} className="public-shell info-part" {...rest}>
+      <div className="tv-read">
         {icon && <IconGlyph name={icon} className="mb-3 h-6 w-6" style={{ color: iconColor }} />}
         <Heading id={headingId} className="info-h2"><Headline text={title} soft={soft} /></Heading>
         {lead && <p className="info-lead">{lead}</p>}
+        <div className="info-part__body">{children}</div>
       </div>
-      <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
-/** Contents list on the left, chapters on the right to the page edge. */
+/** Contents bar, then the chapters in the centered column. */
 export function InfoChapters({ contents, className = '', children }) {
   return (
-    <div className={`public-shell tv-duo ${className}`.trim()}>
-      <InfoContents items={contents} />
-      <div className="min-w-0">{children}</div>
+    <div className={`public-shell ${className}`.trim()}>
+      <div className="tv-read">
+        <ContentsBar items={contents} />
+        {children}
+      </div>
     </div>
   );
 }
@@ -36,7 +38,7 @@ export function InfoChapter({ id, title, soft, headingId, lead, children }) {
   );
 }
 
-/** One entry in a list: name on the left, text on the right, a thin line above. */
+/** One entry in a list: name, text under it, a thin line above. */
 export function InfoRow({ title, sub, icon, iconColor = 'var(--icon-trailie)', as: Heading = 'h3', children }) {
   return (
     <div className="info-row">
@@ -56,13 +58,11 @@ export function InfoRow({ title, sub, icon, iconColor = 'var(--icon-trailie)', a
 export function InfoEnd({ title, soft, as: Heading = 'h2', text, note, children }) {
   return (
     <section className="public-shell info-end">
-      <div className="tv-panel">
+      <div className="tv-panel tv-read">
         <Heading className="info-h2"><Headline text={title} soft={soft} /></Heading>
-        <div>
-          <p className="info-text">{text}</p>
-          {note && <p className="info-small mt-3">{note}</p>}
-          <div className="info-end__actions">{children}</div>
-        </div>
+        <p className="info-text mt-3">{text}</p>
+        {note && <p className="info-small mt-3">{note}</p>}
+        <div className="info-end__actions">{children}</div>
       </div>
     </section>
   );

@@ -22,7 +22,7 @@ export default function DiscoverAboutSection({ about }) {
 
   return (
     <section className="tv-section">
-      <div className="tv-duo">
+      <div className="tv-read">
         <h2 className="tv-h2 mb-4">{about.title}</h2>
         {hasSummary && (
           <ExpandableDescription

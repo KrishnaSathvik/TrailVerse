@@ -48,7 +48,7 @@ const HAS_CLOCK_LEAD = new RegExp(`${CLOCK}${SPACE}*:`, 'i');
 
 /**
  * "8:00 a.m.: Hidden Valley" headings and the text under them become one stop, with
- * the time in its own column. "Evening: Dinner" counts only next to a clock time.
+ * the time above the heading. "Evening: Dinner" counts only next to a clock time.
  */
 export function presentTimedHeadings(html = '') {
   if (!html || !HAS_CLOCK_LEAD.test(html)) return html;
@@ -91,8 +91,20 @@ export function presentQuestions(html = '') {
   return html.replace(/<p>(\s*<(strong|b)>[^<]*\?\s*<\/\2>\s*<\/p>)/gi, '<p class="blog-question">$1');
 }
 
+const CHECK_ITEM = /<li\b[^>]*>\s*(?:<p\b[^>]*>)?\s*\[(\s|&nbsp;|x)?\]\s*([\s\S]*?)<\/li>/gi;
+const NOT_ONE_LINE = /<(?:li|ul|ol|div|table|input|label)\b|<\/p>\s*<p\b/i;
+
+/** "[ ] Water" list items become rows to tick; "[x]" ones start ticked. hooks/useChecklistTicks.js keeps them. */
+export function presentChecklists(html = '') {
+  return html.replace(CHECK_ITEM, (item, mark, inner) => {
+    if (NOT_ONE_LINE.test(inner)) return item;
+    const text = inner.replace(/<\/p>\s*$/i, '').trim();
+    return `<li class="blog-check"><label><input type="checkbox"${/x/i.test(mark) ? ' checked' : ''}><span>${text}</span></label></li>`;
+  });
+}
+
 export function presentBlogHtml(html = '') {
-  return presentTimedHeadings(presentSplitHeadings(presentQuestions(html)));
+  return presentTimedHeadings(presentSplitHeadings(presentQuestions(presentChecklists(html))));
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -107,6 +119,6 @@ const decode = (text) => text
 export function blogContents(headings = []) {
   const level = [2, 3].find((candidate) => headings.filter((heading) => heading.level === candidate).length > 1);
   return level
-    ? headings.filter((heading) => heading.level === level).map(({ id, text }) => ({ id, label: decode(text) }))
+    ? headings.filter((heading) => heading.level === level).map(({ id, text }) => ({ id, title: decode(text) }))
     : [];
 }

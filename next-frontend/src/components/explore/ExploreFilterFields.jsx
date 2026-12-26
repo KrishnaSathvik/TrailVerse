@@ -3,7 +3,7 @@ import { BROWSE_HUB_CTA_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
 import { ChevronDown } from '@components/icons';
 import STATE_NAMES from '@/utils/stateNames';
 
-export function StateChecks({ states, selected, onToggle }) {
+function StateChecks({ states, selected, onToggle }) {
   return states.map((state) => (
     <label key={state} className="browse-check">
       <input type="checkbox" checked={selected.includes(state)} onChange={() => onToggle(state)} />

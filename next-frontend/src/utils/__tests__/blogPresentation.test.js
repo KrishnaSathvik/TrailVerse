@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blogContents, presentBlogHtml, presentQuestions, presentSplitHeadings, presentTimedHeadings } from '../blogPresentation';
+import { blogContents, presentBlogHtml, presentChecklists, presentQuestions, presentSplitHeadings, presentTimedHeadings } from '../blogPresentation';
 import { injectHeadingIdsIntoHtml, parseBlogHeadingsFromHtml } from '../blogHeadings';
 
 const toRoot = (html) => {
@@ -65,18 +65,34 @@ describe('small touches', () => {
   });
 });
 
+describe('presentChecklists', () => {
+  it('turns "[ ]" items into boxes to tick, with their links and text kept', () => {
+    const root = toRoot(presentChecklists('<ul><li><p>[ ] <a href="https://x.test">A daypack</a>, 20 L</p></li><li>[x] Water</li><li>[&nbsp;] Hat</li></ul>'));
+    const rows = [...root.querySelectorAll('li.blog-check > label')];
+    expect(rows.map((row) => row.textContent)).toEqual(['A daypack, 20 L', 'Water', 'Hat']);
+    expect(rows.map((row) => row.querySelector('input[type=checkbox]').checked)).toEqual([false, true, false]);
+    expect(rows[0].querySelector('a').getAttribute('href')).toBe('https://x.test');
+  });
+
+  it('leaves plain lists, other brackets and nested items alone', () => {
+    for (const html of ['<ul><li><p>Water</p></li></ul>', '<ul><li>[1] Note</li></ul>', '<ul><li>[ ] Bag<ul><li>Straps</li></ul></li></ul>']) {
+      expect(presentChecklists(html)).toBe(html);
+    }
+  });
+});
+
 describe('blogContents', () => {
   it('lists the post’s own h2s with readable labels, matching the ids in the page', () => {
     const html = '<h2>Food &amp; water</h2><h3>Inside</h3><h2></h2><h2>Fees&nbsp;today</h2>';
     const headings = parseBlogHeadingsFromHtml(html);
     const contents = blogContents(headings);
-    expect(contents.map((item) => item.label)).toEqual(['Food & water', 'Fees today']);
+    expect(contents.map((item) => item.title)).toEqual(['Food & water', 'Fees today']);
     const root = toRoot(injectHeadingIdsIntoHtml(html, headings));
-    contents.forEach((item) => expect(root.querySelector(`[id="${item.id}"]`).textContent.replace(/\s/g, ' ')).toBe(item.label));
+    contents.forEach((item) => expect(root.querySelector(`[id="${item.id}"]`).textContent.replace(/\s/g, ' ')).toBe(item.title));
   });
 
   it('falls back to h3s, and to nothing for a post without headings', () => {
-    expect(blogContents(parseBlogHeadingsFromHtml('<h2>One</h2><h3>A</h3><h3>B</h3>')).map((item) => item.label)).toEqual(['A', 'B']);
+    expect(blogContents(parseBlogHeadingsFromHtml('<h2>One</h2><h3>A</h3><h3>B</h3>')).map((item) => item.title)).toEqual(['A', 'B']);
     expect(blogContents(parseBlogHeadingsFromHtml('<p>Text</p>'))).toEqual([]);
   });
 });

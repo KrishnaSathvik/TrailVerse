@@ -15,8 +15,8 @@ export default function DiscoverHubHeader({
 }) {
   return (
     <PageTop
+      read
       title={title}
-      className={intro?.length > 170 && title?.length <= 24 ? 'tv-top--long' : ''}
       back={<ReturnNavLink defaultHref={backHref} defaultLabel={backLabel} className="browse-back" style={{}} />}
     >
       <ExpandableDescription text={intro} collapsedChars={400} className="tv-lead whitespace-pre-line" style={{}} />

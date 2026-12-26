@@ -20,13 +20,11 @@ const alerts = [
 ];
 
 describe('park page server HTML', () => {
-  it('server-renders the alert summary with an as-of cue and nps.gov attribution', () => {
+  it('server-renders the alert summary, with no source line under it', () => {
     const html = serverHtml(
       <ParkAlertsSummary
         parkName="Yosemite National Park"
         alerts={alerts}
-        asOfLabel="Oct 26, 2026"
-        npsUrl="https://www.nps.gov/yose/index.htm"
         onViewAll={() => {}}
       />
     );
@@ -34,24 +32,15 @@ describe('park page server HTML', () => {
     expect(html).toContain('Tioga Road closed for winter');
     expect(html).toContain('+1 more in the Alerts tab');
     expect(html).not.toContain('Wawona campground');
-    expect(html).toContain('as of Oct 26, 2026');
-    expect(html).toContain('href="https://www.nps.gov/yose/index.htm"');
-    expect(html).toContain('nps.gov');
+    expect(html).not.toMatch(/Source:|nps\.gov/);
   });
 
   it('says there are no alerts rather than rendering an empty list', () => {
     const html = serverHtml(
-      <ParkAlertsSummary parkName="Fort Bowie National Historic Site" alerts={[]} asOfLabel="Oct 26, 2026" />
+      <ParkAlertsSummary parkName="Fort Bowie National Historic Site" alerts={[]} />
     );
     expect(html).toContain('No current NPS alerts');
     expect(html).not.toContain('See all alerts');
-  });
-
-  it('switches the cue to live once the client refetches', () => {
-    const html = serverHtml(
-      <ParkAlertsSummary parkName="Zion National Park" alerts={alerts} asOfLabel="Oct 26, 2026" isLive />
-    );
-    expect(html).toContain('updated live from the NPS');
   });
 
   it('opens the alerts tab from the summary', () => {

@@ -6,7 +6,7 @@ import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import Headline from '@/components/common/Headline';
 import OptimizedImage from '@/components/common/OptimizedImage';
-import ArticleContents from '@/components/blog/ArticleContents';
+import ContentsBar from '@/components/common/ContentsBar';
 import BlogPostEngagement from '@/components/blog/BlogPostEngagement';
 import ShareButtons from '@/components/common/ShareButtons';
 import RelatedPosts from '@/components/blog/RelatedPosts';
@@ -21,6 +21,7 @@ import { enhanceBlogTablesInHtml } from '@/utils/blogTables';
 import { linkifyParkNamesHtml, linkifyUrlsHtml } from '@/utils/parkLinkifier';
 import { insertIntroLink } from '@/lib/blogIntroLink';
 import { ArrowLeft, BookOpen, Calendar, Clock } from '@components/icons';
+import { useChecklistTicks } from '@/hooks/useChecklistTicks';
 import '@/styles/blog-prose.css';
 
 const blogViewSessionKey = (slug) => `tv-blog-view:${slug}`;
@@ -36,15 +37,15 @@ const BlogPostSkeleton = () => (
   <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
     <Header />
     <div className="public-shell animate-pulse py-10" aria-hidden="true">
-      <div className="article-bone h-14 max-w-3xl" />
-      <div className="article-bone mt-4 h-14 max-w-xl" />
-      <div className="tv-pic article-cover mt-10" />
-      <div className="tv-duo">
-        <div className="article-main space-y-4">
-          {Array.from({ length: 7 }).map((_, index) => (
-            <div key={index} className="article-bone h-6" />
-          ))}
-        </div>
+      <div className="tv-read">
+        <div className="article-bone h-14" />
+        <div className="article-bone mt-4 h-14 max-w-md" />
+      </div>
+      <div className="tv-pic article-cover tv-read tv-read--wide mt-10" />
+      <div className="tv-read space-y-4">
+        {Array.from({ length: 7 }).map((_, index) => (
+          <div key={index} className="article-bone h-6" />
+        ))}
       </div>
     </div>
   </div>
@@ -53,7 +54,8 @@ const BlogPostSkeleton = () => (
 const BlogPostNotFound = () => (
   <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
     <Header />
-    <div className="public-shell tv-section">
+    <div className="public-shell">
+      <div className="tv-section tv-read">
       <BookOpen className="mb-4 h-7 w-7" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
       <h1 className="tv-h1 tv-h1--text">
         This story isn&apos;t available
@@ -65,6 +67,7 @@ const BlogPostNotFound = () => (
         <ArrowLeft className="h-4 w-4" />
         Back to Blog
       </Link>
+      </div>
     </div>
   </div>
 );
@@ -145,6 +148,7 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
     const presented = enhanceBlogTablesInHtml(presentBlogHtml(withIds));
     return insertIntroLink(linkifyParkNamesHtml(linkifyUrlsHtml(presented), slug), trailieAsk);
   }, [headings, post?.content, slug, trailieAsk]);
+  useChecklistTicks(articleRef, loading ? null : post?.slug, contentHtml);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -230,14 +234,13 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
       />
 
       <article ref={articleRef} className="public-shell">
-        <header className="article-top">
+        <header className="article-top tv-read">
           <BackToBlog />
 
           <h1 className="tv-h1 tv-h1--text">
             <Headline text={post.title} />
           </h1>
 
-          <div className="tv-duo article-top__row">
             {post.excerpt && <p className="article-deck">{post.excerpt}</p>}
 
             <div className="article-by">
@@ -277,18 +280,17 @@ const BlogPostClient = ({ slug, initialPost = null, trailieAsk = null }) => {
                 />
               </div>
             </div>
-          </div>
         </header>
 
         {post.featuredImage && (
-          <div className="tv-pic article-cover">
+          <div className="tv-pic article-cover tv-read tv-read--wide">
             <OptimizedImage src={post.featuredImage} alt={post.title} />
           </div>
         )}
 
-        <div className="tv-duo">
-          {contents.length > 0 && <ArticleContents items={contents} />}
-          <div className="article-main blog-prose" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+        <div className="tv-read">
+          {contents.length > 0 && <ContentsBar label="In this guide" items={contents} />}
+          <div className="blog-prose" dangerouslySetInnerHTML={{ __html: contentHtml }} />
         </div>
 
         <BlogPostEngagement post={post} onPostUpdate={setPost} />

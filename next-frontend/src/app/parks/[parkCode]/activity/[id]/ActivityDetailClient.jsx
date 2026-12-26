@@ -77,6 +77,7 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
       <Header />
 
       <div className="public-shell pb-12">
+        <div className="tv-read">
         <button type="button" onClick={handleBack} className="park-back">
           <ArrowLeft className="h-[18px] w-[18px]" />
           Go Back
@@ -103,8 +104,9 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
             />
           </div>
         </div>
+        </div>
 
-        <div className="tv-pic park-photo">
+        <div className="tv-pic park-photo tv-read tv-read--wide">
           <OptimizedImage
             src={hasImages ? activityImages[selectedImageIndex]?.url : '/background1.png'}
             alt={activity.title}
@@ -112,8 +114,8 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
           />
         </div>
 
-        <div className="tv-duo pt-10 lg:pt-14">
-          <div className="tv-rail tv-rail--sticky mb-12 lg:mb-0">
+        <div className="tv-read space-y-12 pt-10 lg:pt-14">
+          <div>
             <h2 className="park-sub">Activity Details</h2>
             <dl className="park-rows park-rows--tight">
               {details.map(([label, value, Icon, color]) => (
@@ -128,7 +130,6 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
             </dl>
           </div>
 
-          <div className="min-w-0 space-y-12">
             {activity.shortDescription && (
               <section>
                 <h2 className="park-sub">About This Activity</h2>
@@ -235,7 +236,6 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
                 </div>
               </section>
             )}
-          </div>
         </div>
       </div>
     </div>

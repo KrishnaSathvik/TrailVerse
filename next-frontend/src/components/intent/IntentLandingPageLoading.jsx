@@ -8,7 +8,7 @@ export default function IntentLandingPageLoading() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
       <main className="public-shell">
-        <div className="tv-top animate-pulse" aria-hidden="true">
+        <div className="tv-top tv-read animate-pulse" aria-hidden="true">
           <div className="topic-loading h-28 max-w-2xl" />
           <div className="topic-loading h-20" />
         </div>

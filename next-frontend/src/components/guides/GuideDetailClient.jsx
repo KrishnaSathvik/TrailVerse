@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import ArticleContents from '@/components/blog/ArticleContents';
+import ContentsBar from '@/components/common/ContentsBar';
 import Headline from '@/components/common/Headline';
 import ShareButtons from '@/components/common/ShareButtons';
 import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
@@ -25,7 +25,7 @@ function GuideTable({ table }) {
   const stacks = table.headers.length > 2;
 
   return (
-    <div className="blog-table-wrap">
+    <div className={`blog-table-wrap ${table.headers.length > 3 ? 'blog-table-wide' : ''}`.trim()}>
       <table className={stacks ? 'blog-table-stack' : 'blog-table-scroll'}>
         <thead>
           <tr>
@@ -78,13 +78,13 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
   const planCta = getGuidePlanCta(guide);
   const hasFaq = guide.faq?.length > 0;
   const contents = [
-    ...guide.sections.map((section) => ({ id: toSectionId(section), label: section.heading })),
-    ...(hasFaq ? [{ id: 'faq', label: 'Frequently asked questions' }] : []),
+    ...guide.sections.map((section) => ({ id: toSectionId(section), title: section.heading })),
+    ...(hasFaq ? [{ id: 'faq', title: 'Frequently asked questions' }] : []),
   ];
 
   return (
     <article className="public-shell">
-      <header className="article-top">
+      <header className="article-top tv-read">
         <Link href="/guides" className="article-back">
           <ArrowLeft className="h-4 w-4" />
           All planning guides
@@ -94,8 +94,7 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
           <Headline text={guide.title} />
         </h1>
 
-        <div className="tv-duo article-top__row">
-          {guide.metaDescription ? <p className="article-deck">{guide.metaDescription}</p> : null}
+        {guide.metaDescription ? <p className="article-deck">{guide.metaDescription}</p> : null}
 
           <div className="article-by">
             <ul>
@@ -114,13 +113,12 @@ export default function GuideDetailClient({ guide, canonicalUrl }) {
               </div>
             ) : null}
           </div>
-        </div>
       </header>
 
-      <div className="tv-duo border-t border-[var(--border)] pt-8 lg:pt-12">
-        <ArticleContents items={contents} />
+      <div className="tv-read">
+        <ContentsBar label="In this guide" items={contents} />
 
-        <div className="article-main min-w-0">
+        <div>
           <div id="quick-answer" className="guide-answer">
             <p style={{ color: 'var(--text-tertiary)' }}>Quick answer</p>
             <p>{guide.quickAnswer}</p>

@@ -36,24 +36,11 @@
 .article-bone { border-radius: 14px; background: var(--skeleton); }
 
 @media (min-width: 641px) {
-  .article-top { padding-block: 24px 44px; }
-  .article-deck { font-size: 1.375rem; }
-  .article-cover { aspect-ratio: 2 / 1; margin-bottom: 44px; border-radius: 28px; }
-}
-@media (min-width: 1000px) {
-  .article-top { padding-block: 28px 48px; }
-  .article-top .tv-h1 { margin: 20px 0 40px; }
-  .article-top__row > :first-child:not(:last-child) { grid-column: 2; grid-row: 1; }
-  .article-by { display: block; grid-column: 1; grid-row: 1; margin-top: 4px; }
-  .article-by ul { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 24px; justify-content: start; margin-bottom: 20px; }
-  .article-cover { margin-bottom: 64px; }
-  /* Text stays in the right column when there is no list beside it */
-  .tv-duo > .article-main { grid-column: 2; }
-}
-
-/* Contents list: closed on phones from the first paint */
-@media (max-width: 640px) {
-  .tv-toc:not([data-ready]) nav { display: none; }
+  .article-top { padding-block: 24px 40px; }
+  .article-top .tv-h1 { margin: 16px 0 24px; }
+  .article-deck { font-size: 1.3125rem; }
+  .article-by { margin-top: 28px; }
+  .article-cover { aspect-ratio: 2 / 1; margin-bottom: 48px; border-radius: 28px; }
 }
 
 /* ---------- Under a post ---------- */
@@ -68,12 +55,7 @@
 .article-author { display: flex; gap: 20px; align-items: flex-start; }
 .article-author__photo { width: 64px; height: 64px; flex: none; border-radius: 999px; background: var(--bg-tertiary); object-fit: cover; object-position: 50% 20%; }
 
-/* Newsletter panel: words left, form right */
 .article-news__intro { margin-bottom: 20px; }
-@media (min-width: 1000px) {
-  .article-news { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 72px; align-items: center; padding: 44px 48px; }
-  .article-news__intro { margin-bottom: 0; }
-}
 
 /* ---------- Lists of posts and guides ---------- */
 .article-card { display: block; min-width: 0; border-radius: 20px; }
@@ -90,7 +72,6 @@
 
 /* ---------- Guide pages ---------- */
 .guide-prose { margin-top: 52px; }
-@media (min-width: 1000px) { .guide-prose { margin-top: 72px; } }
 .guide-answer { margin-bottom: 28px; scroll-margin-top: calc(var(--site-header-height) + 24px); }
 .guide-answer p:last-child { margin-top: 6px; color: var(--text-primary); font-size: 1.1875rem; line-height: 1.55; letter-spacing: -0.012em; }
 .guide-faq details { border-top: 1px solid var(--border); }
@@ -127,10 +108,11 @@
 .trip-hero { margin-bottom: 20px; }
 .trip-hero .article-cover { margin-bottom: 0; }
 
-/* Day buttons: stay under the header on tablet and phone */
-.trip-chips { position: sticky; top: var(--site-header-height); z-index: 20; margin-bottom: 20px; padding-block: 8px; background: var(--bg-primary); }
-/* Day list: beside the days on desktop */
-.trip-days { display: none; }
+/* Day buttons and the map: stay under the header while the days scroll */
+.trip-bar { position: sticky; top: var(--site-header-height); z-index: 20; display: flex; width: 100%; max-width: 47rem; gap: 8px; margin: 0 auto 28px; padding-block: 8px; background: var(--bg-primary); }
+.trip-bar__days { display: flex; min-width: 0; flex: 1; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.trip-bar__days::-webkit-scrollbar { display: none; }
+.trip-bar__days > * { flex: none; }
 
 .trip-section { scroll-margin-top: calc(var(--site-header-height) + 76px); }
 .trip-section > h2 { color: var(--text-primary); font-size: 1.8125rem; font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; }
@@ -182,29 +164,13 @@
   .trip-overview h2 + p { font-size: 1.3125rem; }
   .trip-day__summary { font-size: 1.25rem; }
   .trip-day .tv-pic { aspect-ratio: 2 / 1; border-radius: 24px; }
-  .trip-item { grid-template-columns: 128px minmax(0, 1fr); gap: 24px; padding-block: 22px; }
-  .trip-item__time { font-size: 1rem; line-height: 1.6875rem; }
-  .trip-item__time:empty { display: block; }
+  .trip-item { padding-block: 22px; }
   .trip-item h3 { font-size: 1.25rem; }
   .trip-item > div > p { font-size: 1.0625rem; }
   .trip-item--quiet h3 { font-size: 1.0625rem; line-height: 1.6875rem; }
   .trip-item--quiet > div > p { font-size: 1rem; }
   .trip-answer { padding-inline: 26px; }
 }
-@media (min-width: 1000px) {
-  .trip-top > :first-child { grid-column: 2; grid-row: 1; }
-  .trip-facts { grid-column: 1; grid-row: 1; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 0; padding-top: 0; border-top: 0; }
-  .trip-hero { margin-bottom: 64px; }
-  .trip-chips { display: none; }
-  .trip-days { display: block; }
-  .trip-days a { display: block; padding: 8px 0; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.4; }
-  .trip-days a:is(:hover, [aria-current]) { color: var(--text-primary); }
-  .trip-days a[aria-current] { font-weight: 500; }
-  .trip-days__day { display: grid !important; grid-template-columns: 58px minmax(0, 1fr); gap: 4px; }
-  .trip-days a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 6px; }
-  .trip-section { scroll-margin-top: calc(var(--site-header-height) + 24px); }
-}
-
 /* Trip map: a sheet over the page, opened from a button */
 .trip-map { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg-primary); }
 .trip-map__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px var(--public-gutter); }

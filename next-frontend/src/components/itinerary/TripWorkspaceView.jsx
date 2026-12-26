@@ -137,7 +137,7 @@ function TripOverview({ plan, map, title, onOpenDay, onOpenMap, sampleReadingMod
   const overviewParagraphs = [sentences.slice(0, 2).join('').trim(), sentences.slice(2).join('').trim()].filter(Boolean);
   return (
     <div role="tabpanel" aria-label="Trip overview" className="pt-6">
-      <div className={!sampleReadingMode ? 'grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-12' : plan.intro ? 'tv-duo' : ''}>
+      <div className={!sampleReadingMode ? 'grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-12' : 'tv-read'}>
         {plan.intro && sampleReadingMode && (
           <section aria-label="Overview" className="mb-8 min-w-0 text-base leading-relaxed text-[var(--text-secondary)]">
             <h2 className="tv-h3 mb-3">Overview</h2>
@@ -177,7 +177,7 @@ function TripOverview({ plan, map, title, onOpenDay, onOpenMap, sampleReadingMod
           {map.hasAnyMappedStop && <button onClick={onOpenMap} aria-label={`Open the map for ${title}`} className="tv-more mt-3">Open map →</button>}
         </aside>}
       </div>
-      {sampleReadingMode ? <section aria-label="Before you go" className="tv-duo mt-10 border-t border-[var(--border)] pt-8">
+      {sampleReadingMode ? <section aria-label="Before you go" className="tv-read mt-10 border-t border-[var(--border)] pt-8">
         <h2 className="tv-h3 mb-4">Before you go</h2>
         <div className="min-w-0"><TripGuidance plan={plan} headingLevel="h3" showDateReminder /></div>
       </section> : <div className="mt-10 grid gap-8 border-t border-[var(--border)] pt-8 lg:grid-cols-2">

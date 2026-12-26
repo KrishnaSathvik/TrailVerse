@@ -7,13 +7,12 @@ import { X, AlertCircle, ArrowRight, Compass, Info, MapPin, SlidersHorizontal, G
 import { exploreNationalParksFilterHint, exploreSeoSubtitle } from '@/lib/exploreSeoCopy';
 import BrowsePager from '@/components/explore/BrowsePager';
 import BrowseSearch from '@/components/explore/BrowseSearch';
-import ExploreFilterFields, { StateChecks } from '@/components/explore/ExploreFilterFields';
+import ExploreFilterFields from '@/components/explore/ExploreFilterFields';
 import ParkCard from '@/components/explore/ParkCard';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
 import { useAuth } from '@/context/AuthContext';
 import { getExploreMobilePlanCta } from '@/lib/planAiWelcomeCopy';
-import { BROWSE_HUB_CTA_LABEL, BROWSE_HUB_PATH } from '@/lib/browseHub';
 import { useParks, useAllParksLite } from '@/hooks/useParks';
 import { useParkRatings } from '@/hooks/useParkRatings';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -43,7 +42,6 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState('name');
   const [showSortDropdown, setShowSortDropdown] = useState(false);
-  const [showStateFilter, setShowStateFilter] = useState(false);
 
   const hasMounted = useRef(false);
   const lastAppliedUrlSearch = useRef(null);
@@ -108,13 +106,10 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
       if (showSortDropdown && !event.target.closest('.sort-dropdown-container')) {
         setShowSortDropdown(false);
       }
-      if (showStateFilter && !event.target.closest('.state-filter-container')) {
-        setShowStateFilter(false);
-      }
     };
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
-  }, [showSortDropdown, showStateFilter]);
+  }, [showSortDropdown]);
 
   const normalizedSearchTerm = searchTerm.trim();
   const debouncedSearchTerm = useDebounce(normalizedSearchTerm, 300);
@@ -391,6 +386,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
               states={uniqueStates}
               statesCount={statesLabelCount}
               onToggleState={toggleStateFilter}
+              browseLinks={browseLinks}
             />
           </aside>
 
@@ -418,36 +414,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setFilters((prev) => ({ ...prev, nationalParksOnly: !prev.nationalParksOnly }));
-                  captureFilter('national_parks_only');
-                }}
-                className="tv-chip browse-only-tablet"
-                aria-pressed={filters.nationalParksOnly}
-              >
-                National Parks <span className="tabular-nums">{displayedNationalParksCount}</span>
-              </button>
-
-              <div className="browse-only-tablet state-filter-container relative">
-                <button
-                  type="button"
-                  onClick={() => setShowStateFilter((open) => !open)}
-                  className="tv-chip"
-                  aria-expanded={showStateFilter}
-                >
-                  States{activeFiltersCount > 0 && ` (${activeFiltersCount})`}
-                  <ChevronDown className={`h-4 w-4 ${showStateFilter ? 'rotate-180' : ''}`} aria-hidden="true" />
-                </button>
-                {showStateFilter && (
-                  <div className="browse-menu browse-menu--states">
-                    <StateChecks states={uniqueStates} selected={filters.states} onToggle={toggleStateFilter} />
-                  </div>
-                )}
-              </div>
-
-              <button type="button" onClick={() => setShowFilters(true)} className="tv-chip browse-only-phone">
+              <button type="button" onClick={() => setShowFilters(true)} className="tv-chip min-[1000px]:hidden">
                 <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                 Filters{activeFiltersCount > 0 && ` (${activeFiltersCount})`}
               </button>
@@ -494,9 +461,6 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                 <Info className="mt-0.5 h-4 w-4" style={{ color: 'var(--icon-discovery)' }} aria-hidden="true" />
                 {filterHint}
               </p>
-              <Link href={BROWSE_HUB_PATH} className="tv-more browse-only-tablet text-[0.9375rem]">
-                {BROWSE_HUB_CTA_LABEL}
-              </Link>
             </div>
 
             {showParksLoading && (
@@ -561,7 +525,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
       </section>
 
       {showFilters && (
-        <div className="browse-drawer browse-only-phone" role="dialog" aria-label="Filters">
+        <div className="browse-drawer min-[1000px]:hidden" role="dialog" aria-label="Filters">
           <div className="browse-drawer__shade" onClick={() => setShowFilters(false)} />
           <div className="browse-drawer__panel">
             <div className="flex items-center justify-between">

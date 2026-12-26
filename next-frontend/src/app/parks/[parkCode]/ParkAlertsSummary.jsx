@@ -3,25 +3,15 @@ import { alertTone } from '@/components/park-details/alertTone';
 
 const MAX_LISTED_ALERTS = 3;
 
-/**
- * Alert summary beside the park's text, plus NPS source attribution. Rendered in the
- * initial HTML from the park page's server data; `asOfLabel` is formatted on
- * the server so the client renders the identical string during hydration.
- */
+/** Alert summary beside the park's text, in the initial HTML from the park page's server data. */
 export default function ParkAlertsSummary({
   parkName,
   alerts = [],
-  asOfLabel = null,
-  isLive = false,
-  npsUrl = null,
   onViewAll,
 }) {
   const list = Array.isArray(alerts) ? alerts : [];
   const listed = list.slice(0, MAX_LISTED_ALERTS);
   const remaining = list.length - listed.length;
-  const freshness = isLive
-    ? 'updated live from the NPS'
-    : (asOfLabel ? `as of ${asOfLabel}` : null);
 
   return (
     <section className="park-box" aria-labelledby="park-alerts-summary-heading">
@@ -64,22 +54,6 @@ export default function ParkAlertsSummary({
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : null}
-
-      <p className="park-small mt-2">
-        Source: National Park Service
-        {freshness ? ` (${freshness})` : ''}.{' '}
-        {npsUrl ? (
-          <a
-            href={npsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium hover:underline"
-            style={{ color: 'var(--link)' }}
-          >
-            Official {parkName} page on nps.gov
-          </a>
-        ) : null}
-      </p>
     </section>
   );
 }

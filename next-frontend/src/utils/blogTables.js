@@ -4,6 +4,7 @@
  *
  * Tables with 3+ columns: each row becomes a short entry on phones, so every cell
  * carries its column name (data-label) and how many of six tracks it needs (data-span).
+ * Four or more columns may be wider than the text (blog-table-wide).
  * Anything else keeps its shape and scrolls inside its own wrapper if it must.
  */
 
@@ -75,7 +76,7 @@ function enhanceTable(html, attrs, inner) {
       return `<${tag}${cellAttrs} data-label="${label}" data-span="${spans[column]}">${cellInner}</${tag}>`;
     }) + close;
   });
-  return `<div class="blog-table-wrap"><table${addClass(attrs, 'blog-table-stack')}>${content}</table></div>`;
+  return `<div class="blog-table-wrap${header.length > 3 ? ' blog-table-wide' : ''}"><table${addClass(attrs, 'blog-table-stack')}>${content}</table></div>`;
 }
 
 export function enhanceBlogTablesInHtml(html = '') {

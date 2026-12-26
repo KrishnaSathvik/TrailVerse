@@ -77,9 +77,15 @@
 .tv-section { padding-block: 44px; }
 @media (min-width: 1000px) { .tv-section { padding-block: 62px; } }
 
-/* ---------- One alignment rule: list or facts left, text right ---------- */
+/* ---------- Pages people read: one centered column ----------
+   Titles, text and lists share --read; photos, park cards and big tables get --read-wide. */
+.tv-read { width: 100%; max-width: var(--read, 47rem); margin-inline: auto; }
+.tv-read--wide { max-width: var(--read-wide, 62rem); }
+.tv-top.tv-read { grid-template-columns: minmax(0, 1fr); }
+.tv-read .tv-h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); }
+
+/* Home sections: name left, content right */
 .tv-duo { display: block; }
-.tv-rail { min-width: 0; }
 @media (min-width: 1000px) {
   .tv-duo {
     display: grid;
@@ -87,6 +93,12 @@
     column-gap: 48px;
     align-items: start;
   }
+}
+@media (min-width: 1280px) { .tv-duo { column-gap: 72px; } }
+
+/* Filters beside results stay in view */
+.tv-rail { min-width: 0; }
+@media (min-width: 1000px) {
   .tv-rail--sticky {
     position: sticky;
     top: calc(var(--site-header-height) + 24px);
@@ -96,41 +108,34 @@
   }
   .tv-rail--sticky::-webkit-scrollbar { display: none; }
 }
-@media (min-width: 1280px) { .tv-duo { column-gap: 72px; } }
 
-/* Contents list: open on the left on desktop, a panel on tablet, closed on phones */
+/* Contents bar: one row that opens to the page's sections */
+.tv-toc { margin-bottom: 36px; border-radius: 20px; background: var(--bg-secondary); }
 .tv-toc > summary {
-  list-style: none;
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 20px;
+  border-radius: inherit;
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 500;
+  list-style: none;
+  cursor: pointer;
 }
 .tv-toc > summary::-webkit-details-marker { display: none; }
-.tv-toc a {
-  display: block;
-  padding: 6px 0;
-  color: var(--text-tertiary);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-.tv-toc a:hover,
-.tv-toc a[aria-current] { color: var(--text-primary); }
-.tv-toc a[aria-current] { font-weight: 500; }
-@media (min-width: 1000px) {
-  .tv-toc > summary { padding-bottom: 8px; pointer-events: none; }
-  .tv-toc > summary svg { display: none; }
-}
-@media (max-width: 999px) {
-  .tv-toc { margin-bottom: 36px; padding-inline: 24px; border-radius: 24px; background: var(--bg-secondary); }
-  .tv-toc > summary { display: flex; min-height: 60px; align-items: center; justify-content: space-between; cursor: pointer; }
-  .tv-toc[open] > summary svg { transform: rotate(180deg); }
-  .tv-toc nav { padding-bottom: 20px; columns: 2; column-gap: 32px; }
-  .tv-toc a { break-inside: avoid; padding: 9px 0; }
-}
-@media (max-width: 640px) {
-  .tv-toc { padding-inline: 18px; border-radius: 20px; }
-  .tv-toc nav { columns: 1; }
-  .tv-toc a { padding: 11px 0; font-size: 1rem; }
+.tv-toc > summary svg { color: var(--text-tertiary); transition: transform 0.2s; }
+.tv-toc[open] > summary svg { transform: rotate(180deg); }
+.tv-toc > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.tv-toc nav { padding: 0 20px 14px; }
+.tv-toc a { display: block; padding: 11px 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.4; break-inside: avoid; }
+.tv-toc a:hover { color: var(--link); }
+@media (min-width: 641px) {
+  .tv-toc { margin-bottom: 48px; border-radius: 24px; }
+  .tv-toc > summary { padding-inline: 28px; }
+  .tv-toc nav { padding: 0 28px 20px; columns: 2; column-gap: 40px; }
+  .tv-toc a { padding: 9px 0; font-size: 0.9375rem; }
 }
 
 /* ---------- Panels, photos, cards ---------- */

@@ -38,7 +38,7 @@ const NotFound = () => {
       <Header />
 
       <main className="public-shell">
-        <section className="tv-section">
+        <section className="tv-section tv-read">
           <p className="tv-eyebrow">
             <Mountain className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
             Page Not Found
@@ -68,10 +68,10 @@ const NotFound = () => {
           </div>
         </section>
 
-        <section className="tv-section tv-duo">
+        <section className="tv-section tv-read">
           <div className="mb-6">
             <h3 className="tv-h3">Need Help Finding Your Way?</h3>
-            <p className="mt-2 max-w-[34rem]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="mt-2" style={{ color: 'var(--text-tertiary)' }}>
               Check out our most popular destinations or plan your next adventure with Trailie.
             </p>
           </div>
