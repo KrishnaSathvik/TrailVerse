@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 19rem;
+  max-width: 22rem;
   padding: 10px 8px 10px 20px;
   border-radius: 24px;
   background: var(--raise);
@@ -79,7 +79,7 @@
     bottom: 0;
     left: 0;
     width: auto;
-    max-height: min(62dvh, 440px);
+    max-height: min(54dvh, 380px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: 28px 28px 0 0;
   }
@@ -178,7 +178,7 @@
 }
 .trailie-voice-back:hover { background: var(--button-filled-hover); }
 /* The whole width scrolls; the text keeps the column */
-.trailie-voice-convo { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.trailie-voice-convo { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }
 .trailie-voice-convo__column { padding-block: 32px 16px; }
 .trailie-voice-convo--empty { display: flex; align-items: center; }
 .trailie-voice-ask { display: flex; justify-content: flex-end; margin-bottom: 28px; }
@@ -205,6 +205,7 @@
 .trailie-voice-gate--large .trailie-voice-gate__copy { margin-top: 14px; font-size: 1.0625rem; }
 .trailie-voice-gate--large .trailie-voice-actions { max-width: 26rem; padding-top: 28px; }
 @media (max-width: 640px) {
+  .trailie-voice-full .trailie-voice-name .tv-soft { display: none; }
   .trailie-voice-back { width: 44px; justify-content: center; padding: 0; }
   .trailie-voice-back span { display: none; }
   .trailie-voice-full .trailie-voice-bar { margin-bottom: 14px; }
