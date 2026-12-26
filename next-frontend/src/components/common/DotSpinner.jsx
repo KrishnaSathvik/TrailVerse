@@ -2,13 +2,13 @@ import React from 'react';
 
 const DOT_COUNT = 8;
 
-/** Fading dots in a circle — TrailVerse default loading indicator. */
+/** Fading dots in a circle — TrailVerse default loading indicator. A span, so it can sit in a line of text. */
 export default function DotSpinner({ size = 32, className = '', label = 'Loading' }) {
   const dotSize = Math.max(3, Math.round(size * 0.14));
   const radius = size * 0.36;
 
   return (
-    <div
+    <span
       className={`relative inline-flex shrink-0 ${className}`}
       style={{ width: size, height: size }}
       role="status"
@@ -32,6 +32,6 @@ export default function DotSpinner({ size = 32, className = '', label = 'Loading
           />
         </span>
       ))}
-    </div>
+    </span>
   );
 }
