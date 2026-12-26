@@ -2,15 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft, MapPin, Clock, Calendar, ExternalLink, Tag, Dog, Accessibility, Mountain
-} from '@components/icons';
+import { ArrowLeft, ExternalLink } from '@components/icons';
 import Header from '@/components/common/Header';
 import OptimizedImage from '@/components/common/OptimizedImage';
-import Button from '@/components/common/Button';
 import ShareButtons from '@/components/common/ShareButtons';
 import { processHtmlContent } from '@/utils/htmlUtils';
 import { logEvent } from '@/utils/analytics';
+
+const FACT_LABELS = [
+  'duration:', 'difficulty:', 'length:', 'distance:', 'trail type:', 'terrain:', 'trailhead location:', 'another trailhead',
+];
+
+/** NPS long text → paragraphs, with the "Length: 2 miles" style lines collected into a list. */
+function splitDescription(html) {
+  const lines = html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const isFact = (line) => FACT_LABELS.some((label) => line.toLowerCase().includes(label));
+  return { paragraphs: lines.filter((line) => !isFact(line)), facts: lines.filter(isFact) };
+}
 
 const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
   const router = useRouter();
@@ -38,341 +52,169 @@ const ActivityDetailClient = ({ activity, parkCode, activityId }) => {
     __html: processHtmlContent(html)
   });
 
+  const petsText = activity.petsDescription
+    || (activity.arePetsPermitted === 'true' ? 'Permitted'
+      : activity.arePetsPermittedWithRestrictions === 'true' ? 'Permitted with Restrictions'
+        : 'Not Permitted');
+  const details = [
+    activity.duration && ['Duration', activity.duration],
+    activity.activities?.length > 0 && ['Activity Type', activity.activities.map((item) => item.name).join(', ')],
+    (activity.arePetsPermitted || activity.arePetsPermittedWithRestrictions || activity.petsDescription)
+      && ['Pets', petsText],
+    activity.isReservationRequired
+      && ['Reservation', activity.isReservationRequired === 'true' ? 'Required' : 'Not Required'],
+    activity.doFeesApply && ['Fees', activity.doFeesApply === 'true' ? 'Fees Apply' : 'No Fees'],
+    activity.seasonDescription && ['Best Season', activity.seasonDescription],
+  ].filter(Boolean);
+  const description = activity.longDescription ? splitDescription(activity.longDescription) : null;
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
 
-      {/* Hero Image */}
-      <section className="relative h-[60vh] md:h-[70vh] overflow-hidden">
-        <OptimizedImage
-          src={hasImages ? activityImages[selectedImageIndex]?.url : '/background1.png'}
-          alt={activity.title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/90" />
+      <div className="public-shell pb-12">
+        <button type="button" onClick={handleBack} className="park-back">
+          <ArrowLeft className="h-[18px] w-[18px]" />
+          Go Back
+        </button>
 
-        {/* Navigation Overlay */}
-        <div className="absolute top-0 left-0 right-0 z-10 pt-4 sm:pt-6">
-          <div className="public-shell">
-            <Button
-              onClick={handleBack}
-              variant="secondary"
-              size="md"
-              icon={ArrowLeft}
-              className="hover:-translate-x-1"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                borderWidth: '1px',
-                borderColor: 'rgba(255, 255, 255, 0.3)',
-                color: '#1f2937',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
-              }}
-            >
-              Go Back
-            </Button>
+        <div className="park-title">
+          <div className="min-w-0">
+            <h1 className="tv-h1 tv-h1--text">{activity.title}</h1>
+            {(activity.location || activity.parkCode) && (
+              <p className="tv-lead mt-3">
+                {[activity.location, activity.parkCode].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
+          <div className="park-actions">
+            <ShareButtons
+              url={shareUrl}
+              title={activity.title}
+              description={activity.shortDescription || activity.description}
+              image={activity.images?.[0]?.url}
+              type="park"
+              showPrint={false}
+            />
           </div>
         </div>
 
-        {/* Activity Info Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 z-10 pb-4 sm:pb-6 lg:pb-8">
-          <div className="public-shell">
-            <div className="mt-6 flex items-end justify-between gap-6">
-              <div className="flex-1 min-w-0">
-                {activity.parkCode && (
-                  <div className="inline-flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full mb-3"
-                    style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                      borderWidth: '1px',
-                      borderColor: 'rgba(255, 255, 255, 0.3)',
-                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)'
-                    }}
-                  >
-                    <MapPin className="h-3 w-3 text-white flex-shrink-0" />
-                    <span className="text-sm font-semibold text-white">
-                      {activity.parkCode}
-                    </span>
-                  </div>
+        <div className="tv-pic park-photo">
+          <OptimizedImage
+            src={hasImages ? activityImages[selectedImageIndex]?.url : '/background1.png'}
+            alt={activity.title}
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div className="tv-duo pt-10 lg:pt-14">
+          <div className="tv-rail tv-rail--sticky mb-12 lg:mb-0">
+            <h2 className="park-sub">Activity Details</h2>
+            <dl className="park-rows park-rows--tight">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="park-small">{label}</dt>
+                  <dd className="font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="min-w-0 space-y-12">
+            {activity.shortDescription && (
+              <section>
+                <h2 className="park-sub">About This Activity</h2>
+                <div
+                  className="park-text"
+                  dangerouslySetInnerHTML={renderSanitizedHtml(activity.shortDescription)}
+                />
+              </section>
+            )}
+
+            {description && (
+              <section>
+                <h2 className="park-sub">Detailed Description</h2>
+                {description.paragraphs.map((paragraph, index) => (
+                  <p key={index} className="park-text">{paragraph}</p>
+                ))}
+                {description.facts.length > 0 && (
+                  <ul className="park-text list-disc space-y-2 pl-5">
+                    {description.facts.map((fact, index) => <li key={index}>{fact}</li>)}
+                  </ul>
                 )}
+              </section>
+            )}
 
-                <div className="space-y-3 mb-3">
-                  <div className="w-full">
-                    <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white tracking-tight leading-tight drop-shadow-lg">
-                      {activity.title}
-                    </h1>
-                  </div>
-
-                  {activity.location && (
-                    <p className="text-sm sm:text-base text-white/90 drop-shadow">
-                      📍 {activity.location}
-                    </p>
-                  )}
-
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <ShareButtons
-                      url={shareUrl}
-                      title={activity.title}
-                      description={activity.shortDescription || activity.description}
-                      image={activity.images?.[0]?.url}
-                      type="park"
-                      showPrint={false}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <section className="py-8 sm:py-10 lg:py-12">
-        <div className="public-full px-4 sm:px-6 lg:px-8">
-          {/* Activity Details */}
-          <div className="rounded-2xl p-6 mb-8"
-            style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-          >
-            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              Activity Details
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {activity.duration && (
-                <div className="flex items-center gap-3">
-                  <Clock className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Duration</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{activity.duration}</p>
-                  </div>
-                </div>
-              )}
-
-              {activity.activities && activity.activities.length > 0 && (
-                <div className="flex items-center gap-3">
-                  <Mountain className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Activity Type</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{activity.activities.map(a => a.name).join(', ')}</p>
-                  </div>
-                </div>
-              )}
-
-              {(activity.arePetsPermitted || activity.arePetsPermittedWithRestrictions || activity.petsDescription) && (
-                <div className="flex items-center gap-3">
-                  <Dog className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Pets</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {activity.petsDescription ||
-                       (activity.arePetsPermitted === "true" ? "Permitted" :
-                        activity.arePetsPermittedWithRestrictions === "true" ? "Permitted with Restrictions" :
-                        "Not Permitted")}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {activity.isReservationRequired && (
-                <div className="flex items-center gap-3">
-                  <Calendar className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Reservation</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {activity.isReservationRequired === "true" ? "Required" : "Not Required"}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {activity.doFeesApply && (
-                <div className="flex items-center gap-3">
-                  <Tag className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Fees</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {activity.doFeesApply === "true" ? "Fees Apply" : "No Fees"}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {activity.seasonDescription && (
-                <div className="flex items-center gap-3">
-                  <Calendar className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>Best Season</p>
-                    <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{activity.seasonDescription}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* About This Activity */}
-          {activity.shortDescription && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>About This Activity</h2>
-              <div className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}
-                dangerouslySetInnerHTML={renderSanitizedHtml(activity.shortDescription)}
-              />
-            </div>
-          )}
-
-          {/* Detailed Description */}
-          {activity.longDescription && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Detailed Description</h2>
-              <div className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                {(() => {
-                  let cleanDescription = activity.longDescription
-                    .replace(/<br\s*\/?>/gi, '\n')
-                    .replace(/<[^>]*>/g, '')
-                    .replace(/&nbsp;/g, ' ')
-                    .replace(/\n\s*\n/g, '\n\n')
-                    .trim();
-
-                  const lines = cleanDescription.split('\n').filter(line => line.trim().length > 0);
-                  let paragraphs = [];
-                  let bulletPoints = [];
-
-                  lines.forEach(line => {
-                    const trimmedLine = line.trim();
-                    if (trimmedLine.toLowerCase().includes('duration:') ||
-                        trimmedLine.toLowerCase().includes('difficulty:') ||
-                        trimmedLine.toLowerCase().includes('length:') ||
-                        trimmedLine.toLowerCase().includes('distance:') ||
-                        trimmedLine.toLowerCase().includes('trail type:') ||
-                        trimmedLine.toLowerCase().includes('terrain:') ||
-                        trimmedLine.toLowerCase().includes('trailhead location:') ||
-                        trimmedLine.toLowerCase().includes('another trailhead')) {
-                      bulletPoints.push(trimmedLine);
-                    } else {
-                      paragraphs.push(trimmedLine);
-                    }
-                  });
-
-                  return (
-                    <>
-                      {paragraphs.map((paragraph, index) => (
-                        <p key={`desc-${index}`} className="mb-4 last:mb-0">{paragraph}</p>
-                      ))}
-                      {bulletPoints.length > 0 && (
-                        <ul className="list-disc list-inside ml-4 mt-4 space-y-2">
-                          {bulletPoints.map((item, index) => (
-                            <li key={`bullet-${index}`} className="leading-relaxed">{item}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-          )}
-
-          {/* Accessibility Information */}
-          {activity.accessibilityInformation && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Accessibility Information</h2>
-              <div className="flex items-start gap-3">
-                <Accessibility className="h-5 w-5 mt-1" style={{ color: 'var(--text-secondary)' }} />
-                <div className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}
+            {activity.accessibilityInformation && (
+              <section>
+                <h2 className="park-sub">Accessibility Information</h2>
+                <div
+                  className="park-text"
                   dangerouslySetInnerHTML={renderSanitizedHtml(activity.accessibilityInformation)}
                 />
-              </div>
-            </div>
-          )}
+              </section>
+            )}
 
-          {/* Location & Coordinates */}
-          {(activity.latitude && activity.longitude) && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Location</h2>
-              <div className="flex items-center gap-2 mb-4">
-                <MapPin className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                  {activity.latitude}°N, {activity.longitude}°W
-                </p>
-              </div>
-              <a
-                href={`https://www.google.com/maps?q=${activity.latitude},${activity.longitude}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full transition hover:bg-white/5"
-                style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-              >
-                <ExternalLink className="h-4 w-4" />
-                <span>Get Directions</span>
-              </a>
-            </div>
-          )}
-
-          {/* Tags */}
-          {activity.tags && activity.tags.length > 0 && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Tags</h2>
-              <div className="flex flex-wrap gap-2">
-                {activity.tags.map((tag, index) => (
-                  <span key={index} className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm"
-                    style={{ backgroundColor: 'var(--surface-hover)', borderWidth: '1px', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
-                  >
-                    <Tag className="h-3 w-3" />
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Official NPS Page Link */}
-          {activity.url && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Official Information</h2>
-              <div className="flex items-center gap-3">
-                <ExternalLink className="h-5 w-5" style={{ color: 'var(--text-secondary)' }} />
-                <a href={activity.url} target="_blank" rel="noopener noreferrer"
-                  className="text-base font-medium hover:underline" style={{ color: 'var(--forest-600)' }}
+            {activity.latitude && activity.longitude && (
+              <section>
+                <h2 className="park-sub">Location</h2>
+                <p className="park-text">{activity.latitude}°N, {activity.longitude}°W</p>
+                <a
+                  href={`https://www.google.com/maps?q=${activity.latitude},${activity.longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tv-btn tv-btn--sm mt-4"
                 >
-                  View on Official NPS Website
+                  Get Directions
+                  <ExternalLink className="h-4 w-4" />
                 </a>
-              </div>
-            </div>
-          )}
+              </section>
+            )}
 
-          {/* Image Gallery */}
-          {hasImages && (
-            <div className="rounded-2xl p-6 mb-8"
-              style={{ backgroundColor: 'var(--surface)', borderWidth: '1px', borderColor: 'var(--border)' }}
-            >
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Gallery</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {activityImages.map((image, index) => (
-                  <div key={index} onClick={() => setSelectedImageIndex(index)}
-                    className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer transition hover:opacity-80 ${
-                      selectedImageIndex === index ? 'ring-2 ring-forest-500' : ''
-                    }`}
-                  >
-                    <OptimizedImage
-                      src={image.url}
-                      alt={image.altText || `${activity.title} - Image ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            {activity.tags?.length > 0 && (
+              <section>
+                <h2 className="park-sub">Tags</h2>
+                <div className="park-facts mt-0">
+                  {activity.tags.map((tag, index) => <span key={index}>{tag}</span>)}
+                </div>
+              </section>
+            )}
+
+            {activity.url && (
+              <section>
+                <h2 className="park-sub">Official Information</h2>
+                <a href={activity.url} target="_blank" rel="noopener noreferrer" className="tv-more">
+                  View on Official NPS Website
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </section>
+            )}
+
+            {hasImages && (
+              <section>
+                <h2 className="park-sub">Gallery</h2>
+                <div className="park-gallery">
+                  {activityImages.map((image, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setSelectedImageIndex(index)}
+                      aria-pressed={selectedImageIndex === index}
+                      className="tv-pic"
+                    >
+                      <OptimizedImage
+                        src={image.url}
+                        alt={image.altText || `${activity.title} - Image ${index + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 };

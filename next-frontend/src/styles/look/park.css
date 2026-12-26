@@ -1,0 +1,343 @@
+/* New look: park pages. Shared pieces live in ../look.css. */
+
+/* ---------- Top: back link, name, actions, photo ---------- */
+.park-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--text-tertiary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.park-back:hover { color: var(--text-primary); }
+.park-title { display: grid; gap: 20px; padding-block: 4px 20px; }
+.park-title h1 { overflow-wrap: anywhere; }
+.park-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The share menu opens over the page, so it needs a solid background */
+.park-actions .absolute { background: var(--raise) !important; }
+.park-photo { aspect-ratio: 16 / 9; border-radius: 24px; }
+.park-photo img { object-position: 50% 38%; }
+@media (max-width: 640px) {
+  .park-photo { aspect-ratio: 4 / 3; margin-inline: -8px; border-radius: 20px; }
+  .park-actions { gap: 6px; }
+  .park-actions > * { flex: 1 1 auto; }
+  .park-actions .ui-button { padding-inline: 10px !important; font-size: 0.875rem !important; }
+  .park-actions .ui-button svg { display: none; }
+}
+@media (min-width: 1000px) {
+  .park-back { margin-top: 20px; }
+  .park-photo { aspect-ratio: 21 / 9; border-radius: 28px; }
+}
+@media (min-width: 1100px) {
+  .park-title { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; padding-block: 20px 32px; }
+  .park-actions { padding-bottom: 8px; }
+}
+
+/* ---------- Key facts: one flat strip ---------- */
+.park-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-block: 24px 4px; }
+.park-strip h3 { color: var(--text-tertiary); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; }
+.park-strip__value {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-primary);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.park-strip__value--long { font-size: 1.0625rem; letter-spacing: -0.015em; line-height: 1.4; }
+.park-strip__note { min-height: 36px; padding-top: 6px; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.4; }
+.park-strip__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.park-strip__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 641px) {
+  .park-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 32px 8px; }
+  .park-strip__value { font-size: 1.625rem; }
+  .park-strip__value--long { font-size: 1.1875rem; }
+}
+/* On tablets the forecast strip sits right below, so this fact would repeat it */
+@media (min-width: 641px) and (max-width: 999px) { .park-strip__now { display: none; } }
+@media (min-width: 1000px) { .park-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 36px 12px; } }
+
+/* ---------- Text left, weather and alerts right ----------
+   Phone and tablet: one column. The right-hand boxes join it in their own order. */
+.park-cols { display: flex; flex-direction: column; gap: 32px; padding-top: 20px; }
+.park-cols > * { min-width: 0; }
+.park-side { display: contents; }
+.park-side > * { min-width: 0; order: 4; }
+.park-side > .park-side__alerts { order: 1; }
+.park-main { order: 2; scroll-margin-top: var(--site-header-height); }
+.park-side > .park-side__weather { order: 3; }
+@media (min-width: 641px) and (max-width: 999px) {
+  .park-side > .park-side__weather { order: -1; }
+  .park-side__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+}
+@media (max-width: 640px) { .park-side__pair { display: grid; gap: 20px; } }
+@media (min-width: 1000px) {
+  .park-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 48px 32px;
+    align-items: start;
+    padding-top: 28px;
+  }
+  .park-lead, .park-main { grid-column: 1; }
+  .park-main { scroll-margin-top: calc(var(--site-header-height) + 20px); }
+  .park-side { display: grid; grid-column: 2; grid-row: 1 / span 2; gap: 20px; }
+  .park-side__pair { display: grid; gap: 20px; }
+  .park-side__alerts--open { display: none; }
+}
+@media (min-width: 1200px) { .park-cols { grid-template-columns: minmax(0, 1fr) 372px; column-gap: 40px; } }
+
+.park-box { min-width: 0; padding: 22px; border-radius: 20px; background: var(--bg-secondary); }
+@media (min-width: 761px) { .park-box { padding: 26px; border-radius: 24px; } }
+.park-box h3 { color: var(--text-primary); font-size: 1.1875rem; font-weight: 500; line-height: 1.3; }
+.park-small { color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.5; }
+.park-links { margin-top: 14px; }
+.park-links > * {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+.park-links > *:hover { color: var(--link); }
+.park-links svg { flex: none; width: 18px; height: 18px; color: var(--text-tertiary); }
+.park-links small { display: block; color: var(--text-tertiary); font-size: 0.875rem; font-weight: 400; }
+
+/* ---------- Trailie planning block ---------- */
+.park-plan__head { display: flex; align-items: flex-start; gap: 14px; }
+.park-plan h2 { color: var(--text-primary); font-size: 1.5rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1.15; }
+.park-plan__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.park-plan__facts dt { color: var(--text-tertiary); font-size: 0.9375rem; }
+.park-plan__facts dd { margin-top: 3px; color: var(--text-primary); font-weight: 500; line-height: 1.35; }
+.park-plan__actions { display: flex; flex-direction: column; gap: 4px; }
+.park-plan__actions .tv-btn--go { justify-content: space-between; }
+.park-plan__actions .tv-btn:not(.tv-btn--go) { background: none; }
+.park-plan__actions .tv-btn:not(.tv-btn--go):hover { background: var(--button-filled-bg); }
+@media (min-width: 641px) {
+  .park-plan__head { gap: 18px; }
+  .park-plan h2 { font-size: 1.875rem; }
+  .park-plan__facts { grid-template-columns: 1.4fr 1fr 1.2fr 1fr; }
+  .park-plan__actions { flex-flow: row wrap; align-items: center; gap: 8px; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) { .park-plan__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Section buttons ----------
+   One swipeable row that stays under the header; on desktop they wrap, so all are in view. */
+.park-tabs {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 20;
+  margin: 0 calc(var(--public-gutter) * -1) 28px;
+  padding-block: 8px;
+  background: var(--bg-primary);
+}
+.park-tabs__row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 3px var(--public-gutter);
+  scrollbar-width: none !important;
+}
+.park-tabs__row::-webkit-scrollbar { display: none; }
+.park-tabs__row > * { flex: none; }
+@media (min-width: 1000px) {
+  .park-tabs { position: static; margin: 0 0 44px; padding-block: 0; background: none; }
+  .park-tabs__row { flex-wrap: wrap; overflow: visible; padding: 0; }
+}
+.park-tab__count { color: var(--text-tertiary); font-size: 0.875rem; font-weight: 500; }
+.park-tab__count--alert { color: var(--icon-travel); }
+[data-park-explore-tabs] .tv-chip svg { flex: none; width: 18px; height: 18px; color: var(--text-tertiary); }
+:is([data-park-explore-tabs], .park-filters) .tv-chip:is([aria-selected='true'], [aria-pressed='true']) :is(svg, .park-tab__count) { color: inherit; }
+
+/* Choices inside a section: swipe on phones, wrap from tablet up */
+.park-filters { margin-bottom: 24px; }
+@media (min-width: 641px) {
+  .park-filters { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+.park-filters .tv-chip > span:first-child { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Text and lists inside a section ---------- */
+.park-h2 { margin-bottom: 20px; }
+.tv-h2.park-h2 { font-size: clamp(2rem, 3.2vw, 2.5rem); }
+.park-sub {
+  margin-bottom: 14px;
+  color: var(--text-primary);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+@media (min-width: 761px) { .park-sub { font-size: 1.625rem; } }
+.park-block { margin-top: 44px; scroll-margin-top: calc(var(--site-header-height) + 84px); }
+@media (min-width: 1000px) { .park-block { margin-top: 48px; scroll-margin-top: calc(var(--site-header-height) + 24px); } }
+.park-text { color: var(--text-secondary); font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+@media (min-width: 761px) { .park-text { font-size: 1.0625rem; } }
+.park-text + .park-text { margin-top: 16px; }
+
+.park-rows > * { padding-block: 24px; border-top: 1px solid var(--border); }
+.park-rows > *:first-child { padding-top: 0; border-top: 0; }
+.park-rows--tight > * { padding-block: 14px; }
+@media (min-width: 761px) { .park-rows:not(.park-rows--tight) > * { padding-block: 32px; } .park-rows > *:first-child { padding-top: 0 !important; } }
+
+.park-item { display: grid; gap: 18px; }
+.park-item .tv-pic { aspect-ratio: 3 / 2; }
+@media (min-width: 641px) {
+  .park-item--photo { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+}
+@media (min-width: 1200px) { .park-item--photo { grid-template-columns: 270px minmax(0, 1fr); gap: 28px; } }
+.park-credit { margin-top: 8px; color: var(--text-tertiary); font-size: 0.875rem; line-height: 1.4; }
+.park-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.45; }
+.park-facts strong { color: var(--text-primary); font-weight: 500; }
+.park-item__text { margin-top: 12px; color: var(--text-secondary); font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.park-item__note { margin-top: 10px; color: var(--text-tertiary); font-size: 0.9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+.park-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 14px; }
+.park-item__actions:empty { display: none; }
+.park-good { color: var(--link); font-weight: 500; }
+.park-bad { color: var(--park-danger); font-weight: 500; }
+.park-listbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 12px; }
+
+/* Row that opens: fees and planning questions */
+.park-fold {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  list-style: none;
+  text-align: left;
+}
+@media (min-width: 761px) { .park-fold { font-size: 1.0625rem; } }
+:is(summary, button).park-fold { cursor: pointer; }
+.park-fold::-webkit-details-marker { display: none; }
+.park-fold > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.park-fold svg { flex: none; width: 20px; height: 20px; color: var(--text-tertiary); transition: transform 0.2s; }
+:is(details[open] > .park-fold, .park-fold[aria-expanded='true']) svg { transform: rotate(180deg); }
+.park-fold__body { padding-bottom: 22px; color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
+
+/* ---------- Alerts: calm rows, with closures and dangers on red ---------- */
+:root { --park-danger: color-mix(in srgb, var(--error) 82%, var(--text-primary)); }
+.park-alert { display: flex; gap: 12px; }
+.park-alert > svg { flex: none; width: 22px; height: 22px; margin-top: 3px; color: var(--text-tertiary); }
+.park-alert[data-tone='caution'] > svg,
+.park-alert[data-tone='caution'] .park-alert__kind { color: var(--icon-travel); }
+.park-alert[data-tone='danger'] > svg,
+.park-alert[data-tone='danger'] .park-alert__kind { color: var(--park-danger); }
+.park-alert__kind { display: block; color: var(--text-tertiary); font-size: 0.9375rem; font-weight: 500; line-height: 1.45; }
+.park-alerts-list > .park-alert { padding-block: 24px; border-top: 1px solid var(--border); }
+.park-alerts-list > .park-alert:first-child { border-top: 0; }
+.park-alerts-list > .park-alert[data-tone='danger'] {
+  margin-block: 8px;
+  padding: 22px;
+  border-top: 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--error) 9%, var(--bg-primary));
+}
+.park-alerts-list > .park-alert[data-tone='danger'] + .park-alert { border-top: 0; }
+.park-alerts-short > li { padding-block: 13px; border-top: 1px solid var(--border); color: var(--text-primary); font-size: 1rem; line-height: 1.4; }
+.park-alerts-short > li:first-child { border-top: 0; }
+
+/* ---------- Weather ---------- */
+/* Holds the room the forecast needs, so nothing jumps when it arrives */
+.park-weather[aria-busy='true'] { min-height: 26rem; }
+.park-weather__now { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
+.park-weather__temp { color: var(--text-primary); font-size: 3.25rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1.1; }
+.park-weather__temp span { margin-left: 8px; color: var(--text-tertiary); font-size: 1.125rem; font-weight: 400; letter-spacing: 0; }
+.park-weather__now > svg { flex: none; width: 52px; height: 52px; }
+.park-weather__more { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 14px; color: var(--text-tertiary); font-size: 0.875rem; }
+.park-weather__more > * { display: inline-flex; align-items: center; gap: 5px; }
+.park-weather__more svg { width: 16px; height: 16px; }
+.park-weather__days > li {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, 1fr) 24px auto auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+  color: var(--text-tertiary);
+  font-size: 0.9375rem;
+}
+.park-weather__days svg { width: 20px; height: 20px; }
+.park-weather__days b { color: var(--text-primary); font-weight: 500; }
+.park-weather__days small { min-width: 5.25rem; font-size: 0.875rem; text-align: right; }
+@media (min-width: 641px) and (max-width: 999px) {
+  .park-weather[aria-busy='true'] { min-height: 13rem; }
+  .park-weather { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; align-items: center; }
+  .park-weather > :not(.park-weather__days) { grid-column: 1; }
+  .park-weather__days { display: flex; grid-row: 1 / span 4; grid-column: 2; }
+  .park-weather__days > li { flex: 1; grid-template-columns: 1fr; justify-items: center; gap: 4px; border-top: 0; border-left: 1px solid var(--border); text-align: center; }
+  .park-weather__days small { min-width: 0; text-align: center; }
+  .park-weather__more { margin-bottom: 0; }
+}
+
+/* ---------- Photos, transit, reviews ---------- */
+.park-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.park-gallery .tv-pic { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; }
+.park-gallery .tv-pic:hover img { transform: scale(1.03); }
+@media (min-width: 761px) { .park-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.park-gallery .tv-pic[aria-pressed='true'] { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.park-stops { position: relative; margin-top: 12px; }
+.park-stops > li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 6px 0 6px 24px; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.45; }
+.park-stops > li::before { content: ''; position: absolute; top: 13px; left: 3px; width: 9px; height: 9px; border-radius: 999px; background: var(--border-hover); }
+.park-stops > li:is(:first-child, :last-child)::before { background: var(--link); }
+.park-stops > li:not(:last-child)::after { content: ''; position: absolute; top: 25px; bottom: -10px; left: 7px; width: 1px; background: var(--border-hover); }
+
+.park-stars { display: inline-flex; gap: 2px; color: var(--icon-travel); }
+.park-stars svg { width: 18px; height: 18px; }
+.park-stars svg[data-off] { color: var(--text-tertiary); }
+.park-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+.park-input:focus { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 1px; }
+
+/* "Read before you go" and "You Might Also Like" */
+.park-more-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+@media (max-width: 640px) {
+  .park-also { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .park-also .tv-pic { margin-bottom: 10px; border-radius: 16px; }
+  .park-also .tv-h3 { font-size: 1.0625rem; }
+  .park-also .tv-h3 .tv-soft { display: block; font-size: 0.9375rem; }
+}
+
+/* ---------- Photo viewer: photo in the middle, words below it ---------- */
+.park-viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: rgb(0 0 0 / 0.95); color: #fff; }
+.park-viewer button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: rgb(255 255 255 / 0.15); color: #fff; }
+.park-viewer button:hover { background: rgb(255 255 255 / 0.26); }
+.park-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+:is(.park-back, .park-strip__link, .park-links > *, [data-park-explore-tabs] .tv-chip, .park-filters .tv-chip, .park-fold, .park-gallery .tv-pic):focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) { .park-fold svg { transition: none; } }

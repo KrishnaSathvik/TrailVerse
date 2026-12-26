@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Star, ThumbsUp, MoreVertical, Plus, MessageSquare,
-  Camera, X, Upload, AlertCircle, Edit, Trash2
-} from '@components/icons';
+import { Star, ThumbsUp, MoreVertical, X } from '@components/icons';
 import Spinner from '../common/Spinner';
 import { useQueryClient } from '@tanstack/react-query';
 import PhotoLightbox from '../common/PhotoLightbox';
@@ -15,63 +12,46 @@ import { useWebSocket } from '../../hooks/useWebSocket';
 import { getBestAvatar } from '../../utils/avatarGenerator';
 import { logEvent, logReviewCreate } from '../../utils/analytics';
 import ParkTabEmptyState from './ParkTabEmptyState';
+import { TabHeading } from './ParkTabParts';
 
-const TAB_CARD_STYLE = {
-  backgroundColor: 'var(--surface-hover)',
-  borderWidth: '1px',
-  borderColor: 'var(--border)',
-};
+/** Five stars, filled up to `rating`. */
+function Stars({ rating }) {
+  return (
+    <span className="park-stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {[...Array(5)].map((_, i) => (
+        <Star key={i} weight={i < rating ? 'fill' : 'regular'} data-off={i < rating ? undefined : ''} />
+      ))}
+    </span>
+  );
+}
 
-const FORM_CARD_STYLE = {
-  ...TAB_CARD_STYLE,
-  borderLeftWidth: '4px',
-  borderLeftColor: 'var(--accent-green)',
-};
-
-const INPUT_STYLE = {
-  backgroundColor: 'var(--surface)',
-  borderWidth: '1px',
-  borderColor: 'var(--border)',
-  color: 'var(--text-primary)',
-};
-
-const INPUT_CLASS =
-  'w-full px-4 py-3 rounded-xl outline-none transition focus:ring-2 focus:ring-emerald-500/25';
-
-function ReviewStarPicker({
-  value,
-  hoverValue = 0,
-  onChange,
-  onHover,
-  onLeave,
-  starClass = 'h-7 w-7',
-}) {
+function ReviewStarPicker({ value, hoverValue = 0, onChange, onHover, onLeave }) {
   const display = hoverValue || value;
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      {[...Array(5)].map((_, i) => {
-        const isActive = i < display;
-        return (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onChange(i + 1)}
-            onMouseEnter={() => onHover?.(i + 1)}
-            onMouseLeave={() => onLeave?.()}
-            className="p-0.5 transition-transform hover:scale-110"
-            aria-label={`Rate ${i + 1} out of 5`}
-          >
-            <Star
-              className={`${starClass} transition-all`}
-              weight={isActive ? 'fill' : 'regular'}
-              style={{ color: isActive ? '#facc15' : 'var(--text-tertiary)' }}
-            />
-          </button>
-        );
-      })}
-      <span className="ml-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-        {display} out of 5 stars
-      </span>
+    <div className="flex flex-wrap items-center">
+      <div className="park-stars -ml-2">
+        {[...Array(5)].map((_, i) => {
+          const isActive = i < display;
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onChange(i + 1)}
+              onMouseEnter={() => onHover?.(i + 1)}
+              onMouseLeave={() => onLeave?.()}
+              className="grid h-11 w-11 place-items-center"
+              aria-label={`Rate ${i + 1} out of 5`}
+            >
+              <Star
+                weight={isActive ? 'fill' : 'regular'}
+                data-off={isActive ? undefined : ''}
+                style={{ width: 28, height: 28 }}
+              />
+            </button>
+          );
+        })}
+      </div>
+      <span className="park-small ml-2">{display} out of 5 stars</span>
     </div>
   );
 }
@@ -79,10 +59,10 @@ function ReviewStarPicker({
 function ReviewFormField({ label, children, optional = false }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
+      <label className="mb-2 block font-medium" style={{ color: 'var(--text-primary)' }}>
         {label}
         {optional && (
-          <span className="font-normal ml-1" style={{ color: 'var(--text-tertiary)' }}>
+          <span className="ml-1 font-normal" style={{ color: 'var(--text-tertiary)' }}>
             (optional)
           </span>
         )}
@@ -105,8 +85,8 @@ function ReviewImageUpload({
   return (
     <ReviewFormField label={`Photos (${selectedCount}/${maxImages})`}>
       <div
-        className="border-2 border-dashed rounded-xl p-6 text-center transition-colors cursor-pointer hover:border-emerald-500/40"
-        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+        className="cursor-pointer rounded-2xl border border-dashed p-6 hover:border-[var(--link)]"
+        style={{ borderColor: 'var(--border-hover)', backgroundColor: 'var(--bg-primary)' }}
         onClick={() => fileInputRef.current?.click()}
         onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
         role="button"
@@ -120,51 +100,32 @@ function ReviewImageUpload({
           onChange={(e) => onSelect(e.target.files)}
           className="hidden"
         />
-        <Camera className="h-8 w-8 mx-auto mb-2" style={{ color: 'var(--text-tertiary)' }} />
-        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <p style={{ color: 'var(--text-primary)' }}>
           {selectedCount >= maxImages
             ? 'Maximum images reached'
             : 'Click to upload photos or drag and drop'}
         </p>
-        <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>
-          PNG, JPG, GIF up to {maxFileSize / (1024 * 1024)}MB each
-        </p>
+        <p className="park-small">PNG, JPG, GIF up to {maxFileSize / (1024 * 1024)}MB each</p>
       </div>
 
       {imageErrors.length > 0 && (
-        <div
-          className="mt-3 p-3 rounded-xl"
-          style={{
-            backgroundColor: 'rgba(239, 68, 68, 0.08)',
-            borderWidth: '1px',
-            borderColor: 'rgba(239, 68, 68, 0.25)',
-          }}
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-            <div className="text-sm text-red-600 dark:text-red-400">
-              {imageErrors.map((error, index) => (
-                <p key={index}>{error}</p>
-              ))}
-            </div>
-          </div>
+        <div className="park-bad mt-3 text-[0.9375rem]" role="alert">
+          {imageErrors.map((error, index) => (
+            <p key={index}>{error}</p>
+          ))}
         </div>
       )}
 
       {imagePreviews.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="park-gallery mt-4">
           {imagePreviews.map((preview, index) => (
-            <div key={preview.id} className="relative group">
-              <img
-                src={preview.preview}
-                alt={`Preview ${index + 1}`}
-                className="w-full h-24 object-cover rounded-xl border"
-                style={{ borderColor: 'var(--border)' }}
-              />
+            <div key={preview.id} className="tv-pic">
+              <img src={preview.preview} alt={`Preview ${index + 1}`} />
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full"
+                style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
                 aria-label="Remove image"
               >
                 <X className="h-4 w-4" />
@@ -177,41 +138,40 @@ function ReviewImageUpload({
   );
 }
 
-function ReviewFormActions({ uploading, submitLabel, onCancel, disabled = false }) {
+/** Submit and Cancel. Without `onSubmit` the main button submits the form around it. */
+function ReviewFormActions({ uploading, submitLabel, busyLabel, onSubmit, onCancel }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 pt-2">
+    <div className="flex flex-wrap items-center gap-2 pt-2">
       <button
-        type="submit"
-        disabled={uploading || disabled}
-        className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
+        type={onSubmit ? 'button' : 'submit'}
+        onClick={onSubmit}
+        disabled={uploading}
+        className="tv-btn tv-btn--go disabled:cursor-not-allowed disabled:opacity-50"
       >
         {uploading ? (
           <>
             <Spinner size={16} />
-            <span>Uploading...</span>
+            <span>{busyLabel}</span>
           </>
         ) : (
-          <>
-            <Upload className="h-4 w-4" />
-            <span>{submitLabel}</span>
-          </>
+          <span>{submitLabel}</span>
         )}
       </button>
-      <button
-        type="button"
-        onClick={onCancel}
-        disabled={uploading}
-        className="px-6 py-3 rounded-xl font-semibold transition disabled:opacity-50"
-        style={{
-          backgroundColor: 'var(--surface)',
-          borderWidth: '1px',
-          borderColor: 'var(--border)',
-          color: 'var(--text-primary)',
-        }}
-      >
+      <button type="button" onClick={onCancel} disabled={uploading} className="tv-btn disabled:opacity-50">
         Cancel
       </button>
+    </div>
+  );
+}
+
+function ReviewPhotos({ photos, onOpen }) {
+  return (
+    <div className="park-gallery mt-5">
+      {photos.map((photo, index) => (
+        <button key={index} type="button" className="tv-pic" onClick={() => onOpen(photos, index)}>
+          <img src={photo.url || photo} alt={photo.caption || `Review image ${index + 1}`} loading="lazy" />
+        </button>
+      ))}
     </div>
   );
 }
@@ -653,182 +613,132 @@ const ReviewSection = ({
 
   return (
     <div>
-      <h2
-        className="text-2xl font-bold mb-6 flex items-center gap-2"
-        style={{ color: 'var(--text-primary)' }}
-      >
-        <MessageSquare className="h-6 w-6" />
-        Reviews
-        {totalReviews > 0 && (
-          <span className="text-base font-normal ml-1" style={{ color: 'var(--text-tertiary)' }}>
-            ({totalReviews})
-          </span>
-        )}
-      </h2>
+      <TabHeading count={totalReviews}>Reviews</TabHeading>
 
-      <div
-        className="rounded-xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        style={TAB_CARD_STYLE}
-      >
+      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <div
-            className="text-4xl sm:text-5xl font-bold tabular-nums leading-none"
+            className="text-5xl font-medium leading-none tracking-tighter tabular-nums"
             style={{ color: 'var(--text-primary)' }}
           >
             {averageRating > 0 ? averageRating.toFixed(1) : '0.0'}
           </div>
           <div>
-            <div className="flex items-center gap-1 mb-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className="h-5 w-5"
-                  weight={i < Math.floor(averageRating) ? 'fill' : 'regular'}
-                  style={{
-                    color: i < Math.floor(averageRating) ? '#facc15' : 'var(--text-tertiary)',
-                  }}
-                />
-              ))}
-            </div>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <Stars rating={Math.floor(averageRating)} />
+            <p className="park-small">
               Based on {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
             </p>
           </div>
         </div>
 
         {!showReviewForm && (
-          <button
-            type="button"
-            onClick={() => setShowReviewForm(true)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-green)',
-              color: 'white',
-            }}
-          >
-            <Plus className="h-4 w-4" />
+          <button type="button" onClick={() => setShowReviewForm(true)} className="tv-btn tv-btn--go">
             Write a Review
           </button>
         )}
       </div>
 
       {showReviewForm && (
-        <div className="rounded-xl overflow-hidden mb-6" style={FORM_CARD_STYLE}>
-          <div className="p-6">
-            <h3 className="text-lg font-semibold mb-5" style={{ color: 'var(--text-primary)' }}>
-              Write a Review
-            </h3>
-            <form onSubmit={handleSubmitReview} className="space-y-5">
-              <ReviewFormField label="Rating">
-                <ReviewStarPicker
-                  value={newReview.rating}
-                  hoverValue={hoveredRating}
-                  onChange={(rating) => setNewReview({ ...newReview, rating })}
-                  onHover={setHoveredRating}
-                  onLeave={() => setHoveredRating(0)}
-                />
-              </ReviewFormField>
+        <div className="tv-panel mb-10">
+          <h3 className="park-sub">Write a Review</h3>
+          <form onSubmit={handleSubmitReview} className="space-y-6">
+            <ReviewFormField label="Rating">
+              <ReviewStarPicker
+                value={newReview.rating}
+                hoverValue={hoveredRating}
+                onChange={(rating) => setNewReview({ ...newReview, rating })}
+                onHover={setHoveredRating}
+                onLeave={() => setHoveredRating(0)}
+              />
+            </ReviewFormField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {!isAuthenticated && (
-                  <ReviewFormField label="Name" optional>
-                    <input
-                      type="text"
-                      value={newReview.userName || ''}
-                      onChange={(e) => setNewReview({ ...newReview, userName: e.target.value })}
-                      className={INPUT_CLASS}
-                      style={INPUT_STYLE}
-                      placeholder="Guest Explorer"
-                      maxLength="50"
-                    />
-                  </ReviewFormField>
-                )}
-
-                <ReviewFormField label="Visit Year">
-                  <select
-                    value={newReview.visitYear}
-                    onChange={(e) => setNewReview({ ...newReview, visitYear: parseInt(e.target.value, 10) })}
-                    className={INPUT_CLASS}
-                    style={INPUT_STYLE}
-                    required
-                  >
-                    {visitYearOptions.map((year) => (
-                      <option key={year} value={year}>
-                        {year}
-                      </option>
-                    ))}
-                  </select>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {!isAuthenticated && (
+                <ReviewFormField label="Name" optional>
+                  <input
+                    type="text"
+                    value={newReview.userName || ''}
+                    onChange={(e) => setNewReview({ ...newReview, userName: e.target.value })}
+                    className="park-input"
+                    placeholder="Guest Explorer"
+                    maxLength="50"
+                  />
                 </ReviewFormField>
-              </div>
-
-              <ReviewFormField label="Title">
-                <input
-                  type="text"
-                  value={newReview.title}
-                  onChange={(e) => setNewReview({ ...newReview, title: e.target.value })}
-                  className={INPUT_CLASS}
-                  style={INPUT_STYLE}
-                  placeholder="Give your review a title (5-100 characters)"
-                  required
-                  minLength="5"
-                  maxLength="100"
-                />
-              </ReviewFormField>
-
-              <ReviewFormField label="Review">
-                <textarea
-                  value={newReview.comment}
-                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
-                  className={`${INPUT_CLASS} resize-none`}
-                  style={INPUT_STYLE}
-                  rows="5"
-                  placeholder="Share your experience... (minimum 10 characters)"
-                  required
-                  minLength="10"
-                  maxLength="2000"
-                />
-                <p className="text-xs mt-2 text-right" style={{ color: 'var(--text-tertiary)' }}>
-                  {newReview.comment.length}/2000
-                </p>
-              </ReviewFormField>
-
-              {isAuthenticated && (
-                <ReviewImageUpload
-                  fileInputRef={fileInputRef}
-                  selectedCount={selectedImages.length}
-                  maxImages={maxImages}
-                  maxFileSize={maxFileSize}
-                  imageErrors={imageErrors}
-                  imagePreviews={imagePreviews}
-                  onSelect={handleImageSelect}
-                  onRemove={removeImage}
-                />
               )}
 
-              <ReviewFormActions
-                uploading={uploadingImages}
-                submitLabel="Submit Review"
-                onCancel={resetNewReviewForm}
+              <ReviewFormField label="Visit Year">
+                <select
+                  value={newReview.visitYear}
+                  onChange={(e) => setNewReview({ ...newReview, visitYear: parseInt(e.target.value, 10) })}
+                  className="park-input"
+                  required
+                >
+                  {visitYearOptions.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+              </ReviewFormField>
+            </div>
+
+            <ReviewFormField label="Title">
+              <input
+                type="text"
+                value={newReview.title}
+                onChange={(e) => setNewReview({ ...newReview, title: e.target.value })}
+                className="park-input"
+                placeholder="Give your review a title (5-100 characters)"
+                required
+                minLength="5"
+                maxLength="100"
               />
-            </form>
-          </div>
+            </ReviewFormField>
+
+            <ReviewFormField label="Review">
+              <textarea
+                value={newReview.comment}
+                onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                className="park-input resize-none"
+                rows="5"
+                placeholder="Share your experience... (minimum 10 characters)"
+                required
+                minLength="10"
+                maxLength="2000"
+              />
+              <p className="park-small mt-1 text-right">{newReview.comment.length}/2000</p>
+            </ReviewFormField>
+
+            {isAuthenticated && (
+              <ReviewImageUpload
+                fileInputRef={fileInputRef}
+                selectedCount={selectedImages.length}
+                maxImages={maxImages}
+                maxFileSize={maxFileSize}
+                imageErrors={imageErrors}
+                imagePreviews={imagePreviews}
+                onSelect={handleImageSelect}
+                onRemove={removeImage}
+              />
+            )}
+
+            <ReviewFormActions
+              uploading={uploadingImages}
+              submitLabel="Submit Review"
+              busyLabel="Uploading..."
+              onCancel={resetNewReviewForm}
+            />
+          </form>
         </div>
       )}
 
       {reviews.length > 0 ? (
-        <div className="space-y-4">
-          {reviews.map(review => (
-            <div
-              key={review._id}
-              className="rounded-xl overflow-hidden"
-              style={TAB_CARD_STYLE}
-            >
-              <div className="p-6">
-              {editingReviewId === review._id ? (
-                <div className="space-y-5">
-                  <h3 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    Edit Review
-                  </h3>
+        <div className="park-rows">
+          {reviews.map((review) => {
+            if (editingReviewId === review._id) {
+              return (
+                <div key={review._id} className="space-y-6">
+                  <h3 className="tv-h3">Edit Review</h3>
 
                   <ReviewFormField label="Rating">
                     <ReviewStarPicker
@@ -845,8 +755,7 @@ const ReviewSection = ({
                       type="text"
                       value={editedReview.title}
                       onChange={(e) => setEditedReview({ ...editedReview, title: e.target.value })}
-                      className={INPUT_CLASS}
-                      style={INPUT_STYLE}
+                      className="park-input"
                       required
                     />
                   </ReviewFormField>
@@ -855,8 +764,7 @@ const ReviewSection = ({
                     <textarea
                       value={editedReview.comment}
                       onChange={(e) => setEditedReview({ ...editedReview, comment: e.target.value })}
-                      className={`${INPUT_CLASS} resize-none`}
-                      style={INPUT_STYLE}
+                      className="park-input resize-none"
                       rows="5"
                       required
                     />
@@ -866,8 +774,7 @@ const ReviewSection = ({
                     <select
                       value={editedReview.visitYear}
                       onChange={(e) => setEditedReview({ ...editedReview, visitYear: parseInt(e.target.value, 10) })}
-                      className={INPUT_CLASS}
-                      style={INPUT_STYLE}
+                      className="park-input"
                     >
                       {visitYearOptions.map((year) => (
                         <option key={year} value={year}>
@@ -888,229 +795,107 @@ const ReviewSection = ({
                     onRemove={removeImage}
                   />
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateReview(review._id)}
-                      disabled={uploadingImages}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition disabled:opacity-50"
-                      style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
-                    >
-                      {uploadingImages ? (
-                        <>
-                          <Spinner size={16} />
-                          <span>Updating...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="h-4 w-4" />
-                          <span>Update Review</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      disabled={uploadingImages}
-                      className="px-6 py-3 rounded-xl font-semibold transition disabled:opacity-50"
-                      style={{
-                        backgroundColor: 'var(--surface)',
-                        borderWidth: '1px',
-                        borderColor: 'var(--border)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  <ReviewFormActions
+                    uploading={uploadingImages}
+                    submitLabel="Update Review"
+                    busyLabel="Updating..."
+                    onSubmit={() => handleUpdateReview(review._id)}
+                    onCancel={handleCancelEdit}
+                  />
                 </div>
-              ) : (
-                <>
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex gap-3 min-w-0">
-                      <img
-                        src={review.userId?.avatar || getBestAvatar(review.userId || { userName: review.userName }, {}, 'travel')}
-                        alt={`${review.userName || review.userId?.name || 'User'}'s avatar`}
-                        className="w-11 h-11 rounded-full object-cover border-2 shrink-0"
-                        style={{ borderColor: 'var(--border)' }}
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                          e.target.nextSibling.style.display = 'flex';
-                        }}
-                      />
-                      <div
-                        className="w-11 h-11 rounded-full items-center justify-center font-semibold text-white hidden shrink-0"
-                        style={{ backgroundColor: 'var(--accent-green)' }}
-                      >
-                        {review.userName?.charAt(0)?.toUpperCase() || review.userId?.name?.charAt(0)?.toUpperCase() || 'U'}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
-                          {review.userName || review.userId?.name || 'Anonymous'}
-                        </h4>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <div className="flex items-center gap-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className="h-4 w-4"
-                                weight={i < review.rating ? 'fill' : 'regular'}
-                                style={{
-                                  color: i < review.rating ? '#facc15' : 'var(--text-tertiary)',
-                                }}
-                              />
-                            ))}
-                          </div>
-                          {review.visitYear && (
-                            <span
-                              className="text-xs px-2.5 py-1 rounded-full"
-                              style={{
-                                backgroundColor: 'var(--surface-elevated)',
-                                color: 'var(--text-secondary)',
-                              }}
-                            >
-                              Visited {review.visitYear}
-                            </span>
-                          )}
-                          <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                            {new Date(review.createdAt).toLocaleDateString()}
-                          </span>
-                        </div>
+              );
+            }
+
+            const authorName = review.userName || review.userId?.name;
+            const userIdToCheck = user?.id || user?._id;
+            const hasUserVoted = review.helpfulUsers?.some((id) =>
+              id === userIdToCheck || id.toString() === userIdToCheck
+            );
+
+            return (
+              <div key={review._id}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 gap-3">
+                    <img
+                      src={review.userId?.avatar || getBestAvatar(review.userId || { userName: review.userName }, {}, 'travel')}
+                      alt={`${authorName || 'User'}'s avatar`}
+                      className="h-11 w-11 shrink-0 rounded-full object-cover"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                    <div
+                      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full font-medium text-white"
+                      style={{ backgroundColor: 'var(--accent-green)' }}
+                    >
+                      {authorName?.charAt(0)?.toUpperCase() || 'U'}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="truncate font-medium" style={{ color: 'var(--text-primary)' }}>
+                        {authorName || 'Anonymous'}
+                      </h4>
+                      <div className="park-facts mt-0 items-center">
+                        <Stars rating={review.rating} />
+                        {review.visitYear && <span>Visited {review.visitYear}</span>}
+                        <span>{new Date(review.createdAt).toLocaleDateString()}</span>
                       </div>
                     </div>
+                  </div>
 
-                    {isReviewOwner(review) && (
-                      <div className="relative shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setOpenMenuId(openMenuId === review._id ? null : review._id)}
-                          className="p-1.5 rounded-lg transition"
-                          style={{ color: 'var(--text-tertiary)' }}
-                          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface)'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ''; }}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </button>
+                  {isReviewOwner(review) && (
+                    <div className="relative shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenuId(openMenuId === review._id ? null : review._id)}
+                        className="grid h-11 w-11 place-items-center rounded-full hover:bg-[var(--surface-hover)]"
+                        style={{ color: 'var(--text-tertiary)' }}
+                        aria-label="Review options"
+                        aria-expanded={openMenuId === review._id}
+                      >
+                        <MoreVertical className="h-5 w-5" />
+                      </button>
 
-                        {openMenuId === review._id && (
-                          <div
-                            className="absolute right-0 mt-2 w-48 rounded-xl shadow-2xl z-50 overflow-hidden border"
-                            style={{
-                              backgroundColor: 'var(--bg-tertiary)',
-                              borderColor: 'var(--border-hover)',
-                              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.2)',
-                            }}
+                      {openMenuId === review._id && (
+                        <div className="header-menu absolute right-0 top-full z-30 mt-1">
+                          <button type="button" onClick={() => handleEditClick(review)} className="header-menu__item">
+                            Edit Review
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReview(review._id)}
+                            className="header-menu__item park-bad"
                           >
-                            <button
-                              type="button"
-                              onClick={() => handleEditClick(review)}
-                              className="w-full flex items-center gap-3 px-4 py-3 text-left transition-all duration-200 group"
-                              style={{
-                                color: 'var(--text-primary)',
-                                borderBottom: '1px solid var(--border)',
-                              }}
-                              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface-hover)'; }}
-                              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ''; }}
-                            >
-                              <Edit className="h-4 w-4 group-hover:text-emerald-500 transition-colors" />
-                              <span className="font-medium group-hover:text-emerald-500 transition-colors">Edit Review</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteReview(review._id)}
-                              className="w-full flex items-center gap-3 px-4 py-3 text-left transition-all duration-200 group"
-                              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface-hover)'; }}
-                              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ''; }}
-                            >
-                              <Trash2 className="h-4 w-4 text-red-500 group-hover:text-red-600 transition-colors" />
-                              <span className="font-medium text-red-500 group-hover:text-red-600 transition-colors">Delete Review</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <h5 className="text-base font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                    {review.title}
-                  </h5>
-                  <p className="text-sm mb-4 whitespace-pre-line leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {review.comment || review.content}
-                  </p>
-                </>
-              )}
-
-              {/* Review Images - only show when not editing */}
-              {editingReviewId !== review._id && review.photos && review.photos.length > 0 && (
-                <div className="mb-4">
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {review.photos.map((photo, index) => (
-                      <button
-                        key={index}
-                        className="aspect-video rounded-xl overflow-hidden group"
-                        onClick={() => openLightbox(review.photos, index)}
-                      >
-                        <img
-                          src={photo.url || photo}
-                          alt={photo.caption || `Review image ${index + 1}`}
-                          className="w-full h-full object-cover transition-transform duration-500"
-                          loading="lazy"
-                        />
-                      </button>
-                    ))}
-                  </div>
+                            Delete Review
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-              {editingReviewId !== review._id && review.images && review.images.length > 0 && !review.photos && (
-                <div className="mb-4">
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {review.images.map((imageUrl, index) => (
-                      <button
-                        key={index}
-                        className="aspect-video rounded-xl overflow-hidden group"
-                        onClick={() => openLightbox(review.images, index)}
-                      >
-                        <img
-                          src={imageUrl}
-                          alt={`Review image ${index + 1}`}
-                          className="w-full h-full object-cover transition-transform duration-500"
-                          loading="lazy"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
-              {/* Helpful button - only show when not editing */}
-              {editingReviewId !== review._id && (() => {
-                const userIdToCheck = user?.id || user?._id;
-                const hasUserVoted = review.helpfulUsers?.some(id =>
-                  id === userIdToCheck || id.toString() === userIdToCheck
-                );
+                <h5 className="mt-4 text-lg font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>
+                  {review.title}
+                </h5>
+                <p className="park-item__text mt-1 whitespace-pre-line">{review.comment || review.content}</p>
 
-                return (
-                  <div className="flex items-center gap-4 text-sm pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleMarkHelpful(review._id)}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                      style={{
-                        color: hasUserVoted ? 'var(--link)' : 'var(--text-secondary)',
-                        backgroundColor: hasUserVoted ? 'rgba(16, 185, 129, 0.12)' : 'var(--surface)',
-                        borderWidth: '1px',
-                        borderColor: hasUserVoted ? 'rgba(16, 185, 129, 0.35)' : 'var(--border)',
-                      }}
-                    >
-                      <ThumbsUp className="h-4 w-4" weight={hasUserVoted ? 'fill' : 'regular'} />
-                      <span>{hasUserVoted ? 'Helpful' : 'Mark Helpful'} ({review.helpfulVotes || 0})</span>
-                    </button>
-                  </div>
-                );
-              })()}
+                {review.photos?.length > 0 && <ReviewPhotos photos={review.photos} onOpen={openLightbox} />}
+                {review.images?.length > 0 && !review.photos && (
+                  <ReviewPhotos photos={review.images} onOpen={openLightbox} />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleMarkHelpful(review._id)}
+                  className="tv-btn tv-btn--sm mt-5"
+                  style={hasUserVoted ? { color: 'var(--link)' } : undefined}
+                >
+                  <ThumbsUp className="h-4 w-4" weight={hasUserVoted ? 'fill' : 'regular'} />
+                  <span>{hasUserVoted ? 'Helpful' : 'Mark Helpful'} ({review.helpfulVotes || 0})</span>
+                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         !showReviewForm && (
