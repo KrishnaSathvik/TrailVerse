@@ -31,11 +31,11 @@ def test_forecast_shows_rain_a_week_and_where_it_ends():
     days = [{"date": f"2026-12-{27 + i}" if i < 5 else f"2027-01-0{i - 4}", "highF": 0, "lowF": -9,
              "description": "snow", "precipChance": 10 * i} for i in range(7)]
     days[1] |= {"rainIn": 0.12, "snow": True}
-    days[6] |= {"lowF": None}
+    days[6] |= {"lowF": None, "night": "Snow Showers"}
     structured, text = format_park_details(PARK, {"data": []}, {"data": {"current": {"temp": 5}, "forecast": days}})
     assert "0°F / -9°F — snow, 0% chance of rain or snow" in text
     assert "10% chance of rain or snow, about 0.12 in of rain, snow possible" in text
-    assert "high 0°F — snow, 60% chance of rain or snow" in text
+    assert "high 0°F — snow, 60% chance of rain or snow, at night: Snow Showers" in text
     assert "The forecast ends on Sat Jan 02" in text
     _, warm = format_park_details(PARK, {"data": []}, {"data": {"forecast": [
         {"date": "2026-12-27", "highF": 82, "lowF": 79, "description": "light rain", "precipChance": 38}]}})

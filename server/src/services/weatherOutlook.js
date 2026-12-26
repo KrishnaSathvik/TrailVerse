@@ -86,6 +86,8 @@ function daysFromPeriods(periods) {
       highF: day.day.temperature,
       lowF: night ? night.temperature : null,
       description: day.day.shortForecast || null,
+      // A sunny day can have a snowy night, and the chance above counts both.
+      night: (night?.shortForecast !== day.day.shortForecast && night?.shortForecast) || null,
       precipChance: chances.length ? Math.max(...chances) : null,
     };
   });
@@ -114,7 +116,8 @@ async function fetchNwsDays(latitude, longitude) {
 
 /**
  * One list of days, OpenWeather's first. The National Weather Service fills the
- * dates OpenWeather lacks. On the others, the higher chance of rain or snow counts.
+ * dates OpenWeather lacks. On the others, the higher chance of rain or snow counts,
+ * and the night's words are added when its chance is the higher one.
  */
 function mergeDays(openWeatherDays, nwsDays) {
   const byDate = new Map((nwsDays || []).map(day => [day.date, day]));
@@ -122,7 +125,11 @@ function mergeDays(openWeatherDays, nwsDays) {
     const other = byDate.get(day.date);
     if (!other) return day;
     const chances = [day.precipChance, other.precipChance].filter(Number.isFinite);
-    return { ...day, precipChance: chances.length ? Math.max(...chances) : null };
+    return {
+      ...day,
+      precipChance: chances.length ? Math.max(...chances) : null,
+      ...(other.night && other.precipChance > (day.precipChance ?? -1) && { night: other.night }),
+    };
   });
   const dates = new Set(first.map(day => day.date));
   const rest = (nwsDays || []).filter(day => !dates.has(day.date)).map(day => ({ ...day, source: 'nws' }));
@@ -137,10 +144,11 @@ const TOO_WARM_FOR_SNOW_F = 45;
 /** "40% chance of rain or snow, about 0.12 in of rain, snow possible" */
 function precipitation(day) {
   const parts = [];
-  const rainOnly = !day.snow && (day.lowF ?? day.highF) >= TOO_WARM_FOR_SNOW_F && !/snow/i.test(day.description || '');
+  const rainOnly = !day.snow && (day.lowF ?? day.highF) >= TOO_WARM_FOR_SNOW_F && !/snow/i.test(`${day.description} ${day.night}`);
   if (Number.isFinite(day.precipChance)) parts.push(`${day.precipChance}% chance of ${rainOnly ? 'rain' : 'rain or snow'}`);
   if (day.rainIn >= 0.01) parts.push(`about ${day.rainIn} in of rain`);
   if (day.snow) parts.push('snow possible');
+  if (day.night) parts.push(`at night: ${day.night}`);
   return parts.join(', ');
 }
 

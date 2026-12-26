@@ -25,7 +25,7 @@ test('OpenWeather days carry the highest chance and the rain, and only say that 
 test('National Weather Service half-days become days, without its snow depths', () => {
   const days = daysFromPeriods([
     period('2026-12-30T18:00:00-07:00', false, 12),
-    period('2026-12-31T06:00:00-07:00', true, 33),
+    period('2026-12-31T06:00:00-07:00', true, 33, { shortForecast: 'Sunny' }),
     period('2026-12-31T18:00:00-07:00', false, 15, {
       probabilityOfPrecipitation: { value: 70 },
       detailedForecast: 'Snow likely before 11pm. New snow accumulation of around 0.5 inches possible.',
@@ -33,8 +33,8 @@ test('National Weather Service half-days become days, without its snow depths', 
     period('2027-01-01T06:00:00-07:00', true, 35, { probabilityOfPrecipitation: { value: null } }),
   ]);
   expect(days).toEqual([
-    { date: '2026-12-31', highF: 33, lowF: 15, description: 'Chance Snow', precipChance: 70 },
-    { date: '2027-01-01', highF: 35, lowF: null, description: 'Chance Snow', precipChance: null },
+    { date: '2026-12-31', highF: 33, lowF: 15, description: 'Sunny', night: 'Chance Snow', precipChance: 70 },
+    { date: '2027-01-01', highF: 35, lowF: null, description: 'Chance Snow', night: null, precipChance: null },
   ]);
 });
 
@@ -73,6 +73,13 @@ test('OpenWeather keeps its days and the National Weather Service adds the later
   // The same date: OpenWeather's temperatures, and the higher chance.
   expect(days[1]).toMatchObject({ highF: 40, precipChance: 60 });
   expect(mergeDays(near, [])).toEqual(near);
+});
+
+test('a wet night is named when it is the reason for the higher chance', () => {
+  const sunny = { date: '2026-12-28', highF: 40, lowF: 20, description: 'clear sky', precipChance: 0, rainIn: 0, snow: false };
+  const nws = { date: '2026-12-28', highF: 41, lowF: 19, description: 'Sunny', night: 'Snow Showers', precipChance: 80 };
+  expect(forecastText(mergeDays([sunny], [nws]))).toContain('clear sky, 80% chance of rain or snow, at night: Snow Showers');
+  expect(forecastText(mergeDays([{ ...sunny, precipChance: 90 }], [nws]))).not.toContain('at night');
 });
 
 test('the words give each day, where the forecast ends and where it came from', () => {

@@ -64,7 +64,8 @@ def _format_precipitation(day: dict[str, Any]) -> str:
     """'40% chance of rain or snow, about 0.12 in of rain', from whatever the backend has."""
     parts = []
     low = day.get("lowF") if day.get("lowF") is not None else day.get("highF")
-    snowy = day.get("snow") or "snow" in str(day.get("description") or "").lower()
+    words = f"{day.get('description')} {day.get('night')}".lower()
+    snowy = day.get("snow") or "snow" in words
     kind = "rain" if low is not None and low >= 45 and not snowy else "rain or snow"
     if day.get("precipChance") is not None:
         parts.append(f"{day['precipChance']}% chance of {kind}")
@@ -72,6 +73,8 @@ def _format_precipitation(day: dict[str, Any]) -> str:
         parts.append(f"about {day['rainIn']} in of rain")
     if day.get("snow"):
         parts.append("snow possible")
+    if day.get("night"):
+        parts.append(f"at night: {day['night']}")
     return ", ".join(parts)
 
 
