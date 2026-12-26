@@ -110,7 +110,7 @@ export default function CompareTable({ parks, rows, inCommon, linksFor, onRemove
       >
         <div role="row" className="cmp-row cmp-photos">
           <div role="rowheader" className="cmp-label cmp-key">
-            <p><b>What’s different stands out.</b> What’s the same is gray.</p>
+            <p>Gray means every park is the same.</p>
             {inCommon.length > 0 && <p>In common: {inCommon.join(', ')}.</p>}
           </div>
           {parks.map((park) => (

@@ -35,6 +35,8 @@ export function compareParkName(fullName) {
 function feeFact(park) {
   const fees = park.entranceFees;
   if (fees === undefined) return null;
+  // The same as the park page: a park with no fee in the park service's list is free to enter
+  if (Array.isArray(fees) && fees.length === 0) return fact('Free');
   const primary = pickPrimaryEntranceFee(fees);
   const cost = formatParkFeeCost(primary?.cost);
   if (!cost) return NOT_LISTED;
@@ -88,8 +90,8 @@ function facilitiesFact(park) {
 
 function parkingFact(lots, failed) {
   if (Array.isArray(lots)) {
-    const { primaryLabel, liveNote } = summarizeCompareParking(lots);
-    return fact(primaryLabel, liveNote);
+    const areas = summarizeCompareParking(lots);
+    return areas ? fact(areas) : NOT_LISTED;
   }
   return failed ? FAILED : LOADING;
 }
@@ -134,7 +136,7 @@ export function buildCompareRows(parks, { isLoading, parkingByCode = {}, parking
   return [
     row('fee', 'Entrance fee', feeFact),
     row('bestMonths', 'Best time to visit', bestMonthsFact),
-    row('crowds', 'Crowds this month', crowdFact, 'Usual for the month, not live'),
+    row('crowds', 'Crowds this month', crowdFact),
     row('weather', 'Weather now', weatherFact),
     row('activities', 'Top activities', activitiesFact),
     row('facilities', 'Facilities', facilitiesFact),

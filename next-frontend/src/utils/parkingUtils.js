@@ -86,28 +86,16 @@ export function getParkingLiveStatusDisplay(liveStatus, now = new Date()) {
   };
 }
 
+/** What it costs to park. Some lots carry the park's entrance fee or a $0, which say nothing about parking. */
 export function formatParkingFee(fee) {
-  if (!fee?.cost && fee?.cost !== 0) return null;
+  if (!(Number(fee?.cost) > 0) || /entrance/i.test(fee.title || '')) return null;
   const cost = `$${fee.cost}`;
   if (fee.title?.trim()) return `${fee.title.trim()} — ${cost}`;
   return cost;
 }
 
-/** Short summary for compare table cells (NPS parking lots feed). */
+/** Short summary for compare table cells. */
 export function summarizeCompareParking(parkingLots) {
-  const lots = Array.isArray(parkingLots) ? parkingLots : [];
-  const withLive = lots.filter((lot) => getParkingLiveStatusDisplay(lot?.liveStatus).showBadge);
-
-  return {
-    lotCount: lots.length,
-    liveStatusCount: withLive.length,
-    primaryLabel: lots.length > 0
-      ? `${lots.length} NPS lot${lots.length === 1 ? '' : 's'} listed`
-      : 'No NPS parking feed',
-    liveNote: withLive.length > 0
-      ? `${withLive.length} with live occupancy`
-      : lots.length > 0
-        ? 'See park page for fees and access'
-        : 'Check official park site for parking',
-  };
+  const count = Array.isArray(parkingLots) ? parkingLots.length : 0;
+  return count > 0 ? `${count} parking area${count === 1 ? '' : 's'}` : null;
 }

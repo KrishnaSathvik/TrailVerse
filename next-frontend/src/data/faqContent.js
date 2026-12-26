@@ -16,7 +16,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "Is TrailVerse free?",
-        "answer": "TrailVerse currently offers free browsing and free accounts. Website guests can complete 5 Trailie chat turns within the 48-hour guest allowance. Sign in to continue beyond that allowance. Voice and connected apps have separate usage limits; external services may require their own account or plan."
+        "answer": "Yes. Browsing is free, and so is an account. Without an account you can send Trailie 5 messages every 48 hours; sign in to send more. Voice calls have their own limits, and ChatGPT or Claude may need their own account or plan."
       },
       {
         "question": "Where should I start?",
@@ -38,7 +38,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "What AI powers Trailie?",
-        "answer": "The current website planner uses OpenAI. Talk to Trailie uses OpenAI’s voice models through a separate voice experience. The service handles model selection; you do not need to choose a model. Your request and relevant conversation or trip context are processed by AI services."
+        "answer": "Trailie uses OpenAI, both in chat and in voice calls. Your messages and the trip details they need are sent to OpenAI to write each reply."
       },
       {
         "question": "Can Trailie book a hotel, restaurant, or permit?",

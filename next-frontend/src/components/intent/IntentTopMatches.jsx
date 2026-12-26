@@ -41,7 +41,7 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
         const json = await res.json();
         const raw = json.data ?? json.parks ?? [];
         if (cancelled) return;
-        setParks(mergeFeaturedParks(raw, landing.featuredParkCodes, 24));
+        setParks(mergeFeaturedParks(raw, landing.featuredParkCodes, landing.parkLimit ?? 24));
         setStatus('ready');
       } catch {
         if (!cancelled) setStatus('error');
@@ -52,7 +52,7 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
     return () => {
       cancelled = true;
     };
-  }, [landing.searchQuery, landing.featuredParkCodes, initialParks]);
+  }, [landing.searchQuery, landing.featuredParkCodes, landing.parkLimit, initialParks]);
 
   if (status === 'loading') {
     return <IntentTopMatchesSkeleton />;

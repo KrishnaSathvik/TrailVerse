@@ -115,7 +115,7 @@ export function getPrimaryEntranceFeeSummary(entranceFees) {
     const formatted = formatParkFeeCost(primary.cost);
     return {
       price: formatted ? `From ${formatted}` : 'See details',
-      subtitle: primary.title || 'Reservation required',
+      subtitle: 'For a tour or timed ticket',
     };
   }
 
@@ -123,6 +123,11 @@ export function getPrimaryEntranceFeeSummary(entranceFees) {
     price: formatParkFeeCost(primary.cost) ?? 'See details',
     subtitle: primary.title || null,
   };
+}
+
+/** Leaves out prices for tour companies and school groups, which a family planning a trip never pays. */
+export function visitorEntranceFees(entranceFees) {
+  return (entranceFees || []).filter((fee) => !/^commercial|education\/academic/i.test((fee?.title || '').trim()));
 }
 
 /** Surface standard admission before reservation lines in detail lists. */

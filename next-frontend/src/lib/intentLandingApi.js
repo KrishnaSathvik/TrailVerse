@@ -99,7 +99,7 @@ export async function fetchIntentLandingParks(landing, { limit = DEFAULT_LIMIT }
         const json = await res.json();
         const rawParks = json.data ?? json.parks ?? [];
         const totalCount = json.count ?? rawParks.length;
-        const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, limit);
+        const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, landing.parkLimit ?? limit);
 
         if (parks.length > 0) {
           return { parks, totalCount };
@@ -144,7 +144,7 @@ export async function fetchIntentLandingParksClient(landing, { limit = DEFAULT_L
     const json = await res.json();
     const rawParks = json.data ?? json.parks ?? [];
     const totalCount = json.count ?? rawParks.length;
-    const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, limit);
+    const parks = mergeFeaturedParks(rawParks, landing.featuredParkCodes, landing.parkLimit ?? limit);
     return { parks, totalCount };
   } catch {
     return { parks: [], totalCount: 0 };

@@ -3,6 +3,12 @@ import Image from 'next/image';
 import { Clock, Download, ExternalLink, FileText } from '@components/icons';
 import { Facts, TabSection, iconFact } from './ParkTabParts';
 
+/** Yellowstone's video texts are camera notes: "Location: Norris Copyright Info: … Frame: 1920 x 1080 … Audio: 48000 Hz". Keep the place. */
+export function videoText(description = '') {
+  const camera = description.search(/\s*(?:Copyright Info:|Frame:\s*\d)/i);
+  return (camera < 0 ? description : description.slice(0, camera)).replace(/^Location:\s*/i, '').trim();
+}
+
 export function ParkPhotosTab({ state, photos, parkName, loadingMore, onOpen }) {
   return (
     <TabSection title="Photo Gallery" count={photos.length} state={state}>
@@ -29,6 +35,7 @@ export function ParkVideosTab({ state, videos }) {
     <TabSection title="Videos" count={state.ready ? videos.length : 0} state={state}>
       <div className="tv-grid">
         {state.ready && videos.map((video, index) => {
+          const text = videoText(video.description);
           const minutes = video.durationMs ? Math.round(video.durationMs / 60000) : 0;
           // Pick the best quality video URL from versions array
           const videoUrl = video.versions
@@ -54,7 +61,7 @@ export function ParkVideosTab({ state, videos }) {
               )}
               <h3 className="tv-h3">{video.title}</h3>
               {facts.length > 0 && <Facts items={facts} />}
-              {video.description && <p className="park-item__text">{video.description}</p>}
+              {text && <p className="park-item__text">{text}</p>}
             </div>
           );
         })}

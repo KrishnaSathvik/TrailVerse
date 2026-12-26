@@ -1143,10 +1143,7 @@ const ParkDetailInner = ({
               <div className="park-box">
                 <h3>Around This Park</h3>
                 <p className="park-small mt-1.5">
-                  Open nearby essentials in Google Maps without leaving your planning flow.
-                </p>
-                <p className="park-small mt-2">
-                  Results are from Google Maps and may not be up to date — especially in remote areas. Always verify hours, availability, and road conditions before heading out.
+                  Opens in Google Maps. In remote areas, call ahead to check hours.
                 </p>
                 <div className="park-links">
                   {NEARBY_SEARCHES.map((section) => (

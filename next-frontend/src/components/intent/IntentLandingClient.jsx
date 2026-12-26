@@ -142,12 +142,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
           ) : null}
 
           <section id="ranked-parks" className="info-chapter tv-read">
-            <h2 className="info-h2">Top matches</h2>
-            <p className="info-lead">
-              Sorted by how well each park fits this trip type — scenic views, pace, season, terrain, and
-              other traits from official NPS descriptions and activities. The summary under each name
-              highlights what earned its spot so you can compare finalists quickly.
-            </p>
+            <h2 className="info-h2">More parks to look at</h2>
             {children ?? (
               <IntentTopMatches landing={landing} initialParks={[]} fromPath={returnFrom} />
             )}
@@ -170,7 +165,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
         )}
 
         {relatedLandings.length > 0 && (
-          <InfoSection id="related-searches" title="Related searches">
+          <InfoSection id="related-searches" title="More park lists">
             <div className="info-rows">
               {relatedLandings.map((related) => (
                 <Link key={related.path} href={related.path} className="info-row group">
@@ -178,7 +173,7 @@ function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
                   <span>
                     <span className="info-text block">{related.hubExcerpt ?? related.metaDescription}</span>
                     <span className="tv-more group-hover:underline">
-                      See ranked parks
+                      See the parks
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   </span>

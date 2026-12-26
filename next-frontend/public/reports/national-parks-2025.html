@@ -156,7 +156,7 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
 }
 
 /* Glacier bars: height is a share of 1850, the count stands above each bar */
-.glacier-timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.glacier-timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .g-bar { display: grid; grid-template-rows: auto 150px auto; }
 .g-bar-fill { align-self: end; border-radius: 10px; background: var(--chart-cool); }
 .gb-count { margin-bottom: 8px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.03em; }
@@ -238,12 +238,12 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <p class="hero-eyebrow">A TrailVerse Data Investigation</p>
     <h1 class="hero-title">America's Parks<br>Are Being <span>Loved<br>to Death</span></h1>
     <p class="hero-subtitle">
-      323 million visits in 2025 — the third-highest year in history, even through a 43-day government shutdown. The 10 most popular national parks take about half of all national park visits, while other parks sit mostly empty and a $23 billion repair bill goes unpaid.
+      323 million visits in 2025 — the sixth-highest year in history, even through a 43-day government shutdown. The 10 most popular national parks take about half of all national park visits, while other parks sit mostly empty and a $23 billion repair bill goes unpaid.
     </p>
     <div class="hero-stats">
       <div class="hero-stat">
         <span class="num">323M</span>
-        <span class="lbl">2025 visits · NPS data released March 2026</span>
+        <span class="lbl">visits in 2025</span>
       </div>
       <div class="hero-stat">
         <span class="num">26</span>
@@ -259,27 +259,26 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <div class="scroll-line"></div>
     <span>Scroll</span>
   </div>
-  <div class="photo-credit">Photo: Unsplash</div>
 </section>
 
 <!-- INTRO BAND -->
 <div class="intro-band">
-  2025 NPS data (released March 13, 2026): 323M visits — down 2.7% from 2024's all-time record, but 26 parks still broke their own records. The concentration problem isn't easing.
+  Visits were down 2.7% from 2024's all-time record, but 26 parks still broke their own records.
 </div>
 
-<!-- SCREEN 2: THE 1% PROBLEM -->
+<!-- SCREEN 2: WHERE EVERYONE GOES -->
 <section id="numbers">
   <div class="bg-img"></div>
   <div class="bg-overlay"></div>
   <div class="section-content">
     <div>
-      <span class="eyebrow gold">The 1% Problem</span>
+      <span class="eyebrow gold">Where Everyone Goes</span>
       <h2 class="section-title fade-up">10 parks.<br><span class="gold">Half the crowd.</span></h2>
       <p class="body-text fade-up">
         America has 64 national parks. In 2025, the <strong>top 10 took about 52% of all visits to them</strong>. The bottom 10 shared about 465,000 between them.
       </p>
       <p class="body-text fade-up">
-        Great Smoky Mountains drew <strong>11.53 million visitors in 2025</strong>. Kobuk Valley National Park drew <strong>7,786</strong>. One park. Same country. Same public land. <strong>Nearly 1,500 times the traffic.</strong>
+        Great Smoky Mountains drew <strong>11.53 million visitors in 2025</strong>. Kobuk Valley National Park drew <strong>7,786</strong>.
       </p>
       <div class="stat-grid fade-up">
         <div class="stat-card">
@@ -287,22 +286,22 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
           <span class="sc-lbl">Great Smoky Mountains — America's most visited park (2025)</span>
         </div>
         <div class="stat-card">
-          <span class="sc-num rust">1,479×</span>
-          <span class="sc-lbl">More visits at Great Smoky vs. Kobuk Valley NP — same public land</span>
+          <span class="sc-num rust">1,480×</span>
+          <span class="sc-lbl">As many visits at Great Smoky as at Kobuk Valley</span>
         </div>
         <div class="stat-card">
           <span class="sc-num blue">7,786</span>
-          <span class="sc-lbl">Visits to Kobuk Valley NP in 2025 — America's least-visited park</span>
+          <span class="sc-lbl">Visits to Kobuk Valley in 2025 — America's least-visited national park</span>
         </div>
         <div class="stat-card">
           <span class="sc-num gold">323M</span>
-          <span class="sc-lbl">Total 2025 NPS recreation visits — source: NPS, March 13, 2026</span>
+          <span class="sc-lbl">Visits to all National Park Service sites in 2025</span>
         </div>
       </div>
     </div>
     <div>
       <div class="chart-wrap fade-up">
-        <div class="chart-title">2025 Visits — Top 10 National Parks (millions) · NPS, March 2026</div>
+        <div class="chart-title">2025 visits to the top 10 national parks, in millions</div>
         <svg id="parks-chart" width="100%" height="340"></svg>
       </div>
     </div>
@@ -318,34 +317,21 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <span class="eyebrow rust">The Instagram Machine</span>
     <h2 class="section-title fade-up">A photo went viral.<br><span class="rust">A park was never the same.</span></h2>
     <p class="body-text fade-up">
-      A peer-reviewed study in the <em>Proceedings of the National Academy of Sciences</em> (Georgia Tech, 2024) is the first to statistically link social media to national park overcrowding. <strong>Parks with high social media exposure saw 16–22% more visitors</strong> than parks with low exposure. The divergence began in 2013 — the year Instagram and Twitter went mainstream.
+      A 2024 Georgia Tech study linked social media to busier national parks. <strong>Parks with high social media exposure saw visits grow 16–22% more</strong> than parks with little exposure. The gap began to widen in 2014.
     </p>
     <div class="stat-grid fade-up">
       <div class="stat-card">
-        <span class="sc-num gold">+22%</span>
-        <span class="sc-lbl">More visitors at high-exposure parks vs. low — PNAS study, 2024</span>
-      </div>
-      <div class="stat-card">
-        <span class="sc-num rust">2013</span>
-        <span class="sc-lbl">When the divergence started — Instagram and Twitter go mainstream</span>
+        <span class="sc-num gold">16–22%</span>
+        <span class="sc-lbl">More growth in visits at parks that are popular on social media</span>
       </div>
       <div class="stat-card">
         <span class="sc-num blue">2×</span>
-        <span class="sc-lbl">Joshua Tree visitation since 2000 — more than doubled from social exposure</span>
-      </div>
-      <div class="stat-card">
-        <span class="sc-num gold">+50%</span>
-        <span class="sc-lbl">Rocky Mountain NP visitation since 2000 — driven by organic viral posts</span>
+        <span class="sc-lbl">Joshua Tree now gets more than twice as many visits as in 2000</span>
       </div>
     </div>
     <p class="body-text fade-up">
-      It's not the parks' own accounts doing it. It's <strong>organic visitor content</strong> — photos and videos shared and reshared — that drives the most traffic. Posts with negative sentiment actually <em>decrease</em> visits the following year. The algorithm has become America's unofficial park ranger, and it only knows a handful of views.
+      The study also found that negative posts about a park go with <em>fewer</em> visits. Social media has become America's unofficial park ranger, and it only knows a handful of views.
     </p>
-    <div class="chart-wrap fade-up">
-      <div class="chart-title">Visitation trend — High vs. Low social media exposure parks (indexed to 2010)</div>
-      <svg id="insta-chart" width="100%" height="190"></svg>
-    </div>
-    <div class="photo-credit">Photo: Unsplash</div>
   </div>
 </section>
 
@@ -357,39 +343,31 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <span class="eyebrow rust">What It Actually Does</span>
     <h2 class="section-title fade-up">The bill<br><span class="rust">that never gets paid.</span></h2>
     <p class="body-text fade-up">
-      Overtourism isn't an aesthetic problem — it's a physical one. Trails erode. Wildlife corridors collapse. Hot springs get clogged with coins. And the repair bill keeps compounding — now at <strong>$22.986 billion</strong> in deferred maintenance across the NPS system, the largest backlog of any federal land agency.
+      Overtourism isn't an aesthetic problem — it's a physical one. Trails erode. Meadows get trampled. Hot springs get clogged with coins. And the repair bill keeps growing — now at <strong>$22.986 billion</strong> in deferred maintenance across the NPS system, the largest backlog of any federal land agency.
     </p>
     <div class="fade-up">
       <div class="damage-row">
         <div class="d-icon">🏔️</div>
         <div>
           <span class="d-num">$22.986B</span>
-          <span class="d-lbl">Deferred maintenance backlog — NPS FY2024 Q4 official figure. Roads, buildings, utility systems, trails. NPS annual budget: under $3.5B.</span>
+          <span class="d-lbl">Repairs the parks have had to put off: roads, buildings, water and power lines, trails. The whole park service runs on less than $3.5B a year.</span>
         </div>
       </div>
       <div class="damage-row">
         <div class="d-icon">⚠️</div>
         <div>
-          <span class="d-num">13+</span>
-          <span class="d-lbl">Deaths on Angels Landing, Zion, since 2000. In summer, hundreds attempt the exposed 1,400-ft spine daily — causing dangerous congestion on narrow ledges. This trail was never built for high-volume traffic.</span>
-        </div>
-      </div>
-      <div class="damage-row">
-        <div class="d-icon">🌿</div>
-        <div>
-          <span class="d-num">$100M</span>
-          <span class="d-lbl">Estimated repairable visitor-caused damage — trampled meadows, vandalized formations, clogged hot springs. Source: University of Washington / NPS Cooperative Park Studies Unit.</span>
+          <span class="d-num">13</span>
+          <span class="d-lbl">People have died in falls from Zion's Angels Landing trail since 2000. The last half mile is a narrow ridge with long drops, and hikers now need a permit for it.</span>
         </div>
       </div>
       <div class="damage-row">
         <div class="d-icon">🥾</div>
         <div>
-          <span class="d-num">900+</span>
-          <span class="d-lbl">"Social trails" carved by off-path hikers through Mount Rainier's Paradise Meadows — some 3 feet deep. The park has been replanting trampled areas since the 1950s. More people, same fragile soil.</span>
+          <span class="d-num">800+</span>
+          <span class="d-lbl">"Social trails" worn by off-path hikers through Mount Rainier's Paradise Meadows when the park counted them in the 1980s. It still replants trampled ground there.</span>
         </div>
       </div>
     </div>
-    <div class="photo-credit">Photo: Unsplash</div>
   </div>
 </section>
 
@@ -405,14 +383,14 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
         Timed entry means you book a window or you don’t drive in. Arches used it from 2022 to 2025, after crowds surged <strong>73% in a single decade</strong>, from 1M to 1.8M annual visitors between 2011 and 2021.
       </p>
       <p class="body-text fade-up">
-        A Utah State University study found that <strong>84% of Arches visitors support the reservation system</strong> — and more than half said it improved their experience. The pushback comes mostly from those who couldn't get a ticket.
+        Utah State University asked Arches visitors about it in summer 2022. More than half said booking ahead made their visit better.
       </p>
       <div class="big-stat fade-up">
-        <span class="bs-num">84%</span><span class="bs-unit">support</span>
-        <div class="bs-cap">Of Arches visitors who used the timed-entry system — Utah State Univ. study</div>
+        <span class="bs-num">84%</span><span class="bs-unit">in favor</span>
+        <div class="bs-cap">of the Arches visitors asked wanted a booking system on their next visit</div>
       </div>
       <p class="body-text fade-up">
-        Then came a retreat. In 2026, Arches, Glacier, Mount Rainier and Yosemite all dropped the reservation to drive in. Rocky Mountain kept it. The debate: <strong>visitors and ecologists</strong> who want fewer people vs. <strong>gateway communities and access advocates</strong> who argue reservations favor the tech-savvy and wealthy.
+        Then came a retreat. In 2026, Arches, Glacier, Mount Rainier and Yosemite all dropped the reservation to drive in. Rocky Mountain kept it. People who want fewer crowds like booking ahead. Others say it shuts out travelers who can't plan months in advance.
       </p>
     </div>
     <div>
@@ -429,7 +407,6 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
       </div>
     </div>
   </div>
-  <div class="photo-credit">Photo: Unsplash</div>
 </section>
 
 <!-- SCREEN 6: THE OTHER AMERICA -->
@@ -438,9 +415,9 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
   <div class="bg-overlay"></div>
   <div class="section-content">
     <span class="eyebrow blue">The Other America</span>
-    <h2 class="section-title fade-up">Every famous park<br>has a <span class="blue">twin.</span></h2>
+    <h2 class="section-title fade-up">Famous parks<br>have a quieter <span class="blue">twin.</span></h2>
     <p class="body-text fade-up">
-      For every landscape the algorithm made famous, there's a near-identical one with a fraction of the crowd. Same geology. Same wildlife. Same public land. The difference is followers. In 2025, low social-media-exposure parks saw flat or declining visitation during the same period the famous parks were overwhelmed.
+      Love a famous park but not its crowds? These quieter parks offer a similar kind of trip.
     </p>
 
     <div id="twin-pairs">
@@ -454,33 +431,33 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
         <div class="twin-card cool">
           <div class="tc-name">Capitol Reef NP</div>
           <div class="tc-visits">~1.4M</div>
-          <div class="tc-lbl">2025 visits · no reservations needed</div>
+          <div class="tc-lbl">2025 visits · red cliffs, no permit for day hikes</div>
         </div>
       </div>
       <div class="twin-pair fade-up">
         <div class="twin-card hot">
           <div class="tc-name">Yosemite National Park</div>
           <div class="tc-visits">4.28M</div>
-          <div class="tc-lbl">2025 visits · no reservation to drive in during 2026</div>
+          <div class="tc-lbl">2025 visits · no booking to drive in during 2026</div>
         </div>
         <div class="twin-vs">↔</div>
         <div class="twin-card cool">
           <div class="tc-name">Lassen Volcanic NP</div>
           <div class="tc-visits">~505K</div>
-          <div class="tc-lbl">2025 visits · walk-in access, volcanic peaks</div>
+          <div class="tc-lbl">2025 visits · peaks, lakes and steaming ground</div>
         </div>
       </div>
       <div class="twin-pair fade-up">
         <div class="twin-card hot">
           <div class="tc-name">Arches National Park</div>
           <div class="tc-visits">~1.5M</div>
-          <div class="tc-lbl">2025 visits · no reservation to drive in during 2026</div>
+          <div class="tc-lbl">2025 visits · no booking to drive in during 2026</div>
         </div>
         <div class="twin-vs">↔</div>
         <div class="twin-card cool">
           <div class="tc-name">Black Canyon of the Gunnison</div>
           <div class="tc-visits">~250K</div>
-          <div class="tc-lbl">2025 visits · equally dramatic, rarely crowded</div>
+          <div class="tc-lbl">2025 visits · sheer walls half a mile deep</div>
         </div>
       </div>
       <div class="twin-pair fade-up">
@@ -493,11 +470,10 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
         <div class="twin-card cool">
           <div class="tc-name">Congaree National Park</div>
           <div class="tc-visits">~288K</div>
-          <div class="tc-lbl">2025 visits · SC's only national park, rarely crowded</div>
+          <div class="tc-lbl">2025 visits · tall old trees and boardwalks</div>
         </div>
       </div>
     </div>
-    <div class="photo-credit">Photo: Unsplash</div>
   </div>
 </section>
 
@@ -509,56 +485,49 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <span class="eyebrow blue">Running Out of Time</span>
     <h2 class="section-title fade-up">The parks <span class="blue">disappearing</span><br>before we even get there.</h2>
     <p class="body-text fade-up">
-      While overtourism reshapes who visits, climate change is reshaping the parks themselves. Glacier National Park drew <strong>3.14 million visitors in 2025</strong> — partly because people know the glaciers are leaving and want to see them before they're gone. The urgency is accelerating the very damage it fears.
+      While overtourism reshapes who visits, climate change is reshaping the parks themselves. Glacier National Park drew <strong>3.14 million visitors in 2025</strong>, while the ice it is named for keeps shrinking.
     </p>
     <div class="chart-wrap fade-up">
-      <div class="chart-title">Named glaciers remaining in Glacier National Park, Montana</div>
+      <div class="chart-title">Glaciers left in Glacier National Park</div>
       <div class="glacier-timeline">
         <div class="g-bar">
-          <div class="gb-count">150</div>
+          <div class="gb-count">About 150</div>
           <div class="g-bar-fill" style="height:100%;"></div>
           <div class="gb-year">1850</div>
         </div>
         <div class="g-bar">
-          <div class="gb-count">~80</div>
-          <div class="g-bar-fill" style="height:53%;"></div>
-          <div class="gb-year">1966</div>
+          <div class="gb-count">83</div>
+          <div class="g-bar-fill" style="height:55%;"></div>
+          <div class="gb-year">1968</div>
         </div>
         <div class="g-bar">
-          <div class="gb-count">~50</div>
-          <div class="g-bar-fill" style="height:33%;"></div>
-          <div class="gb-year">1998</div>
-        </div>
-        <div class="g-bar">
-          <div class="gb-count">~26</div>
+          <div class="gb-count">26</div>
           <div class="g-bar-fill" style="height:17%;"></div>
-          <div class="gb-year">2025</div>
+          <div class="gb-year">2015</div>
         </div>
       </div>
-      <p class="chart-note">Source: USGS Northern Rocky Mountain Science Center / NPS Glacier National Park. Average glacier size shrunk 39% since 1966. Grinnell Glacier loses 2–10 acres per year on a 115-acre body.</p>
     </div>
     <div class="stat-grid fade-up">
       <div class="stat-card">
         <span class="sc-num blue">39%</span>
-        <span class="sc-lbl">Average glacier shrinkage in Glacier NP since 1966 — USGS data</span>
+        <span class="sc-lbl">How much the park's glaciers shrank on average from 1966 to 2015</span>
       </div>
       <div class="stat-card">
-        <span class="sc-num rust">3°C</span>
-        <span class="sc-lbl">Average temperature rise across Alaska national parks since mid-20th century — NPS</span>
+        <span class="sc-num rust">5°F</span>
+        <span class="sc-lbl">How much Alaska has warmed since 1949</span>
       </div>
       <div class="stat-card">
         <span class="sc-num blue">95%</span>
-        <span class="sc-lbl">Share of Alaskan glaciers experiencing thinning, stagnation, or retreat — NPS</span>
+        <span class="sc-lbl">Of Alaska's glaciers are thinning, stalled or retreating</span>
       </div>
       <div class="stat-card">
         <span class="sc-num rust">⅓</span>
-        <span class="sc-lbl">Of UNESCO World Heritage site glaciers projected to vanish by 2050 — UN report</span>
+        <span class="sc-lbl">Of World Heritage sites with glaciers are expected to lose them by 2050</span>
       </div>
     </div>
     <p class="body-text fade-up">
       "These glaciers will be more or less gone in the next several decades," says USGS research ecologist Daniel Fagre. The park will likely keep the name. It won't keep the ice.
     </p>
-    <div class="photo-credit">Photo: Unsplash</div>
   </div>
 </section>
 
@@ -570,14 +539,14 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <span class="eyebrow gold">The Verdict</span>
     <h2 class="section-title fade-up">Visit smarter.<br><span class="gold">Not harder.</span></h2>
     <p class="body-text fade-up">
-      The national park system isn't broken — it's unevenly loved. The solution isn't to stop visiting. It's to redistribute that love. Every park on this list is public land. The ones with 7,786 visitors deserve the same attention as the ones with 11 million.
+      The national park system isn't broken — it's unevenly loved. The solution isn't to stop visiting. It's to redistribute that love. Kobuk Valley deserves the same attention as Great Smoky Mountains.
     </p>
     <div class="verdict-list">
       <div class="verdict-item">
         <div class="v-num">01</div>
         <div class="v-text">
           <h4>Go to the twin, not the icon</h4>
-          <p>For every overcrowded park there's a near-identical one with open trailheads. Black Canyon instead of Arches. Capitol Reef instead of Zion. North Cascades instead of Rainier. Fewer people, and no reservation to drive in.</p>
+          <p>Try Capitol Reef instead of Zion, Black Canyon instead of Arches, or North Cascades instead of Rainier. You'll meet far fewer people.</p>
         </div>
       </div>
       <div class="verdict-item">
@@ -607,19 +576,6 @@ section > .photo-credit { order: 1; width: 100%; max-width: var(--public-shell-w
     <div class="photo-credit">Photo: Unsplash / Robert Bye</div>
   </div>
 </section>
-
-<!-- SOURCES -->
-<div class="sources-bar">
-  <strong>SOURCES &amp; METHODOLOGY</strong> —
-  Visitor statistics: NPS Visitor Use Statistics Dashboard, 2025 annual data released March 13, 2026 (323,014,305 recreation visits) ·
-  Social media &amp; visitation: Wichman, G. (2024). "Social media influences National Park visitation." <em>PNAS</em>, <a href="https://www.pnas.org/doi/10.1073/pnas.2310417121">doi:10.1073/pnas.2310417121</a> ·
-  Glacier data: <a href="https://science.nasa.gov/earth/earth-observatory/world-of-change/glacier-national-park/">NASA Earth Observatory</a>; USGS Northern Rocky Mountain Science Center ·
-  Deferred maintenance: <a href="https://www.nps.gov/subjects/infrastructure/deferred-maintenance.htm">NPS By the Numbers FY2024 Q4</a> ($22.986B) ·
-  Visitor damage: UW / NPS Cooperative Park Studies Unit ·
-  Timed entry: NPS.gov individual park pages ·
-  All images: Unsplash free license (no attribution required, commercial use allowed) ·
-  <a href="/reports/when-to-go">Crowd calendar</a>
-</div>
 
 <!-- Site footer: the same links as components/common/Footer.jsx (kept in step by a test) -->
 <footer class="site-footer" data-site-footer>
@@ -759,61 +715,6 @@ function buildParksChart() {
   });
 }
 buildParksChart();
-
-// Instagram trend chart
-function buildInstaChart() {
-  const svgEl = document.getElementById('insta-chart');
-  if (!svgEl) return;
-  const W = svgEl.clientWidth || 600;
-  const H = 190;
-  const m = { top: 18, right: 76, bottom: 28, left: 36 };
-  const iW = W - m.left - m.right;
-  const iH = H - m.top - m.bottom;
-
-  const years = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2025];
-  const highSME = [100,104,109,116,126,135,148,158,166,172,162,180,188,194,198];
-  const lowSME  = [100,100,101,101,100,99,101,99,98,97,88,91,94,93,95];
-
-  const svg = d3.select('#insta-chart').attr('viewBox', `0 0 ${W} ${H}`).attr('width','100%').attr('height', H);
-  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
-
-  const x = d3.scaleLinear().domain([2010, 2025]).range([0, iW]);
-  const yS = d3.scaleLinear().domain([75, 210]).range([iH, 0]);
-
-  g.append('line').attr('x1', x(2013)).attr('x2', x(2013)).attr('y1', 0).attr('y2', iH)
-    .attr('stroke', isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.15)').attr('stroke-dasharray', '4,3');
-  g.append('text').attr('x', x(2013)+5).attr('y', 12)
-    .attr('fill', isDark ? 'rgba(255,255,255,0.38)' : 'rgba(30,30,30,0.45)').attr('font-size', 10).attr('font-family','Inter').text('Instagram era →');
-
-  g.append('g').attr('transform', `translate(0,${iH})`)
-    .call(d3.axisBottom(x).ticks(6).tickFormat(d => d))
-    .selectAll('text').attr('fill', isDark ? 'rgba(245,240,232,0.38)' : 'rgba(30,30,30,0.45)').attr('font-size', 10);
-  g.select('.domain').attr('stroke', isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)');
-  g.selectAll('.tick line').attr('stroke', isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)');
-
-  const lineGen = arr => d3.line().x((d,i) => x(years[i])).y(d => yS(d)).curve(d3.curveCatmullRom)(arr);
-
-  const lowPath = g.append('path').attr('d', lineGen(lowSME))
-    .attr('fill','none').attr('stroke','rgba(106,184,212,0.55)').attr('stroke-width', 2).attr('stroke-dasharray','5,3');
-  const highPath = g.append('path').attr('d', lineGen(highSME))
-    .attr('fill','none').attr('stroke','#d4a843').attr('stroke-width', 2.5);
-
-  [highPath, lowPath].forEach(path => {
-    const len = path.node().getTotalLength();
-    path.attr('stroke-dasharray', len+' '+len).attr('stroke-dashoffset', len);
-    ScrollTrigger.create({ trigger:'#insta-chart', start:'top 80%', once:true,
-      onEnter: () => path.transition().duration(2000).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0)
-    });
-  });
-
-  g.append('text').attr('x', iW+6).attr('y', yS(198)).attr('dy','0.35em')
-    .attr('fill','#d4a843').attr('font-size',11).attr('font-family','Inter').attr('font-weight','600').text('High');
-  g.append('text').attr('x', iW+6).attr('y', yS(95)).attr('dy','0.35em')
-    .attr('fill','rgba(106,184,212,0.8)').attr('font-size',11).attr('font-family','Inter').text('Low');
-  g.append('text').attr('x', 0).attr('y', -6)
-    .attr('fill', isDark ? 'rgba(245,240,232,0.28)' : 'rgba(30,30,30,0.35)').attr('font-size',10).attr('font-family','Inter').text('Indexed (2010 = 100)');
-}
-buildInstaChart();
 
 // Park items stagger
 ScrollTrigger.create({

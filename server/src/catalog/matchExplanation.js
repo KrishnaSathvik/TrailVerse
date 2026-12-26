@@ -125,10 +125,10 @@ function buildNaturalMatchReason(park, matchedTraits, primaryIntents) {
     .filter(Boolean);
 
   if (labels.length === 2) {
-    return `A solid fit — ${labels[0]} and ${labels[1]}.`;
+    return `Good for ${labels[0]} and ${labels[1]}.`;
   }
   if (labels.length === 1) {
-    return `A solid fit for ${labels[0]}.`;
+    return `Good for ${labels[0]}.`;
   }
   return 'Matches what you searched for.';
 }

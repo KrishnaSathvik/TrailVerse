@@ -10,13 +10,13 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Best National Parks for Dark Skies & Astrophotography',
     category: 'Park picks',
     hubExcerpt:
-      'IDA-class dark skies and Milky Way country — ranked for stargazing with live match reasons.',
+      'Very dark skies for stargazing and Milky Way photos.',
     metadataTitle: 'Best Dark Sky & Astrophotography Parks | TrailVerse',
     metaDescription:
-      'Best national parks for dark skies and astrophotography — stargazing and Milky Way destinations ranked by TrailVerse across remote NPS sites.',
+      'Best national parks for dark skies and astrophotography — remote parks for stargazing and Milky Way photos.',
     searchQuery: 'best parks dark sky astrophotography stargazing',
     intro:
-      'Astrophotography lives or dies on darkness — light pollution, moon phase, and weather matter as much as the park name. These picks lean remote, scenic, and naturally dark, with editorial notes on access and season below and live rankings from NPS trait search.',
+      'Astrophotography lives or dies on darkness — light pollution, moon phase, and weather matter as much as the park name. These picks lean remote, scenic, and naturally dark. Each one has notes on access and season.',
     quickAnswer:
       'Great Basin, Big Bend, Death Valley, and Canyonlands are among the darkest big-name options in the lower 48. Check moon calendars and park alerts; many desert roads are rough and summer nights still need water and heat planning.',
     featuredParkCodes: ['grba', 'bibe', 'deva', 'cany', 'crmo', 'caco'],
@@ -33,7 +33,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Big Bend National Park',
         label: 'Big Bend, Texas',
         description:
-          'Big Bend Ranch and the national park share some of the darkest skies in the lower 48 — the Rio Grande corridor, Chisos Basin rim, and desert flats under a dome of stars. Winter and shoulder seasons are the comfortable window; summer heat is brutal after dark without preparation. Border-area travel deserves a current alerts check.',
+          'Big Bend has some of the darkest skies in the lower 48 — the Rio Grande corridor, Chisos Basin rim, and desert flats under a dome of stars. Winter and shoulder seasons are the comfortable window; summer heat is brutal after dark without preparation. Border-area travel deserves a current alerts check.',
       },
       {
         parkCode: 'deva',
@@ -89,7 +89,7 @@ export const EXTENDED_INTENT_LANDINGS = [
       },
       {
         q: 'Can I stargaze without backpacking?',
-        a: 'Yes — many dark-sky parks offer roadside pullouts, front-country campgrounds, and short walks to viewpoints. TrailVerse ranks parks by scenic and photography traits; pair this list with live weather and alerts on each park page.',
+        a: 'Yes — many dark-sky parks offer roadside pullouts, front-country campgrounds, and short walks to viewpoints. Check the weather and alerts on the park’s page before you go.',
       },
     ],
     relatedLinks: [
@@ -103,13 +103,13 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Best National Parks for Families with Kids',
     category: 'Park picks',
     hubExcerpt:
-      'Junior Ranger-friendly parks with manageable trails, scenery, and pacing for kids — live ranked picks.',
+      'Junior Ranger-friendly parks with manageable trails, scenery, and pacing for kids.',
     metadataTitle: 'Best National Parks for Families with Kids | TrailVerse',
     metaDescription:
-      'Best national parks for families — kid-friendly trails, Junior Ranger programs, and scenic parks ranked by TrailVerse for parents planning NPS trips.',
+      'Best national parks for families — kid-friendly trails, Junior Ranger programs, and big scenery that is easy to reach.',
     searchQuery: 'best national parks for families with kids',
     intro:
-      'Family park trips succeed when the scenery is big but the mileage is small — visitor centers, short trails, campgrounds, and programs that keep kids engaged. TrailVerse ranks 470+ sites by family-friendly and scenic traits; our standouts below call out parks that reward patience without meltdowns.',
+      'Family park trips succeed when the scenery is big but the mileage is small — visitor centers, short trails, campgrounds, and programs that keep kids engaged. These parks do that well.',
     quickAnswer:
       'Yellowstone, Great Smoky Mountains, Grand Canyon (South Rim), Acadia, and Zion (with shuttle planning) are classic first family hits. Match park ambition to your youngest walker and build in pool or ice-cream off-ramps near gateway towns.',
     featuredParkCodes: ['yell', 'grsm', 'grca', 'acad', 'zion', 'arch'],
@@ -199,13 +199,15 @@ export const EXTENDED_INTENT_LANDINGS = [
       'Iconic, approachable first park trips — ranked for scenic payoff without expert-level logistics.',
     metadataTitle: 'Best National Parks for First-Time Visitors | TrailVerse',
     metaDescription:
-      'Best national parks for first-time visitors — iconic scenery, easy logistics, and beginner-friendly parks ranked by TrailVerse across 470+ NPS sites.',
+      'Best national parks for first-time visitors — iconic scenery, easy logistics, and parks that are easy for beginners.',
     searchQuery: 'best parks for first time visitors beginners',
     intro:
-      'Your first national park should feel like a highlight reel, not a logistics exam — big scenery, clear entry points, lodging and food nearby, and trails that do not require mountaineering skills. TrailVerse ranks parks by family-friendly, scenic, and accessible traits; the standouts below are the classics that still deliver for newcomers.',
+      'Your first national park should feel like a highlight reel, not a logistics exam — big scenery, clear entry points, lodging and food nearby, and trails that do not require mountaineering skills. These are the classics that still deliver for newcomers.',
     quickAnswer:
       'Yellowstone, Grand Canyon, Yosemite, Zion, and Great Smoky Mountains are the usual first-trip icons — each rewards a three-to-four-day stay rather than a drive-through. Pick one park, one season, and book lodging early for summer.',
-    featuredParkCodes: ['yell', 'grca', 'yose', 'zion', 'grsm', 'acad'],
+    // The search also turns up remote and little-known sites, so this list is only the classics
+    featuredParkCodes: ['yell', 'grca', 'yose', 'zion', 'grsm', 'acad', 'shen', 'grte', 'romo', 'brca', 'arch', 'glac'],
+    parkLimit: 12,
     standouts: [
       {
         parkCode: 'yell',
@@ -305,7 +307,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Great Sand Dunes National Park and Preserve',
         label: 'Great Sand Dunes, Colorado',
         description:
-          'Dogs allowed on the main dune field and many preserve areas — rare sand play where leashed pets can run (within reason) beside you. Medano Creek in spring adds splash time. Summer sand surface temperatures burn paw pads; early morning only in heat. Mosca or Alamosa for lodging.',
+          'Dogs allowed on the main dune field and many preserve areas — a rare chance to walk your leashed dog on big sand dunes. Medano Creek in spring adds splash time. Summer sand surface temperatures burn paw pads; early morning only in heat. Mosca or Alamosa for lodging.',
       },
       {
         parkCode: 'hosp',
@@ -385,7 +387,7 @@ export const EXTENDED_INTENT_LANDINGS = [
       'Snow, solitude, and off-season light — parks ranked for winter scenery and quieter visits.',
     metadataTitle: 'Best National Parks to Visit in Winter | TrailVerse',
     metaDescription:
-      'Best national parks in winter — snow scenery, off-season quiet, and winter activities ranked by TrailVerse with seasonal access notes.',
+      'Best national parks in winter — snow scenery, off-season quiet, and winter activities, with notes on what stays open.',
     searchQuery: 'best national parks winter snow off season',
     intro:
       'Winter rewrites familiar parks — fewer crowds, different light, and access that ranges from snowshoe paradise to partially closed roads. These picks lean scenic and wintry without assuming expert backcountry skills; check road and shuttle status on each park page before every trip.',
@@ -440,7 +442,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Death Valley National Park',
         label: 'Death Valley, California & Nevada',
         description:
-          'When summer closes the reasoning part of your brain, winter opens the park — Badwater and the dunes in tolerable temperatures. A flood on December 1, 2026 closed Artist\'s Drive and other roads, so check what has opened again. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
+          'Summer heat here is dangerous, so winter is the season to go — Badwater and the dunes in mild temperatures. A flood on December 1, 2026 closed Artist\'s Drive and other roads, so check what has opened again. Golden hour comes early; days are short. Popular winter weekends fill campgrounds; stars remain world-class after sunset.',
       },
       {
         parkCode: 'olym',
@@ -478,10 +480,10 @@ export const EXTENDED_INTENT_LANDINGS = [
       'Wheelchair-friendly trails, scenic drives, and visitor centers — ranked for accessibility.',
     metadataTitle: 'Accessible National Parks | TrailVerse',
     metaDescription:
-      'Accessible national parks — wheelchair-friendly trails, scenic drives, and ADA access ranked by TrailVerse for travelers with mobility needs.',
+      'Accessible national parks — wheelchair-friendly trails, scenic drives, and step-free access for travelers with mobility needs.',
     searchQuery: 'accessible national parks wheelchair mobility',
     intro:
-      'Accessibility in parks means more than a single paved loop — parking, restrooms, exhibits, shuttle access, and terrain all matter. TrailVerse ranks sites by accessibility traits from NPS data; our standouts highlight parks where scenic payoff does not require stairs or long rough trails.',
+      'Accessibility in parks means more than a single paved loop — parking, restrooms, exhibits, shuttle access, and terrain all matter. In these parks, the best views do not need stairs or long rough trails.',
     quickAnswer:
       'Cuyahoga Valley, Shenandoah overlooks, Great Smoky Mountains visitor areas, Acadia carriage roads, and Grand Canyon South Rim paved sections offer strong accessibility mixes — always confirm current conditions and restroom access on the park page.',
     featuredParkCodes: ['cuva', 'shen', 'grsm', 'acad', 'grca', 'yell'],
@@ -546,7 +548,7 @@ export const EXTENDED_INTENT_LANDINGS = [
     faq: [
       {
         q: 'Which national parks have wheelchair-accessible trails?',
-        a: 'Many parks offer at least one accessible trail or boardwalk — Cuyahoga Valley, Congaree, Great Smoky Mountains, and Yellowstone geyser basins are standouts. NPS accessibility pages list current features; TrailVerse ranks by accessibility traits but always verify on the ground.',
+        a: 'Many parks offer at least one accessible trail or boardwalk — Cuyahoga Valley, Congaree, Great Smoky Mountains, and Yellowstone geyser basins are standouts. Each park’s own accessibility page lists what is open now.',
       },
       {
         q: 'Are national park shuttle buses accessible?',
@@ -568,13 +570,13 @@ export const EXTENDED_INTENT_LANDINGS = [
     title: 'Best National Parks for Wildlife Viewing',
     category: 'Park picks',
     hubExcerpt:
-      'Bison, bears, gators, and megafauna country — ranked for wildlife viewing with live match reasons.',
+      'Where to see bison, bears, gators, and elk.',
     metadataTitle: 'Best National Parks for Wildlife Viewing | TrailVerse',
     metaDescription:
-      'Best national parks for wildlife — bears, bison, elk, whales, and birding destinations ranked by TrailVerse across 470+ NPS sites.',
+      'Best national parks for wildlife — bears, bison, elk, whales, and birds, and when to see them.',
     searchQuery: 'best national parks wildlife viewing bears bison',
     intro:
-      'Wildlife trips reward patience, distance, and season — the same park can feel empty in April and electric in September. TrailVerse ranks 470+ sites by wildlife and nature traits from NPS descriptions and activities; our standouts below name parks where animals are part of the scenery, not a lottery ticket.',
+      'Wildlife trips reward patience, distance, and season — the same park can feel empty in April and electric in September. In these parks, your chances are good.',
     quickAnswer:
       'Yellowstone, Denali, Grand Teton, Everglades, and Katmai are headline wildlife parks — each with different species and access models. Carry binoculars, keep safe distances, and read active alerts before backcountry or bear-country travel.',
     featuredParkCodes: ['yell', 'dena', 'grte', 'ever', 'katm', 'glba'],
@@ -612,7 +614,7 @@ export const EXTENDED_INTENT_LANDINGS = [
         fullName: 'Everglades National Park',
         label: 'Everglades, Florida',
         description:
-          'Alligators are guaranteed at close range on Anhinga Trail and many boardwalks — wading birds, roseate spoonbills, and manatees in winter add variety. Mosquitoes own the wet season; dry winter months are the comfortable window. Airboat tours outside the park are loud; stick to NPS trails for quieter ecology.',
+          'Alligators are common along Anhinga Trail, especially in winter — wading birds, roseate spoonbills, and manatees in winter add variety. Mosquitoes own the wet season; dry winter months are the comfortable window. Airboat tours outside the park are loud; stick to NPS trails for quieter ecology.',
       },
       {
         parkCode: 'glba',

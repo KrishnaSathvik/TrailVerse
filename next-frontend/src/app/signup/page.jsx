@@ -219,10 +219,6 @@ const SignupPage = () => {
           {isLoading ? 'Creating account...' : 'Create Account'}
         </Button>
       </form>
-
-      <p className="acct-small">
-        By creating an account, you agree to TrailVerse&apos;s Terms and Privacy Policy.
-      </p>
     </AuthShell>
   );
 };

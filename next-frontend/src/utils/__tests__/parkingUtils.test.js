@@ -61,14 +61,13 @@ describe('parkingUtils', () => {
     expect(formatParkingFee({ cost: 10 })).toBe('$10');
   });
 
-  it('summarizeCompareParking counts lots and live status', () => {
-    const summary = summarizeCompareParking([
-      { liveStatus: { occupancy: 'Light', expirationDate: '2099-01-01 00:00:00.0' } },
-      { liveStatus: null },
-    ]);
-    expect(summary.lotCount).toBe(2);
-    expect(summary.primaryLabel).toBe('2 NPS lots listed');
-    expect(summary.liveStatusCount).toBe(1);
-    expect(summary.liveNote).toContain('live occupancy');
+  it('leaves out a lot’s entrance fee and a fee of nothing', () => {
+    expect(formatParkingFee({ title: 'Acadia Entrance Fee - Per person or vehicle', cost: '30.00' })).toBeNull();
+    expect(formatParkingFee({ title: 'Canyon Village Parking', cost: '0.00' })).toBeNull();
+  });
+
+  it('summarizeCompareParking counts the parking areas', () => {
+    expect(summarizeCompareParking([{ liveStatus: null }, {}])).toBe('2 parking areas');
+    expect(summarizeCompareParking([])).toBeNull();
   });
 });

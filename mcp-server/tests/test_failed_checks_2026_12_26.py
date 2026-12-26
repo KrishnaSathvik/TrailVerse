@@ -64,3 +64,23 @@ def test_compare_leaves_out_an_estimated_temperature():
     temps = {p["parkCode"]: p["currentTempF"] for p in structured["parks"]}
     assert temps == {"zion": 28, "arch": None}
     assert "60" not in text.split("## Strengths")[0].replace("|", " ").split()
+
+
+def test_compare_shows_the_fee_to_drive_in():
+    def fee(title, cost, description=""):
+        return {"title": title, "cost": cost, "description": description}
+
+    parks = {
+        "acad": [fee("Timed Entry Reservation - Location", "6.00"), fee("Entrance - Private Vehicle", "35.00"),
+                 fee("Entrance - Per Person", "20.00"), fee("Nonresident", "100.00")],
+        "cave": [fee("Timed Entry Reservation - Location", "1.00"), fee("Entrance - Per Person", "15.00")],
+        "hale": [fee("Entrance - Motorcycle", "25.00"), fee("Entrance - Private Vehicle", "30.00"),
+                 fee("Commercial Entrance - Van", "45.00")],
+        # Only a tram ticket: not a price to get in
+        "jeff": [fee("Timed Entry Reservation - Location", "19.00")],
+    }
+    resp = {"data": {"parks": [{"parkCode": code, "fullName": code, "states": "ME", "entranceFees": fees}
+                               for code, fees in parks.items()]}}
+    structured, _ = format_compare(resp)
+    assert {p["parkCode"]: p["entranceFee"] for p in structured["parks"]} == {
+        "acad": "$35.00", "cave": "$15.00", "hale": "$30.00", "jeff": None}

@@ -63,7 +63,7 @@ const VisitedParks = ({ visitedParks, onRemove }) => {
                 meta={(
                   <>
                     <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" style={{ color: 'var(--icon-event)' }} aria-hidden="true" />Visited {formatDate(park.visitDate)}</span>
-                    {rating?.totalReviews > 0 ? (
+                    {rating?.totalReviews >= 3 ? (
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--icon-travel)' }} />
                         {rating.averageRating.toFixed(1)} ({rating.totalReviews})

@@ -8,14 +8,14 @@ import { INTENT_LANDINGS, getIntentLandingCanonicalUrl } from '@/data/intentLand
 export const metadata = {
   title: 'National Park Planning Guides — Tools, Comparisons & AI Tips | TrailVerse',
     description:
-      'Planning guides and ranked park picks: 2027 fees and booking dates, road trips, airports, car-free parks, families, wildlife, dark skies and more across 470+ NPS sites.',
+      'Planning guides and park lists: 2027 fees and booking dates, road trips, airports, car-free parks, families, wildlife, dark skies and more across 470+ NPS sites.',
   alternates: {
     canonical: 'https://www.nationalparksexplorerusa.com/guides',
   },
   openGraph: {
     title: 'National Park Planning Guides | TrailVerse',
     description:
-      'Planning guides and ranked park picks for national park trips — tools, comparisons, and live search results.',
+      'Planning guides and park lists for national park trips, with tools and comparisons.',
     url: 'https://www.nationalparksexplorerusa.com/guides',
     siteName: 'TrailVerse',
     type: 'website',
@@ -25,7 +25,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'National Park Planning Guides | TrailVerse',
     description:
-      'Planning guides and ranked park picks for national park trips — tools, comparisons, and live search results.',
+      'Planning guides and park lists for national park trips, with tools and comparisons.',
     images: ['/og-image-trailverse.jpg'],
   },
 };
@@ -35,7 +35,7 @@ const collectionSchema = {
   '@type': 'CollectionPage',
   name: 'National Park Planning Guides — TrailVerse',
   description:
-    'Index of TrailVerse planning articles and ranked park lists by trip type.',
+    'Index of TrailVerse planning articles and park lists by trip type.',
   url: 'https://www.nationalparksexplorerusa.com/guides',
   hasPart: [
     ...GUIDES.map((guide) => ({
@@ -97,7 +97,7 @@ export default function GuidesHubPage() {
                   key={landing.path}
                   guide={landing}
                   href={landing.path}
-                  ctaLabel="See ranked parks →"
+                  ctaLabel="See the parks →"
                 />
               ))}
             </div>
