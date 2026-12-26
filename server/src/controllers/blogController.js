@@ -1,6 +1,7 @@
 const BlogPost = require('../models/BlogPost');
 const User = require('../models/User');
 const emailService = require('../services/resendEmailService');
+const subscriberService = require('../services/subscriberService');
 const { getScheduledPostsInfo } = require('../services/schedulerService');
 const { clearCache } = require('../middleware/cache');
 const {
@@ -548,33 +549,28 @@ async function sendBlogNotifications(post) {
       ]
     }).select('email name firstName');
     
-    console.log(`📧 Sending blog notification to ${users.length} subscribers`);
-    
-    if (users.length === 0) {
-      console.log('⚠️ No subscribed users found');
-      return;
-    }
-    
-    // Collect all emails that will receive from registered users (to deduplicate)
-    const sentEmails = new Set();
+    // Accounts come first: someone on both lists gets the account email only.
+    const accountEmails = new Set(users.map(user => String(user.email || '').toLowerCase()));
+    const subscribers = (await subscriberService.findBlogEmailSubscribers())
+      .filter(subscriber => !accountEmails.has(subscriber.email));
+
+    const recipients = [...users, ...subscribers];
+    console.log(`📧 Sending blog notification to ${users.length} accounts and ${subscribers.length} newsletter signups`);
 
     // Send emails sequentially with delay to respect Resend rate limit (2/sec)
     let sentCount = 0;
-    for (const user of users) {
+    for (const [index, recipient] of recipients.entries()) {
+      // 600ms between attempts, failed ones included: they count toward the limit too
+      if (index > 0) await new Promise(r => setTimeout(r, 600));
       try {
-        sentEmails.add(user.email.toLowerCase());
-        await emailService.sendBlogNotification(user, post);
+        await emailService.sendBlogNotification(recipient, post);
         sentCount++;
-        // 600ms delay between sends to stay under 2/sec rate limit
-        if (sentCount < users.length) await new Promise(r => setTimeout(r, 600));
       } catch (error) {
-        console.error(`Failed to send blog notification to ${user.email}:`, error.message);
+        console.error(`Failed to send blog notification to ${recipient.email}:`, error.message);
       }
     }
 
-    console.log(`✅ Blog notifications sent to ${sentCount} of ${users.length} registered users`);
-    // Where Next? subscribers are not a blog-alert audience. Do not fan out
-    // to Subscriber rows here — that list is owned by the newsletter product.
+    console.log(`✅ Blog notifications sent to ${sentCount} of ${recipients.length} recipients`);
   } catch (error) {
     console.error('Error sending blog notifications:', error);
   }

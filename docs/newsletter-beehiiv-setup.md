@@ -12,6 +12,15 @@ Beehiiv is **delivery infrastructure**. Mongo `Subscriber` remains the consent s
 
 Do not deploy, change DNS, or sync the existing five confirmed subscribers from this document.
 
+## New blog posts by email (December 26, 2026)
+
+Beehiiv is not set up and is not needed for this. When a post is published, `sendBlogNotifications` (`server/src/controllers/blogController.js`) emails it through Resend to accounts with blog emails on **and** to confirmed newsletter signups.
+
+- **Who counts:** `confirmed`, status `subscribed` (or no status, for rows older than that field), not suppressed. This replaces the earlier rule that kept Where Next? signups out of blog emails.
+- **One email each:** someone with an account and a signup gets the account email only. An account that turned blog emails off is not emailed through its signup.
+- **Unsubscribe:** each signup's email links to `/api/subscribers/unsubscribe/<their token>`. Accounts keep the `/unsubscribe` page.
+- **Once per post:** `notificationSentAt` still guards every send. Presetting it publishes a post with no email to either list.
+
 ## Required environment (backend only)
 
 Set on the Express service (`server/`). Never `NEXT_PUBLIC_*`. Never send to the frontend. Never log.

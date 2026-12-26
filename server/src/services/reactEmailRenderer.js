@@ -77,7 +77,8 @@ class ReactEmailRenderer {
       blogCategory, 
       publishDate, 
       readTime, 
-      authorName 
+      authorName,
+      unsubscribeUrl
     } = data;
     
     const emailComponent = React.createElement(NewBlogEmail, {
@@ -93,7 +94,8 @@ class ReactEmailRenderer {
         day: 'numeric' 
       }),
       readTime: readTime || '5 min read',
-      authorName: authorName || 'TrailVerse Team'
+      authorName: authorName || 'TrailVerse Team',
+      unsubscribeUrl: unsubscribeUrl || 'https://nationalparksexplorerusa.com/unsubscribe'
     });
 
     return await render(emailComponent);
