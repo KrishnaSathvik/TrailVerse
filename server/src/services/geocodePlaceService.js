@@ -1000,6 +1000,7 @@ async function resolvePlaceFromMessage(userMessage, options = {}) {
 
 module.exports = {
   extractPlaceFromMessage,
+  geocodeCandidatesWithOpenMeteo,
   geocodePlace,
   matchKnownPlace,
   resolvePlaceFromMessage,
