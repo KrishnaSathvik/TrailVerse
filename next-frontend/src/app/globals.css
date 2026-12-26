@@ -1005,7 +1005,6 @@ section {
 .info-page input:focus-visible { outline: 2px solid var(--accent-green); outline-offset: 2px; }
 @media (max-width: 639px) { .info-stories { width: 100%; } }
 .info-page .public-discovery-link h2 { font-size: 20px; line-height: 1.4; }
-.info-page #submit-testimonial details > div > div { border-radius: 12px; backdrop-filter: none; }
 
 /* Match the existing public pages; card columns follow usable content width. */
 @media (min-width: 640px) {

@@ -7,13 +7,16 @@ exports.getTestimonials = async (req, res, next) => {
   try {
     const { approved = true, featured, parkCode, limit = 10 } = req.query;
 
+    // Only an admin may see unpublished submissions or the sender's email.
+    const isAdmin = req.user?.role === 'admin';
+
     const query = {};
-    if (approved === 'true') query.approved = true;
+    if (approved === 'true' || !isAdmin) query.approved = true;
     if (featured === 'true') query.featured = true;
     if (parkCode) query.parkCode = parkCode;
 
     const testimonials = await Testimonial.find(query)
-      .populate('user', 'name email avatar')
+      .populate('user', isAdmin ? 'name email avatar' : 'name avatar')
       .sort({ featured: -1, approvedAt: 1, submittedAt: -1 })
       .limit(parseInt(limit));
 

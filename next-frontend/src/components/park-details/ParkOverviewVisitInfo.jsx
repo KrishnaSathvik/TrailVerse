@@ -6,6 +6,7 @@ import {
   plainDescription,
   shouldShowOperatingHoursLocationName,
   sortEntranceFeesForDisplay,
+  visitorEntranceFees,
 } from '@/utils/parkVisitInfoUtils';
 
 function HoursList({ standardHours }) {
@@ -78,7 +79,7 @@ export default function ParkOverviewVisitInfo({ park }) {
       <FeeList
         id="entrance-fees"
         title="Entrance Fees"
-        items={sortEntranceFeesForDisplay(park?.entranceFees || [])}
+        items={sortEntranceFeesForDisplay(visitorEntranceFees(park?.entranceFees))}
       />
 
       {operatingHours.length > 0 && (

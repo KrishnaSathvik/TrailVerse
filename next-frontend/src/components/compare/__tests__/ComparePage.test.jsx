@@ -149,6 +149,6 @@ describe('Compare page', () => {
     ['Entrance Fees & Parking', 'Crowds & Best Times', 'Activities & Facilities'].forEach((heading) => {
       expect(text).toContain(heading);
     });
-    expect(text).toContain('Compare hiking trails, campgrounds, lodging, visitor centers, and accessibility features side by side for any park or site.');
+    expect(text).toContain('Compare top activities, visitor centers, and campgrounds side by side for any park or site.');
   });
 });

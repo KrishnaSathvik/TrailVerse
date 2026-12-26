@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { monthCrowds } from '@/lib/crowdCalendar';
-import { buildCompareRows, compareParkName, isSameRow } from '../compareFacts';
+import { buildCompareRows, compareParkName, isSameRow, topActivities } from '../compareFacts';
 
 const zion = {
   parkCode: 'zion',
@@ -90,6 +90,11 @@ describe('compare facts', () => {
     expect(isSameRow([{ status: 'ok', value: 'Low' }, { status: 'ok', value: 'Low' }, { status: 'ok', value: 'High' }])).toBe(false);
     expect(isSameRow([{ status: 'ok', value: '2 lots' }, { status: 'ok', value: '2 lots', note: '1 live' }])).toBe(false);
     expect(isSameRow([{ status: 'loading', value: 'Loading…' }, { status: 'loading', value: 'Loading…' }])).toBe(false);
+  });
+
+  it('puts what people go for before umbrella activities', () => {
+    expect(topActivities(['Arts and Culture', 'Astronomy', 'Biking', 'Birdwatching', 'Camping', 'Hiking', 'Stargazing']).slice(0, 4))
+      .toEqual(['Hiking', 'Camping', 'Stargazing', 'Birdwatching']);
   });
 
   it('shortens park names for the columns', () => {

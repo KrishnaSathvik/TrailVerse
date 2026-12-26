@@ -80,7 +80,7 @@ const SavedEvents = ({ savedEvents, loading, onRemove, onClearAll }) => {
                 <h3 className="tv-h3">{event.title}</h3>
                 <p className="profile-meta">
                   <span><MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />{event.parkName}</span>
-                  <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />{typeof event.time === 'string' ? event.time : 'Time TBD'}</span>
+                  <span><Clock className="h-4 w-4" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />{typeof event.time === 'string' ? event.time : 'Time not listed'}</span>
                   {event.price && <span>{event.price}</span>}
                   <span>{getEventCategory(event)}</span>
                 </p>

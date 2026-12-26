@@ -99,7 +99,7 @@ const PARK_BLURBS = {
     quiet:
       'Among the lowest visitation of any full national park — confirm ferry schedules before mainland lodging.',
     couples:
-      'Adventure for two with a hard cap on crowds — wilderness island pacing, not scenic-drive tourism.',
+      'A wild island for two — boat or seaplane in, few other people, and trails instead of scenic drives.',
   },
   grba: {
     quiet_couples:
@@ -117,9 +117,9 @@ const PARK_BLURBS = {
   },
   viis: {
     quiet_couples:
-      'Blue Ridge drives and misty hollows — gentler crowds than Shenandoah on many weekends if you pick your entrance.',
+      'Island beaches, clear water for snorkeling, and quiet trails — most of St. John is parkland.',
     couples:
-      'Historic valley scenery and scenic byways — easy shared stops without extreme elevation.',
+      'Beach mornings at Trunk Bay, snorkeling, and sunset views over the Caribbean.',
   },
   crla: {
     quiet_couples:

@@ -336,7 +336,7 @@ export function ParkToursTab({ state, tours }) {
                 ? { url: photo.crops[0].url, alt: photo.altText || tour.title, credit: photo.credit }
                 : null}
               title={tour.title}
-              facts={[tour.type, iconFact(Clock, '--icon-travel', tourDuration(tour)), ...(tour.activities || []).map((item) => item.name)]}
+              facts={[tour.type !== 'Standard' && tour.type, iconFact(Clock, '--icon-travel', tourDuration(tour)), ...(tour.activities || []).map((item) => item.name)]}
             >
               <p className="park-item__text">{htmlToPlainText(tour.description)?.substring(0, 400)}</p>
               {tour.stops?.length > 0 && (

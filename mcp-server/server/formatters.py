@@ -1408,6 +1408,42 @@ _FEATURE_TOPIC_WORDS = (
 )
 
 
+_FEE_PASS = re.compile(r"america the beautiful|annual pass|interagency|senior pass|military pass|access pass|lifetime", re.I)
+_FEE_BOOKING = re.compile(r"reservation|timed[\s-]*entry|day-use[\s-]*permit", re.I)
+_FEE_NOT_VISITOR = re.compile(r"^commercial|education/academic|^nonresident", re.I)
+_FEE_VEHICLE = re.compile(r"\b(private\s+vehicle|vehicle\s+pass|automobile|per\s+vehicle)\b", re.I)
+_FEE_MOTORCYCLE = re.compile(r"\bmotorcycle\b", re.I)
+_FEE_PERSON = re.compile(r"\bper\s+person\b", re.I)
+
+
+def _entry_fee(fees: Any) -> dict[str, Any] | None:
+    """The fee a family pays to drive in, the one the website shows as the entrance fee.
+
+    NPS lists fees in no useful order: Acadia's first is a $6 car booking for Cadillac road.
+    None when a park lists only tour tickets or bookings, which are not a price to get in.
+    """
+    rows = [f for f in fees if isinstance(f, dict) and f.get("cost") is not None] if isinstance(fees, list) else []
+
+    def title(f: dict[str, Any]) -> str:
+        return str(f.get("title") or "").strip()
+
+    def is_entry(f: dict[str, Any]) -> bool:
+        if _FEE_NOT_VISITOR.search(title(f)):
+            return False
+        if _FEE_VEHICLE.search(title(f)) or _FEE_PERSON.search(title(f)):
+            return True
+        return not (_FEE_PASS.search(title(f)) or _FEE_BOOKING.search(f"{title(f)} {f.get('description') or ''}"))
+
+    def rank(f: dict[str, Any]) -> tuple[int, float]:
+        kind = next((n for n, p in ((3, _FEE_VEHICLE), (2, _FEE_MOTORCYCLE), (1, _FEE_PERSON)) if p.search(title(f))), 0)
+        try:
+            return kind, float(str(f.get("cost")).replace("$", "").replace(",", ""))
+        except ValueError:
+            return kind, 0.0
+
+    return max(filter(is_entry, rows), key=rank, default=None)
+
+
 def _fee_value(raw_park: dict[str, Any], shown_fee: Any) -> float | None:
     """The same entry fee the comparison table shows, or None when unknown.
 
@@ -1579,9 +1615,9 @@ def format_compare(
         # entrance fee: nested in entranceFees array
         fee = p.get("entranceFee")
         if not fee:
-            fees_arr = p.get("entranceFees") or []
-            if isinstance(fees_arr, list) and fees_arr:
-                cost = fees_arr[0].get("cost") if isinstance(fees_arr[0], dict) else None
+            primary = _entry_fee(p.get("entranceFees"))
+            if primary:
+                cost = primary.get("cost")
                 if cost is not None:
                     try:
                         fee = f"${float(cost):.2f}"

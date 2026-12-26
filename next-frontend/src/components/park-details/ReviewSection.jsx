@@ -620,20 +620,21 @@ const ReviewSection = ({
       <TabHeading count={totalReviews}>Reviews</TabHeading>
 
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
+        {/* One or two reviews are read below; an average of them says little */}
+        {totalReviews >= 3 ? <div className="flex items-center gap-4">
           <div
             className="text-5xl font-medium leading-none tracking-tighter tabular-nums"
             style={{ color: 'var(--text-primary)' }}
           >
-            {averageRating > 0 ? averageRating.toFixed(1) : '0.0'}
+            {averageRating.toFixed(1)}
           </div>
           <div>
             <Stars rating={Math.floor(averageRating)} />
             <p className="park-small">
-              Based on {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+              From {totalReviews} reviews
             </p>
           </div>
-        </div>
+        </div> : <div />}
 
         {!showReviewForm && (
           <button type="button" onClick={() => setShowReviewForm(true)} className="tv-btn tv-btn--go">
@@ -897,7 +898,7 @@ const ReviewSection = ({
                   style={hasUserVoted ? { color: 'var(--link)' } : undefined}
                 >
                   <ThumbsUp className="h-4 w-4" weight={hasUserVoted ? 'fill' : 'regular'} />
-                  <span>{hasUserVoted ? 'Helpful' : 'Mark Helpful'} ({review.helpfulVotes || 0})</span>
+                  <span>{hasUserVoted ? 'Helpful' : 'Mark as helpful'}{review.helpfulVotes > 0 ? ` (${review.helpfulVotes})` : ''}</span>
                 </button>
               </div>
             );

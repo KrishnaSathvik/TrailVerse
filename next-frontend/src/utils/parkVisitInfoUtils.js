@@ -115,7 +115,7 @@ export function getPrimaryEntranceFeeSummary(entranceFees) {
     const formatted = formatParkFeeCost(primary.cost);
     return {
       price: formatted ? `From ${formatted}` : 'See details',
-      subtitle: primary.title || 'Reservation required',
+      subtitle: 'For a tour or timed ticket',
     };
   }
 
@@ -125,10 +125,18 @@ export function getPrimaryEntranceFeeSummary(entranceFees) {
   };
 }
 
+/** Leaves out prices for tour companies and school groups, which a family planning a trip never pays. */
+export function visitorEntranceFees(entranceFees) {
+  return (entranceFees || []).filter((fee) => !/^commercial|education\/academic/i.test((fee?.title || '').trim()));
+}
+
 /** Surface standard admission before reservation lines in detail lists. */
 export function sortEntranceFeesForDisplay(entranceFees) {
   if (!Array.isArray(entranceFees)) return [];
+  // An extra charge on top of the entrance fee, so it goes after the fees themselves
+  const isNonresident = (fee) => /^nonresident/i.test((fee?.title || '').trim());
   return [...entranceFees].sort((a, b) => {
+    if (isNonresident(a) !== isNonresident(b)) return isNonresident(a) ? 1 : -1;
     const aStandard = isStandardEntranceFee(a) ? 1 : 0;
     const bStandard = isStandardEntranceFee(b) ? 1 : 0;
     if (aStandard !== bStandard) return bStandard - aStandard;

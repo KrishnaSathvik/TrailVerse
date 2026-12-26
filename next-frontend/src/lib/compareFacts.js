@@ -3,7 +3,6 @@ import { monthCrowds } from '@/lib/crowdCalendar';
 import { getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { htmlToPlainText } from '@/utils/htmlUtils';
 import { formatParkFeeCost, pickPrimaryEntranceFee } from '@/utils/parkVisitInfoUtils';
-import { summarizeCompareParking } from '@/utils/parkingUtils';
 
 /**
  * What Compare may say about a park. Every value comes from the park's own data or from
@@ -35,11 +34,15 @@ export function compareParkName(fullName) {
 function feeFact(park) {
   const fees = park.entranceFees;
   if (fees === undefined) return null;
+  // The same as the park page: a park with no fee in the park service's list is free to enter
+  if (Array.isArray(fees) && fees.length === 0) return fact('Free');
   const primary = pickPrimaryEntranceFee(fees);
   const cost = formatParkFeeCost(primary?.cost);
   if (!cost) return NOT_LISTED;
   const title = primary.title || '';
-  const note = /vehicle/i.test(title) && !/reservation|motorcycle/i.test(title) ? 'per vehicle' : title;
+  const note = /reservation|motorcycle/i.test(title) ? title
+    : /vehicle/i.test(title) ? 'per vehicle'
+    : /per person/i.test(title) ? 'per person' : title;
   return fact(cost.replace(/\.00$/, ''), cost === 'Free' ? null : note);
 }
 
@@ -63,13 +66,38 @@ function weatherFact(park) {
   return fact(`${Math.round(temperature)}°F`, weather.current.description || weather.current.condition);
 }
 
+/**
+ * The park service lists activities from A to Z, so the first few said "Arts and Culture" for Zion
+ * and left out hiking. What people go for comes first, in the order the MCP server uses.
+ */
+const VISITOR_ACTIVITIES = [
+  'hiking', 'wildlife watching', 'scenic driving', 'camping', 'stargazing', 'paddling', 'kayaking', 'canoeing',
+  'boating', 'boat tour', 'fishing', 'birdwatching', 'horseback riding', 'biking', 'swimming', 'snorkeling',
+  'climbing', 'caving', 'snowshoeing', 'cross-country skiing', 'guided tours', 'junior ranger program',
+  'museum exhibits', 'living history', 'picnicking',
+];
+const SIDE_ACTIVITIES = new Set([
+  'arts and culture', 'auto and atv', 'cultural demonstrations', 'craft demonstrations', 'live music', 'shopping',
+  'food', 'dining', 'gift shop and souvenirs', 'bookstore and park store', 'park film', 'theater', 'astronomy',
+]);
+
+export function topActivities(names) {
+  const rank = (name) => {
+    const lower = name.toLowerCase();
+    const place = VISITOR_ACTIVITIES.indexOf(lower);
+    if (place >= 0) return place;
+    return SIDE_ACTIVITIES.has(lower) ? 200 : 100;
+  };
+  return [...new Set(names)].sort((a, b) => rank(a) - rank(b));
+}
+
 function activitiesFact(park) {
   const source = park.topActivities?.length ? park.topActivities : park.activities;
   if (source === undefined) return null;
   const names = (Array.isArray(source) ? source : [])
     .map((activity) => activity?.name || activity?.title || activity)
     .filter((name) => typeof name === 'string' && name);
-  return names.length ? fact([...new Set(names)].slice(0, 4).join(', ')) : NOT_LISTED;
+  return names.length ? fact(topActivities(names).slice(0, 4).join(', ')) : NOT_LISTED;
 }
 
 function facilitiesFact(park) {
@@ -87,10 +115,8 @@ function facilitiesFact(park) {
 }
 
 function parkingFact(lots, failed) {
-  if (Array.isArray(lots)) {
-    const { primaryLabel, liveNote } = summarizeCompareParking(lots);
-    return fact(primaryLabel, liveNote);
-  }
+  // The park service lists only some lots, so a count would mislead; the link opens what it does list
+  if (Array.isArray(lots)) return lots.length ? fact('') : NOT_LISTED;
   return failed ? FAILED : LOADING;
 }
 
@@ -134,7 +160,7 @@ export function buildCompareRows(parks, { isLoading, parkingByCode = {}, parking
   return [
     row('fee', 'Entrance fee', feeFact),
     row('bestMonths', 'Best time to visit', bestMonthsFact),
-    row('crowds', 'Crowds this month', crowdFact, 'Usual for the month, not live'),
+    row('crowds', 'Crowds this month', crowdFact),
     row('weather', 'Weather now', weatherFact),
     row('activities', 'Top activities', activitiesFact),
     row('facilities', 'Facilities', facilitiesFact),

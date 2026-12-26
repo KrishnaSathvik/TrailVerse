@@ -37,7 +37,7 @@ const outcomeSections = [
       {
         icon: 'Cloud',
         title: 'Real-Time Weather & Alerts',
-        description: 'Current conditions and 5-day forecasts from OpenWeather, plus official NPS alerts for closures, safety warnings, and conditions.',
+        description: 'Current conditions and 5-day forecasts, plus official park alerts for closures, safety warnings, and conditions.',
         benefits: ['Current conditions', '5-day forecasts', 'NPS alerts', 'Safety warnings'],
       },
       {
@@ -51,13 +51,13 @@ const outcomeSections = [
   {
     id: 'itinerary',
     category: 'Build your itinerary with Trailie',
-    description: 'Turn a rough trip idea into a practical day-by-day plan. Guests get 5 completed Trailie messages in a 48-hour window. Plan U.S. park and city trips with relevant research when available; sign in for saved trips and history.',
+    description: 'Turn a rough trip idea into a practical day-by-day plan. Plan U.S. park and city trips with relevant research when available; sign in for saved trips and history.',
     items: [
       {
         icon: 'Bot',
         title: 'One Trailie assistant',
-        description: 'One Trailie assistant for every message — quick tips and structured day-by-day itineraries alike. No model toggles required.',
-        benefits: ['5 guest messages / 48 hours', 'No model selection needed', 'Streaming when signed in', 'Trip history when signed in'],
+        description: 'One Trailie assistant for every message — quick tips and structured day-by-day itineraries alike.',
+        benefits: ['Quick answers', 'Full day-by-day plans', 'Saved trips when signed in'],
       },
       {
         icon: 'Route',
@@ -198,7 +198,7 @@ export default function FeaturesPage() {
       >
         <p className="info-small">
           <strong className="font-medium" style={{ color: 'var(--text-primary)' }}>Trailie on the website:</strong>{' '}
-          Guests get 5 completed messages in a 48-hour window. Trailie supports U.S. trip advice and planning,
+          You can send 5 messages every 48 hours without an account. Trailie supports U.S. trip advice and planning,
           with the deepest coverage for NPS parks. Sign in to keep your trips and use the plan workspace.
         </p>
       </InfoPageHeader>

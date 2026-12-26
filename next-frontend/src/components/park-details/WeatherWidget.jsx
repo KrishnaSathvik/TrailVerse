@@ -180,7 +180,7 @@ const WeatherWidget = ({ parkCode, latitude, longitude, parkName: _parkName, onC
         <div className="mt-3" role="status">
           <p className="park-small">{error}</p>
           <p className="park-small">
-            {error.includes('key') ? 'Please configure your OpenWeatherAPI key' : 'Weather data unavailable'}
+            Weather is not available right now
           </p>
         </div>
       )}

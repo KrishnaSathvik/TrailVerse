@@ -39,7 +39,7 @@ const EventListItem = memo(({ event, categories, onSaveEvent, onUnsaveEvent, isS
         </p>
         <p className="browse-note event-fact mt-3">
           <Clock size={18} weight="fill" style={{ color: 'var(--icon-travel)' }} aria-hidden="true" />
-          {typeof event.time === 'string' ? event.time : 'Time TBD'}
+          {typeof event.time === 'string' ? event.time : 'Time not listed'}
         </p>
         {event.location && (
           <p className="browse-note event-fact mt-1.5">

@@ -20,5 +20,5 @@ export function exploreNationalParksFilterHint(allSitesCount) {
     typeof allSitesCount === 'number' && allSitesCount > 0
       ? `all ${allSitesCount}`
       : 'all 470+';
-  return `National parks only is on by default. Uncheck to browse ${countLabel} parks and sites. Search always covers the full catalog.`;
+  return `Turn off National Parks Only to see ${countLabel} parks and sites. Search covers them all.`;
 }

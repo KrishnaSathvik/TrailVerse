@@ -59,6 +59,7 @@ export function filterPlacesByContent(places, filterId) {
 
 /** Generic NPS place tags that duplicate topic/geo info and clutter filters. */
 const PLACE_TAG_BLOCKLIST = new Set([
+  'us army',
   'hot spring',
   'hydrothermal features',
   'thermophiles',

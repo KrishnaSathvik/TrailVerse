@@ -66,7 +66,7 @@ const policySections = [
     "paragraphs": [
       "Our service providers process information needed for hosting, databases, email delivery, analytics, AI, search, maps, and weather. Depending on the feature, these include Anthropic, OpenAI, Google, PostHog, MapTiler, OpenWeather, Resend, and Vercel, along with configured hosting, database, and web-search providers.",
       "Park information is obtained from the National Park Service and other relevant sources. A park name, coordinates, or research query may be sent to a provider when that feature is used. Provider availability varies by configuration.",
-      "Reviews, comments, and approved testimonials are public. If you create a public trip link, anyone with that link can view the shared trip and conversation. Removing a link or account cannot recall copies that other people have already saved.",
+      "Reviews and comments are public. If you create a public trip link, anyone with that link can view the shared trip and conversation. Removing a link or account cannot recall copies that other people have already saved.",
       "TrailVerse does not sell personal information. Information may also be disclosed when required by law or to protect rights and safety. Service providers and connected apps have their own privacy policies."
     ]
   },

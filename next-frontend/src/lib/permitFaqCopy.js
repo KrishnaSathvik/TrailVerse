@@ -5,54 +5,29 @@ import {
   hasReservationInventory,
 } from '@/lib/parkReservationFacts';
 
+/** A dated event that is over ("Founder's Day 06/27/2026") is nothing to book any more. */
+function isOver(name = '', today = new Date()) {
+  const date = name.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  return Boolean(date) && new Date(Number(date[3]), Number(date[1]) - 1, Number(date[2]) + 1) <= today;
+}
+
+function bookingNames(items) {
+  return items.map((item) => item.name).filter((name) => name && !isOver(name)).slice(0, 2).join(' and ');
+}
+
 /** The crowd calendar's own reservation note, then what the Permits tab lists today. */
 function formatCalendarNoteAnswer(note, permits) {
-  const names = permits.slice(0, 2).map((p) => p.name).filter(Boolean).join(' and ');
-  if (!names) return `${note} Rules change, so check before you book travel.`;
-  return `${note} The Permits tab on this page also lists ${names}. Rules change, so check before you book travel.`;
+  const names = bookingNames(permits);
+  return names ? `${note} The Permits tab has booking links for ${names}.` : note;
 }
 
-function formatLivePermitsAnswer(shortName, permits, hasPermitsTab) {
-  const timed = permits.filter((p) => (p.category || '') === 'timed_entry' || /timed entry/i.test(p.type || ''));
-  const other = permits.filter((p) => !timed.includes(p));
-  const names = permits
-    .slice(0, 2)
-    .map((p) => p.name)
-    .filter(Boolean)
-    .join(' and ');
-  const countLabel = permits.length === 1 ? '1 reservation type' : `${permits.length} reservation types`;
-
-  let body;
-  if (timed.length > 0 && other.length === 0) {
-    body = `${shortName} uses timed entry for ${timed.length === 1 ? timed[0].name : 'select experiences'}. TrailVerse lists ${countLabel} on the Permits tab${names ? `, including ${names}` : ''}.`;
-  } else if (timed.length > 0) {
-    body = `TrailVerse lists ${countLabel} on the Permits tab${names ? `, including ${names}` : ''} — covering timed entry and activity permits.`;
-  } else {
-    body = names
-      ? `TrailVerse lists ${countLabel} on the Permits tab, including ${names}.`
-      : `TrailVerse lists ${countLabel} on the Permits tab for this park.`;
+function formatBookingsAnswer(shortName, items, onPermitsTab) {
+  const open = items.filter((item) => !isOver(item.name));
+  if (open.length > 0) {
+    const names = bookingNames(open);
+    return `Some things at ${shortName} need a booking${names ? `, such as ${names}` : ''}.${onPermitsTab ? ' The Permits tab has the links.' : ''}`;
   }
-
-  const tabHint = hasPermitsTab ? '' : ' Open the Permits tab on this page for booking links.';
-  return `${body}${tabHint} Recreation.gov listings can change seasonally — confirm current rules before you set dates.`;
-}
-
-function formatCuratedSummaryAnswer(shortName, facts, hasPermitsTab) {
-  const target = hasPermitsTab ? 'the Permits tab' : 'Overview on this page';
-  return `${facts.summary} Confirm current rules on TrailVerse (${target}) before booking travel.`;
-}
-
-function formatSeededInventoryAnswer(shortName, facts) {
-  const names = (facts.liveItems || [])
-    .slice(0, 2)
-    .map((item) => item.name)
-    .filter(Boolean)
-    .join(' and ');
-  const count = facts.liveItems.length;
-  const countLabel = count === 1 ? '1 reservation type' : `${count} reservation types`;
-  return names
-    ? `TrailVerse lists ${countLabel} for ${shortName}, including ${names}. See the Permits tab for booking links and confirm current rules before you travel.`
-    : `TrailVerse lists reservations for ${shortName} on the Permits tab. Confirm current rules before you travel.`;
+  return `Nothing to book is listed for ${shortName} right now.`;
 }
 
 /**
@@ -60,41 +35,15 @@ function formatSeededInventoryAnswer(shortName, facts) {
  *   shortName: string;
  *   parkCode: string;
  *   permits?: { name?: string; type?: string; category?: string }[];
- *   hasPermitsTab?: boolean;
  * }} input
  */
-export function buildPermitFaqAnswer({ shortName, parkCode, permits = [], hasPermitsTab }) {
+export function buildPermitFaqAnswer({ shortName, parkCode, permits = [] }) {
   const code = (parkCode || '').toLowerCase();
   const crowd = parkCrowdFacts[code];
   const facts = getReservationFacts(code);
-  const showPermitsTab = hasPermitsTab ?? permits.length > 0;
 
   const livePermits = filterStaleTimedEntryPermits(permits, facts);
   if (crowd) return formatCalendarNoteAnswer(crowd.reservations, livePermits);
-
-  if (livePermits.length > 0) {
-    let answer = formatLivePermitsAnswer(shortName, livePermits, showPermitsTab);
-    if (facts?.authoritative && facts?.summary && facts.parkWideEntry === 'none') {
-      answer = `${facts.summary} ${answer}`;
-    }
-    return answer.trim();
-  }
-
-  if (facts?.authoritative && facts?.summary) {
-    return formatCuratedSummaryAnswer(shortName, facts, showPermitsTab);
-  }
-
-  if (hasReservationInventory(facts) && !facts?.authoritative) {
-    return formatSeededInventoryAnswer(shortName, facts);
-  }
-
-  if (facts?.summary && !/^none required/i.test(facts.summary)) {
-    return formatCuratedSummaryAnswer(shortName, facts, showPermitsTab);
-  }
-
-  if (showPermitsTab) {
-    return `Reservation rules vary by season and activity for ${shortName}. Check the Permits tab on this page for campground, tour, or backcountry requirements — even parks without park-wide timed entry may still need activity passes.`;
-  }
-
-  return `Reservation rules vary by season and activity for ${shortName}. See Overview on this page for fees, timed entry, and campground details before you travel.`;
+  if (livePermits.length > 0) return formatBookingsAnswer(shortName, livePermits, true);
+  return formatBookingsAnswer(shortName, hasReservationInventory(facts) ? facts.liveItems : [], false);
 }

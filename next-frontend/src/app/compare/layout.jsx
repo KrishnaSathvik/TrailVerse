@@ -1,10 +1,10 @@
 export const metadata = {
   title: 'Compare Parks & Sites – Fees, Parking, Amenities, Crowds | TrailVerse',
-  description: 'Compare 470+ NPS parks and sites side by side on entrance fees, parking costs, amenities, crowd levels, weather, and campgrounds. Pick your perfect park before you go.',
+  description: 'Compare 470+ NPS parks and sites side by side on entrance fees, parking, amenities, crowd levels, weather, and campgrounds. Pick your perfect park before you go.',
   alternates: { canonical: 'https://www.nationalparksexplorerusa.com/compare' },
   openGraph: {
     title: 'Compare Parks & Sites – Fees, Amenities & Crowds | TrailVerse',
-    description: 'Compare entrance fees, parking costs, amenities, and crowd levels across 470+ NPS parks and sites side by side.',
+    description: 'Compare entrance fees, parking, amenities, and crowd levels across 470+ NPS parks and sites side by side.',
     url: 'https://www.nationalparksexplorerusa.com/compare',
     siteName: 'TrailVerse',
     type: 'website',
@@ -13,7 +13,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Compare Parks & Sites – Fees, Amenities & Crowds | TrailVerse',
-    description: 'Compare entrance fees, parking costs, amenities, and crowd levels across 470+ NPS parks and sites.',
+    description: 'Compare entrance fees, parking, amenities, and crowd levels across 470+ NPS parks and sites.',
     images: ['/og/compare.jpg'],
   },
 };
@@ -23,7 +23,7 @@ const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Compare Parks & Sites',
-  description: 'Compare 470+ NPS parks and sites side by side on entrance fees, parking costs, amenities, crowd levels, weather, and campgrounds.',
+  description: 'Compare 470+ NPS parks and sites side by side on entrance fees, parking, amenities, crowd levels, weather, and campgrounds.',
   url: 'https://www.nationalparksexplorerusa.com/compare',
   mainEntity: {
     '@type': 'ItemList',

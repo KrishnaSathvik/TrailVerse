@@ -16,7 +16,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "Is TrailVerse free?",
-        "answer": "TrailVerse currently offers free browsing and free accounts. Website guests can complete 5 Trailie chat turns within the 48-hour guest allowance. Sign in to continue beyond that allowance. Voice and connected apps have separate usage limits; external services may require their own account or plan."
+        "answer": "Yes. Browsing is free, and so is an account. Without an account you can send Trailie 5 messages every 48 hours; sign in to send more. Voice calls have their own limits, and ChatGPT or Claude may need their own account or plan."
       },
       {
         "question": "Where should I start?",
@@ -38,7 +38,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         "question": "What AI powers Trailie?",
-        "answer": "The current website planner uses OpenAI. Talk to Trailie uses OpenAI’s voice models through a separate voice experience. The service handles model selection; you do not need to choose a model. Your request and relevant conversation or trip context are processed by AI services."
+        "answer": "Trailie uses OpenAI, both in chat and in voice calls. Your messages and the trip details they need are sent to OpenAI to write each reply."
       },
       {
         "question": "Can Trailie book a hotel, restaurant, or permit?",
@@ -105,10 +105,6 @@ export const FAQ_CATEGORIES = [
         "answer": "Signed-in users can write park reviews and add up to 5 images per review, with a 10 MB limit per image. Supported review uploads include JPEG, PNG, GIF, and WebP. Blog discussions support comments, replies, likes, and editing or deleting your own comments."
       },
       {
-        "question": "How do Traveler Stories work?",
-        "answer": "You can submit a name, rating, and story without an account. Stories are reviewed before public display. Do not include private information you would not want published."
-      },
-      {
         "question": "Can I use TrailVerse offline?",
         "answer": "You can install TrailVerse on supported devices, and some assets or previously loaded park data may be cached. This is not a complete offline park guide: live data, chat, account history, and many page loads need a connection. Download a trip PDF before traveling if you need an offline copy."
       }
@@ -120,7 +116,7 @@ export const FAQ_CATEGORIES = [
     "questions": [
       {
         "question": "Are my trips private?",
-        "answer": "Saved website trips are tied to your account. AI providers process relevant messages and context to generate replies; information you type is not guaranteed to be anonymized. Public share links expose the shared trip and conversation to anyone with the link. Reviews, comments, and approved stories are public."
+        "answer": "Saved website trips are tied to your account. AI providers process relevant messages and context to generate replies; information you type is not guaranteed to be anonymized. Public share links expose the shared trip and conversation to anyone with the link. Reviews and comments are public."
       },
       {
         "question": "How do I delete my account?",

@@ -51,7 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     blogHubRoute,
     { url: `${BASE_URL}/plan-ai`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/trailie-demo`, changeFrequency: 'weekly', priority: 0.75 },
-    { url: `${BASE_URL}/testimonials`, changeFrequency: 'weekly', priority: 0.5 },
     // Monthly/rarely-changing content
     { url: `${BASE_URL}/map`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/compare`, changeFrequency: 'monthly', priority: 0.7 },

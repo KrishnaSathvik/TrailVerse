@@ -8,7 +8,6 @@ export const VOICE_HIDDEN_PATHS = [
   '/magazine',
   '/privacy',
   '/terms',
-  '/testimonials',
   '/faq',
 ];
 

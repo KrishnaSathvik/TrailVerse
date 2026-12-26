@@ -1,6 +1,7 @@
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
+const { RETIRED_FACILITY_IDS } = require('../config/retiredRecreationFacilities');
 
 const RIDB_API_BASE = 'https://ridb.recreation.gov/api/v1';
 const { recreationGovListingUrl } = require('../utils/recreationGovUrls');
@@ -305,6 +306,7 @@ class RIDBService {
   }
 
   _isPermitLikeFacility(facility) {
+    if (RETIRED_FACILITY_IDS.has(String(facility.FacilityID))) return false;
     const type = (facility.FacilityTypeDescription || '').toLowerCase();
     const allowed = ['permit', 'timed entry', 'ticket facility', 'tour ticket'];
     if (!allowed.includes(type)) return false;
@@ -371,6 +373,14 @@ class RIDBService {
     return 'permit';
   }
 
+  /** A text search also finds other sites that only mention the park, so the facility must carry its name. */
+  _isNamedForPark(facility, parkName) {
+    const words = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || [];
+    const name = new Set(words(facility.FacilityName));
+    const wanted = words(parkName);
+    return wanted.length > 0 && wanted.every((word) => name.has(word));
+  }
+
   _appendFacilityPermits(facilities, allPermits, seen) {
     for (const facility of facilities) {
       if (!this._isPermitLikeFacility(facility)) continue;
@@ -427,7 +437,8 @@ class RIDBService {
           const key = `${query}|${state}`;
           if (tried.has(key)) continue;
           tried.add(key);
-          const directFacilities = await this._searchFacilities(query, state);
+          const directFacilities = (await this._searchFacilities(query, state))
+            .filter((facility) => this._isNamedForPark(facility, stripped));
           console.log(`[RIDB] ${parkCode} fallback search "${query}" state=${state || 'any'} → ${directFacilities.length} facilities`);
           const before = allPermits.length;
           this._appendFacilityPermits(directFacilities, allPermits, seen);

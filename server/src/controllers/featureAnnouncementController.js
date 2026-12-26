@@ -225,7 +225,6 @@ class FeatureAnnouncementController {
         compareUrl: `${baseUrl}/compare`,
         chatgptUrl: 'https://chatgpt.com/plugins/trailverse',
         exploreUrl: `${baseUrl}/explore`,
-        testimonialsUrl: `${baseUrl}/testimonials`,
         unsubscribeUrl: `${baseUrl}/unsubscribe?email=${encodeURIComponent(user.email || '')}`
       });
 

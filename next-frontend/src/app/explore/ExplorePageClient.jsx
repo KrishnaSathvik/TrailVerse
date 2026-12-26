@@ -325,15 +325,11 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
   const statesLabelCount = hasFullParksData ? uniqueStates.length : null;
 
   const resultsTotal = needsAllParks ? filteredParks.length : (totalParks || filteredParks.length);
-  const resultsRangeStart = resultsTotal > 0
-    ? (needsAllParks ? startIndex + 1 : (currentPage - 1) * parksPerPage + 1)
-    : 0;
-  // The list counts cards, not parks: Sequoia & Kings Canyon is one card but two national parks,
-  // so "of 63 listings" sits under a National Parks button that reads 64.
-  const resultsNoun = resultsTotal === 1 ? 'listing' : 'listings';
-  const resultsRangeEnd = needsAllParks
-    ? Math.min(endIndex, filteredParks.length)
-    : Math.min(currentPage * parksPerPage, resultsTotal);
+  // Sequoia & Kings Canyon is one card but two national parks, so the full national parks list counts 64
+  const everyNationalPark = filters.nationalParksOnly && !searchTerm.trim() && activeFiltersCount === 0 && displayedNationalParksCount > 0;
+  const resultsText = everyNationalPark
+    ? `${displayedNationalParksCount} national parks`
+    : `${resultsTotal} ${resultsTotal === 1 ? 'park or site' : 'parks and sites'}`;
 
   const filterHint = exploreNationalParksFilterHint(displayedParksAndSitesCount);
 
@@ -453,7 +449,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
               <p className="browse-status__count flex items-center gap-2 tabular-nums">
                 <MapPin className="h-4 w-4" style={{ color: 'var(--icon-nature)' }} aria-hidden="true" />
                 <span>
-                  {resultsRangeStart}–{resultsRangeEnd} of {resultsTotal} {resultsNoun}
+                  {resultsText}
                   {calculatedTotalPages > 1 ? ` · Page ${currentPage} of ${calculatedTotalPages}` : ''}
                 </span>
               </p>
@@ -499,7 +495,6 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
                   page={currentPage}
                   totalPages={calculatedTotalPages}
                   onPageChange={goToPage}
-                  summary={`Showing ${resultsRangeStart}-${resultsRangeEnd} of ${resultsTotal} ${resultsNoun}`}
                 />
               </>
             )}

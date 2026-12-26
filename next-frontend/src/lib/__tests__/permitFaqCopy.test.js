@@ -46,11 +46,16 @@ describe('permitFaqCopy', () => {
   it('gives every park the crowd calendar’s own reservation note, with or without live permits', () => {
     for (const [code, { reservations }] of Object.entries(parkCrowdFacts)) {
       const ask = (permits) => buildPermitFaqAnswer({ shortName: 'Test', parkCode: code, permits });
-      expect(ask([]), code).toMatch(/check before you book travel\.$/);
-      for (const answer of [ask([]), ask([{ name: 'Wilderness Permit', type: 'Permit' }]), ask([{}])]) {
-        expect(answer.startsWith(`${reservations} `), code).toBe(true);
-        expect(answer, code).not.toMatch(/undefined/);
-      }
+      expect(ask([]), code).toBe(reservations);
+      expect(ask([{}]), code).toBe(reservations);
+      expect(ask([{ name: 'Wilderness Permit', type: 'Permit' }]), code)
+        .toBe(`${reservations} The Permits tab has booking links for Wilderness Permit.`);
     }
+  });
+
+  it('leaves out a dated event that is over', () => {
+    const ask = (name) => buildPermitFaqAnswer({ shortName: 'Delaware Water Gap', parkCode: 'dewa', permits: [{ name }] });
+    expect(ask('River Sojourn 06/27/2026')).toBe('Nothing to book is listed for Delaware Water Gap right now.');
+    expect(ask('River Sojourn 06/27/2099')).toMatch(/such as River Sojourn/);
   });
 });

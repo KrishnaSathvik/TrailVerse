@@ -31,13 +31,13 @@ export const INTENT_LANDINGS = [
     title: 'Best National Parks for Couples',
     category: 'Park picks',
     hubExcerpt:
-      'Romantic scenic parks ranked for couples — with live match reasons on every pick.',
+      'Scenic parks with quiet trails, good views, and an easy pace for two.',
     metadataTitle: 'Best National Parks for Couples | TrailVerse',
     metaDescription:
-      'Romantic national parks for couples — scenic overlooks, lakeshores, and quiet trails ranked by TrailVerse search across 470+ NPS sites. Plan your trip free.',
+      'Romantic national parks for couples — scenic overlooks, lakeshores, and quiet trails for two. Plan your trip free.',
     searchQuery: 'best parks for couples',
     intro:
-      'The best parks for couples combine scenic views, relaxed pacing, and memorable shared experiences — without needing extreme hikes or crowded peak-season chaos. TrailVerse ranks 470+ NPS sites by romantic and scenic traits, plus live alerts and weather on every park page.',
+      'The best parks for couples combine scenic views, relaxed pacing, and memorable shared experiences — without needing extreme hikes or crowded peak-season chaos.',
     quickAnswer:
       'Top picks for couples lean scenic and relaxing: think lakeshores, mountain vistas, and valley overlooks rather than all-day backcountry slogs. Shenandoah, Acadia, and Olympic-style parks often rank well for couples; use Compare to narrow by season and weather before you book.',
     featuredParkCodes: ['acad', 'olym', 'shen', 'viis', 'grte', 'crla'],
@@ -102,7 +102,7 @@ export const INTENT_LANDINGS = [
     faq: [
       {
         q: 'What makes a national park good for couples?',
-        a: 'Look for scenic overlooks, manageable day hikes, lodging or camping options nearby, and a pace that allows time together — not just mileage. TrailVerse ranks parks by romantic, scenic, and relaxing traits from NPS descriptions and activities.',
+        a: 'Look for scenic overlooks, manageable day hikes, lodging or camping options nearby, and a pace that allows time together — not just mileage.',
       },
       {
         q: 'Which season is best for a couples park trip?',
@@ -124,13 +124,13 @@ export const INTENT_LANDINGS = [
     title: 'Best National Parks for Photography',
     category: 'Park picks',
     hubExcerpt:
-      'Landscape, wildlife, and scenic viewpoints — parks ranked for photography with live match reasons.',
+      'Parks for landscape, wildlife, and night-sky photos.',
     metadataTitle: 'Best National Parks for Photography | TrailVerse',
     metaDescription:
-      'Best national parks for photography — sunrise vistas, wildlife, and iconic landscapes ranked by TrailVerse across 470+ NPS sites. Live weather and alerts included.',
+      'Best national parks for photography — sunrise vistas, wildlife, and iconic landscapes, with live weather and alerts for each park.',
     searchQuery: 'best parks for photography',
     intro:
-      'Great park photography needs more than a famous name — you want reliable scenic viewpoints, interesting light, and subjects that match your lens (landscape, wildlife, astro, or waterfalls). TrailVerse ranks every NPS site by photography and scenic traits, with live weather on each park page.',
+      'Great park photography needs more than a famous name — you want reliable scenic viewpoints, interesting light, and subjects that match your lens (landscape, wildlife, astro, or waterfalls). Check the weather on each park’s page before you go.',
     quickAnswer:
       'Mount Rainier, Grand Teton, Yosemite, and Zion frequently rank high for photography — mountains, wildlife, and iconic light. For astro work, pair scenic parks with dark-sky planning; check the Photography activity collection in Explore by Activity for NPS-tagged sites.',
     featuredParkCodes: ['yose', 'grte', 'mora', 'zion', 'arch', 'cany'],
@@ -195,11 +195,11 @@ export const INTENT_LANDINGS = [
     faq: [
       {
         q: 'What are the best national parks for landscape photography?',
-        a: 'Parks with strong scenic and mountain traits — Grand Teton, Yosemite, Zion, and similar — rank highest in TrailVerse search. Golden hour and weather matter as much as the park; check live forecasts before you go.',
+        a: 'Grand Teton, Yosemite, and Zion are the classics. Golden hour and weather matter as much as the park; check the forecast before you go.',
       },
       {
         q: 'Which parks are best for wildlife photography?',
-        a: 'Yellowstone, Grand Teton, and coastal parks with wildlife programs often score high on wildlife traits. Always follow NPS distance rules and check active alerts for road or area closures.',
+        a: 'Yellowstone, Grand Teton, and many coastal parks are good places to photograph wildlife. Always follow NPS distance rules and check active alerts for road or area closures.',
       },
       {
         q: 'Can I plan a photography trip in ChatGPT with live park data?',
@@ -217,15 +217,15 @@ export const INTENT_LANDINGS = [
     title: 'Ocean & Coastal National Parks',
     category: 'Park picks',
     hubExcerpt:
-      'Seashores, islands, and shoreline parks ranked by ocean and coastal traits.',
+      'Seashores, islands, and parks right on the shore.',
     metadataTitle: 'Ocean & Coastal National Parks | TrailVerse',
     metaDescription:
-      'Ocean and coastal national parks — seashores, islands, and shoreline NPS sites ranked by TrailVerse. Live alerts, weather, and trip planning across 470+ parks.',
+      'Ocean and coastal national parks — seashores, islands, and parks right on the shore, with live alerts, weather, and trip planning.',
     searchQuery: 'ocean coastal beach national parks',
     intro:
-      'Coastal parks span Atlantic seashores, Pacific cliffs, Gulf islands, and Great Lakes shorelines — not just one type of beach. TrailVerse ranks NPS sites by ocean and water traits, with permit links and live alerts on every park page.',
+      'Coastal parks span Atlantic seashores, Pacific cliffs, Gulf islands, and Great Lakes shorelines — not just one type of beach.',
     quickAnswer:
-      'Assateague, Cape Hatteras, Channel Islands, and Olympic coast sections rank high for ocean and shoreline traits. Pair this list with national seashores in Explore by Activity for the full NPS designation catalog, then compare finalists by season and weather.',
+      'Assateague, Cape Hatteras, Channel Islands, and the Olympic coast are good places to start. Compare your favorites by season and weather.',
     featuredParkCodes: ['asis', 'caha', 'chis', 'olym', 'buis', 'calo'],
     standouts: [
       {
@@ -288,7 +288,7 @@ export const INTENT_LANDINGS = [
     faq: [
       {
         q: 'What counts as an ocean or coastal national park?',
-        a: 'TrailVerse includes national seashores, lakeshores, coastal monuments, and parks with strong ocean or water traits in NPS data — not only sites on the open ocean.',
+        a: 'TrailVerse includes national seashores, lakeshores, coastal monuments, and parks on bays and big lakes — not only sites on the open ocean.',
       },
       {
         q: 'When is the best time to visit coastal parks?',
@@ -310,13 +310,13 @@ export const INTENT_LANDINGS = [
     title: 'Best National Parks for Fall Colors',
     category: 'Park picks',
     hubExcerpt:
-      'Leaf-peeping destinations ranked for fall foliage — plus timing tips for peak color.',
+      'Leaf-peeping destinations, plus timing tips for peak color.',
     metadataTitle: 'Best National Parks for Fall Colors | TrailVerse',
     metaDescription:
-      'Best national parks for fall foliage — peak leaf-peeping destinations ranked by TrailVerse across forest and mountain parks. Plan timing with live weather.',
+      'Best national parks for fall foliage — forest and mountain parks for leaf-peeping. Plan timing with live weather.',
     searchQuery: 'best parks for fall foliage autumn',
     intro:
-      'Fall color trips live or die on timing: elevation, latitude, and weather shift peak foliage by weeks. TrailVerse ranks parks with strong forest, scenic, and mountain traits — the same signals that power fall foliage search — plus live weather on every park page.',
+      'Fall color trips live or die on timing: elevation, latitude, and weather shift peak foliage by weeks. Check the park’s own color reports the week you go.',
     quickAnswer:
       'Great Smoky Mountains, Shenandoah, Acadia, Rocky Mountain, and Cuyahoga Valley are classic fall color destinations. Peak weeks vary year to year — plan a flexible window and check road status and alerts before you drive.',
     featuredParkCodes: ['grsm', 'shen', 'acad', 'romo', 'cuva', 'neri'],
@@ -403,15 +403,15 @@ export const INTENT_LANDINGS = [
     title: 'Quiet National Parks (Less Crowded Picks)',
     category: 'Park picks',
     hubExcerpt:
-      'Peaceful, less crowded parks ranked by relaxing and nature traits — not just the famous names.',
+      'Peaceful parks with fewer people, not just the famous names.',
     metadataTitle: 'Quiet National Parks — Less Crowded Picks | TrailVerse',
     metaDescription:
-      'Quiet, less crowded national parks for peaceful trips — ranked by relaxing and nature traits across 470+ NPS sites. Live alerts and trip planning on TrailVerse.',
+      'Quiet, less crowded national parks for peaceful trips, with live alerts and trip planning.',
     searchQuery: 'quiet peaceful national parks',
     intro:
-      'Quiet does not mean boring — it means parks where you can breathe, hear wildlife, and skip the worst of peak-season gridlock. TrailVerse ranks sites by relaxing, nature, and scenic traits, the same signals used when you ask for peaceful or low-key parks.',
+      'Quiet does not mean boring — it means parks where you can breathe, hear wildlife, and skip the worst of peak-season gridlock.',
     quickAnswer:
-      'Chiricahua, North Cascades, Isle Royale (seasonal), and many monuments and preserves outrank headline parks on quiet traits — often with fewer visitors but equally strong scenery. Always check live alerts; remote parks have their own access constraints.',
+      'Chiricahua, North Cascades, Isle Royale (seasonal), and many monuments and preserves see far fewer visitors than the famous parks. Always check live alerts; remote parks have their own access constraints.',
     featuredParkCodes: ['noca', 'chir', 'care', 'voya', 'bibe', 'isro'],
     standouts: [
       {
@@ -474,7 +474,7 @@ export const INTENT_LANDINGS = [
     faq: [
       {
         q: 'What is the least crowded national park?',
-        a: 'Visitor counts shift by season, but smaller monuments, preserves, and remote parks often see far fewer people than Yellowstone or Yosemite in summer. TrailVerse search ranks by peaceful and nature traits — not official visitation stats alone.',
+        a: 'Visitor counts shift by season, but smaller monuments, preserves, and remote parks often see far fewer people than Yellowstone or Yosemite in summer.',
       },
       {
         q: 'Can popular parks feel quiet?',

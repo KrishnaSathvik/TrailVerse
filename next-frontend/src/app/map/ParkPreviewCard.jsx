@@ -19,10 +19,10 @@ export default function ParkPreviewCard({ park, rating, onClose, onViewDetails, 
       iconColor="var(--icon-nature)"
       subtitle={[park.states, park.designation].filter(Boolean).join(' · ')}
       facts={[
-        rating?.totalReviews > 0 && (
+        rating?.totalReviews >= 3 && (
           <>
             <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--icon-travel)' }} />
-            {rating.averageRating.toFixed(1)} ({rating.totalReviews} {rating.totalReviews === 1 ? 'review' : 'reviews'})
+            {rating.averageRating.toFixed(1)} ({rating.totalReviews} reviews)
           </>
         ),
       ]}

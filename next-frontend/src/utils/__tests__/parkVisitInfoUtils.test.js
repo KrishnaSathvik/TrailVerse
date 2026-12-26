@@ -5,6 +5,7 @@ import {
   isStandardEntranceFee,
   pickPrimaryEntranceFee,
   sortEntranceFeesForDisplay,
+  visitorEntranceFees,
 } from '../parkVisitInfoUtils';
 
 const ACADIA_FEES = [
@@ -35,7 +36,7 @@ describe('pickPrimaryEntranceFee', () => {
     const fees = [ACADIA_FEES[0]];
     expect(getPrimaryEntranceFeeSummary(fees)).toEqual({
       price: 'From $6.00',
-      subtitle: 'Timed Entry Reservation',
+      subtitle: 'For a tour or timed ticket',
     });
   });
 });
@@ -66,5 +67,17 @@ describe('fee classification', () => {
   it('classifies private vehicle as standard entrance', () => {
     expect(isStandardEntranceFee(ACADIA_FEES[1])).toBe(true);
     expect(isReservationStyleFee(ACADIA_FEES[1])).toBe(false);
+  });
+});
+
+describe('visitorEntranceFees', () => {
+  it('leaves out prices for tour companies and school groups', () => {
+    const titles = ['Entrance - Private Vehicle', 'Commercial Entrance - Van', 'Entrance - Education/Academic Groups', 'Nonresident'];
+    expect(visitorEntranceFees(titles.map((title) => ({ title }))).map((fee) => fee.title)).toEqual(['Entrance - Private Vehicle', 'Nonresident']);
+  });
+
+  it('puts the nonresident charge after the entrance fees', () => {
+    const fees = [{ title: 'Nonresident', cost: '100.00' }, { title: 'Entrance - Private Vehicle', cost: '35.00' }];
+    expect(sortEntranceFeesForDisplay(fees).map((fee) => fee.title)).toEqual(['Entrance - Private Vehicle', 'Nonresident']);
   });
 });

@@ -31,8 +31,11 @@ function getParkCardSubtitle(park) {
   return park.designation || '';
 }
 
+/** An average of one or two reviews says little, so it waits for a third. */
+const enoughReviews = (rating) => rating?.totalReviews >= 3;
+
 function Rating({ rating }) {
-  if (!rating?.totalReviews) return null;
+  if (!enoughReviews(rating)) return null;
   return (
     <span className="inline-flex items-center gap-1.5">
       <Star className="h-4 w-4" weight="fill" style={{ color: 'var(--icon-warning)' }} aria-hidden="true" />
@@ -72,7 +75,6 @@ const ParkCard = memo(({
 }) => {
   const { data: parkRatings } = useParkRatings();
   const parkRating = ratingProp ?? parkRatings?.[park.parkCode];
-  const hasReviews = (parkRating?.totalReviews || 0) > 0;
   // Clean URL in the HTML (one address per park for crawlers); the caller page
   // is remembered on click for the park page's back link.
   const detailHref = parkDetailHref(parkToSlug(park.fullName));
@@ -127,7 +129,7 @@ const ParkCard = memo(({
         title={park.fullName}
         soft={stateListLabel(park.states)}
         text={isGrid ? getParkCardSubtitle(park) : htmlToPlainText(park.description)}
-        meta={isGrid || showReviews ? hasReviews && <Rating rating={parkRating} /> : null}
+        meta={isGrid || showReviews ? enoughReviews(parkRating) && <Rating rating={parkRating} /> : null}
         {...(isGrid
           ? {
               src: park.images?.[0]?.url || DEFAULT_PARK_IMAGE,

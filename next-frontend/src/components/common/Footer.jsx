@@ -163,7 +163,6 @@ const Footer = () => {
           <FooterSection title="Company">
             <FooterLink href="/about">About</FooterLink>
             <FooterLink href="/faq">FAQ</FooterLink>
-            <FooterLink href="/testimonials">Traveler Stories</FooterLink>
             <FooterLink href="/privacy">Privacy</FooterLink>
             <FooterLink href="/terms">Terms</FooterLink>
             {!isAuthenticated && (

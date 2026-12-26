@@ -228,9 +228,9 @@ const EventsPage = ({ initialData }) => {
             }
             if (event.times.timestart) return event.times.timestart;
           }
-          return 'Time TBD';
+          return 'Time not listed';
         })(),
-        location: event.location || 'Location TBD',
+        location: event.location || '',
         difficulty: 'easy',
         price: event.feeinfo && event.feeinfo.trim() !== '' ? event.feeinfo : 'Free',
         isFree: Boolean(event.isfree) || !event.feeinfo || event.feeinfo.toLowerCase().includes('free'),
@@ -478,7 +478,7 @@ const EventsPage = ({ initialData }) => {
 
             <div className="browse-status">
               <p className="browse-status__count">
-                Showing {filteredEvents.length ? startIndex + 1 : 0}-{Math.min(endIndex, filteredEvents.length)} of {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
+                Showing {filteredEvents.length ? startIndex + 1 : 0}-{Math.min(endIndex, filteredEvents.length)} of {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'} in {selectedMonth?.label}
                 {searchTerm && ` for "${searchTerm}"`}
               </p>
               {totalPages > 1 && (
