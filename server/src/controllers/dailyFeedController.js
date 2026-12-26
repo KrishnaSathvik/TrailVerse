@@ -86,6 +86,7 @@ const {
 } = require('../utils/dailyFeedDate');
 
 const { createDailyFeedCoordinator } = require('../services/dailyFeedCoordinator');
+const { quickStatsTopics, knownParkFacts, missingDataRule } = require('../utils/quickStatsTopics');
 
 // Haversine distance calculation function
 function haversine(a, b) {
@@ -1632,6 +1633,7 @@ async function getAIQuickStatsInsights(park, weatherData, astroData) {
     const weather = weatherData?.current;
     const astro = astroData;
     const season = getSeason(new Date().getMonth());
+    const topics = quickStatsTopics(park);
     
     const prompt = `Generate AI-powered insights for ${park.fullName || park.name} based on current conditions.
     
@@ -1640,7 +1642,7 @@ async function getAIQuickStatsInsights(park, weatherData, astroData) {
     - Park Code: ${park.parkCode}
     - Designation: ${park.designation || 'National Park'}
     - States: ${park.states || 'Unknown'}
-    - Description: ${park.description ? park.description.substring(0, 200) + '...' : 'No description available'}
+    - Description: ${park.description ? park.description.substring(0, 200) + '...' : 'No description available'}${knownParkFacts(park)}
     
     Current Conditions:
     - Weather: ${weather?.condition || 'Unknown'}, ${weather?.temperature || 'Unknown'}°F
@@ -1648,14 +1650,11 @@ async function getAIQuickStatsInsights(park, weatherData, astroData) {
     - Moon Phase: ${astro?.moonPhase || 'Unknown'}
     - Sunrise: ${astro?.sunrise || 'Unknown'}, Sunset: ${astro?.sunset || 'Unknown'}
     
-    Generate 4 dynamic insights with bold section labels:
-    1. **Elevation Impact**: How the park's elevation affects the experience today
-    2. **Crowd Analysis**: What the crowd level means for your visit and timing
-    3. **Optimal Timing**: Why the recommended time is best based on current conditions
-    4. **Park Scale**: How the park's size affects planning and what you can realistically see
+    Generate ${topics.count} dynamic insights with bold section labels:
+    ${topics.list}${missingDataRule(park)}
     
     Each insight should start with a bold label followed by a colon, then 1-2 sentences of specific, actionable advice.
-    Format as a JSON array of strings with bold labels like "**Elevation Impact:**" or "**Crowd Analysis:**".`;
+    Format as a JSON array of strings with bold labels like "**Optimal Timing:**" or "**Park Scale:**".`;
 
     const response = await openaiService.chat([
     { role: 'user', content: prompt }
@@ -1671,8 +1670,8 @@ async function getAIQuickStatsInsights(park, weatherData, astroData) {
   } catch (error) {
     console.warn('AI quick stats insights unavailable:', error.message);
     return [
-      `At ${park.elevation || 'this elevation'}, expect cooler temperatures and potential weather changes.`,
-      `${park.crowdLevel || 'Current'} crowd levels suggest ${park.crowdLevel === 'Low' ? 'excellent' : 'moderate'} conditions for exploration.`,
+      ...(park.elevation ? [`At ${park.elevation}, expect cooler temperatures and potential weather changes.`] : []),
+      ...(park.crowdLevel ? [`${park.crowdLevel} crowd levels suggest ${park.crowdLevel === 'Low' ? 'excellent' : 'moderate'} conditions for exploration.`] : []),
       `${park.bestTime || 'Morning'} offers optimal lighting and weather conditions for your visit.`,
       `With ${park.acres || 'extensive'} acres, plan to focus on key highlights and allow extra travel time.`
     ];
@@ -1765,7 +1764,7 @@ async function getAIParkInfoInsights(park, weatherData, astroData) {
     1. **Park Highlights**: What makes this park special and unique today
     2. **Seasonal Features**: What seasonal attractions or phenomena are happening now
     3. **Weather Impact**: How current weather enhances or affects the park experience
-    4. **Visitor Experience**: What visitors can expect and should know before visiting
+    4. **Visitor Experience**: What visitors can expect and should know before visiting${missingDataRule(park)}
     
     Each insight should start with a bold label followed by a colon, then 2-3 sentences of engaging, informative content.
     Format as a JSON array of strings with bold labels like "**Park Highlights:**" or "**Weather Impact:**".`;
