@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, MapPin, Check, X } from '@components/icons';
+import { Search, X } from '@components/icons';
 import Spinner from '../common/Spinner';
 
 /**
@@ -81,11 +81,8 @@ export default function AddPlaceInput({
 
   return (
     <div className="space-y-3">
-      <div
-        className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2"
-        style={{ borderColor: 'transparent', background: 'var(--surface)' }}
-      >
-        <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+      <div className="add-place">
+        <Search className="h-5 w-5 shrink-0" style={{ color: 'var(--text-tertiary)' }} aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -101,8 +98,6 @@ export default function AddPlaceInput({
             }
           }}
           placeholder={placeholder}
-          className="min-w-[12rem] flex-1 bg-transparent text-sm outline-none"
-          style={{ color: 'var(--text-primary)' }}
           aria-label="Place name"
         />
         {days?.length > 1 && (
@@ -110,8 +105,6 @@ export default function AddPlaceInput({
             value={selectedDayId || ''}
             disabled={disabled || loading}
             onChange={(e) => setSelectedDayId(e.target.value)}
-            className="rounded-lg border px-2 py-1 text-xs"
-            style={{ borderColor: 'var(--border)', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}
             aria-label="Day"
           >
             {days.map((day) => (
@@ -125,54 +118,39 @@ export default function AddPlaceInput({
           type="button"
           disabled={disabled || loading || !query.trim() || Boolean(choices)}
           onClick={() => submit()}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-white disabled:opacity-50"
-          style={{ backgroundColor: 'var(--accent-green)' }}
+          className="tv-btn tv-btn--sm tv-btn--go disabled:opacity-50"
         >
-          {loading ? <Spinner size={14} /> : <Check className="h-3.5 w-3.5" />}
+          {loading && <Spinner size={14} />}
           Add
         </button>
       </div>
 
       {choices && (
-        <div
-          className="rounded-xl border p-3"
-          style={{ borderColor: 'transparent', background: 'var(--surface)' }}
-          role="listbox"
-          aria-label="Which place did you mean?"
-        >
+        <div className="tv-panel !p-4" role="listbox" aria-label="Which place did you mean?">
           <div className="mb-2 flex items-start justify-between gap-2">
-            <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+            <p className="py-2.5 text-base font-medium" style={{ color: 'var(--text-primary)' }}>
               Which one did you mean for “{pendingQuery}”?
             </p>
-            <button
-              type="button"
-              onClick={resetAmbiguity}
-              className="min-h-8 rounded p-1"
-              aria-label="Cancel place choices"
-              style={{ color: 'var(--text-tertiary)' }}
-            >
-              <X className="h-4 w-4" />
+            <button type="button" onClick={resetAmbiguity} className="acct-dialog__close" aria-label="Cancel place choices">
+              <X className="h-5 w-5" />
             </button>
           </div>
-          <ul className="space-y-1.5">
+          <ul className="profile-rows">
             {choices.map((choice) => (
               <li key={choice.candidateId}>
                 <button
                   type="button"
                   disabled={loading}
                   onClick={() => submit({ candidateId: choice.candidateId })}
-                  className="flex w-full min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:opacity-90"
-                  style={{ background: 'var(--surface-hover)', color: 'var(--text-primary)' }}
+                  className="block min-h-11 w-full py-2.5 text-left text-base"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--link)' }} />
-                  <span>
-                    <span className="font-medium">{choice.name}</span>
-                    {choice.subtitle && (
-                      <span className="mt-0.5 block text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        {choice.subtitle}
-                      </span>
-                    )}
-                  </span>
+                  <span className="font-medium">{choice.name}</span>
+                  {choice.subtitle && (
+                    <span className="mt-0.5 block text-[0.9375rem]" style={{ color: 'var(--text-tertiary)' }}>
+                      {choice.subtitle}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -181,9 +159,7 @@ export default function AddPlaceInput({
       )}
 
       {error && (
-        <p className="text-xs" style={{ color: 'var(--accent-red, #b91c1c)' }} role="status">
-          {error}
-        </p>
+        <p className="acct-field__message" role="status">{error}</p>
       )}
     </div>
   );

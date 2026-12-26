@@ -2,14 +2,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  User, Mail, Lock, Eye, EyeOff, ArrowRight, 
-  Check, AlertCircle
-} from '@components/icons';
+import { ArrowRight } from '@components/icons';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import Button from '@/components/common/Button';
 import AuthShell from '@/components/auth/AuthShell';
+import { CheckField, FieldMessage, PasswordStrength, TextField } from '@/components/auth/AuthFields';
 import { logEvent } from '@/utils/analytics';
 
 const SignupPage = () => {
@@ -25,8 +23,6 @@ const SignupPage = () => {
     confirmPassword: ''
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -150,400 +146,82 @@ const SignupPage = () => {
     return strength;
   };
 
-  const getPasswordStrengthLabel = () => {
-    const strength = passwordStrength(formData.password);
-    if (strength === 0) return { label: '', color: '' };
-    if (strength === 1) return { label: 'Weak', color: 'text-red-400' };
-    if (strength === 2) return { label: 'Fair', color: 'text-yellow-400' };
-    if (strength === 3) return { label: 'Good', color: 'text-blue-400' };
-    return { label: 'Strong', color: 'text-green-400' };
-  };
+  const strength = passwordStrength(formData.password);
+  const [strengthLabel, strengthColor] = [
+    ['', 'var(--text-tertiary)'],
+    ['Weak', 'var(--error)'],
+    ['Fair', 'var(--icon-travel)'],
+    ['Good', 'var(--link)'],
+    ['Strong', 'var(--link)'],
+  ][strength];
 
-  const getPasswordStrengthWidth = () => {
-    const strength = passwordStrength(formData.password);
-    return `${(strength / 4) * 100}%`;
-  };
-
-  const getPasswordStrengthColor = () => {
-    const strength = passwordStrength(formData.password);
-    if (strength === 1) return 'bg-red-500';
-    if (strength === 2) return 'bg-yellow-500';
-    if (strength === 3) return 'bg-blue-500';
-    return 'bg-green-500';
-  };
+  const field = (name) => ({
+    id: `signup-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    error: errors[name],
+  });
 
   return (
     <AuthShell
       desktopTitle="Start your next adventure"
       desktopDescription="Save favorite parks, keep your Trailie trips, and return to your plans whenever you’re ready."
+      formTitle="Create your account"
+      formDescription="Save your trips, favorites, and Trailie conversations."
+      prompt={<>Already have an account? <Link href="/login">Sign in</Link></>}
     >
-          <div className="mb-7">
-            <h2 className="text-2xl font-semibold tracking-tight lg:text-4xl text-[var(--text-primary)]">Create your account</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Save your trips, favorites, and Trailie conversations.</p>
-            <p className="mt-3 text-sm text-[var(--text-secondary)]">Already have an account? <Link href="/login" className="font-medium text-[var(--link)] hover:opacity-80">Sign in</Link></p>
-          </div>
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
-            {/* Name Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* First Name */}
-              <div>
-                <label htmlFor="signup-firstName" className="block text-sm font-medium mb-2"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  First Name
-                </label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                  <input
-                    type="text"
-                    name="firstName"
-                    id="signup-firstName"
-                    autoComplete="given-name"
-                    aria-invalid={Boolean(errors.firstName)}
-                    aria-describedby={errors.firstName ? 'signup-firstName-error' : undefined}
-                    value={formData.firstName}
-                    onChange={handleChange}
-                    placeholder="First name"
-                    className={`w-full pl-11 pr-4 py-3.5 rounded-xl outline-none transition ${
-                      errors.firstName ? 'ring-2 ring-red-500' : ''
-                    }`}
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderColor: errors.firstName ? '#ef4444' : 'var(--border)',
-                      borderWidth: '1px',
-                      color: 'var(--text-primary)'
-                    }}
-                    onFocus={(e) => {
-                      if (!errors.firstName) {
-                        e.target.style.borderColor = 'var(--accent-green)';
-                        e.target.style.backgroundColor = 'var(--surface-active)';
-                      }
-                    }}
-                    onBlur={(e) => {
-                      if (!errors.firstName) {
-                        e.target.style.borderColor = 'var(--border)';
-                        e.target.style.backgroundColor = 'var(--surface-hover)';
-                      }
-                    }}
-                  />
-                </div>
-                {errors.firstName && (
-                  <p id="signup-firstName-error" className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                    <AlertCircle className="h-3 w-3" />
-                    {errors.firstName}
-                  </p>
-                )}
-              </div>
+      <form onSubmit={handleSubmit} className="acct-form">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField {...field('firstName')} label="First Name" autoComplete="given-name" placeholder="First name" />
+          <TextField {...field('lastName')} label="Last Name" autoComplete="family-name" placeholder="Last name" />
+        </div>
+        <TextField {...field('email')} label="Email Address" type="email" autoComplete="email" placeholder="Enter your email" />
+        <TextField {...field('password')} label="Password" type="password" autoComplete="new-password" placeholder="Enter password">
+          {formData.password && <PasswordStrength label={strengthLabel} color={strengthColor} percent={(strength / 4) * 100} />}
+        </TextField>
+        <TextField
+          {...field('confirmPassword')}
+          label="Confirm Password"
+          type="password"
+          revealLabel="confirm password"
+          autoComplete="new-password"
+          placeholder="Confirm password"
+        />
 
-              {/* Last Name */}
-              <div>
-                <label htmlFor="signup-lastName" className="block text-sm font-medium mb-2"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Last Name
-                </label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                  <input
-                    type="text"
-                    name="lastName"
-                    id="signup-lastName"
-                    autoComplete="family-name"
-                    aria-invalid={Boolean(errors.lastName)}
-                    aria-describedby={errors.lastName ? 'signup-lastName-error' : undefined}
-                    value={formData.lastName}
-                    onChange={handleChange}
-                    placeholder="Last name"
-                    className={`w-full pl-11 pr-4 py-3.5 rounded-xl outline-none transition ${
-                      errors.lastName ? 'ring-2 ring-red-500' : ''
-                    }`}
-                    style={{
-                      backgroundColor: 'var(--surface-hover)',
-                      borderColor: errors.lastName ? '#ef4444' : 'var(--border)',
-                      borderWidth: '1px',
-                      color: 'var(--text-primary)'
-                    }}
-                    onFocus={(e) => {
-                      if (!errors.lastName) {
-                        e.target.style.borderColor = 'var(--accent-green)';
-                        e.target.style.backgroundColor = 'var(--surface-active)';
-                      }
-                    }}
-                    onBlur={(e) => {
-                      if (!errors.lastName) {
-                        e.target.style.borderColor = 'var(--border)';
-                        e.target.style.backgroundColor = 'var(--surface-hover)';
-                      }
-                    }}
-                  />
-                </div>
-                {errors.lastName && (
-                  <p id="signup-lastName-error" className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                    <AlertCircle className="h-3 w-3" />
-                    {errors.lastName}
-                  </p>
-                )}
-              </div>
-            </div>
+        <div>
+          <CheckField
+            checked={agreeToTerms}
+            onChange={(e) => {
+              setAgreeToTerms(e.target.checked);
+              if (errors.terms) {
+                setErrors(prev => ({ ...prev, terms: undefined }));
+              }
+            }}
+          >
+            I agree to the <Link href="/terms">Terms of Service</Link> and{' '}
+            <Link href="/privacy">Privacy Policy</Link>
+          </CheckField>
+          {errors.terms && <FieldMessage>{errors.terms}</FieldMessage>}
+        </div>
 
-            {/* Email */}
-            <div>
-              <label htmlFor="signup-email" className="block text-sm font-medium mb-2"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type="email"
-                  name="email"
-                    id="signup-email"
-                    autoComplete="email"
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'signup-email-error' : undefined}
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your email"
-                  className={`w-full pl-11 pr-4 py-3.5 rounded-xl outline-none transition ${
-                    errors.email ? 'ring-2 ring-red-500' : ''
-                  }`}
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: errors.email ? '#ef4444' : 'var(--border)',
-                    borderWidth: '1px',
-                    color: 'var(--text-primary)'
-                  }}
-                  onFocus={(e) => {
-                    if (!errors.email) {
-                      e.target.style.borderColor = 'var(--accent-green)';
-                      e.target.style.backgroundColor = 'var(--surface-active)';
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (!errors.email) {
-                      e.target.style.borderColor = 'var(--border)';
-                      e.target.style.backgroundColor = 'var(--surface-hover)';
-                    }
-                  }}
-                />
-              </div>
-              {errors.email && (
-                <p id="signup-email-error" className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                  <AlertCircle className="h-3 w-3" />
-                  {errors.email}
-                </p>
-              )}
-            </div>
+        <Button
+          type="submit"
+          disabled={isLoading}
+          loading={isLoading}
+          variant="success"
+          size="lg"
+          icon={ArrowRight}
+          iconPosition="right"
+          className="w-full"
+        >
+          {isLoading ? 'Creating account...' : 'Create Account'}
+        </Button>
+      </form>
 
-            {/* Password */}
-            <div>
-              <label htmlFor="signup-password" className="block text-sm font-medium mb-2"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  name="password"
-                    id="signup-password"
-                    autoComplete="new-password"
-                    aria-invalid={Boolean(errors.password)}
-                    aria-describedby={errors.password ? 'signup-password-error' : undefined}
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter password"
-                  className={`w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition ${
-                    errors.password ? 'ring-2 ring-red-500' : ''
-                  }`}
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: errors.password ? '#ef4444' : 'var(--border)',
-                    borderWidth: '1px',
-                    color: 'var(--text-primary)'
-                  }}
-                  onFocus={(e) => {
-                    if (!errors.password) {
-                      e.target.style.borderColor = 'var(--accent-green)';
-                      e.target.style.backgroundColor = 'var(--surface-active)';
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (!errors.password) {
-                      e.target.style.borderColor = 'var(--border)';
-                      e.target.style.backgroundColor = 'var(--surface-hover)';
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-white/5 transition"
-                  style={{ color: 'var(--text-tertiary)' }}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              
-              {/* Password Strength Indicator */}
-              {formData.password && (
-                <div className="mt-2">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                      Password strength:
-                    </span>
-                    <span className={`text-xs font-semibold ${getPasswordStrengthLabel().color}`}>
-                      {getPasswordStrengthLabel().label}
-                    </span>
-                  </div>
-                  <div className="h-1 rounded-full overflow-hidden"
-                    style={{ backgroundColor: 'var(--surface-hover)' }}
-                  >
-                    <div
-                      className={`h-full transition-all duration-300 ${getPasswordStrengthColor()}`}
-                      style={{ width: getPasswordStrengthWidth() }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {errors.password && (
-                <p id="signup-password-error" className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                  <AlertCircle className="h-3 w-3" />
-                  {errors.password}
-                </p>
-              )}
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label htmlFor="signup-confirmPassword" className="block text-sm font-medium mb-2"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  name="confirmPassword"
-                    id="signup-confirmPassword"
-                    autoComplete="new-password"
-                    aria-invalid={Boolean(errors.confirmPassword)}
-                    aria-describedby={errors.confirmPassword ? 'signup-confirmPassword-error' : undefined}
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Confirm password"
-                  className={`w-full pl-11 pr-11 py-3.5 rounded-xl outline-none transition ${
-                    errors.confirmPassword ? 'ring-2 ring-red-500' : ''
-                  }`}
-                  style={{
-                    backgroundColor: 'var(--surface-hover)',
-                    borderColor: errors.confirmPassword ? '#ef4444' : 'var(--border)',
-                    borderWidth: '1px',
-                    color: 'var(--text-primary)'
-                  }}
-                  onFocus={(e) => {
-                    if (!errors.confirmPassword) {
-                      e.target.style.borderColor = 'var(--accent-green)';
-                      e.target.style.backgroundColor = 'var(--surface-active)';
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (!errors.confirmPassword) {
-                      e.target.style.borderColor = 'var(--border)';
-                      e.target.style.backgroundColor = 'var(--surface-hover)';
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-white/5 transition"
-                  style={{ color: 'var(--text-tertiary)' }}
-                >
-                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              {errors.confirmPassword && (
-                <p id="signup-confirmPassword-error" className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                  <AlertCircle className="h-3 w-3" />
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
-
-            {/* Terms and Conditions */}
-            <div>
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <div className="relative flex items-center justify-center mt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={agreeToTerms}
-                    onChange={(e) => {
-                      setAgreeToTerms(e.target.checked);
-                      if (errors.terms) {
-                        setErrors(prev => ({ ...prev, terms: undefined }));
-                      }
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div 
-                    className="w-5 h-5 rounded border-2 transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[var(--accent-green)]"
-                    style={{
-                      backgroundColor: agreeToTerms ? 'var(--accent-green)' : 'var(--surface-hover)',
-                      borderColor: agreeToTerms ? 'var(--accent-green)' : 'var(--border)'
-                    }}
-                  >
-                    {agreeToTerms && (
-                      <Check className="h-4 w-4 text-white stroke-[3]" />
-                    )}
-                  </div>
-                </div>
-                <span className="text-sm flex-1" style={{ color: 'var(--text-secondary)' }}>
-                  I agree to the{' '}
-                  <Link href="/terms" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
-                    Terms of Service
-                  </Link>
-                  {' '}and{' '}
-                  <Link href="/privacy" className="font-medium hover:opacity-80 transition" style={{ color: 'var(--link)' }}>
-                    Privacy Policy
-                  </Link>
-                </span>
-              </label>
-              {errors.terms && (
-                <p className="mt-1 text-xs text-red-400 flex items-center gap-1 ml-8">
-                  <AlertCircle className="h-3 w-3" />
-                  {errors.terms}
-                </p>
-              )}
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              disabled={isLoading}
-              loading={isLoading}
-              variant="primary"
-              size="lg"
-              icon={ArrowRight}
-              iconPosition="right"
-              className="w-full"
-            >
-              {isLoading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
-
-          {/* Sign In Link */}
-          <p className="mt-6 text-left text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            By creating an account, you agree to TrailVerse&apos;s Terms and Privacy Policy.
-          </p>
-
+      <p className="acct-small">
+        By creating an account, you agree to TrailVerse&apos;s Terms and Privacy Policy.
+      </p>
     </AuthShell>
   );
 };

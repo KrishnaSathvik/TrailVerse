@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MapPin } from '@components/icons';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import {
   getCampgroundMarkerColors,
@@ -672,11 +671,8 @@ export default function MapCanvas({
 
   return (
     <div
-      className={`relative h-full w-full overflow-hidden ${fullBleed ? '' : 'rounded-[28px] border'} ${className}`}
-      style={{
-        borderColor: fullBleed ? 'transparent' : 'var(--border)',
-        backgroundColor: isDark ? PARK_MAP_DARK_LOADING_BG : PARK_MAP_LOADING_BG,
-      }}
+      className={`relative h-full w-full overflow-hidden ${fullBleed ? '' : 'rounded-[28px]'} ${className}`}
+      style={{ backgroundColor: isDark ? PARK_MAP_DARK_LOADING_BG : PARK_MAP_LOADING_BG }}
     >
       <div ref={mapNodeRef} className="h-full w-full [&_.maplibregl-ctrl-scale]:!rounded-md [&_.maplibregl-ctrl-scale]:!border [&_.maplibregl-ctrl-scale]:!shadow-sm" />
 
@@ -685,7 +681,6 @@ export default function MapCanvas({
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
           onResetView={handleResetView}
-          isDark={isDark}
         />
       )}
 
@@ -699,21 +694,9 @@ export default function MapCanvas({
       )}
 
       {mapError && (
-        <div
-          className="absolute inset-x-4 top-4 rounded-2xl border px-4 py-3 shadow-xl"
-          style={{
-            borderColor: 'color-mix(in srgb, var(--error-red) 35%, var(--border) 65%)',
-            backgroundColor: 'var(--surface)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-5 w-5 text-red-500" />
-            <div>
-              <p className="font-medium">Map unavailable</p>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{mapError}</p>
-            </div>
-          </div>
+        <div className="map-error" role="alert">
+          <p>Map unavailable</p>
+          <p>{mapError}</p>
         </div>
       )}
     </div>

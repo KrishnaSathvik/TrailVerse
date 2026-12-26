@@ -28,7 +28,7 @@ import useParkMapState from './useParkMapState';
 const DESKTOP_PREVIEW_PANEL =
   'pointer-events-none absolute top-36 bottom-8 right-10 z-30 flex w-full max-w-[28rem] flex-col justify-end';
 const DESKTOP_PREVIEW_SCROLL =
-  'pointer-events-auto max-h-full overflow-y-auto overscroll-contain rounded-2xl';
+  'pointer-events-auto max-h-full overflow-y-auto overscroll-contain rounded-[28px]';
 
 export default function DesktopMapLayout() {
   const router = useRouter();
@@ -79,7 +79,7 @@ export default function DesktopMapLayout() {
     return (
       <div className="public-map min-h-screen" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <Header />
-        <div className="flex h-[calc(100dvh-64px)] lg:h-[calc(100dvh-68px)] items-center justify-center">
+        <div className="flex h-[calc(100dvh-var(--site-header-height))] items-center justify-center">
           <div className="text-center">
             <LoadingSpinner size="lg" text="Loading parks…" />
           </div>
@@ -92,7 +92,7 @@ export default function DesktopMapLayout() {
     <div className="public-map min-h-screen" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
       <Header />
 
-      <div className="relative h-[calc(100dvh-64px)] lg:h-[calc(100dvh-68px)] overflow-hidden px-6 pb-6 pt-4">
+      <div className="relative h-[calc(100dvh-var(--site-header-height))] overflow-hidden px-6 pb-6 pt-4">
         <MapCanvas
           parks={allParks}
           places={allPlaces}
@@ -114,9 +114,8 @@ export default function DesktopMapLayout() {
         />
 
         <div className="pointer-events-none absolute inset-x-10 top-8 z-20">
-          <div className="mx-auto w-full max-w-2xl pointer-events-auto">
+          <div className="pointer-events-auto mx-auto w-full max-w-xl lg:max-w-2xl">
             <MapLegend
-              isDark={isDark}
               showNationalParks={showNationalParks}
               onToggleNationalParks={() => setShowNationalParks((value) => !value)}
               showOtherSites={showOtherSites}

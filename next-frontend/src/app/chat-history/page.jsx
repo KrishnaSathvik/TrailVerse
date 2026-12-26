@@ -1,24 +1,28 @@
 'use client';
 
 import Link from 'next/link';
+import Footer from '@/components/common/Footer';
 import Header from '@/components/common/Header';
+import PageTop from '@/components/common/PageTop';
 import MyTrips from '@/components/my-trips/MyTrips';
 import { useAuth } from '@/context/AuthContext';
 
 export default function MyTripsPage() {
   const { user, loading, isAuthenticated } = useAuth();
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <Header />
-      <main className="public-shell py-8 sm:py-12">
-        {loading ? <p role="status">Loading your trips…</p> : !isAuthenticated || !user ? (
-          <div className="space-y-4">
-            <h1 className="text-3xl font-semibold">My Trips</h1>
-            <p>Sign in to see your trips and conversations with Trailie.</p>
-            <Link href="/login?redirect=%2Fchat-history" className="text-[var(--link)] underline">Sign in</Link>
-          </div>
+      <main className="public-shell flex-1 pb-16">
+        {loading ? <p role="status" className="profile-wait">Loading your trips…</p> : !isAuthenticated || !user ? (
+          <PageTop
+            shell={false}
+            title="My Trips"
+            description="Sign in to see your trips and conversations with Trailie."
+            actions={<Link href="/login?redirect=%2Fchat-history" className="tv-btn tv-btn--go">Sign in</Link>}
+          />
         ) : <MyTrips key={user._id || user.id} />}
       </main>
+      <Footer />
     </div>
   );
 }
