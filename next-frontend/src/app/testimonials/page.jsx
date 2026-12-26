@@ -41,15 +41,18 @@ export default async function TestimonialsPage({ searchParams }) {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header />
-      <main className="info-page">
-        <InfoPageHeader eyebrow="Community" icon="Award" iconColor="var(--icon-travel)" title="Traveler Stories" description={<>
-              {TESTIMONIALS_SECTION_SUBTITLE}
-            </>} />
+      <main className="info-main">
+        <InfoPageHeader
+          eyebrow="Community"
+          title="Traveler Stories"
+          soft="Stories"
+          description={TESTIMONIALS_SECTION_SUBTITLE}
+        />
 
-        <div className="info-stories"><TestimonialsServerList testimonials={testimonials.slice(0, limit)} error={error} /></div>
+        <TestimonialsServerList testimonials={testimonials.slice(0, limit)} error={error} />
         {testimonials.length > limit && batch < 50 && (
-          <div className="info-width pb-8">
-            <Link href={`/testimonials?batch=${batch + 1}`} className="public-action public-action-secondary px-5">
+          <div className="public-shell pt-8">
+            <Link href={`/testimonials?batch=${batch + 1}`} className="tv-btn">
               Load more stories
             </Link>
           </div>

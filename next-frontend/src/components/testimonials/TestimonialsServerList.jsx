@@ -4,10 +4,7 @@ function StarRating({ rating }) {
   const value = Math.min(5, Math.max(0, Number(rating) || 0));
   const stars = '★★★★★'.slice(0, value) + '☆☆☆☆☆'.slice(0, 5 - value);
   return (
-    <div
-      className="text-sm tracking-wide text-yellow-500"
-      aria-label={`${value} out of 5 stars`}
-    >
+    <div className="text-lg leading-none" style={{ color: 'var(--icon-travel)' }} aria-label={`${value} out of 5 stars`}>
       {stars}
     </div>
   );
@@ -15,37 +12,21 @@ function StarRating({ rating }) {
 
 function TestimonialStaticCard({ testimonial }) {
   return (
-    <article
-      className="info-panel flex h-full min-w-0 flex-col break-words"
-      style={{
-        borderColor: 'var(--border)',
-      }}
-    >
+    <article className="tv-panel flex h-full flex-col gap-5 break-words">
       <StarRating rating={testimonial.rating} />
-      <blockquote
-        className="mb-6 mt-4 flex-1 text-sm leading-relaxed"
-        style={{ color: 'var(--text-secondary)' }}
-      >
+      <blockquote className="flex-1 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
         &quot;{testimonial.content}&quot;
       </blockquote>
-      <footer className="mt-auto flex flex-col items-start">
+      <footer className="info-small">
         <cite className="not-italic">
-          <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            {testimonial.name}
-          </span>
+          <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{testimonial.name}</span>
           {testimonial.role && testimonial.role !== 'Park Explorer' ? (
-            <span className="block text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              {testimonial.role}
-            </span>
+            <span className="block">{testimonial.role}</span>
           ) : null}
         </cite>
-        {testimonial.parkName ? (
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            {testimonial.parkName}
-          </p>
-        ) : null}
+        {testimonial.parkName ? <p>{testimonial.parkName}</p> : null}
         {/^https?:\/\//i.test(testimonial.sourceUrl || '') && (
-          <a href={testimonial.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-[var(--link)] underline underline-offset-2">
+          <a href={testimonial.sourceUrl} target="_blank" rel="noopener noreferrer" className="flex w-fit min-h-11 items-center">
             {testimonial.sourceLabel || 'View source'}
           </a>
         )}
@@ -61,34 +42,26 @@ function TestimonialStaticCard({ testimonial }) {
 export default function TestimonialsServerList({ testimonials = [], error = false }) {
   if (!testimonials.length) {
     return (
-      <section className="py-8" aria-labelledby="testimonials-empty">
-        <div className="public-shell">
-          <p
-            id="testimonials-empty"
-            className="text-center text-base"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {error ? 'Traveler stories are temporarily unavailable. Please try again later.' : 'No approved traveler stories have been published yet. Check back for stories from the community.'}
-          </p>
-        </div>
+      <section className="public-shell" aria-labelledby="testimonials-empty">
+        <p id="testimonials-empty" className="info-lead">
+          {error ? 'Traveler stories are temporarily unavailable. Please try again later.' : 'No approved traveler stories have been published yet. Check back for stories from the community.'}
+        </p>
       </section>
     );
   }
 
   return (
-    <section className="py-8 sm:py-12" aria-labelledby="testimonials-list-heading">
-      <div className="public-shell">
-        <h2 id="testimonials-list-heading" className="sr-only">
-          Published traveler reviews
-        </h2>
-        <ul className="grid list-none gap-6 p-0 md:grid-cols-2">
-          {testimonials.map((testimonial) => (
-            <li key={testimonial._id}>
-              <TestimonialStaticCard testimonial={testimonial} />
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className="public-shell" aria-labelledby="testimonials-list-heading">
+      <h2 id="testimonials-list-heading" className="sr-only">
+        Published traveler reviews
+      </h2>
+      <ul className="tv-grid tv-grid--3 !gap-4 lg:!gap-6">
+        {testimonials.map((testimonial) => (
+          <li key={testimonial._id}>
+            <TestimonialStaticCard testimonial={testimonial} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

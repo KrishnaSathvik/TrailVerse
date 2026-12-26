@@ -60,28 +60,16 @@ export default function IntentTopMatches({ landing, initialParks = [], fromPath 
 
   if (status === 'error' || parks.length === 0) {
     return (
-      <div
-        className="rounded-2xl border px-6 py-10 text-center"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'transparent' }}
-      >
-        <p className="text-base font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-          Park matches could not be loaded right now.
-        </p>
-        <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-          Browse all parks or try again in a moment.
-        </p>
-        <a
-          href="/explore"
-          className="public-action public-action-primary px-6 text-sm font-semibold"
-        >
-          Explore all parks
-        </a>
+      <div className="tv-panel">
+        <p className="tv-h3">Park matches could not be loaded right now.</p>
+        <p className="info-small mt-1">Browse all parks or try again in a moment.</p>
+        <a href="/explore" className="tv-btn mt-5">Explore all parks</a>
       </div>
     );
   }
 
   return (
-    <div className="public-card-grid public-card-grid--four">
+    <div className="tv-grid">
       {parks.map((park, index) => (
         <ParkCard
           key={park.parkCode}

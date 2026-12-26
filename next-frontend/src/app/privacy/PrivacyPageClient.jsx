@@ -124,16 +124,22 @@ const policySections = [
 
 export default function PrivacyPageContent() {
   const sections = policySections.map(({ id, title, paragraphs }) => ({
-    id, title, content: paragraphs.map(paragraph => <p key={paragraph} className="mb-4">{paragraph}</p>),
+    id, title, content: paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>),
   }));
   return (
-    <main className="info-page info-legal">
-      <InfoPageHeader eyebrow="Legal" icon="Shield" iconColor="var(--icon-discovery)" title="Privacy Policy" description="What we collect, how planning requests are processed, and the controls available to you." />
-      <LegalSections sections={sections} />
-      <section className="info-section">
-        <h2 className="mb-4">Questions about your information?</h2>
-        <a className="public-action public-action-secondary px-5" href={`mailto:${SUPPORT_EMAIL}`}>Contact us</a>
-      </section>
+    <main className="info-main">
+      <InfoPageHeader
+        eyebrow="Legal"
+        title="Privacy Policy"
+        soft="Policy"
+        description="What we collect, how planning requests are processed, and the controls available to you."
+      />
+      <LegalSections sections={sections}>
+        <section className="info-chapter">
+          <h2 className="info-h2">Questions about your information?</h2>
+          <a className="tv-btn" href={`mailto:${SUPPORT_EMAIL}`}>Contact us</a>
+        </section>
+      </LegalSections>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   exploreParkHref,
@@ -12,6 +13,7 @@ import {
 export default function WhereNextResult({
   pick,
   stats,
+  photo = null,
   onChangePick,
   onParkClick,
   onTrailieClick,
@@ -33,23 +35,26 @@ export default function WhereNextResult({
 
   return (
     <div className="where-next-result">
-      <div className="where-next-saved">
-        <p className="where-next-caption">Your next destination</p>
-        <h2>{name}</h2>
-        <p className="where-next-window">{windowLabel || 'Travel dates open'}</p>
-        {matched && explore && trailie && (
-          <div className="where-next-actions">
-            <Link href={explore} onClick={onParkClick} className="where-next-action where-next-action-primary">Explore {name.replace(/ National Park.*$/i, '')}</Link>
-            <Link href={trailie} onClick={onTrailieClick} className="where-next-action">Plan with Trailie</Link>
-          </div>
-        )}
-        <button type="button" onClick={onChangePick} className="where-next-text-button">Pick a different destination</button>
-      </div>
-      <section className="where-next-community" aria-label="Community destination picks">
-        <h3>From the community</h3>
-        <p>{rankLine}</p>
+      {photo ? (
+        <div className="tv-pic mb-6" style={{ aspectRatio: '16 / 9' }}>
+          <Image src={photo.url} alt={photo.alt} fill sizes="(max-width: 1000px) 100vw, 66vw" />
+        </div>
+      ) : null}
+      <p className="info-small mb-1">Your next destination</p>
+      <h2 className="tv-h2">{name}</h2>
+      <p className="info-lead mt-2">{windowLabel || 'Travel dates open'}</p>
+      {matched && explore && trailie && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href={explore} onClick={onParkClick} className="tv-btn tv-btn--go">Explore {name.replace(/ National Park.*$/i, '')}</Link>
+          <Link href={trailie} onClick={onTrailieClick} className="tv-btn">Plan with Trailie</Link>
+        </div>
+      )}
+      <button type="button" onClick={onChangePick} className="tv-more mt-3">Pick a different destination</button>
+      <section className="wn-community" aria-label="Community destination picks">
+        <h3 className="tv-h3">From the community</h3>
+        <p className="info-small mt-1">{rankLine}</p>
         {showLeaders ? (
-          <ol className="where-next-leaders">
+          <ol>
             {leaders.map(row => (
               <li key={row.parkCode}>
                 <span>{row.rank}. {row.name}</span>
@@ -57,7 +62,7 @@ export default function WhereNextResult({
               </li>
             ))}
           </ol>
-        ) : <p className="mt-2">{othersCopy}</p>}
+        ) : <p className="info-small mt-1">{othersCopy}</p>}
       </section>
     </div>
   );

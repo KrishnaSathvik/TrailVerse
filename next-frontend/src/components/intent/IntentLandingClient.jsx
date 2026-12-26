@@ -1,82 +1,26 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import {
-  CheckCircle,
-  ChevronDown,
-} from '@components/icons';
-import ShareButtons from '@/components/common/ShareButtons';
-import TrailiePlanningCta from '@/components/plan-ai/TrailiePlanningCta';
-import { getIntentPlanCta } from '@/lib/intentPlanCta';
+import { ArrowRight, ChevronDown } from '@components/icons';
+import Headline from '@/components/common/Headline';
+import PageTop from '@/components/common/PageTop';
 import ReturnNavLink from '@/components/common/ReturnNavLink';
-import GuideCard from '@/components/guides/GuideCard';
+import ShareButtons from '@/components/common/ShareButtons';
+import TrailieAvatar from '@/components/plan-ai/TrailieAvatar';
+import { InfoSection } from '@/components/info/InfoLayout';
 import IntentTopMatches from '@/components/intent/IntentTopMatches';
 import { getIntentLandingByPath } from '@/data/intentLandings';
+import { buildIntentPlanAiHref } from '@/lib/intentPlanAi';
+import { getIntentPlanCta } from '@/lib/intentPlanCta';
 import { parkToSlug } from '@/utils/parkSlug';
 import { rememberReturnPath, sanitizeFromPath } from '@/lib/returnNavigation';
 import { useRecalledReturnPath } from '@/hooks/useReturnNavigation';
-import {
-  ARTICLE_BODY,
-  ARTICLE_CALLOUT,
-  ARTICLE_CALLOUT_LABEL,
-  ARTICLE_DECK,
-  ARTICLE_H2,
-  ARTICLE_HERO_WIDE,
-  ARTICLE_TITLE,
-  ARTICLE_WIDE,
-} from '@/lib/articleLayout';
 
-function IntentFaqAccordion({ items }) {
-  const [openItems, setOpenItems] = useState([]);
-
-  const toggle = (id) => {
-    setOpenItems((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-  };
-
-  return (
-    <div className="space-y-3">
-      {items.map((item, index) => {
-        const id = `faq-${index}`;
-        const isOpen = openItems.includes(id);
-
-        return (
-          <div
-            key={item.q}
-            className="rounded-2xl overflow-hidden border backdrop-blur"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'transparent',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => toggle(id)}
-              className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left transition hover:bg-[color-mix(in_srgb,var(--surface-hover)_50%,transparent)]"
-              aria-expanded={isOpen}
-            >
-              <span className="font-semibold text-base sm:text-lg pr-2" style={{ color: 'var(--text-primary)' }}>
-                {item.q}
-              </span>
-              <ChevronDown
-                className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                style={{ color: 'var(--text-tertiary)' }}
-              />
-            </button>
-            {isOpen && (
-              <div
-                className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0 text-base leading-relaxed border-t"
-                style={{ color: 'var(--text-secondary)', borderColor: 'var(--border)' }}
-              >
-                <p className="pt-4">{item.a}</p>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+/** "Best National Parks" in black, the topic itself in gray. */
+function softEnding(title) {
+  return title.match(/(?:for .+|to Visit .+|\(.+\)|National Parks)$/)?.[0];
 }
 
 export default function IntentLandingClient(props) {
@@ -98,172 +42,148 @@ function IntentLandingWithNavigation(props) {
   );
 }
 
+/** Trailie panel beside the parks; stays in view while the list scrolls on desktop. */
+function TopicPlanPanel({ landing }) {
+  const planCta = getIntentPlanCta(landing);
+  return (
+    <section className="tv-panel topic-ask" aria-labelledby="trailie-planning-cta-heading">
+      <TrailieAvatar className="!mt-0 mb-4 !h-[52px] !w-[52px] !ring-0" />
+      <div>
+        <h2 id="trailie-planning-cta-heading" className="tv-h3">{planCta.title}</h2>
+        <p className="info-small mt-2">{planCta.body}</p>
+        <Link href={buildIntentPlanAiHref(landing.path)} className="tv-btn tv-btn--go mt-5 max-w-full">
+          {planCta.planLabel}
+        </Link>
+        <div className="mt-2 flex flex-wrap gap-x-6">
+          <Link href="/compare" className="tv-more">{planCta.compareLabel}</Link>
+          <Link href="/explore" className="tv-more">Explore parks</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Editorial pick: "Yosemite, California" with the state in gray, then why it fits. */
+function Standout({ item, returnFrom }) {
+  const href = `/parks/${parkToSlug(item.fullName)}`;
+  const comma = item.label.lastIndexOf(', ');
+  return (
+    <li className="info-row">
+      <Link
+        href={href}
+        onClick={() => rememberReturnPath(href, returnFrom)}
+        className="tv-h3 block underline-offset-4 hover:underline"
+      >
+        <Headline text={item.label} soft={comma > 0 ? item.label.slice(comma + 1) : undefined} />
+      </Link>
+      <p className="info-text">{item.description}</p>
+    </li>
+  );
+}
+
 function IntentLandingContent({ landing, canonicalUrl, children, returnFrom }) {
   const relatedLandings = (landing.relatedLinks ?? [])
     .map((link) => getIntentLandingByPath(link.href))
     .filter(Boolean);
-  const planCta = getIntentPlanCta(landing);
 
   return (
-    <article className={ARTICLE_WIDE}>
-      <header className={ARTICLE_HERO_WIDE} style={{ borderColor: 'var(--border)' }}>
-        <ReturnNavLink
-          defaultHref="/guides"
-          defaultLabel="All planning guides"
-          className="inline-flex items-center gap-2 mb-6 text-sm font-medium transition hover:opacity-80"
-        />
-
-        {landing.category ? (
-          <div className="mb-4">
-            <span
-              className="inline-block px-3 py-1 rounded-full text-sm font-semibold"
-              style={{ backgroundColor: 'var(--accent-green)', color: 'white' }}
-            >
-              {landing.category}
-            </span>
-          </div>
+    <article>
+      <PageTop
+        title={landing.title}
+        soft={softEnding(landing.title)}
+        eyebrow={landing.category}
+        description={landing.metaDescription}
+        back={(
+          <ReturnNavLink
+            defaultHref="/guides"
+            defaultLabel="All planning guides"
+            className="mb-3 flex min-h-11 w-fit items-center gap-2 text-[0.9375rem] font-medium hover:underline"
+            style={{ color: 'var(--text-tertiary)' }}
+          />
+        )}
+        actions={canonicalUrl ? (
+          <ShareButtons
+            url={canonicalUrl}
+            title={landing.title}
+            description={landing.metaDescription}
+            type="article"
+            showPrint={false}
+          />
         ) : null}
+      />
 
-        <h1 className={ARTICLE_TITLE} style={{ color: 'var(--text-primary)' }}>
-          {landing.title}
-        </h1>
-
-        {landing.metaDescription ? (
-          <p className={`${ARTICLE_DECK} mb-6`} style={{ color: 'var(--text-secondary)' }}>
-            {landing.metaDescription}
-          </p>
-        ) : null}
-
-        <div
-          className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-sm"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <p>Park picks · TrailVerse</p>
-          {canonicalUrl ? (
-            <ShareButtons
-              url={canonicalUrl}
-              title={landing.title}
-              description={landing.metaDescription}
-              type="article"
-              showPrint={false}
-            />
+      <div className="public-shell tv-duo">
+        <div className="topic-rail">
+          {landing.quickAnswer ? (
+            <div id="quick-answer" className="scroll-mt-28">
+              <p className="info-small mb-1.5">Quick answer</p>
+              <p className="text-[1.1875rem] leading-normal" style={{ color: 'var(--text-primary)' }}>
+                {landing.quickAnswer}
+              </p>
+            </div>
           ) : null}
+          {landing.intro ? <p className="info-text">{landing.intro}</p> : null}
+          <TopicPlanPanel landing={landing} />
         </div>
-      </header>
 
-      <div className={ARTICLE_BODY}>
-        {landing.quickAnswer ? (
-          <div
-            id="quick-answer"
-            className={ARTICLE_CALLOUT}
-            style={{ borderColor: 'var(--accent-green)' }}
-          >
-            <p className={ARTICLE_CALLOUT_LABEL} style={{ color: 'var(--link)' }}>
-              Quick answer
+        <div className="min-w-0">
+          {landing.standouts?.length > 0 ? (
+            <section id="standouts" className="info-chapter">
+              <h2 className="info-h2">The standouts</h2>
+              <ul className="info-rows">
+                {landing.standouts.map((item) => (
+                  <Standout key={item.parkCode} item={item} returnFrom={returnFrom} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section id="ranked-parks" className="info-chapter">
+            <h2 className="info-h2">Top matches</h2>
+            <p className="info-lead">
+              Sorted by how well each park fits this trip type — scenic views, pace, season, terrain, and
+              other traits from official NPS descriptions and activities. The summary under each name
+              highlights what earned its spot so you can compare finalists quickly.
             </p>
-            <p
-              className="text-base sm:text-lg leading-relaxed"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {landing.quickAnswer}
-            </p>
-          </div>
-        ) : null}
-
-        <TrailiePlanningCta
-          title={planCta.title}
-          body={planCta.body}
-          planLabel={planCta.planLabel}
-          compareLabel={planCta.compareLabel}
-          intentPath={landing.path}
-        />
-
-        {landing.intro ? (
-          <p
-            className="text-base sm:text-lg leading-relaxed public-content"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {landing.intro}
-          </p>
-        ) : null}
-
-        {landing.standouts?.length > 0 ? (
-          <section id="standouts" className="scroll-mt-28">
-            <h2 className={`${ARTICLE_H2} mb-6`} style={{ color: 'var(--text-primary)' }}>
-              The standouts
-            </h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-14 gap-y-7">
-              {landing.standouts.map((item) => (
-                <li
-                  key={item.parkCode}
-                  className="flex items-start gap-3 text-base sm:text-lg leading-relaxed"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <CheckCircle
-                    className="h-5 w-5 flex-shrink-0 mt-1"
-                    style={{ color: 'var(--link)' }}
-                    weight="fill"
-                  />
-                  <span>
-                    <Link
-                      href={`/parks/${parkToSlug(item.fullName)}`}
-                      onClick={() => rememberReturnPath(`/parks/${parkToSlug(item.fullName)}`, returnFrom)}
-                      className="font-semibold hover:underline"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {item.label}
-                    </Link>
-                    <span aria-hidden="true"> — </span>
-                    {item.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {children ?? (
+              <IntentTopMatches landing={landing} initialParks={[]} fromPath={returnFrom} />
+            )}
           </section>
-        ) : null}
+        </div>
+      </div>
 
-        <section id="ranked-parks" className="scroll-mt-28">
-          <h2 className={`${ARTICLE_H2} mb-2`} style={{ color: 'var(--text-primary)' }}>
-            Top matches
-          </h2>
-          <p
-            className="text-base sm:text-lg leading-relaxed mb-6 public-content"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Sorted by how well each park fits this trip type — scenic views, pace, season, terrain, and
-            other traits from official NPS descriptions and activities. The summary under each name
-            highlights what earned its spot so you can compare finalists quickly.
-          </p>
-          {children ?? (
-            <IntentTopMatches landing={landing} initialParks={[]} fromPath={returnFrom} />
-          )}
-        </section>
-
+      <div className="pb-8 pt-10 lg:pt-14">
         {landing.faq?.length > 0 && (
-          <section id="faq" className="scroll-mt-28 public-content">
-            <h2 className={`${ARTICLE_H2} mb-6`} style={{ color: 'var(--text-primary)' }}>
-              Frequently asked questions
-            </h2>
-            <IntentFaqAccordion items={landing.faq} />
-          </section>
+          <InfoSection id="faq" title="Frequently asked questions" soft="questions">
+            {landing.faq.map((item) => (
+              <details key={item.q} className="info-q">
+                <summary>
+                  {item.q}
+                  <ChevronDown className="h-5 w-5" />
+                </summary>
+                <p className="info-q__answer info-text">{item.a}</p>
+              </details>
+            ))}
+          </InfoSection>
         )}
 
         {relatedLandings.length > 0 && (
-          <section id="related-searches" className="scroll-mt-28">
-            <h2 className={`${ARTICLE_H2} mb-6`} style={{ color: 'var(--text-primary)' }}>
-              Related searches
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <InfoSection id="related-searches" title="Related searches">
+            <div className="info-rows">
               {relatedLandings.map((related) => (
-                <GuideCard
-                  key={related.path}
-                  guide={related}
-                  href={related.path}
-                  ctaLabel="See ranked parks →"
-                />
+                <Link key={related.path} href={related.path} className="info-row group">
+                  <h3 className="tv-h3">{related.title}</h3>
+                  <span>
+                    <span className="info-text block">{related.hubExcerpt ?? related.metaDescription}</span>
+                    <span className="tv-more group-hover:underline">
+                      See ranked parks
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </span>
+                </Link>
               ))}
             </div>
-          </section>
+          </InfoSection>
         )}
       </div>
     </article>

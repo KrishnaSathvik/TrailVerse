@@ -84,7 +84,7 @@ export function createIntentLandingPageExports(path) {
           <main>
             <Suspense
               fallback={
-                <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+                <div className="public-shell py-16">
                   <IntentTopMatchesSkeleton />
                 </div>
               }

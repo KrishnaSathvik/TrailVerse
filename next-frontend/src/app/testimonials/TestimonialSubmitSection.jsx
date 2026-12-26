@@ -19,28 +19,25 @@ export default function TestimonialSubmitSection() {
   };
 
   return (
-    <section id="submit-testimonial" className="info-section scroll-mt-24 border-t" style={{ borderColor: 'var(--border)' }}>
-      <div className="public-content">
-        <h2 className="text-2xl font-bold mb-2 text-left" style={{ color: 'var(--text-primary)' }}>
-          Have a TrailVerse story to share?
+    <section id="submit-testimonial" className="public-shell tv-duo info-part mt-6">
+      <div>
+        <h2 className="info-h2">
+          Have a TrailVerse story <span className="tv-soft">to share?</span>
         </h2>
-        <p className="text-left text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+        <p className="info-lead">
           Name, star rating, and a short write-up — that&apos;s all we need.
         </p>
-        <details className="group">
-          <summary style={{ display: 'flex' }} className="public-action public-action-secondary w-fit cursor-pointer list-none px-5 font-semibold">
-            Share your story
-          </summary>
+      </div>
+      <div className="min-w-0">
+        <details className="info-share">
+          <summary className="tv-btn">Share your story</summary>
           <div className="mt-6">
             <TestimonialForm key={formKey} onSuccess={handleSubmitSuccess} resetOnSuccess />
           </div>
         </details>
-        <p className="text-left text-sm mt-6" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="info-small mt-5">
           Have an account? You can also manage reviews from your{' '}
-          <a href="/profile" className="underline" style={{ color: 'var(--accent-green)' }}>
-            profile
-          </a>
-          .
+          <a href="/profile">profile</a>.
         </p>
       </div>
     </section>
