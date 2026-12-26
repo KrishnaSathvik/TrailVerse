@@ -199,6 +199,12 @@ html.dark-mode .site-footer__social .site-footer__map { color: var(--link); }
 }
 :is(.source-line, .sources-bar) a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
+/* Desktop: search and single lines of text stop at the site's reading width */
+@media (min-width: 1000px) {
+  .search-wrap, :is(.rp-lead, .rp-source) { max-width: 47rem; }
+  :is(.source-line, .sources-bar) { padding-right: max(var(--edge), calc(100% - var(--edge) - 47rem)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
