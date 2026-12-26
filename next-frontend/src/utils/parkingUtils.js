@@ -93,9 +93,3 @@ export function formatParkingFee(fee) {
   if (fee.title?.trim()) return `${fee.title.trim()} — ${cost}`;
   return cost;
 }
-
-/** Short summary for compare table cells. */
-export function summarizeCompareParking(parkingLots) {
-  const count = Array.isArray(parkingLots) ? parkingLots.length : 0;
-  return count > 0 ? `${count} parking area${count === 1 ? '' : 's'}` : null;
-}

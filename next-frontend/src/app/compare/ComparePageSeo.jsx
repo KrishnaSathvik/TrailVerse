@@ -20,7 +20,7 @@ export function CompareExplainer() {
       <div>
         <h2>Entrance Fees &amp; Parking</h2>
         <p>
-          See what each park charges to enter and how many parking areas it has, for up to four parks at once.
+          See what each park charges to enter and where you can park, for up to four parks at once.
         </p>
       </div>
       <div>

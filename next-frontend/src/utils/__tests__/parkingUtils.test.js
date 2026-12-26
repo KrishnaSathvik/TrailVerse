@@ -3,7 +3,6 @@ import {
   getParkingLiveStatusDisplay,
   isParkingLiveStatusFresh,
   parseNpsDateTime,
-  summarizeCompareParking,
 } from '../parkingUtils';
 
 describe('parkingUtils', () => {
@@ -64,10 +63,5 @@ describe('parkingUtils', () => {
   it('leaves out a lot’s entrance fee and a fee of nothing', () => {
     expect(formatParkingFee({ title: 'Acadia Entrance Fee - Per person or vehicle', cost: '30.00' })).toBeNull();
     expect(formatParkingFee({ title: 'Canyon Village Parking', cost: '0.00' })).toBeNull();
-  });
-
-  it('summarizeCompareParking counts the parking areas', () => {
-    expect(summarizeCompareParking([{ liveStatus: null }, {}])).toBe('2 parking areas');
-    expect(summarizeCompareParking([])).toBeNull();
   });
 });
