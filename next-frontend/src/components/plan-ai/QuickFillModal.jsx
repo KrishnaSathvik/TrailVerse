@@ -6,6 +6,7 @@ import {
   ArrowRight, ArrowLeft, Tent, Home
 } from '@components/icons';
 import { touchFormField } from '@/lib/formDataProvenance';
+import { nationalParkOptions } from '@/lib/nationalParkOptions';
 
 const INTEREST_COLORS = {
   photography: 'var(--icon-discovery)',
@@ -31,6 +32,8 @@ const QuickFillModal = ({
   const totalSteps = 4;
 
   if (!isOpen) return null;
+
+  const parkOptions = nationalParkOptions(allParks);
 
   const handleNext = () => {
     if (step < totalSteps) {
@@ -141,9 +144,10 @@ const QuickFillModal = ({
                 <select
                   value={formData.parkCode}
                   onChange={(e) => {
-                    const selectedPark = allParks?.find(p => p.parkCode === e.target.value);
+                    const parkCode = parkOptions.find(option => option.value === e.target.value)?.parkCode || '';
+                    const selectedPark = allParks?.find(p => p.parkCode === parkCode);
                     setFormData(touchFormField(formData, {
-                      parkCode: e.target.value,
+                      parkCode,
                       coordinates: selectedPark ? {
                         lat: parseFloat(selectedPark.latitude),
                         lon: parseFloat(selectedPark.longitude)
@@ -156,9 +160,9 @@ const QuickFillModal = ({
                   <option value="">
                     {parksLoading ? 'Loading national parks...' : 'Choose a national park...'}
                   </option>
-                  {allParks?.filter(park => park.designation === 'National Park').map(park => (
-                    <option key={park.parkCode} value={park.parkCode}>
-                      {park.fullName}
+                  {parkOptions.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.name}
                     </option>
                   ))}
                 </select>
