@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
-import { VoiceSessionContext } from '../../context/VoiceSessionContext';
 import LogoMark from './LogoMark';
 import { LogOut, ChevronDown } from '@components/icons';
 import ThemeSwitcher, { SegmentedThemeSkeleton } from './ThemeSwitcher';
@@ -47,7 +46,6 @@ const Header = () => {
   const { isAuthenticated, authReady, initialAuthHint, user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const voice = useContext(VoiceSessionContext);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -183,20 +181,6 @@ const Header = () => {
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => renderMoreMenuLink(item, closeMoreMenu))}
-
-        {align === 'right' && voice && !voice.hidden && voice.uiMode === 'closed' && (
-          <button
-            type="button"
-            onClick={() => {
-              closeMoreMenu();
-              voice.startSession();
-            }}
-            className="header-menu__item"
-            role="menuitem"
-          >
-            Talk to Trailie
-          </button>
-        )}
 
         {align === 'right' && (
           <div className="header-menu__group sm:hidden">

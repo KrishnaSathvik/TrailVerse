@@ -48,11 +48,11 @@
 }
 /* Phones and tablets: there when a page opens, slides away while reading,
    comes back on scroll up or at the page end.
-   The tip would cover text there; the More menu names Trailie instead. */
+   The tip would cover text there. */
 @media (max-width: 1023px) {
   .trailie-voice-hint { display: none; }
   .trailie-voice-launcher-host.is-away { visibility: hidden; transform: translateY(7rem); }
-  /* The open More menu reaches down here on short phones, and names Trailie itself */
+  /* The open More menu reaches down here on short phones */
   :root:has(.header-menu) .trailie-voice-launcher-host { visibility: hidden; }
 }
 @media (max-width: 640px) {
