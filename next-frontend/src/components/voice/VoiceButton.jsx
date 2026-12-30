@@ -12,7 +12,7 @@ const VOICE_HINT_DISMISSED_KEY = 'trailie-voice-hint-dismissed';
 const LEGACY_VOICE_HINT_SESSION_KEY = 'trailie-voice-hint';
 const SCROLL_COMPACT_THRESHOLD = 48;
 const SCROLL_DIRECTION_STEP = 6;
-const PAGE_CONTROLS = 'button, input, select, textarea, summary, .tv-btn, .tv-more';
+const PAGE_CONTROLS = 'button, input, select, textarea, summary, .tv-btn';
 
 /** Would the button sit on one of the page's own buttons? Uses its resting place, also while it is tucked away. */
 function coversPageControl(host) {
