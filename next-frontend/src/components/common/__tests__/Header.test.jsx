@@ -116,6 +116,26 @@ describe('Header mobile navigation', () => {
     expect(within(moreMenu).queryByRole('menuitem', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
+  it.each([false, true])('has itineraries, planning guides and the Crowd Calendar in More (signed in: %s)', async (isAuthenticated) => {
+    mockUseAuth.mockReturnValue({
+      isAuthenticated,
+      authReady: isAuthenticated,
+      initialAuthHint: isAuthenticated,
+      user: isAuthenticated ? { role: 'user' } : null,
+      logout: vi.fn(),
+      loading: false,
+    });
+    render(<Header />);
+    await userEvent.click(within(screen.getByTestId('mobile-inline-nav')).getByRole('button', { name: /more/i }));
+
+    for (const id of ['more-navigation-menu-mobile', 'more-navigation-menu-desktop']) {
+      const menu = within(document.getElementById(id));
+      expect(menu.getByRole('menuitem', { name: 'Sample Itineraries' })).toHaveAttribute('href', '/itineraries');
+      expect(menu.getByRole('menuitem', { name: 'Planning Guides' })).toHaveAttribute('href', '/guides');
+      expect(menu.getByRole('menuitem', { name: 'Crowd Calendar' })).toHaveAttribute('href', '/reports/when-to-go.html');
+    }
+  });
+
   it('keeps blog inside more for authenticated users', async () => {
     mockUseAuth.mockReturnValue({
       isAuthenticated: true,
@@ -309,7 +329,7 @@ describe('Header route-aware active state', () => {
     }
   );
 
-  it.each(['/about', '/features', '/guides/first-trip', '/itineraries/zion-3-day', '/where-next'])(
+  it.each(['/about', '/features', '/where-next'])(
     'leaves nothing active on footer-only page %s',
     (pathname) => {
       mockUsePathname.mockReturnValue(pathname);

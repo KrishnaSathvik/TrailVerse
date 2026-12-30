@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isNavPathActive } from '@/lib/headerNavActive';
 
-const ITEMS = ['/home', '/explore', '/map', '/plan-ai', '/blog', '/events', '/compare', '/discover', '/chat-history', '/profile'];
+const ITEMS = ['/home', '/explore', '/map', '/plan-ai', '/blog', '/events', '/compare', '/discover', '/itineraries', '/guides', '/reports/when-to-go.html', '/chat-history', '/profile'];
 const activeFor = (pathname) => ITEMS.filter((item) => isNavPathActive(item, pathname));
 
 describe('isNavPathActive', () => {
@@ -22,11 +22,14 @@ describe('isNavPathActive', () => {
     ['/events', ['/events']],
     ['/map/', ['/map']],
     ['/chat-history/xyz', ['/chat-history']],
+    ['/guides', ['/guides']],
+    ['/guides/first-trip', ['/guides']],
+    ['/itineraries/zion-3-day', ['/itineraries']],
   ])('%s -> %j', (pathname, expected) => {
     expect(activeFor(pathname)).toEqual(expected);
   });
 
-  it.each(['/', '/about', '/faq', '/features', '/where-next', '/guides', '/guides/first-trip', '/itineraries/zion-3-day', '/privacy', '/terms', '/chatgpt', '/mcp', '/mapping', '/parks-for-families', '/blogroll'])(
+  it.each(['/', '/about', '/faq', '/features', '/where-next', '/privacy', '/terms', '/chatgpt', '/mcp', '/mapping', '/parks-for-families', '/blogroll'])(
     'leaves nothing active on %s',
     (pathname) => {
       expect(activeFor(pathname)).toEqual([]);

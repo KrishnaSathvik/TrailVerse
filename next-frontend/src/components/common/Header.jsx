@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
-import { VoiceSessionContext } from '../../context/VoiceSessionContext';
 import LogoMark from './LogoMark';
 import { LogOut, ChevronDown } from '@components/icons';
 import ThemeSwitcher, { SegmentedThemeSkeleton } from './ThemeSwitcher';
@@ -28,6 +27,10 @@ const SECONDARY_NAV_ITEMS = [
   { path: '/events', label: 'Events' },
   { path: '/compare', label: 'Compare' },
   { path: BROWSE_HUB_PATH, label: BROWSE_HUB_NAV_LABEL },
+  { path: '/itineraries', label: 'Sample Itineraries' },
+  { path: '/guides', label: 'Planning Guides' },
+  // A plain HTML page outside the app, so it opens with an ordinary link
+  { path: '/reports/when-to-go.html', label: 'Crowd Calendar', external: true },
 ];
 
 const AUTH_MORE_NAV_ITEMS = [
@@ -43,7 +46,6 @@ const Header = () => {
   const { isAuthenticated, authReady, initialAuthHint, user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const voice = useContext(VoiceSessionContext);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -97,21 +99,24 @@ const Header = () => {
     );
   };
 
-  const renderMoreMenuLink = (item, onClick) => (
-    <Link
-      key={item.path}
-      href={item.path}
-      onClick={(event) => {
-        captureNavigation('header_more', item.path);
-        onClick?.(event);
-      }}
-      className="header-menu__item"
-      role="menuitem"
-      aria-current={isActive(item.path) ? 'page' : undefined}
-    >
-      {item.label}
-    </Link>
-  );
+  const renderMoreMenuLink = (item, onClick) => {
+    const LinkTag = item.external ? 'a' : Link;
+    return (
+      <LinkTag
+        key={item.path}
+        href={item.path}
+        onClick={(event) => {
+          captureNavigation('header_more', item.path);
+          onClick?.(event);
+        }}
+        className="header-menu__item"
+        role="menuitem"
+        aria-current={isActive(item.path) ? 'page' : undefined}
+      >
+        {item.label}
+      </LinkTag>
+    );
+  };
 
   const handleLogout = () => {
     logout();
@@ -176,20 +181,6 @@ const Header = () => {
         onClick={(event) => event.stopPropagation()}
       >
         {items.map((item) => renderMoreMenuLink(item, closeMoreMenu))}
-
-        {align === 'right' && voice && !voice.hidden && voice.uiMode === 'closed' && (
-          <button
-            type="button"
-            onClick={() => {
-              closeMoreMenu();
-              voice.startSession();
-            }}
-            className="header-menu__item"
-            role="menuitem"
-          >
-            Talk to Trailie
-          </button>
-        )}
 
         {align === 'right' && (
           <div className="header-menu__group sm:hidden">
