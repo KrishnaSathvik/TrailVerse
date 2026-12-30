@@ -21,9 +21,11 @@ describe('Talk to Trailie button on phones', () => {
   beforeEach(() => {
     vi.stubGlobal('requestAnimationFrame', (run) => { run(); return 0; });
     Object.defineProperty(document.documentElement, 'scrollHeight', { value: 5000, configurable: true });
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    document.elementsFromPoint = () => [];
     window.scrollY = 0;
   });
-  afterEach(() => { cleanup(); vi.unstubAllGlobals(); delete document.documentElement.scrollHeight; });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); delete document.documentElement.scrollHeight; delete document.elementsFromPoint; });
 
   it('is there when a page opens, away while reading down, back on scrolling up, at the top and at the end', () => {
     render(<VoiceButton />);
@@ -37,6 +39,17 @@ describe('Talk to Trailie button on phones', () => {
     scrollTo(0);
     expect(isAway()).toBe(false);
     scrollTo(5000 - window.innerHeight);
+    expect(isAway()).toBe(false);
+  });
+
+  it('stays tucked away at the top while it would cover one of the page’s own buttons', () => {
+    const demo = document.createElement('a');
+    demo.className = 'tv-btn';
+    document.elementsFromPoint = () => [demo, document.body];
+    render(<VoiceButton />);
+    expect(isAway()).toBe(true);
+    document.elementsFromPoint = () => [document.createElement('img'), document.body];
+    act(() => { window.dispatchEvent(new Event('resize')); });
     expect(isAway()).toBe(false);
   });
 });

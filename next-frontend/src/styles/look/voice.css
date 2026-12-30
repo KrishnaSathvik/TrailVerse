@@ -52,6 +52,8 @@
 @media (max-width: 1023px) {
   .trailie-voice-hint { display: none; }
   .trailie-voice-launcher-host.is-away { visibility: hidden; transform: translateY(7rem); }
+  /* The open More menu reaches down here on short phones, and names Trailie itself */
+  :root:has(.header-menu) .trailie-voice-launcher-host { visibility: hidden; }
 }
 @media (max-width: 640px) {
   .trailie-voice-launcher-host { right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
