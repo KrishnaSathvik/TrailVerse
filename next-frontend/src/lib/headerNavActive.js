@@ -8,7 +8,7 @@
  *     /parks/state/[s]) — the park breadcrumb is Home → Explore → State → Park.
  *
  * Pages that are not reachable from the header (footer-only pages such as
- * /about, /faq, /features, /guides, /itineraries) intentionally match nothing.
+ * /about, /faq, /features) intentionally match nothing.
  */
 const NAV_ROUTE_ALIASES = {
   '/explore': ['/parks'],

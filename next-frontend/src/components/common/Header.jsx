@@ -28,6 +28,10 @@ const SECONDARY_NAV_ITEMS = [
   { path: '/events', label: 'Events' },
   { path: '/compare', label: 'Compare' },
   { path: BROWSE_HUB_PATH, label: BROWSE_HUB_NAV_LABEL },
+  { path: '/itineraries', label: 'Sample Itineraries' },
+  { path: '/guides', label: 'Planning Guides' },
+  // A plain HTML page outside the app, so it opens with an ordinary link
+  { path: '/reports/when-to-go.html', label: 'Crowd Calendar', external: true },
 ];
 
 const AUTH_MORE_NAV_ITEMS = [
@@ -97,21 +101,24 @@ const Header = () => {
     );
   };
 
-  const renderMoreMenuLink = (item, onClick) => (
-    <Link
-      key={item.path}
-      href={item.path}
-      onClick={(event) => {
-        captureNavigation('header_more', item.path);
-        onClick?.(event);
-      }}
-      className="header-menu__item"
-      role="menuitem"
-      aria-current={isActive(item.path) ? 'page' : undefined}
-    >
-      {item.label}
-    </Link>
-  );
+  const renderMoreMenuLink = (item, onClick) => {
+    const LinkTag = item.external ? 'a' : Link;
+    return (
+      <LinkTag
+        key={item.path}
+        href={item.path}
+        onClick={(event) => {
+          captureNavigation('header_more', item.path);
+          onClick?.(event);
+        }}
+        className="header-menu__item"
+        role="menuitem"
+        aria-current={isActive(item.path) ? 'page' : undefined}
+      >
+        {item.label}
+      </LinkTag>
+    );
+  };
 
   const handleLogout = () => {
     logout();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
+import parkReservationFacts from '@/data/parkReservationFacts.json';
 import { buildPermitFaqAnswer } from '../permitFaqCopy';
 
 describe('permitFaqCopy', () => {
@@ -51,6 +52,25 @@ describe('permitFaqCopy', () => {
       expect(ask([{ name: 'Wilderness Permit', type: 'Permit' }]), code)
         .toBe(`${reservations} The Permits tab has booking links for Wilderness Permit.`);
     }
+  });
+
+  it.each([
+    ['zion', 'Angels Landing'],
+    ['yose', 'Half Dome Permits'],
+    ['shen', 'Old Rag Mountain Tickets'],
+    ['deva', "Scotty's Castle - Death Valley National Park"],
+    ['jotr', 'Keys Ranch Tour'],
+  ])('lists what the park’s own note names: %s', (parkCode, name) => {
+    const permits = parkReservationFacts[parkCode].liveItems;
+    expect(buildPermitFaqAnswer({ shortName: 'Test', parkCode, permits }))
+      .toBe(`${parkCrowdFacts[parkCode].reservations} The Permits tab has booking links for ${name}.`);
+  });
+
+  it('leaves out commercial use permits, not other permits with "commercially" in the name', () => {
+    const ask = (...names) => buildPermitFaqAnswer({ shortName: 'Yellowstone', parkCode: 'yell', permits: names.map((name) => ({ name })) });
+    expect(ask('Yellowstone Commercial Use Permits')).toBe(parkCrowdFacts.yell.reservations);
+    expect(ask('Commercial Use Authorization Portal', 'Non-Commercially Guided Snowmobile Access Program'))
+      .toMatch(/links for Non-Commercially Guided Snowmobile Access Program\.$/);
   });
 
   it('leaves out a dated event that is over', () => {

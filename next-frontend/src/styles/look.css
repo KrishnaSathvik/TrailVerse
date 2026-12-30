@@ -294,6 +294,10 @@ a:hover > .tv-pic img,
 .header-nav-item--active { background: var(--raise); color: var(--text-primary); }
 .header-menu {
   min-width: 13.75rem;
+  /* Small phones: the menu scrolls instead of running off the screen */
+  max-height: calc(100dvh - 5.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
   border-radius: 22px;
   background: var(--raise);

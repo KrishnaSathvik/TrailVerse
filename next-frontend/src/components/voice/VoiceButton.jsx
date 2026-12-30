@@ -48,9 +48,9 @@ export default function VoiceButton() {
 
   const [showHint, setShowHint] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Phones and tablets: tucked away so it never sits on text people are reading.
-  // Scrolling up or reaching the end of the page brings it back (CSS applies it below 1024px).
-  const [away, setAway] = useState(true);
+  // Phones and tablets: there when a page opens, tucked away while people read down the page.
+  // Scrolling up or reaching the end brings it back (CSS applies it below 1024px).
+  const [away, setAway] = useState(false);
   const lastScrollRef = useRef(0);
   const hintTimerRef = useRef(null);
 
@@ -77,7 +77,7 @@ export default function VoiceButton() {
 
   useEffect(() => {
     setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
-    setAway(true);
+    setAway(false);
     lastScrollRef.current = window.scrollY;
   }, [pathname]);
 
@@ -90,8 +90,7 @@ export default function VoiceButton() {
       const isAtEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
       const delta = y - lastScrollRef.current;
       setScrolled(isPastTop);
-      if (!isPastTop) setAway(true);
-      else if (isAtEnd) setAway(false);
+      if (!isPastTop || isAtEnd) setAway(false);
       else if (Math.abs(delta) >= SCROLL_DIRECTION_STEP) setAway(delta > 0);
       if (Math.abs(delta) >= SCROLL_DIRECTION_STEP) lastScrollRef.current = y;
     };
