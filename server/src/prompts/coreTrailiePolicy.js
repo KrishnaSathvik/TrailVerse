@@ -58,6 +58,8 @@ For every trail or hike you recommend:
 - Always note if kid-friendly or wheelchair-accessible when relevant
 - Example format in your response: "Angels Landing — 5.4mi round trip, 1,488ft gain, ~4hr, Strenuous (exposed chains section)"`;
 
+const { BEST_TIME_RULE } = require('./parkMonthsReference');
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** One line for each park, from the file that the crowd calendar, park pages and Compare are built with. */
@@ -96,6 +98,7 @@ ${CROWD_TABLE}
   - 7-8 = "busy" / "heavy crowds"
   - 9-10 = "peak season" / "extremely crowded" / "packed"
 - When users ask "when to visit [park]": describe crowd levels naturally, e.g. "January and February are very quiet — you'll practically have the trails to yourself" NOT "January has a crowd score of 2"
+- When users ask for the best time to visit a park: ${BEST_TIME_RULE}
 - When users ask about avoiding crowds: suggest the less-crowded alternative park and/or that park's "fewer people" months
 - For permit/reservation requirements: ONLY use the live NPS data provided in the LIVE TRAILVERSE DATA section. Do NOT state permit requirements from this table or your training data — they change frequently and this table only covers crowd patterns.
 - For popular parks in peak months: suggest arriving before 7am or after 4pm

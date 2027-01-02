@@ -1,4 +1,5 @@
 import parkCrowdFacts from '@/data/parkCrowdFacts.json';
+import parkVisitFacts from '@/data/parkVisitFacts.json';
 import {
   getTimingFollowUp,
   spreadFaqLink,
@@ -45,16 +46,9 @@ function shortParkName(fullName) {
     .trim();
 }
 
-/**
- * Parks with no lodging or campground that a visitor sees in a day, with how long that takes.
- * OCMU: nps.gov/ocmu says an hour or more for the mounds and museum, no camping, gates close at 5 pm
- * (read January 2, 2027). Keep in step with server/src/services/parkPlanningService.js and the days needed guide.
- */
-const DAY_VISIT_PARKS = { ocmu: 'Half day–1 day' };
-
 function inferTripLengthClient(park) {
-  const dayVisit = DAY_VISIT_PARKS[(park?.parkCode || '').toLowerCase()];
-  if (dayVisit) return dayVisit;
+  const tripLength = parkVisitFacts[(park?.parkCode || '').toLowerCase()]?.tripLength;
+  if (tripLength) return tripLength;
   const designation = park?.designation || '';
   const name = park?.fullName || '';
 
@@ -244,10 +238,9 @@ function buildExtraDaysAnswer(short, alertCount, tabCtx) {
 }
 
 function buildLodgingAnswer(short, states, code) {
-  if (DAY_VISIT_PARKS[code]) {
-    return `There is no lodging or camping inside ${short}. Around This Park on this page lists hotels, food, and services nearby.`;
-  }
-  return `In-park lodges and campgrounds at ${short} often book months ahead. Around This Park on this page lists gateway hotels, food, and services in ${states} — reserve early for peak season.`;
+  const stay = parkVisitFacts[code]?.stay;
+  if (stay) return `${stay} Around This Park on this page lists hotels, food, and services nearby.`;
+  return `Around This Park on this page lists hotels, food, and services in ${states}. If ${short} has its own lodge or campground, book it early for peak season.`;
 }
 
 function buildPeakCrowdAnswer(short, park, alertCount) {
@@ -340,6 +333,25 @@ function buildFactualFaq(park, parkSlug, alertCount = 0, tabCtxInput = {}) {
  */
 export function getParkPlanningFaq(park, parkSlug, _snapshot, alertCount = 0, tabCtx = {}) {
   return buildFactualFaq(park, parkSlug, alertCount, tabCtx);
+}
+
+const SITE_FACT_QUESTIONS = /^(When is .* busiest\?|Where should you book lodging for )/;
+
+/**
+ * The site and the server are deployed apart and their answers are cached for days. Months, trip length and where to
+ * stay come from files that both hold, so the page uses the site's copy and always matches the guide and the calendar.
+ * @param {{ snapshot: ParkPlanningSnapshot, faqItems: { q: string, a: string }[] }} server
+ * @param {{ snapshot: ParkPlanningSnapshot, faqItems: { q: string, a: string }[] }} site
+ */
+export function withSiteFacts(park, server, site) {
+  const code = (park?.parkCode || '').toLowerCase();
+  if (!parkCrowdFacts[code] || !parkVisitFacts[code]) return server;
+  const { bestTime, tripLength } = site.snapshot;
+  const siteAnswers = new Map(site.faqItems.filter(({ q }) => SITE_FACT_QUESTIONS.test(q)).map(({ q, a }) => [q, a]));
+  return {
+    snapshot: { ...server.snapshot, bestTime, tripLength },
+    faqItems: server.faqItems.map((item) => (siteAnswers.has(item.q) ? { ...item, a: siteAnswers.get(item.q) } : item)),
+  };
 }
 
 export { shortParkName };

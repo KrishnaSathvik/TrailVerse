@@ -132,8 +132,15 @@ describe('labels', () => {
     expect(shortParkLabel('Blue Ridge Parkway')).toBe('Blue Ridge Parkway');
   });
 
-  it('scales the suggested visit by official designation', () => {
-    expect(visitLengthPhrase(YELL)).toBe('a 3-day trip to');
+  it('suggests the days from the days needed guide for a national park', () => {
+    expect(visitLengthPhrase(YELL)).toBe('a 4-day trip to');
+    expect(visitLengthPhrase({ parkCode: 'zion' })).toBe('a 3-day trip to');
+    expect(visitLengthPhrase({ parkCode: 'whsa' })).toBe('a day visit to');
+    const ocmulgee = { parkCode: 'ocmu', fullName: 'Ocmulgee Mounds National Park', designation: 'National Park' };
+    expect(getParkStarterPrompts(ocmulgee)[0].text).toBe('Plan a half-day visit to Ocmulgee Mounds National Park for first-time visitors');
+  });
+
+  it('scales the suggested visit by official designation for other places', () => {
     expect(visitLengthPhrase({ fullName: 'Appalachian National Scenic Trail', designation: 'National Scenic Trail' })).toBe('a few days on a section of');
     expect(visitLengthPhrase({ fullName: 'Ford’s Theatre', designation: 'National Historic Site' })).toBe('a day visit to');
   });

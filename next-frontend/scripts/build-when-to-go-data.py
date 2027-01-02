@@ -29,10 +29,29 @@ CROWD_FACTS = [ROOT / "src/data/parkCrowdFacts.json", ROOT.parent / "server/src/
 MONTH_NAMES = "January February March April May June July August September October November December".split()
 IRMA_URL = "https://irmaservices.nps.gov/v3/rest/stats/visitation"
 ROLLING_YEARS = [2021, 2022, 2023, 2024, 2025]
-# Months left out of a park's average, as (year, month), because its gates were locked and the count says so.
-# OCMU: shut in the fall 2025 government shutdown. NPS has 0 visits for October and 2,974 for November,
-# so averaging them in would make October look like a quiet month.
-CLOSED_MONTHS = {"OCMU": {(2025, 10), (2025, 11)}}
+# Months left out of a park's average, as (year, month), because the park was shut, or nobody was counting, in the fall
+# 2025 government shutdown (October 1 to November 12). Averaged in, those months would look quieter than they are.
+# All 64 pages were checked on January 2, 2027: NPS's counts for October and November 2025 against the same months
+# of 2021 to 2024. Parks that stayed open with fewer visitors keep their counts.
+CLOSED_MONTHS = {
+    # Gates locked. 0 visits in October, 2,974 in November.
+    "OCMU": {(2025, 10), (2025, 11)},
+    # Gates locked. 0 in October, and a little over half of a usual November.
+    "PEFO": {(2025, 10), (2025, 11)},
+    # Cavern closed and tours cancelled. 0 in October, a usual November.
+    "CAVE": {(2025, 10)},
+    # 0 in October, and about a fifth of a usual November.
+    "NPSA": {(2025, 10), (2025, 11)},
+    # Closed until October 11, then open for shorter hours. About a third of a usual October.
+    "WHSA": {(2025, 10)},
+    # The Arch was closed from October 1 to 17. About half of a usual October.
+    "JEFF": {(2025, 10)},
+    # Every cave tour cancelled until the shutdown ended. A fifth of a usual October, and over half of November.
+    "MACA": {(2025, 10), (2025, 11)},
+    # Not counted: 3 visits in October at Denali and 9 at Isle Royale.
+    "DENA": {(2025, 10)},
+    "ISRO": {(2025, 10)},
+}
 BATCH_SIZE = 12
 
 LINE_RE = re.compile(
@@ -605,7 +624,7 @@ def skipped_months(code: str) -> list[int]:
 def best_months(code: str, p: dict) -> list[int]:
     """
     Up to three months for fewer people, as 0-11: about a quarter or more below the busiest month, with some visitors,
-    and not left out by SKIP_NOTES. The lowest scores win. With none of those, the quietest month that is not
+    and not left out by SKIP_NOTES. The lowest scores win, then the fewest visits. With none of those, the quietest month that is not
     left out.
     """
     skip = skipped_months(code)
@@ -614,7 +633,7 @@ def best_months(code: str, p: dict) -> list[int]:
     fewest = 0 if code in QUIET_IS_FINE else FEWEST_VISITS
     between = [m for m in allowed if fewest <= scores[m] <= MOST_VISITS]
     if between:
-        return sorted(sorted(between, key=lambda m: scores[m])[:3])
+        return sorted(sorted(between, key=lambda m: (scores[m], p["raw"][m]))[:3])
     return [min(allowed, key=lambda m: p["raw"][m])]
 
 

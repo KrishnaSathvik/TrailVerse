@@ -8,7 +8,9 @@ describe('trailieAskForPost', () => {
   it.each([
     ['Joshua Tree National Park: The Ultimate 2-Day Itinerary & Travel Guide', {}, 'Ask Trailie to plan a 2-day Joshua Tree trip', /^Plan a 2-day Joshua Tree trip /],
     ['Acadia 2026: Record Crowds, New Transit Hub & Cadillac Reservations', {}, 'Ask Trailie to plan a 3-day Acadia trip', /^Plan a 3-day Acadia trip /],
-    ['Glacier 2026: No Reservations, New Shuttle & Logan Pass Rules', {}, 'Ask Trailie to plan a 3-day Glacier trip', /^Plan a 3-day Glacier National Park trip /],
+    ['Glacier 2026: No Reservations, New Shuttle & Logan Pass Rules', {}, 'Ask Trailie to plan a 4-day Glacier trip', /^Plan a 4-day Glacier National Park trip /],
+    ['Ocmulgee Mounds Is the 65th National Park: What to See', {}, 'Ask Trailie to plan a half-day Ocmulgee Mounds trip', /^Plan a half-day Ocmulgee Mounds trip /],
+    ['Congaree National Park: What to Know', {}, 'Ask Trailie to plan a 1-day Congaree trip', /^Plan a 1-day Congaree trip /],
     ['Yosemite Ends Timed Entry for 2026: Waits & What Changed', { category: 'Travel Tips' }, 'Ask Trailie to plan a 3-day Yosemite trip', /Yosemite/],
     ['Arches Astrophotography 2026: Bortle 2 Skies, Milky Way & Z6II Settings', { category: 'astrophotography' }, 'Ask Trailie to plan an Arches astrophotography trip', /Arches National Park astrophotography trip around a new moon/],
     ['Geminid Meteor Shower 2026: 10 Best National Parks for Stargazing', { category: 'astrophotography' }, 'Ask Trailie to plan a stargazing trip to a dark-sky park', /dark-sky national park/],

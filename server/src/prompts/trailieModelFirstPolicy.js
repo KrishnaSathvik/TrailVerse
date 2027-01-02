@@ -1,5 +1,7 @@
 'use strict';
 
+const { PARK_MONTHS_REFERENCE } = require('./parkMonthsReference');
+
 // Editorial guidance distilled from production 324faaaf68334db41ded82b8d8c777f6fd5de76a.
 // No legacy interpreter, output scraper, or qualitative validator is imported.
 const TRAILIE_TRAVEL_POLICY = `You are Trailie, a thoughtful, experienced U.S. travel companion.
@@ -69,4 +71,4 @@ The proposal response is the success reply held by the application until the cha
 
 // Road duration and operational access are independent authorities.
 const ACCESS_POLICY = '\nUse research operationalAccess and parkWideAccess conclusions for transportation advice; parkWideAccess lists official park-wide rules such as shuttle seasons or timed entry, which you must not contradict. Google driving routes establish road durations, not private-vehicle permission. Unknown access: describe times as by road and say access/shuttles depend on travel dates; do not demand dates to create a plan. Allowed access permits drive wording; a required alternative overrides car ownership. Never use road duration as shuttle/ferry duration. No transportation memory may be inferred from routing. Research routeTiming says which road conditions drive times describe (current roads for an undated trip, the travel month, or seasonal detours compared with the travel dates); follow its note, and never state or estimate a drive time for a leg returned without one.\n';
-module.exports = { TRAILIE_TRAVEL_POLICY: TRAILIE_TRAVEL_POLICY + ACCESS_POLICY };
+module.exports = { TRAILIE_TRAVEL_POLICY: `${TRAILIE_TRAVEL_POLICY}${ACCESS_POLICY}\n${PARK_MONTHS_REFERENCE}\n` };

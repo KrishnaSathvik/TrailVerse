@@ -1,3 +1,4 @@
+import { suggestedDays } from '@/lib/parkVisitLength';
 import { SEO_NATIONAL_PARKS } from '@/lib/seoBrowseHub';
 
 /**
@@ -28,6 +29,9 @@ function shortParkNames(fullName) {
     .replace(/ Of The /, ' of the ')
     .split(' & ');
 }
+
+/** The days needed guide's number, for a post that does not say how long. */
+const DAYS_BY_NAME = new Map(SEO_NATIONAL_PARKS.flatMap(({ code, name }) => shortParkNames(name).map((short) => [short, suggestedDays(code)])));
 
 // Longest first, so "Glacier Bay" is read before "Glacier".
 const PARK_NAMES = SEO_NATIONAL_PARKS
@@ -158,7 +162,8 @@ function parkQuestion(parks, post, title) {
       `Plan ${article(trip)} ${trip} to ${where}${when}, with realistic travel times and where to stay.`);
   }
   const season = /\b(winter|spring|summer|fall|autumn)\b/i.exec(title)?.[1].toLowerCase();
-  const length = `${daysInTitle(title) || 3}-day${season ? ` ${season}` : ''}`;
+  const days = daysInTitle(title) || DAYS_BY_NAME.get(parks[0]) || 3;
+  const length = `${days < 1 ? 'half' : days}-day${season ? ` ${season}` : ''}`;
   return ask(`plan ${article(length)} ${length} ${where} trip`,
     `Plan ${article(length)} ${length} ${promptPark(parks)} trip${when} with the must-see stops, realistic pacing and where to stay.`);
 }

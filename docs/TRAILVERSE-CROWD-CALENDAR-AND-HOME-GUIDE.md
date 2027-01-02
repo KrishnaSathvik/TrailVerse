@@ -17,7 +17,7 @@ This document explains the **Crowd Calendar** interactive report and the **Home 
 | **Who can access** | Everyone (public) | **Signed-in users only** |
 | **Nav** | Footer → Reports → Crowd Calendar; park sidebar; blog promos | Header → **Home** (when logged in) |
 | **Purpose** | Pick the **best month** to visit a national park | **Today’s briefing** for one featured park |
-| **Coverage** | **63 U.S. national parks** with month-by-month crowd data | **One park per day** (same for all users that day) |
+| **Coverage** | **65 U.S. national parks** with month-by-month crowd data | **One park per day** (same for all users that day) |
 | **Data source** | NPS IRMA monthly visitation (2021–2025 averages) | Pre-generated daily feed: weather, astro, AI insights, alerts |
 | **Updates** | Static report rebuilt from NPS data; 2026 permit notes in-page | **New feed every day** (backend scheduler) |
 
@@ -91,9 +91,10 @@ Scores are **relative to that park’s own busiest month** (not compared across 
 ### What the calendar does NOT do
 
 - **Not live today’s crowds** — historical monthly averages, not real-time headcounts  
-- **Not all 470+ NPS sites** — only the **64 national parks** in the dataset  
+- **Not all 470+ NPS sites** — only the **65 national parks** in the dataset  
 - **Not a booking tool** — links out to park pages and Recreation.gov for permits  
 - **Scores don’t auto-update when NPS drops timed entry** — 2026 rule changes are explained in copy; heatmap still reflects 2021–2025 visitation patterns  
+- **It leaves out the 2025 shutdown where it closed a park or stopped the count** — October 2025, and November for some, is not averaged for Carlsbad Caverns, Denali, Gateway Arch, Isle Royale, Mammoth Cave, American Samoa, Ocmulgee Mounds, Petrified Forest and White Sands (`CLOSED_MONTHS` in `build-when-to-go-data.py`)  
 
 Always confirm **current alerts and closures** on the park detail page before travel.
 

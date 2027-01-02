@@ -9,6 +9,8 @@
  * Day counts are TrailVerse suggestions. Drive times were measured on Google Maps, not estimated.
  */
 
+import parkVisitFacts from './parkVisitFacts.json';
+
 const CHECKED = '2026-12-26';
 /** Ocmulgee Mounds added, from its own NPS pages. Nothing else in these guides was checked again. */
 const OCMULGEE_ADDED = '2027-01-02';
@@ -83,6 +85,69 @@ const ZION = park('Zion', 'zion-national-park');
 const CAR_35 = '$35 per car, or $20 per person';
 const CAR_30 = '$30 per car, or $15 per person';
 const CAR_25 = '$25 per car, or $15 per person';
+
+/**
+ * What the days get you, for the days needed guide. parkVisitFacts.json says how many days, and so which table a park
+ * goes in. The park pages and Trailie's starter question read the same file.
+ */
+const DAYS_GET_YOU = {
+  acad: [ACAD, 'Park Loop Road, Cadillac Mountain, the carriage roads and the quieter west side. Driving up Cadillac needs a booking in the busy season'],
+  arch: [ARCH, 'The scenic drive, The Windows and the hike to Delicate Arch'],
+  badl: [BADL, 'Badlands Loop Road, the Door and Window trails and a sunrise or sunset. The Notch Trail has been closed for repairs since August 31, 2026'],
+  bibe: [BIBE, 'The Chisos Mountains, Santa Elena Canyon and the desert roads'],
+  bisc: [BISC, 'One boat or paddle trip on the bay. Book it before you go'],
+  blca: [BLCA, 'The South Rim drive and its overlooks, with short walks to the edge'],
+  brca: [BRCA, 'The rim viewpoints and a hike down among the hoodoos'],
+  cany: [CANY, 'Island in the Sky on one day and The Needles on the other. They are a long drive apart'],
+  care: [CARE, 'The scenic drive, Hickman Bridge and the old orchards at Fruita'],
+  cave: [CAVE, 'The walk down the Natural Entrance and the Big Room. Bats fly out at dusk in the warmer months'],
+  chis: [CHIS, 'Santa Cruz Island on a day trip, and a second island or a night camping'],
+  chir: [CHIR, 'The scenic drive to Massai Point and a hike among the rock columns'],
+  cong: [CONG, 'The boardwalk loop through the old forest. Check for flooding first'],
+  crla: [CRLA, 'Rim Drive and its viewpoints. The path to the shore and the public boat tours are closed in the summers of 2026, 2027 and 2028'],
+  cuva: [CUVA, 'Brandywine Falls, the Ledges and a walk or ride on the Towpath Trail. Parts of it are closed at times in early 2027'],
+  deva: [DEVA, 'Zabriskie Point, Badwater Basin, the Mesquite Flat dunes and one far corner. Go in the cooler months'],
+  dena: [DENA, 'One long bus trip into the park, one day of short hikes near the entrance, and a spare day in case the mountain is hidden'],
+  drto: [DRTO, 'The day ferry or seaplane, Fort Jefferson and snorkeling from South Beach'],
+  ever: [EVER, 'The Homestead entrance, Shark Valley and the Gulf Coast side'],
+  jeff: [JEFF, 'The tram to the top, the museum and the riverfront. Half a day is enough'],
+  grca: [GRCA, 'Rim walks, part of the Bright Angel or South Kaibab Trail, and Desert View Drive. The North Rim is a separate trip, 4½ hours away by road'],
+  grte: [GRTE, 'Jenny Lake, a canyon hike and a morning looking for wildlife'],
+  grba: [GRBA, 'A Lehman Caves tour, the Wheeler Peak drive in summer, and the night sky'],
+  grsa: [GRSA, 'A climb up the dunes, plus Medano Creek when it runs in late spring'],
+  grsm: [GRSM, 'Cades Cove, Kuwohi and Cataloochee or the North Carolina side'],
+  gumo: [GUMO, 'A day for Guadalupe Peak and a day for McKittrick Canyon'],
+  hale: [HALE, 'Sunrise or sunset at the summit, and the coast at Kīpahulu on another day. Sunrise needs a booking'],
+  havo: [HAVO, 'The summit craters on one day and Chain of Craters Road on the other'],
+  hosp: [HOSP, 'Bathhouse Row, a soak and a walk on the hills behind town'],
+  indu: [INDU, 'A beach, the Dune Succession Trail and one inland walk'],
+  jotr: [JOTR, 'Hidden Valley, Keys View, Barker Dam and a night under the stars. The Cholla Cactus Garden stop is closed until April 29, 2027'],
+  kefj: [KEFJ, 'A full-day boat tour from Seward and a walk at Exit Glacier'],
+  lavo: [LAVO, 'Bumpass Hell, Manzanita Lake and Lassen Peak, once the snow is gone'],
+  maca: [MACA, 'Two cave tours, with a trail or a paddle on the Green River between them'],
+  meve: [MEVE, 'One or two cliff dwelling tours and the Mesa Top Loop. Tours run from spring to October'],
+  mora: [MORA, 'Paradise on one day, Sunrise on another, and one for weather'],
+  neri: [NERI, 'The bridge overlooks, Long Point and a rafting trip'],
+  noca: [NOCA, 'The Highway 20 overlooks, Diablo Lake and a day hike such as Cascade Pass'],
+  ocmu: [OCMU, 'The museum, the Earth Lodge and the walk to the Great Temple Mound. Half a day is enough'],
+  pefo: [PEFO, 'The park road from the Painted Desert to the petrified logs'],
+  pinn: [PINN, 'One side of the park and a loop past the talus caves. No road crosses it'],
+  redw: [REDW, 'Lady Bird Johnson Grove, Prairie Creek and Fern Canyon. You need to book parking for Fern Canyon from May 15 to September 15'],
+  romo: [ROMO, 'Trail Ridge Road, Bear Lake and one longer lake hike'],
+  sagu: [SAGU, 'One district in the morning and the other near sunset, with Tucson between them'],
+  seki: [SEKI, 'Giant Forest and the General Sherman Tree, then Grant Grove and Cedar Grove'],
+  shen: [SHEN, 'Skyline Drive end to end, Dark Hollow Falls and one summit hike'],
+  thro: [THRO, 'The South Unit loop on one day and the North Unit on the other'],
+  viis: [VIIS, 'Trunk Bay, a second beach and the Reef Bay Trail'],
+  voya: [VOYA, 'A boat tour and a day paddling or on a rental boat'],
+  whsa: [WHSA, 'Dunes Drive, sledding and sunset'],
+  wica: [WICA, 'A cave tour and a drive to look for bison. You need a tour to go inside'],
+  yose: [YOSE, 'The Valley, Glacier Point and Mariposa Grove, and Tioga Road in summer'],
+  zion: [ZION, 'The main canyon, a bigger hike, and Kolob Canyons. Angels Landing needs a permit, and The Narrows closes when the river is high'],
+};
+
+const daysNeededRows = (section) =>
+  Object.entries(DAYS_GET_YOU).filter(([code]) => parkVisitFacts[code].guideSection === section).map(([, row]) => row);
 
 /** @type {import('./guides').Guide[]} */
 export const PLANNING_GUIDES_2027 = [
@@ -651,24 +716,7 @@ export const PLANNING_GUIDES_2027 = [
         paragraphs: ['Good stops on a longer trip. Arrive early and you can see the best of them before dinner.'],
         table: {
           headers: ['Park', 'What one day gets you'],
-          rows: [
-            [BISC, 'One boat or paddle trip on the bay. Book it before you go'],
-            [BLCA, 'The South Rim drive and its overlooks, with short walks to the edge'],
-            [CAVE, 'The walk down the Natural Entrance and the Big Room. Bats fly out at dusk in the warmer months'],
-            [CHIR, 'The scenic drive to Massai Point and a hike among the rock columns'],
-            [CONG, 'The boardwalk loop through the old forest. Check for flooding first'],
-            [DRTO, 'The day ferry or seaplane, Fort Jefferson and snorkeling from South Beach'],
-            [JEFF, 'The tram to the top, the museum and the riverfront. Half a day is enough'],
-            [GRSA, 'A climb up the dunes, plus Medano Creek when it runs in late spring'],
-            [HOSP, 'Bathhouse Row, a soak and a walk on the hills behind town'],
-            [INDU, 'A beach, the Dune Succession Trail and one inland walk'],
-            [OCMU, 'The museum, the Earth Lodge and the walk to the Great Temple Mound. Half a day is enough'],
-            [PEFO, 'The park road from the Painted Desert to the petrified logs'],
-            [PINN, 'One side of the park and a loop past the talus caves. No road crosses it'],
-            [SAGU, 'One district in the morning and the other near sunset, with Tucson between them'],
-            [WHSA, 'Dunes Drive, sledding and sunset'],
-            [WICA, 'A cave tour and a drive to look for bison. You need a tour to go inside'],
-          ],
+          rows: daysNeededRows('one-day'),
         },
       },
       {
@@ -677,31 +725,7 @@ export const PLANNING_GUIDES_2027 = [
         paragraphs: ['One day for the main road and viewpoints, and one for a longer walk, a tour or the quieter side of the park.'],
         table: {
           headers: ['Park', 'What two days get you'],
-          rows: [
-            [ARCH, 'The scenic drive, The Windows and the hike to Delicate Arch'],
-            [BADL, 'Badlands Loop Road, the Door and Window trails and a sunrise or sunset. The Notch Trail has been closed for repairs since August 31, 2026'],
-            [BRCA, 'The rim viewpoints and a hike down among the hoodoos'],
-            [CANY, 'Island in the Sky on one day and The Needles on the other. They are a long drive apart'],
-            [CARE, 'The scenic drive, Hickman Bridge and the old orchards at Fruita'],
-            [CHIS, 'Santa Cruz Island on a day trip, and a second island or a night camping'],
-            [CRLA, 'Rim Drive and its viewpoints. The path to the shore and the public boat tours are closed in the summers of 2026, 2027 and 2028'],
-            [CUVA, 'Brandywine Falls, the Ledges and a walk or ride on the Towpath Trail. Parts of it are closed at times in early 2027'],
-            [GRBA, 'A Lehman Caves tour, the Wheeler Peak drive in summer, and the night sky'],
-            [GUMO, 'A day for Guadalupe Peak and a day for McKittrick Canyon'],
-            [HALE, 'Sunrise or sunset at the summit, and the coast at Kīpahulu on another day. Sunrise needs a booking'],
-            [HAVO, 'The summit craters on one day and Chain of Craters Road on the other'],
-            [JOTR, 'Hidden Valley, Keys View, Barker Dam and a night under the stars. The Cholla Cactus Garden stop is closed until April 29, 2027'],
-            [KEFJ, 'A full-day boat tour from Seward and a walk at Exit Glacier'],
-            [LAVO, 'Bumpass Hell, Manzanita Lake and Lassen Peak, once the snow is gone'],
-            [MACA, 'Two cave tours, with a trail or a paddle on the Green River between them'],
-            [MEVE, 'One or two cliff dwelling tours and the Mesa Top Loop. Tours run from spring to October'],
-            [NERI, 'The bridge overlooks, Long Point and a rafting trip'],
-            [REDW, 'Lady Bird Johnson Grove, Prairie Creek and Fern Canyon. You need to book parking for Fern Canyon from May 15 to September 15'],
-            [SHEN, 'Skyline Drive end to end, Dark Hollow Falls and one summit hike'],
-            [THRO, 'The South Unit loop on one day and the North Unit on the other'],
-            [VIIS, 'Trunk Bay, a second beach and the Reef Bay Trail'],
-            [VOYA, 'A boat tour and a day paddling or on a rental boat'],
-          ],
+          rows: daysNeededRows('two-days'),
         },
       },
       {
@@ -710,22 +734,7 @@ export const PLANNING_GUIDES_2027 = [
         paragraphs: ['These are big enough that you will want to stay in two different areas, or give one day to a hard hike.'],
         table: {
           headers: ['Park', 'What three days get you'],
-          rows: [
-            [ACAD, 'Park Loop Road, Cadillac Mountain, the carriage roads and the quieter west side. Driving up Cadillac needs a booking in the busy season'],
-            [BIBE, 'The Chisos Mountains, Santa Elena Canyon and the desert roads'],
-            [DEVA, 'Zabriskie Point, Badwater Basin, the Mesquite Flat dunes and one far corner. Go in the cooler months'],
-            [DENA, 'One long bus trip into the park, one day of short hikes near the entrance, and a spare day in case the mountain is hidden'],
-            [EVER, 'The Homestead entrance, Shark Valley and the Gulf Coast side'],
-            [GRCA, 'Rim walks, part of the Bright Angel or South Kaibab Trail, and Desert View Drive. The North Rim is a separate trip, 4½ hours away by road'],
-            [GRTE, 'Jenny Lake, a canyon hike and a morning looking for wildlife'],
-            [GRSM, 'Cades Cove, Kuwohi and Cataloochee or the North Carolina side'],
-            [MORA, 'Paradise on one day, Sunrise on another, and one for weather'],
-            [NOCA, 'The Highway 20 overlooks, Diablo Lake and a day hike such as Cascade Pass'],
-            [ROMO, 'Trail Ridge Road, Bear Lake and one longer lake hike'],
-            [SEKI, 'Giant Forest and the General Sherman Tree, then Grant Grove and Cedar Grove'],
-            [YOSE, 'The Valley, Glacier Point and Mariposa Grove, and Tioga Road in summer'],
-            [ZION, 'The main canyon, a bigger hike, and Kolob Canyons. Angels Landing needs a permit, and The Narrows closes when the river is high'],
-          ],
+          rows: daysNeededRows('three-days'),
         },
       },
       {

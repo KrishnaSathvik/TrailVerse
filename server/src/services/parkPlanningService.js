@@ -3,6 +3,9 @@ const enhancedParkService = require('./enhancedParkService');
 const ridbService = require('./ridbService');
 const { buildPermitFaqAnswer } = require('../lib/permitFaqCopy');
 const parkCrowdFacts = require('../data/parkCrowdFacts.json');
+// Days needed and where to stay inside, for every national park. The days needed guide and Trailie's starter
+// questions read the site's copy, next-frontend/src/data/parkVisitFacts.json. Keep the two the same.
+const parkVisitFacts = require('../data/parkVisitFacts.json');
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -116,16 +119,9 @@ function compressMonthNames(monthNames) {
     .join(', ');
 }
 
-/**
- * Parks with no lodging or campground that a visitor sees in a day, with how long that takes.
- * OCMU: nps.gov/ocmu says an hour or more for the mounds and museum, no camping, gates close at 5 pm
- * (read January 2, 2027). Keep in step with next-frontend/src/lib/parkPlanningContent.js and the days needed guide.
- */
-const DAY_VISIT_PARKS = { ocmu: 'Half day–1 day' };
-
 function inferTripLength(park, activities = []) {
-  const dayVisit = DAY_VISIT_PARKS[(park.parkCode || '').toLowerCase()];
-  if (dayVisit) return dayVisit;
+  const tripLength = parkVisitFacts[(park.parkCode || '').toLowerCase()]?.tripLength;
+  if (tripLength) return tripLength;
   const designation = park.designation || '';
   const name = park.fullName || '';
   const activityCount = Array.isArray(activities) ? activities.length : 0;
@@ -389,10 +385,9 @@ function buildExtraDaysAnswer(shortName, alertCount, hasActivitiesTab, hasPlaces
 }
 
 function buildLodgingAnswer(shortName, states, code) {
-  if (DAY_VISIT_PARKS[code]) {
-    return `There is no lodging or camping inside ${shortName}. Around This Park on this page lists hotels, food, and services nearby.`;
-  }
-  return `In-park lodges and campgrounds at ${shortName} often book months ahead. Around This Park on this page lists gateway hotels, food, and services in ${states} — reserve early for peak season.`;
+  const stay = parkVisitFacts[code]?.stay;
+  if (stay) return `${stay} Around This Park on this page lists hotels, food, and services nearby.`;
+  return `Around This Park on this page lists hotels, food, and services in ${states}. If ${shortName} has its own lodge or campground, book it early for peak season.`;
 }
 
 function buildFaqItems(park, permits, activities, bestTime, alerts = []) {
