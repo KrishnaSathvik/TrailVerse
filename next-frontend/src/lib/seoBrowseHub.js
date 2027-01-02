@@ -7,7 +7,7 @@ export { isNationalParkRecord };
 /**
  * Every national park page, A to Z, from the prebuild slug list.
  * Sequoia and Kings Canyon share one NPS record (`seki`) and one page,
- * so 63 pages cover all 64 national parks.
+ * so 64 pages cover all 65 national parks.
  */
 export const SEO_NATIONAL_PARKS = parkSlugsData
   .filter(isNationalParkRecord)

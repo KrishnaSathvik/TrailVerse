@@ -70,7 +70,7 @@ struct HomeView: View {
 
             Text("Popular this season")
                 .font(TVTypography.headline)
-            Text("Browse all 64 national parks from Explore.")
+            Text("Browse all 65 national parks from Explore.")
                 .font(TVTypography.subheadline)
                 .foregroundStyle(.secondary)
         }

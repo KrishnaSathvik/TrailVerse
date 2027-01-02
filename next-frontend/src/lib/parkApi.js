@@ -2,6 +2,7 @@ import { parkToSlug } from '@/utils/parkSlug';
 import parkSlugsData from '@/data/park-slugs.json';
 import { getApiBaseUrl } from '@/lib/apiBase';
 import { filterNationalParks } from '@/lib/nationalParks';
+import { withCurrentParkName } from '@/lib/redesignatedParks.mjs';
 
 /** Park HTML shell ISR — explore tabs, alerts, weather, and permits refresh on the client. */
 export const PARK_PAGE_REVALIDATE_SECONDS = 7 * 24 * 60 * 60;
@@ -41,7 +42,8 @@ export async function getParkDetails(parkCode) {
     }
 
     const json = await res.json();
-    return json.data;
+    const data = json.data;
+    return data?.park ? { ...data, park: withCurrentParkName(data.park) } : data;
   } catch (error) {
     console.error(`Error fetching park details for ${parkCode}:`, error);
     throw error;

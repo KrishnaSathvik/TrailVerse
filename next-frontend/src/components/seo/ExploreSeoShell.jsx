@@ -3,7 +3,7 @@ import SeoBrowseLinks from './SeoBrowseLinks';
 import { EXPLORE_SEO_HEADLINE, exploreSeoSubtitle } from '@/lib/exploreSeoCopy';
 
 /** Server-rendered Explore intro: crawlable h1 above the client grid. */
-export default function ExploreSeoShell({ nationalParksCount = 64, totalSitesCount }) {
+export default function ExploreSeoShell({ nationalParksCount = 65, totalSitesCount }) {
   return (
     <PageTop
       id="explore-page-hero"

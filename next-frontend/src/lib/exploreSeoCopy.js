@@ -3,7 +3,7 @@ export const EXPLORE_PAGE_BADGE = 'Explore Parks';
 
 export const EXPLORE_SEO_HEADLINE = 'Explore National Parks';
 
-export function exploreSeoSubtitle({ nationalParksOnly = true, nationalParksCount = 64, totalSitesCount } = {}) {
+export function exploreSeoSubtitle({ nationalParksOnly = true, nationalParksCount = 65, totalSitesCount } = {}) {
   const scope =
     nationalParksOnly && nationalParksCount > 0
       ? `${nationalParksCount} national parks`

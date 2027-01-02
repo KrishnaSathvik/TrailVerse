@@ -6,7 +6,7 @@ import { filterNationalParks } from '@/lib/nationalParks';
  */
 const SECOND_LISTINGS = { seki: 'Kings Canyon & Sequoia National Parks' };
 
-/** Every national park as A to Z choices for a park list: 64 choices for 63 records. */
+/** Every national park as A to Z choices for a park list: 65 choices for 64 records. */
 export function nationalParkOptions(parks) {
   return filterNationalParks(parks)
     .flatMap(({ parkCode, fullName }) => {

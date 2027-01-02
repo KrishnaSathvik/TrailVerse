@@ -9,7 +9,8 @@
  * national parks.
  *
  * A park NPS adds later with the "National Park" designation is picked up
- * with no change here (as Chiricahua was in Oct 2026).
+ * with no change here (as Chiricahua was in Oct 2026). One that NPS has not
+ * renamed yet goes in utils/redesignatedParks.js.
  *
  * Keep in step with next-frontend/src/lib/nationalParks.js.
  */

@@ -10,6 +10,8 @@
  */
 
 const CHECKED = '2026-12-26';
+/** Ocmulgee Mounds added, from its own NPS pages. Nothing else in these guides was checked again. */
+const OCMULGEE_ADDED = '2027-01-02';
 
 const park = (label, slug) => `[${label}](/parks/${slug})`;
 
@@ -59,6 +61,7 @@ const MEVE = park('Mesa Verde', 'mesa-verde-national-park');
 const MORA = park('Mount Rainier', 'mount-rainier-national-park');
 const NERI = park('New River Gorge', 'new-river-gorge-national-park-and-preserve');
 const NOCA = park('North Cascades', 'north-cascades-national-park');
+const OCMU = park('Ocmulgee Mounds', 'ocmulgee-mounds-national-park');
 const OLYM = park('Olympic', 'olympic-national-park');
 const PEFO = park('Petrified Forest', 'petrified-forest-national-park');
 const PINN = park('Pinnacles', 'pinnacles-national-park');
@@ -85,16 +88,16 @@ const CAR_25 = '$25 per car, or $15 per person';
 export const PLANNING_GUIDES_2027 = [
   {
     slug: 'national-park-entrance-fees-2027',
-    title: 'National Park Entrance Fees in 2027: What All 64 Parks Charge',
-    metadataTitle: 'National Park Entrance Fees 2027: All 64 Parks | TrailVerse',
+    title: 'National Park Entrance Fees in 2027: What All 65 Parks Charge',
+    metadataTitle: 'National Park Entrance Fees 2027: All 65 Parks | TrailVerse',
     metaDescription:
-      'What each of the 64 national parks charges in 2027, the 24 with no entrance fee, the $80 and $250 passes, and the five fee-free days.',
+      'What each of the 65 national parks charges in 2027, the 25 with no entrance fee, the $80 and $250 passes, and the five fee-free days.',
     hubExcerpt:
-      'The entrance fee at every park, the 24 that charge nothing, who pays the extra $100, and when a pass saves you money.',
+      'The entrance fee at every park, the 25 that charge nothing, who pays the extra $100, and when a pass saves you money.',
     category: 'Fees and passes',
     quickAnswer:
-      'Most national parks that charge an entrance fee ask for $30 or $35 per car, and that covers everyone inside. Of the 64 parks, 24 have no entrance fee at all. The annual pass costs $80 for US residents and $250 for everyone else. If you live outside the US and do not have a pass, you also pay $100 per person aged 16 or older at 11 of the busiest parks. Five days in 2027 are free for US residents.',
-    updatedAt: CHECKED,
+      'Most national parks that charge an entrance fee ask for $30 or $35 per car, and that covers everyone inside. Of the 65 parks, 25 have no entrance fee at all. The annual pass costs $80 for US residents and $250 for everyone else. If you live outside the US and do not have a pass, you also pay $100 per person aged 16 or older at 11 of the busiest parks. Five days in 2027 are free for US residents.',
+    updatedAt: OCMULGEE_ADDED,
     verifiedAt: CHECKED,
     verifiedSources: [
       'NPS Entrance Fees by Park',
@@ -156,7 +159,7 @@ export const PLANNING_GUIDES_2027 = [
       },
       {
         id: 'free-parks',
-        heading: 'The 24 parks with no entrance fee',
+        heading: 'The 25 parks with no entrance fee',
         paragraphs: [
           'You can walk or drive into these without paying at a gate. Some still cost money once you are there, because you need a boat, a plane, a tour ticket or a parking tag.',
         ],
@@ -182,6 +185,7 @@ export const PLANNING_GUIDES_2027 = [
             [MACA, 'Cave tours. You need one to go inside'],
             [NERI, 'Guided rafting and climbing trips'],
             [NOCA, 'Camping, and the boat if you go to Stehekin'],
+            [OCMU, 'Nothing for a normal visit'],
             [REDW, 'Camping, and some state park day-use areas'],
             [VIIS, 'The ferry to St. John, and $5 per person at Trunk Bay'],
             [VOYA, 'Boat tours or a boat rental'],
@@ -236,7 +240,7 @@ export const PLANNING_GUIDES_2027 = [
     faq: [
       {
         q: 'How much does it cost to get into a national park in 2027?',
-        a: 'It depends on the park. The most common prices are $30 or $35 per car, which covers everyone inside. A few parks charge per person instead, from $7 to $15, and 24 of the 64 parks have no entrance fee.',
+        a: 'It depends on the park. The most common prices are $30 or $35 per car, which covers everyone inside. A few parks charge per person instead, from $7 to $15, and 25 of the 65 parks have no entrance fee.',
       },
       {
         q: 'Does the $80 pass cover everyone in my car?',
@@ -621,15 +625,15 @@ export const PLANNING_GUIDES_2027 = [
   {
     slug: 'how-many-days-in-each-national-park',
     title: 'How Many Days Do You Need in Each National Park?',
-    metadataTitle: 'How Many Days in Each National Park? All 64 Parks | TrailVerse',
+    metadataTitle: 'How Many Days in Each National Park? All 65 Parks | TrailVerse',
     metaDescription:
-      'Our suggested number of days for all 64 national parks, from half-day stops to week-long trips, with what each amount of time gets you.',
+      'Our suggested number of days for all 65 national parks, from half-day stops to week-long trips, with what each amount of time gets you.',
     hubExcerpt:
-      'Our suggested stay for all 64 parks and what that time gets you, from quick stops to places that need most of a week.',
+      'Our suggested stay for all 65 parks and what that time gets you, from quick stops to places that need most of a week.',
     category: 'Trip planning',
     quickAnswer:
       'Two days is enough for the main sights in many national parks. Plan three for bigger ones such as Zion, Yosemite, Acadia and the Grand Canyon, and four or more for Yellowstone, Glacier and Olympic. Smaller parks such as White Sands, Congaree and Pinnacles work well as a one-day stop. Some Alaska and island parks depend on boats or small planes, so leave a spare day for the weather.',
-    updatedAt: CHECKED,
+    updatedAt: OCMULGEE_ADDED,
     verifiedAt: CHECKED,
     verifiedSources: ['NPS park pages for access, seasons and closures'],
     sections: [
@@ -658,6 +662,7 @@ export const PLANNING_GUIDES_2027 = [
             [GRSA, 'A climb up the dunes, plus Medano Creek when it runs in late spring'],
             [HOSP, 'Bathhouse Row, a soak and a walk on the hills behind town'],
             [INDU, 'A beach, the Dune Succession Trail and one inland walk'],
+            [OCMU, 'The museum, the Earth Lodge and the walk to the Great Temple Mound. Half a day is enough'],
             [PEFO, 'The park road from the Painted Desert to the petrified logs'],
             [PINN, 'One side of the park and a loop past the talus caves. No road crosses it'],
             [SAGU, 'One district in the morning and the other near sunset, with Tucson between them'],
@@ -773,7 +778,7 @@ export const PLANNING_GUIDES_2027 = [
       },
       {
         q: 'Which national parks can you see in one day?',
-        a: 'White Sands, Congaree, Petrified Forest, Pinnacles, Gateway Arch, Hot Springs and Saguaro all work in a day. We list 15 one-day parks in this guide.',
+        a: 'White Sands, Congaree, Petrified Forest, Pinnacles, Gateway Arch, Hot Springs and Saguaro all work in a day. We list 16 one-day parks in this guide.',
       },
     ],
     relatedSlugs: [
@@ -786,15 +791,15 @@ export const PLANNING_GUIDES_2027 = [
   {
     slug: 'best-airports-for-national-parks',
     title: 'Which Airport to Fly Into for Every National Park',
-    metadataTitle: 'Best Airports for All 64 National Parks | TrailVerse',
+    metadataTitle: 'Best Airports for All 65 National Parks | TrailVerse',
     metaDescription:
-      'The best airport and a backup for each of the 64 national parks, the airports that reach several parks, and the parks you reach by boat or small plane.',
+      'The best airport and a backup for each of the 65 national parks, the airports that reach several parks, and the parks you reach by boat or small plane.',
     hubExcerpt:
       'The best airport and a backup for every park, plus the airports that put several parks within reach on one trip.',
     category: 'Getting there',
     quickAnswer:
       'The closest airport is not always the best one. Small airports near the parks save driving, but they have fewer flights and often cost more. Salt Lake City and Las Vegas are the most useful big airports, because each one reaches five or more parks. For Alaska, start with Anchorage. A few parks have no road in, so your last leg is a boat or a small plane.',
-    updatedAt: CHECKED,
+    updatedAt: OCMULGEE_ADDED,
     verifiedAt: CHECKED,
     verifiedSources: ['TrailVerse park gateway list', 'NPS directions pages'],
     sections: [
@@ -898,6 +903,7 @@ export const PLANNING_GUIDES_2027 = [
             [INDU, 'Chicago O’Hare (ORD) or Midway (MDW)'],
             [MACA, 'Nashville (BNA) or Louisville (SDF)'],
             [NERI, 'Charleston, West Virginia (CRW). Roanoke (ROA) is the backup'],
+            [OCMU, 'Atlanta (ATL) has the most flights. Macon (MCN) is in the same city as the park but flies to only a few places'],
             [SHEN, 'Washington Dulles (IAD) for the north end. Charlottesville (CHO) for the south end'],
           ],
         },

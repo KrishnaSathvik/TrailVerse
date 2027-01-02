@@ -765,7 +765,7 @@ export const GUIDES = [
       },
       {
         q: 'Can I compare a national park with a monument or historic site?',
-        a: 'Yes. The catalog includes all NPS designations in the 470+ site list, not only the 64 namesake national parks.',
+        a: 'Yes. The catalog includes all NPS designations in the 470+ site list, not only the 65 namesake national parks.',
       },
       {
         q: 'Does Compare show live alerts?',

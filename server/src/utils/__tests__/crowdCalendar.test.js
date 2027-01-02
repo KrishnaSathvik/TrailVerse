@@ -24,7 +24,7 @@ const starting = (start) => ({ dates: { start }, interests: [] });
 describe('one crowd calendar for the park pages, the comparison and Trailie', () => {
   it('covers the same parks', () => {
     expect(Object.keys(parkCrowdScores).sort()).toEqual(Object.keys(parkCrowdFacts).sort());
-    expect(Object.keys(CROWD_SCORES)).toHaveLength(65);
+    expect(Object.keys(CROWD_SCORES)).toHaveLength(66);
   });
 
   it('gives the comparison the best months that the park page shows, for every park', async () => {

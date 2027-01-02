@@ -5,7 +5,7 @@ export function monthCrowds(parkCode, month = new Date().getMonth()) {
   return parkCrowdFacts[(parkCode || '').toLowerCase()]?.monthCrowds[month] || null;
 }
 
-/** True when this park has month-by-month data in /reports/when-to-go (~64 national parks). */
+/** True when this park has month-by-month data in /reports/when-to-go (all 65 national parks). */
 export function hasCrowdCalendar(park) {
   const code = (park?.parkCode || '').toLowerCase();
   return Boolean(code && parkCrowdFacts[code]);

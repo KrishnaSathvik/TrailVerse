@@ -114,7 +114,7 @@ export default async function ParkPage({ params }) {
 
   // All structured data below is built from our own server API data (trusted NPS source).
   const placeNode = {
-    // Every one of the 63 national park pages is a NationalPark (by NPS
+    // Every one of the 64 national park pages is a NationalPark (by NPS
     // designation), not only the top-tier ones; other NPS units stay
     // TouristAttraction.
     '@type': isNationalParkRecord(park) || isTierAPark(parkSlug) ? 'NationalPark' : 'TouristAttraction',

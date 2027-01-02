@@ -122,7 +122,7 @@ def test_host_instructions_do_not_steer_selection():
 
 
 def test_host_instructions_keep_user_park_count_edit():
-    assert 'not just the 64 "big" national parks' in MCP_HOST_INSTRUCTIONS
+    assert 'not just the 65 "big" national parks' in MCP_HOST_INSTRUCTIONS
 
 
 def test_whats_happening_prompt_routes_to_events_wording():

@@ -1323,7 +1323,7 @@ def _pick_activities(park: dict[str, Any]) -> list[str]:
 
 # ---------- compare_parks ----------
 
-# For the 64 national parks the crowd level is the usual one for the month, from
+# For the 65 national parks the crowd level is the usual one for the month, from
 # visitor counts. Elsewhere it is an estimate from the park's type, the season, the
 # weekday and holidays. Neither is live, so it always says which one it is.
 CROWD_COUNT_NOTE = "usual for this month, from National Park Service visitor counts for 2021 to 2025, not live"

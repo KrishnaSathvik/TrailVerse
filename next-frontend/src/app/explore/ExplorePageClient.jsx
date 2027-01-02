@@ -325,7 +325,7 @@ export default function ExplorePage({ initialPaginatedData, initialAllParksData,
   const statesLabelCount = hasFullParksData ? uniqueStates.length : null;
 
   const resultsTotal = needsAllParks ? filteredParks.length : (totalParks || filteredParks.length);
-  // Sequoia & Kings Canyon is one card but two national parks, so the full national parks list counts 64
+  // Sequoia & Kings Canyon is one card but two national parks, so the full national parks list counts 65
   const everyNationalPark = filters.nationalParksOnly && !searchTerm.trim() && activeFiltersCount === 0 && displayedNationalParksCount > 0;
   const resultsText = everyNationalPark
     ? `${displayedNationalParksCount} national parks`

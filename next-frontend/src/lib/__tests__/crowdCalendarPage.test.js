@@ -30,9 +30,9 @@ describe('crowd calendar page', () => {
     )();
   });
 
-  it('covers all 64 parks and links each one to a park page that exists', () => {
+  it('covers all 65 parks and links each one to a park page that exists', () => {
     const parks = Object.entries(page.PARKS);
-    expect(parks).toHaveLength(64);
+    expect(parks).toHaveLength(65);
     expect(parks.filter(([, park]) => !slugToParkCode(park.slug)).map(([code]) => code)).toEqual([]);
   });
 
@@ -66,7 +66,7 @@ describe('crowd calendar page', () => {
     const skipped = Object.entries(page.PARKS).filter(([, park]) => park.skips);
     expect(skipped.map(([code]) => code)).toEqual([
       'ARCH', 'BIBE', 'BISC', 'CANY', 'CARE', 'CHIR', 'CONG', 'CRLA', 'DEVA', 'DRTO', 'EVER', 'GLAC', 'GLBA', 'GRBA',
-      'GRSA', 'GUMO', 'HAVO', 'JEFF', 'JOTR', 'KICA', 'KOVA', 'LAVO', 'MEVE', 'MORA', 'NPSA', 'PINN', 'REDW', 'ROMO',
+      'GRSA', 'GUMO', 'HAVO', 'JEFF', 'JOTR', 'KICA', 'KOVA', 'LAVO', 'MEVE', 'MORA', 'NPSA', 'OCMU', 'PINN', 'REDW', 'ROMO',
       'SAGU', 'SEQU', 'VIIS', 'WHSA', 'ZION',
     ]);
     for (const [code, park] of skipped) {

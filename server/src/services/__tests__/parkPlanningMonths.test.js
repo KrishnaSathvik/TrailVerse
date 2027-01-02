@@ -19,7 +19,7 @@ describe('best and busiest months on park pages', () => {
   };
 
   it('match the crowd calendar for every park, in the summary and in the question', async () => {
-    expect(Object.keys(parkCrowdFacts)).toHaveLength(65);
+    expect(Object.keys(parkCrowdFacts)).toHaveLength(66);
     for (const [code, facts] of Object.entries(parkCrowdFacts)) {
       const { bestTime, answer } = await planningFor(code);
       expect(`${code}: ${bestTime}`).toBe(`${code}: ${facts.bestTime}`);
@@ -51,5 +51,14 @@ describe('best and busiest months on park pages', () => {
     const { bestTime, answer } = await planningFor('cana');
     expect(bestTime).toBe('June–August');
     expect(answer).toMatch(/^Crowds and weather vary by season at Test\. Warm days\./);
+  });
+
+  it('says Ocmulgee Mounds is a day visit with nowhere to stay inside', async () => {
+    const { snapshot, faqItems } = await buildParkPlanningContent({
+      parkCode: 'ocmu', fullName: 'Ocmulgee Mounds National Park', designation: 'National Park', states: 'GA',
+    });
+    expect(snapshot.tripLength).toBe('Half day–1 day');
+    expect(faqItems.find((item) => item.q.startsWith('Where should you book lodging')).a)
+      .toMatch(/^There is no lodging or camping inside Ocmulgee Mounds\./);
   });
 });

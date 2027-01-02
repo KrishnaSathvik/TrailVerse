@@ -10,6 +10,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { withCurrentParkName } from '../src/lib/redesignatedParks.mjs';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -70,7 +71,7 @@ async function main() {
   }
 
   const json = await res.json();
-  const parks = (json.data || []).map((p) => ({
+  const parks = (json.data || []).map(withCurrentParkName).map((p) => ({
     parkCode: p.parkCode,
     fullName: p.fullName,
     designation: p.designation || '',

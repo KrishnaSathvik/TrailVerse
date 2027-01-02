@@ -9,6 +9,7 @@ const {
   snapshotCompletenessFields,
   finiteNumber,
 } = require('../utils/npsSnapshotCompleteness');
+const { withCurrentParkNames } = require('../utils/redesignatedParks');
 
 const NPS_API_BASE = 'https://developer.nps.gov/api/v1';
 const PARKS_SNAPSHOT_KEY = 'all-parks';
@@ -62,9 +63,15 @@ class NPSService {
     this._rateLimitedUntil = 0;
     this._rateLimitCooldown = 10 * 60 * 1000; // 10 min backoff after 429
 
-    // Axios response interceptor: auto-trigger global backoff on 429
+    // Axios response interceptor: current names for parks NPS hasn't renamed yet,
+    // and auto-trigger global backoff on 429
     this.api.interceptors.response.use(
-      response => response,
+      response => {
+        if (Array.isArray(response?.data?.data)) {
+          response.data.data = withCurrentParkNames(response.data.data);
+        }
+        return response;
+      },
       error => {
         if (error.response?.status === 429) {
           this._markRateLimited();
@@ -954,8 +961,9 @@ class NPSService {
       }
 
       console.log(`🗄️ Returning persistent parks snapshot with ${snapshot.parks.length} parks`);
-      this.setParksCache(snapshot.parks);
-      return snapshot.parks;
+      const parks = withCurrentParkNames(snapshot.parks);
+      this.setParksCache(parks);
+      return parks;
     } catch (error) {
       console.warn('⚠️ Failed to load persistent parks snapshot:', error.message);
       return null;
