@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blog editor preview</title>
+<meta name="claude:search" content="A try-out copy of a blog post editor, before and after a layout fix. Switch between desktop, tablet and phone widths, and light and dark. Nothing in it is saved or sent.">
+<style>*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font:15px/1.4 system-ui,sans-serif;background:#ddd8cd;color:#1f1d1a}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 14px;align-items:center}nav div{display:flex;gap:4px}button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:#fff8;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1f1d1a;color:#fff}
+main{flex:1;min-height:0;display:flex;justify-content:center;overflow:auto}iframe{flex:none;border:0;background:#fff;height:100%;max-width:none}</style></head><body>
+<nav id="n"></nav><main><iframe id="f" title="Blog editor"></iframe></main>
+<script>
+{const G=[['after','before'],['full','1440','1280','1024','820','390'],['light','dark'],['md','empty','editdraft','editlive']],L={after:'After',before:'Before',full:'Desktop',820:'Tablet',390:'Phone',light:'Light',dark:'Dark',md:'With a sample post',empty:'Empty'};
+const s=()=>{const h=location.hash.slice(1).split('-');return G.map(g=>h.find(x=>g.includes(x))||g[0])};
+function draw(){const c=s();n.innerHTML=G.map((g,i)=>'<div>'+g.filter(x=>L[x]).map(x=>`<button data-i="${i}" data-x="${x}" aria-pressed="${c[i]===x}">${L[x]}</button>`).join('')+'</div>').join('');
+f.style.width=c[1]==='full'?'100%':c[1]+'px';const q=new URLSearchParams();if(c[2]==='dark')q.set('dark',1);if(c[3]==='md')q.set('md',1);if(c[3]==='editdraft')q.set('edit','draft');if(c[3]==='editlive')q.set('edit','published');
+const u=c[0]+'.html?'+q;if(f.dataset.u!==u){f.dataset.u=u;f.src=u}}
+n.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=s();c[b.dataset.i]=b.dataset.x;location.hash=c.join('-');draw()};addEventListener('hashchange',draw);draw()}
+</script></body></html>
