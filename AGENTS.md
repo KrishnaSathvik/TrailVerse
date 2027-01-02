@@ -35,7 +35,7 @@ When writing marketing copy, demos, or capability docs for Trailie → read **[d
 
 - **ChatGPT app**: [nationalparksexplorerusa.com/chatgpt](https://www.nationalparksexplorerusa.com/chatgpt) → OpenAI Apps SDK
 - **Claude MCP**: [nationalparksexplorerusa.com/mcp](https://www.nationalparksexplorerusa.com/mcp) → `https://mcp.nationalparksexplorerusa.com/mcp` (custom domain on Render; the legacy `trailverse-mcp.onrender.com` still works)
-- **iOS app**: Native SwiftUI in `ios/` — Expo prototype archived at `trailverse-expo-archive`
+- **iOS app**: Not in this repo for now; it will be redone later. The old SwiftUI app, its API client and its plans are saved on the branch `archive/ios-app`
 - **Implementation**: `mcp-server/` (Python), deployed via `mcp-server/render.yaml`
 
 ## Quick start
