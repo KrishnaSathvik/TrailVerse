@@ -110,11 +110,13 @@ describe('Compare page', () => {
 
   it('keeps a ready-made pair on its own address, headline and intro after its parks load', async () => {
     await renderPair();
+    // The pair is saved by an effect that can run just after the table appears. The same
+    // effect decides whether to change the address, so check the address after it has run.
+    await waitFor(() => expect(sessionStorage.getItem('trailverse-compare-selection')).toBe('zion,brca'));
     expect(mocks.replace).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(landing.headline);
     expect(screen.getByText(landing.intro)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: landing.label })).toHaveAttribute('aria-current', 'page');
-    expect(sessionStorage.getItem('trailverse-compare-selection')).toBe('zion,brca');
   });
 
   it('moves to a shareable address once the visitor changes the pair', async () => {
