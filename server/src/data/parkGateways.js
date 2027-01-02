@@ -82,6 +82,10 @@ const PARK_GATEWAYS = {
     { code: 'TUS', name: 'Tucson', role: 'primary', note: 'Nearest major airport' },
     { code: 'PHX', name: 'Phoenix', role: 'alternative', note: 'Major hub; a longer drive' },
   ], towns: ['Willcox, Arizona'], access: 'drive', rentalCar: true },
+  ocmu: { airports: [
+    { code: 'ATL', name: 'Atlanta', role: 'primary', note: 'Major hub with the most flights' },
+    { code: 'MCN', name: 'Middle Georgia Regional (Macon)', role: 'regional', note: 'Small airport in Macon with flights to only a few cities' },
+  ], towns: ['Macon, Georgia'], access: 'drive', rentalCar: true },
   cong: { airports: [
     { code: 'CAE', name: 'Columbia', role: 'primary', note: 'Nearest airport' },
     { code: 'CLT', name: 'Charlotte', role: 'alternative', note: 'Major hub with more flights' },

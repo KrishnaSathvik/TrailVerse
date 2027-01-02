@@ -73,7 +73,7 @@ Full MCP/cloud architecture: **`06-mcp-chatgpt-cloud.mdc`**
 
 ### `/explore` — Park grid
 - **Files**: `app/explore/ExplorePageClient.jsx`, `explore/layout.jsx`
-- **UI**: Search, "National Parks Only" toggle (64), state checkboxes (56), sort, grid/list, pagination, CTA to browse hub (`BROWSE_HUB_CTA_LABEL` → `/discover`)
+- **UI**: Search, "National Parks Only" toggle (65), state checkboxes (56), sort, grid/list, pagination, CTA to browse hub (`BROWSE_HUB_CTA_LABEL` → `/discover`)
 - **API**: parks list from NPS proxy `GET /api/parks`
 - **SEO title pattern**: "Explore All 470+ Parks & Sites..."
 

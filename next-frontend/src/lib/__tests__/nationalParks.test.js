@@ -8,10 +8,10 @@ import {
 import { SEO_NATIONAL_PARKS } from '@/lib/seoBrowseHub';
 
 describe('national parks rule (frontend)', () => {
-  test('park-slugs.json yields 63 records, counted as 64 national parks', () => {
+  test('park-slugs.json yields 64 records, counted as 65 national parks', () => {
     const records = filterNationalParks(parkSlugsData);
-    expect(records).toHaveLength(63);
-    expect(countNationalParks(parkSlugsData)).toBe(64);
+    expect(records).toHaveLength(64);
+    expect(countNationalParks(parkSlugsData)).toBe(65);
   });
 
   test('includes Chiricahua, American Samoa, Redwood and Sequoia & Kings Canyon', () => {

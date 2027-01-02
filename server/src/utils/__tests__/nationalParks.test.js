@@ -10,26 +10,26 @@ const parkSlugs = require(path.resolve(
   '../../../../next-frontend/src/data/park-slugs.json'
 ));
 
-// The 63 NPS records that are national parks (Sequoia & Kings Canyon share `seki`).
+// The 64 NPS records that are national parks (Sequoia & Kings Canyon share `seki`).
 const EXPECTED_NATIONAL_PARK_CODES = [
   'acad', 'arch', 'badl', 'bibe', 'bisc', 'blca', 'brca', 'cany', 'care', 'cave',
   'chis', 'chir', 'cong', 'crla', 'cuva', 'dena', 'deva', 'drto', 'ever', 'gaar',
   'glac', 'glba', 'grba', 'grca', 'grsa', 'grsm', 'grte', 'gumo', 'hale', 'havo',
   'hosp', 'indu', 'isro', 'jeff', 'jotr', 'kefj', 'kova', 'lacl', 'lavo', 'maca',
-  'meve', 'mora', 'neri', 'noca', 'npsa', 'olym', 'pefo', 'pinn', 'redw', 'romo',
+  'meve', 'mora', 'neri', 'noca', 'npsa', 'ocmu', 'olym', 'pefo', 'pinn', 'redw', 'romo',
   'sagu', 'seki', 'shen', 'thro', 'viis', 'voya', 'whsa', 'wica', 'wrst', 'yell',
   'yose', 'zion', 'katm',
 ].sort();
 
 describe('national parks rule', () => {
-  test('park-slugs.json yields exactly the 63 national park records', () => {
+  test('park-slugs.json yields exactly the 64 national park records', () => {
     const codes = filterNationalParks(parkSlugs).map((p) => p.parkCode).sort();
-    expect(codes).toHaveLength(63);
+    expect(codes).toHaveLength(64);
     expect(codes).toEqual(EXPECTED_NATIONAL_PARK_CODES);
   });
 
-  test('63 records count as 64 national parks (Sequoia and Kings Canyon are two)', () => {
-    expect(countNationalParks(parkSlugs)).toBe(64);
+  test('64 records count as 65 national parks (Sequoia and Kings Canyon are two)', () => {
+    expect(countNationalParks(parkSlugs)).toBe(65);
   });
 
   test('leaves out sites whose names only contain "national park"', () => {

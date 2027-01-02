@@ -1,18 +1,18 @@
 /**
  * Landing "new park" spotlight — shown as the first "Start exploring" card.
- * Facts are from the NPS announcement (see docs/research/chiricahua-national-park-2026.md).
+ * Facts are from the NPS announcement (see docs/research/ocmulgee-mounds-national-park-2026.md).
  */
 export const NEW_PARK_SPOTLIGHT = {
-  parkCode: 'chir',
-  fullName: 'Chiricahua National Park',
-  states: 'AZ',
-  badge: 'New · 64th national park',
-  // NPS photo "View from Massai Point" (NPS API images for chir).
+  parkCode: 'ocmu',
+  fullName: 'Ocmulgee Mounds National Park',
+  states: 'GA',
+  badge: 'New · 65th national park',
+  // NPS photo "Great Temple and Lesser Temple Mound" (NPS API images for ocmu).
   image:
-    'https://www.nps.gov/common/uploads/structured_data/3AA42DAB-A4B2-BF29-C512A967630CAFDD.jpg',
-  imageAlt: 'Enormous balanced rocks and rock pinnacles seen from Massai Point',
+    'https://www.nps.gov/common/uploads/structured_data/3C797774-1DD8-B71B-0B2DA9E973C5AD89.jpg',
+  imageAlt: 'Two flat-topped grassy mounds, the taller one with stairs to the top, above a field and a line of trees',
   /** The spotlight stops rendering after this date (UTC). */
-  showUntil: '2027-01-31T23:59:59Z',
+  showUntil: '2027-03-31T23:59:59Z',
 };
 
 export function isNewParkSpotlightActive(now = new Date()) {

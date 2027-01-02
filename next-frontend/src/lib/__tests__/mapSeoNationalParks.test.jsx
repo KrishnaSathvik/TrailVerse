@@ -5,8 +5,8 @@ import { SEO_NATIONAL_PARKS, seoParkHref } from '@/lib/seoBrowseHub';
 import { slugToParkCode } from '@/utils/parkSlug';
 
 describe('map page hidden national park links', () => {
-  it('lists 63 park pages, which cover all 64 national parks', () => {
-    expect(SEO_NATIONAL_PARKS).toHaveLength(63);
+  it('lists 64 park pages, which cover all 65 national parks', () => {
+    expect(SEO_NATIONAL_PARKS).toHaveLength(64);
     // Sequoia and Kings Canyon share one record and one page.
     expect(SEO_NATIONAL_PARKS.map((p) => p.code)).toContain('seki');
   });

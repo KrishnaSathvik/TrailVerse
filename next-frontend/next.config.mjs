@@ -108,6 +108,9 @@ const nextConfig = {
       // build time, so the pre-redesignation slug would otherwise 404.
       { source: '/parks/chiricahua-national-monument', destination: '/parks/chiricahua-national-park', permanent: true },
       { source: '/parks/chiricahua', destination: '/parks/chiricahua-national-park', permanent: true },
+      { source: '/parks/ocmulgee-mounds-national-historical-park', destination: '/parks/ocmulgee-mounds-national-park', permanent: true },
+      { source: '/parks/ocmulgee-mounds', destination: '/parks/ocmulgee-mounds-national-park', permanent: true },
+      { source: '/parks/ocmulgee', destination: '/parks/ocmulgee-mounds-national-park', permanent: true },
 
       // Partial park name redirects (common searches Google indexed without full slug)
       { source: '/parks/yellowstone', destination: '/parks/yellowstone-national-park', permanent: true },

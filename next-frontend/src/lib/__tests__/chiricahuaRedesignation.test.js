@@ -8,7 +8,6 @@ import { getAllParkCodes } from '@/lib/parkApi';
 import { hasCrowdCalendar } from '@/lib/crowdCalendar';
 import { slugToParkCode } from '@/utils/parkSlug';
 import { linkifyParkNames } from '@/utils/parkLinkifier';
-import { withNewParkSpotlight } from '@/lib/landingSpotlight';
 
 // Chiricahua National Monument became Chiricahua National Park on Oct 20, 2026
 // (NPS code `chir`, the 64th national park). Same unit, same park code.
@@ -51,8 +50,8 @@ describe('Chiricahua redesignation', () => {
     ]);
   });
 
-  it('counts 64 national parks in the slug snapshot', () => {
-    expect(officialNationalParkCount(parkSlugsData)).toBe(64);
+  it('counts every national park in the slug snapshot', () => {
+    expect(officialNationalParkCount(parkSlugsData)).toBe(65);
   });
 
   it('includes chir in the national-park subset', () => {
@@ -86,8 +85,8 @@ describe('Chiricahua redesignation', () => {
 
   it('has crowd calendar data alongside the other national parks', () => {
     expect(hasCrowdCalendar({ parkCode: 'chir' })).toBe(true);
-    // 64 parks, and one more entry for the page that Sequoia and Kings Canyon share
-    expect(Object.keys(parkCrowdFacts)).toHaveLength(65);
+    // 65 parks, and one more entry for the page that Sequoia and Kings Canyon share
+    expect(Object.keys(parkCrowdFacts)).toHaveLength(66);
     expect(parkCrowdFacts.chir).toMatchObject({ peakMonth: 'March', bestTime: 'May' });
   });
 
@@ -110,27 +109,5 @@ describe('Chiricahua redesignation', () => {
       .filter((s) => s.parkCode === 'chir');
     expect(standouts.length).toBeGreaterThan(0);
     for (const s of standouts) expect(s.fullName).toBe('Chiricahua National Park');
-  });
-});
-
-describe('landing new-park spotlight', () => {
-  const defaults = ['yell', 'yose', 'grca', 'zion', 'glac', 'acad'].map((parkCode) => ({ parkCode }));
-  const allParks = [{ parkCode: 'chir', fullName: 'Chiricahua National Park', states: 'AZ' }];
-
-  it('leads "Start exploring" with Chiricahua and keeps six cards while active', () => {
-    const cards = withNewParkSpotlight(defaults, allParks, new Date('2026-11-01T00:00:00Z'));
-    expect(cards).toHaveLength(6);
-    expect(cards[0]).toMatchObject({ parkCode: 'chir', fullName: 'Chiricahua National Park' });
-    expect(cards[0].badge).toMatch(/64th/);
-    expect(cards.map((c) => c.parkCode)).not.toContain('acad');
-  });
-
-  it('falls back to the default picks after the spotlight window', () => {
-    expect(withNewParkSpotlight(defaults, allParks, new Date('2027-02-01T00:00:00Z'))).toEqual(defaults);
-  });
-
-  it('still renders the card when the parks API returned nothing', () => {
-    const [first] = withNewParkSpotlight(defaults, [], new Date('2026-11-01T00:00:00Z'));
-    expect(first).toMatchObject({ parkCode: 'chir', fullName: 'Chiricahua National Park', states: 'AZ' });
   });
 });

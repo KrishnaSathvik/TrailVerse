@@ -92,7 +92,7 @@ Reference client: `packages/trailverse-api/` (TypeScript, web + documentation).
 
 ## Journey 3 flow (Map + Compare)
 
-1. **Map tab** — 64 national park pins from live API coordinates
+1. **Map tab** — 65 national park pins from live API coordinates
 2. Tap a pin → sheet with View Park / Plan with Trailie / Add to Compare
 3. **Home → Compare parks** — pick 2–4 parks, loads `POST /api/parks/compare`
 4. Side-by-side columns: weather, crowds, best months, rating, states

@@ -19,7 +19,7 @@ describe('best and busiest months on park pages', () => {
   };
 
   it('match the crowd calendar for every park, in the summary and in the question', async () => {
-    expect(Object.keys(parkCrowdFacts)).toHaveLength(65);
+    expect(Object.keys(parkCrowdFacts)).toHaveLength(66);
     for (const [code, facts] of Object.entries(parkCrowdFacts)) {
       const { bestTime, answer } = await planningFor(code);
       expect(`${code}: ${bestTime}`).toBe(`${code}: ${facts.bestTime}`);

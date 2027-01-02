@@ -256,7 +256,7 @@ const BlogContent = ({ initialData }) => {
             href={reportHref('/reports/when-to-go.html')}
             label="Interactive Tool"
             title="When to Go. Without the Crowd."
-            text="How busy each month is, the best months for fewer people, and what to reserve at all 64 national parks."
+            text="How busy each month is, the best months for fewer people, and what to reserve at all 65 national parks."
             action="View Calendar"
           />
         </div>

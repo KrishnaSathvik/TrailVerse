@@ -141,6 +141,7 @@ class ParkSizeService {
       'sagu': '91,716 acres',    // Saguaro
       'pefo': '221,390 acres',   // Petrified Forest
       'chir': '12,000 acres',    // Chiricahua (NPS: "about 12,000 acres")
+      'ocmu': '2,002 acres',     // Ocmulgee Mounds (NPS: "about 2,002 acres" owned; the authorized boundary is about 3,484)
       'grsa': '107,342 acres',   // Great Sand Dunes
       'blca': '30,750 acres',    // Black Canyon
       'meve': '52,485 acres',    // Mesa Verde

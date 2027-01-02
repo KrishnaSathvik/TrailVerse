@@ -14,23 +14,24 @@ describe('getFeeFreeInfo', () => {
     ).toBeNull();
   });
 
-  test('formData spanning July 4 weekend overlaps Independence Day fee-free days', () => {
-    const result = getFeeFreeInfo('Yellowstone trip', {
-      startDate: '2026-07-03',
-      endDate: '2026-07-05',
-    });
-    expect(result?.hasOverlap).toBe(true);
-    expect(result?.days.some((d) => d.label.includes('Independence'))).toBe(true);
-  });
-
   test('explicit October 27 in message overlaps Theodore Roosevelt day', () => {
     const result = getFeeFreeInfo('Visiting parks on October 27, 2026');
     expect(result?.hasOverlap).toBe(true);
     expect(result?.days.some((d) => /Theodore Roosevelt/i.test(d.label))).toBe(true);
   });
 
-  describe('general fee questions (controlled clock)', () => {
+  describe('answers that depend on the year (controlled clock)', () => {
     afterEach(() => jest.useRealTimers());
+
+    test('formData spanning July 4 weekend overlaps Independence Day fee-free days in 2026', () => {
+      jest.useFakeTimers({ now: new Date('2026-06-01T12:00:00') });
+      const result = getFeeFreeInfo('Yellowstone trip', {
+        startDate: '2026-07-03',
+        endDate: '2026-07-05',
+      });
+      expect(result?.hasOverlap).toBe(true);
+      expect(result?.days.some((d) => d.label.includes('Independence'))).toBe(true);
+    });
 
     test('fee keyword queries return the fee-free days still ahead', () => {
       jest.useFakeTimers({ now: new Date('2026-06-01T12:00:00') });

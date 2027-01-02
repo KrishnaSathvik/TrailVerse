@@ -29,6 +29,10 @@ CROWD_FACTS = [ROOT / "src/data/parkCrowdFacts.json", ROOT.parent / "server/src/
 MONTH_NAMES = "January February March April May June July August September October November December".split()
 IRMA_URL = "https://irmaservices.nps.gov/v3/rest/stats/visitation"
 ROLLING_YEARS = [2021, 2022, 2023, 2024, 2025]
+# Months left out of a park's average, as (year, month), because its gates were locked and the count says so.
+# OCMU: shut in the fall 2025 government shutdown. NPS has 0 visits for October and 2,974 for November,
+# so averaging them in would make October look like a quiet month.
+CLOSED_MONTHS = {"OCMU": {(2025, 10), (2025, 11)}}
 BATCH_SIZE = 12
 
 LINE_RE = re.compile(
@@ -81,11 +85,11 @@ def score_from_raw(raw: list[int]) -> list[float]:
     return [round((v / mx) * 10, 1) if v > 0 else 0.0 for v in raw]
 
 
-def average_monthly(years: dict[int, list[int]]) -> list[int]:
-    keys = sorted(years.keys())
+def average_monthly(years: dict[int, list[int]], closed: set[tuple[int, int]] = frozenset()) -> list[int]:
     out = []
     for m in range(12):
-        out.append(round(sum(years[y][m] for y in keys) / len(keys)))
+        counted = [years[y][m] for y in sorted(years) if (y, m + 1) not in closed]
+        out.append(round(sum(counted) / len(counted)))
     return out
 
 
@@ -136,7 +140,7 @@ def refresh_from_irma(codes: list[str]) -> tuple[dict[str, list[int]], dict[str,
 
     raw_by_code: dict[str, list[int]] = {}
     for code in codes:
-        raw_by_code[code] = average_monthly(years_data[code])
+        raw_by_code[code] = average_monthly(years_data[code], CLOSED_MONTHS.get(code, frozenset()))
 
     return raw_by_code, visits2025
 
@@ -445,6 +449,9 @@ SKIP_NOTES = {
     # Named: nps.gov/jotr/planyourvisit/summer-seasonal-closures-and-restrictions.htm (49 Palms closed for heat
     # June 1 to September 30), hours.htm (summers over 100)
     "JOTR": [(months(6, 9), HEAT, "Summer days pass 100°F, and the park closes the 49 Palms Oasis trail to keep hikers safe.")],
+    # Summer: the NPS record's weatherInfo ("Summers are hot and very humid", upper 80s to 100),
+    # nps.gov/ocmu/planyourvisit/safety.htm (triple digits, afternoon thunderstorms). Read January 2, 2027.
+    "OCMU": [(months(6, 8), HEAT, "Summer days run from the upper 80s to 100°F. It is very humid, and storms can build fast in the afternoon.")],
     # Summer: nps.gov/pinn/planyourvisit/safety.htm (summer and early fall well above 100), weather.htm (July, August)
     "PINN": [(months(6, 9), HEAT, "Days can go well above 100°F, and there is no water on most trails.")],
     # Summer: nps.gov/sagu/planyourvisit/weather.htm (late spring and summer), conditions.htm (mid-90s to low 110s;
@@ -563,6 +570,8 @@ OPEN_NOTES = {
     "MEVE": "Step House and Long House opened on May 22 in 2026. The museum is closed for repairs until late spring 2027.",
     # nps.gov/mora: 2026 Summer-Fall News, planyourvisit/park-construction.htm
     "MORA": "Sunrise closed for the season on October 1 in 2026, so plan on Paradise in October. Bridge work on the road to Sunrise is planned from 2027 to 2029.",
+    # nps.gov/ocmu/planyourvisit/hours.htm (read January 2, 2027)
+    "OCMU": "The gates close at 5 pm all year. The park is closed on Thanksgiving, December 25 and January 1.",
     # nps.gov/olym/planyourvisit/hours.htm
     "OLYM": "The park lists June among its most popular months. Some roads and campgrounds are closed from October through May.",
     # nps.gov/romo/planyourvisit/hours.htm, all-about-weather.htm

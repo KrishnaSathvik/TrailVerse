@@ -28,8 +28,8 @@ const linkedTexts = (guide) =>
 const linksIn = (texts) => texts.flatMap(splitGuideLinks).filter((part) => part.href);
 
 describe('2027 planning guides', () => {
-  it('lists all 64 parks as 63 park pages', () => {
-    expect(parkPaths.size).toBe(63);
+  it('lists all 65 parks as 64 park pages', () => {
+    expect(parkPaths.size).toBe(64);
   });
 
   it.each(PLANNING_GUIDES_2027.map((guide) => [guide.slug, guide]))('%s links only to pages that exist', (slug, guide) => {
@@ -67,7 +67,7 @@ describe('2027 planning guides', () => {
       .sections.filter((section) => sectionIds.includes(section.id))
       .flatMap((section) => section.table.rows);
     const covered = linksIn(rows.map(([name]) => name)).map((part) => part.href);
-    expect(covered).toHaveLength(63);
+    expect(covered).toHaveLength(64);
     expect(new Set(covered)).toEqual(parkPaths);
   });
 });

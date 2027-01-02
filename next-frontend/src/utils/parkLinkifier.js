@@ -1,7 +1,7 @@
 // next-frontend/src/utils/parkLinkifier.js
 
 // Map of park name variations to their slug
-// These are the 64 national parks — cover common name variations
+// These are the national parks — cover common name variations
 const PARK_NAME_TO_SLUG = {
   'Yellowstone': 'yellowstone-national-park',
   'Yellowstone National Park': 'yellowstone-national-park',
@@ -85,6 +85,10 @@ const PARK_NAME_TO_SLUG = {
   'North Cascades': 'north-cascades-national-park',
   'North Cascades National Park': 'north-cascades-national-park',
   'Olympic National Park': 'olympic-national-park',
+  'Ocmulgee Mounds': 'ocmulgee-mounds-national-park',
+  'Ocmulgee Mounds National Park': 'ocmulgee-mounds-national-park',
+  // Redesignated Dec 30, 2026 — older text still uses the historical park name
+  'Ocmulgee Mounds National Historical Park': 'ocmulgee-mounds-national-park',
   'Petrified Forest': 'petrified-forest-national-park',
   'Petrified Forest National Park': 'petrified-forest-national-park',
   'Pinnacles National Park': 'pinnacles-national-park',

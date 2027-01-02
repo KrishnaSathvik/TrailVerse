@@ -6,9 +6,9 @@ import { nationalParkOptions } from '@/lib/nationalParkOptions';
 describe('national park choices for the trip form', () => {
   const options = nationalParkOptions(parkSlugsData);
 
-  test('lists all 64 national parks A to Z, each with its own value', () => {
-    expect(options).toHaveLength(64);
-    expect(new Set(options.map((option) => option.value)).size).toBe(64);
+  test('lists all 65 national parks A to Z, each with its own value', () => {
+    expect(options).toHaveLength(65);
+    expect(new Set(options.map((option) => option.value)).size).toBe(65);
     expect(options.map((option) => option.name)).toEqual(
       options.map((option) => option.name).sort((a, b) => a.localeCompare(b))
     );
