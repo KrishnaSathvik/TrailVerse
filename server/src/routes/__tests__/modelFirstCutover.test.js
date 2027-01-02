@@ -14,6 +14,7 @@ const AnonymousSession = require('../../models/AnonymousSession');
 const { hashPayload } = require('../../utils/canonicalResponse');
 const { selectTrailieRuntime } = require('../../config/trailieRuntimeSelection');
 const { mintGuestSessionId } = require('../../utils/anonymousIdGenerator');
+const { TRAILIE_TRAVEL_POLICY } = require('../../prompts/trailieModelFirstPolicy');
 const { stubMemoryVerifier } = require('../../../tests/helpers/memoryAuthority');
 const mockVerifyMemory = jest.fn();
 const mockModel = jest.fn();
@@ -349,7 +350,12 @@ test('Yellowstone → Glacier isolates canonical state and history while sharing
   expect(selectGuestConversation(session, 'glacier').messages).toHaveLength(2);
   expect(selectGuestConversation(session, 'yellowstone').planningState.dates.durationDays).toBe(3);
   expect(selectGuestConversation(session, 'glacier').planningState.dates.durationDays).toBe(5);
-  expect(JSON.stringify(mockModel.mock.calls[2][0])).not.toContain('Yellowstone');
+  // Trailie's own prompt names every national park, so only what came with this conversation is checked
+  const { cachedPrefix, instructions, ...glacierCall } = mockModel.mock.calls[2][0];
+  expect(cachedPrefix).toBe(TRAILIE_TRAVEL_POLICY);
+  expect(instructions.startsWith(TRAILIE_TRAVEL_POLICY)).toBe(true);
+  expect(instructions.slice(TRAILIE_TRAVEL_POLICY.length)).not.toContain('Yellowstone');
+  expect(JSON.stringify(glacierCall)).not.toContain('Yellowstone');
   expect(session.completedTurnCount).toBe(2);
   mockModel.mockResolvedValueOnce(tool('read_travel', {})).mockResolvedValueOnce(tool('propose_trip_update', { response: 'Shortened day two.', plan_patch: { response: 'Shortened.',
     operations: [{ op: 'update_stop', dayNumber: 2, stopId: 's2', stop: { duration: 15 } }] } }));
