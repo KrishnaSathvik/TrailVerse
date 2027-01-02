@@ -57,6 +57,11 @@ function editorialHash(snapshot) {
   return crypto.createHash('sha1').update(JSON.stringify(snapshot)).digest('hex');
 }
 
+/** A draft can be saved half-written. Anything that goes out, now or on a schedule, has to be whole. */
+function goesOut() {
+  return this.status !== 'draft';
+}
+
 const blogPostSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -71,12 +76,12 @@ const blogPostSchema = new mongoose.Schema({
   },
   excerpt: {
     type: String,
-    required: [true, 'Please provide an excerpt'],
+    required: [goesOut, 'Please provide an excerpt'],
     maxlength: [300, 'Excerpt cannot be more than 300 characters']
   },
   content: {
     type: String,
-    required: [true, 'Please provide content']
+    required: [goesOut, 'Please provide content']
   },
   featuredImage: {
     type: String,
@@ -234,7 +239,7 @@ blogPostSchema.pre('save', function() {
   
   // Calculate read time (average 200 words per minute)
   if (this.isModified('content')) {
-    const wordCount = this.content.split(/\s+/).length;
+    const wordCount = (this.content || '').split(/\s+/).length;
     this.readTime = Math.ceil(wordCount / 200);
   }
 });

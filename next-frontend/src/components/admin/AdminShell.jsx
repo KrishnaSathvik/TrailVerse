@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import SwipeRow from '@components/common/SwipeRow';
 import AdminRoute from '@components/admin/AdminRoute';
 import { useToast } from '@/context/ToastContext';
 import { FileText, Layout, LogOut, MessageSquare, Users } from '@components/icons';
@@ -19,11 +20,11 @@ function isNavActive(pathname, href, exact) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const AdminShell = ({ title, subtitle, actions, children }) => {
+const AdminShell = ({ title, subtitle, actions, problem, children }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { showToast } = useToast();
-  // The editor already has its own green button (Publish).
+  // The editor has its own green button (Publish), and New Post would only lose what's being written.
   const inEditor = pathname?.startsWith('/admin/blog');
 
   const handleLogout = async () => {
@@ -44,7 +45,7 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
           <Link href="/admin" className="admin-menu__brand">
             TrailVerse <span className="tv-soft">Admin</span>
           </Link>
-          <nav className="admin-menu__nav" aria-label="Admin">
+          <SwipeRow as="nav" className="admin-menu__nav" aria-label="Admin">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
@@ -56,7 +57,7 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
                 {item.label}
               </Link>
             ))}
-          </nav>
+          </SwipeRow>
           <button type="button" onClick={handleLogout} className="admin-menu__item">
             <LogOut className="h-4 w-4" aria-hidden="true" />
             Logout
@@ -69,11 +70,12 @@ const AdminShell = ({ title, subtitle, actions, children }) => {
               {title && <h1 className="admin-title">{title}</h1>}
               {subtitle && <p>{subtitle}</p>}
             </div>
-            <div className="admin-actions">
-              {actions}
-              <Link href="/admin/blog/new" className={`tv-btn tv-btn--sm ${inEditor ? '' : 'tv-btn--go'}`}>
-                New Post
-              </Link>
+            <div className="admin-top__side">
+              <SwipeRow className="admin-actions">
+                {actions}
+                {!inEditor && <Link href="/admin/blog/new" className="tv-btn tv-btn--sm tv-btn--go">New Post</Link>}
+              </SwipeRow>
+              <div role="alert">{problem && <p className="admin-problem">{problem}</p>}</div>
             </div>
           </header>
 
