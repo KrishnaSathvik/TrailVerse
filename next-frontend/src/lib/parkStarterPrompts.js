@@ -12,6 +12,7 @@
  * Trailie answers the chosen question with its normal model-first runtime.
  */
 import { promptRequestsLiveData } from '@/lib/trailieDemoPrompts';
+import { suggestedDays } from '@/lib/parkVisitLength';
 
 /**
  * Reusable question patterns keyed by official NPS activity or topic names.
@@ -50,8 +51,10 @@ export function shortParkLabel(fullName) {
   return short || name;
 }
 
-/** Typical visit scale from the official designation (no per-park data). */
+/** How long a first visit takes: the days needed guide's number for a national park, the designation for the rest. */
 export function visitLengthPhrase(park) {
+  const days = suggestedDays(park?.parkCode);
+  if (days) return days < 1 ? 'a half-day visit to' : days === 1 ? 'a day visit to' : `a ${days}-day trip to`;
   const label = `${park?.designation || ''} ${park?.fullName || ''}`;
   if (/Scenic Trail|Historic Trail|Parkway/i.test(label)) return 'a few days on a section of';
   if (/National Park|National Preserve/i.test(label)) return 'a 3-day trip to';

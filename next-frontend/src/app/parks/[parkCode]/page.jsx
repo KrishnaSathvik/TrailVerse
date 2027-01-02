@@ -14,6 +14,7 @@ import {
   getParkPlanningFaq,
   getParkPlanningSnapshot,
   hydratePlanningFaq,
+  withSiteFacts,
 } from '@/lib/parkPlanningContent';
 import ParkDetailClient from './ParkDetailClient';
 import { canonicalPageMetadata } from '@/lib/seo';
@@ -168,15 +169,18 @@ export default async function ParkPage({ params }) {
 
   try {
     // This answer is kept for a week, across deploys too. After a server change to it, raise v and clear the tag.
-    const planningRes = await fetch(`${getApiBaseUrl()}/parks/${park.parkCode}/planning?v=4`, {
+    const planningRes = await fetch(`${getApiBaseUrl()}/parks/${park.parkCode}/planning?v=5`, {
       next: { revalidate: PARK_PAGE_REVALIDATE_SECONDS, tags: ['park-planning'] },
     });
     if (planningRes.ok) {
       const planningJson = await planningRes.json();
       const planningData = planningJson.data;
       if (planningData?.snapshot) {
-        planningSnapshot = planningData.snapshot;
-        planningFaqItems = hydratePlanningFaq(planningData.faqItems ?? [], park, parkSlug);
+        const serverFaqItems = hydratePlanningFaq(planningData.faqItems ?? [], park, parkSlug);
+        ({ snapshot: planningSnapshot, faqItems: planningFaqItems } = withSiteFacts(park, {
+          snapshot: planningData.snapshot,
+          faqItems: serverFaqItems,
+        }, { snapshot: planningSnapshot, faqItems: planningFaqItems }));
       }
     }
   } catch {

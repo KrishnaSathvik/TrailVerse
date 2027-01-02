@@ -62,6 +62,16 @@ export function normalizeBlogCategory(value) {
   return LEGACY_BLOG_CATEGORY_TO_SLUG[value] || value.toLowerCase().replace(/\s+/g, '-');
 }
 
+/** The catalog slug for a category's slug, name or legacy label; empty when it isn't one of ours. */
+export function toKnownBlogCategory(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const slug = normalizeBlogCategory(text);
+  if (BLOG_CATEGORIES[slug]) return slug;
+  const byName = Object.entries(BLOG_CATEGORIES).find(([, meta]) => meta.name.toLowerCase() === text.toLowerCase());
+  return byName ? byName[0] : '';
+}
+
 /** Title-case a raw slug ("night-sky" → "Night Sky") for categories outside the catalog. */
 function humanizeCategorySlug(value) {
   const text = String(value).trim();

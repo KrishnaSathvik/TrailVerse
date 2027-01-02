@@ -10,6 +10,7 @@ jest.mock('../enhancedParkService', () => ({
 
 const { buildParkPlanningContent } = require('../parkPlanningService');
 const parkCrowdFacts = require('../../data/parkCrowdFacts.json');
+const parkVisitFacts = require('../../data/parkVisitFacts.json');
 
 /** The park page and the crowd calendar take the best and busiest months from the same file. */
 describe('best and busiest months on park pages', () => {
@@ -60,5 +61,23 @@ describe('best and busiest months on park pages', () => {
     expect(snapshot.tripLength).toBe('Half day–1 day');
     expect(faqItems.find((item) => item.q.startsWith('Where should you book lodging')).a)
       .toMatch(/^There is no lodging or camping inside Ocmulgee Mounds\./);
+  });
+
+  it('takes the trip length and where to stay from parkVisitFacts.json, for every national park', async () => {
+    expect(Object.keys(parkVisitFacts)).toHaveLength(64);
+    for (const [code, facts] of Object.entries(parkVisitFacts)) {
+      const { snapshot, faqItems } = await buildParkPlanningContent({
+        parkCode: code, fullName: 'Test National Park', designation: 'National Park', states: 'UT',
+      });
+      expect(`${code}: ${snapshot.tripLength}`).toBe(`${code}: ${facts.tripLength}`);
+      expect(faqItems.find((item) => item.q.startsWith('Where should you book lodging')).a.startsWith(facts.stay)).toBe(true);
+    }
+  });
+
+  it('claims no lodge inside Gateway Arch, or inside a place we have no facts for', async () => {
+    const lodging = async (parkCode) => (await buildParkPlanningContent({ parkCode, fullName: 'Test National Park', states: 'FL' }))
+      .faqItems.find((item) => item.q.startsWith('Where should you book lodging')).a;
+    expect(await lodging('jeff')).toMatch(/^Gateway Arch has no lodging or camping\./);
+    expect(await lodging('cana')).toMatch(/^Around This Park on this page lists hotels, food, and services in FL\. If Test has its own lodge/);
   });
 });

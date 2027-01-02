@@ -37,7 +37,8 @@ A test checks that both copies hold the same values. When the NPS API returns th
 
 - **Count:** 64 to 65 wherever it is stated in the present tense. `seki` is still one record for two parks, so 64 records make 65 parks.
 - **Address:** `/parks/ocmulgee-mounds-national-park`. Permanent redirects from the old historical park address, `/parks/ocmulgee-mounds` and `/parks/ocmulgee`.
-- **Crowd data:** IRMA averages for 2021 to 2025, as for every other park. October and November 2025 are left out of Ocmulgee's average because the gates were locked during the federal shutdown (IRMA shows 0 and 2,974 visits). Busiest month September, quietest stretch December to February.
+- **Crowd data:** IRMA averages for 2021 to 2025, as for every other park. October and November 2025 are left out of Ocmulgee's average because the gates were locked during the federal shutdown (IRMA shows 0 and 2,974 visits). Busiest month September, quietest stretch December to February. Eight more parks are treated the same way, see `CLOSED_MONTHS` in `build-when-to-go-data.py`.
+- **Trip length and where to stay:** `parkVisitFacts.json` (the same file in the site and the server) feeds the park page, the days needed guide and Trailie's starter question for every national park. The park's own line was read on its NPS pages on January 2, 2027.
 - **Guides:** fees (free), days needed (one day, half is enough), airports (ATL, MCN).
 - **Trailie:** the name resolves to `ocmu`, old or new. Gateways and park size added. The planner itself and the MCP tools and schemas are unchanged.
 - **Home page:** the "Start exploring" spotlight shows Ocmulgee as the newest park until March 31, 2027.
