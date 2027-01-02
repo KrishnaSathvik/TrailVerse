@@ -33,6 +33,7 @@ import {
 } from '@components/icons';
 import imageUploadService from '../services/imageUploadService';
 import { useToast } from '../context/ToastContext';
+import SwipeRow from '@/components/common/SwipeRow';
 import './ModernRichTextEditor.css';
 
 /**
@@ -114,10 +115,7 @@ function markdownToHtml(md) {
 }
 
 const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing your story...' }) => {
-  const containerRef = useRef(null);
-  const toolbarRef = useRef(null);
   const fileInputRef = useRef(null);
-  const toolbarHeightRef = useRef(0);
 
   const [bubbleMenuEl] = useState(() => {
     if (typeof document === 'undefined') return null;
@@ -125,14 +123,11 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
     el.className = 'bubble-menu';
     return el;
   });
-  const toolbarWidthRef = useRef(0);
-  const toolbarLeftRef = useRef(0);
   const { showToast } = useToast();
 
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [isToolbarSticky, setIsToolbarSticky] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -213,53 +208,6 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
       }
     };
   }, [editor]);
-
-  useEffect(() => {
-    const updateToolbarDimensions = () => {
-      if (!toolbarRef.current || !containerRef.current) {
-        return;
-      }
-
-      toolbarHeightRef.current = toolbarRef.current.offsetHeight;
-      const containerRect = containerRef.current.getBoundingClientRect();
-      toolbarWidthRef.current = containerRect.width;
-      toolbarLeftRef.current = containerRect.left;
-    };
-
-    updateToolbarDimensions();
-    window.addEventListener('resize', updateToolbarDimensions, { passive: true });
-
-    return () => {
-      window.removeEventListener('resize', updateToolbarDimensions);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!toolbarRef.current || !containerRef.current) {
-        return;
-      }
-
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const shouldBeSticky = containerRect.top < 0 && containerRect.bottom > toolbarHeightRef.current + 50;
-
-      if (shouldBeSticky && !isToolbarSticky) {
-        toolbarWidthRef.current = containerRef.current.getBoundingClientRect().width;
-        toolbarLeftRef.current = containerRef.current.getBoundingClientRect().left;
-      }
-
-      setIsToolbarSticky(shouldBeSticky);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [isToolbarSticky]);
 
   useEffect(() => {
     document.body.style.overflow = (isFullscreen || showPreview) ? 'hidden' : '';
@@ -349,115 +297,79 @@ const ModernRichTextEditor = ({ value, onChange, placeholder = 'Start writing yo
   const wordCount = value ? value.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length : 0;
 
   return (
-    <div className={`modern-rich-text-editor ${isFullscreen ? 'fullscreen' : ''}`} ref={containerRef}>
-      {isToolbarSticky && toolbarHeightRef.current > 0 && (
-        <div
-          style={{
-            height: `${toolbarHeightRef.current}px`,
-            visibility: 'hidden',
-            pointerEvents: 'none',
-            flexShrink: 0
-          }}
-          aria-hidden="true"
-        />
-      )}
-
-      <div
-        ref={toolbarRef}
-        className={`editor-toolbar ${isToolbarSticky ? 'sticky' : ''}`}
-        style={isToolbarSticky ? {
-          width: `${toolbarWidthRef.current}px`,
-          left: `${toolbarLeftRef.current}px`
-        } : {}}
-      >
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(false)} onClick={() => editor?.chain().focus().undo().run()} title="Undo (Ctrl+Z)">
-            <Undo size={18} />
-          </button>
-          <button type="button" className={toolbarButtonClass(false)} onClick={() => editor?.chain().focus().redo().run()} title="Redo (Ctrl+Shift+Z)">
-            <Redo size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 2 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2">
-            H2
-          </button>
-          <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 3 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3">
-            H3
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('bold'))} onClick={() => editor?.chain().focus().toggleBold().run()} title="Bold (Ctrl+B)">
-            <Bold size={18} />
-          </button>
-          <button type="button" className={toolbarButtonClass(editor?.isActive('italic'))} onClick={() => editor?.chain().focus().toggleItalic().run()} title="Italic (Ctrl+I)">
-            <Italic size={18} />
-          </button>
-          <button type="button" className={toolbarButtonClass(editor?.isActive('strike'))} onClick={() => editor?.chain().focus().toggleStrike().run()} title="Strikethrough (Ctrl+Shift+X)">
-            <Strikethrough size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('blockquote'))} onClick={() => editor?.chain().focus().toggleBlockquote().run()} title="Blockquote">
-            <Quote size={18} />
-          </button>
-          <button type="button" className="toolbar-btn" onClick={() => editor?.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
-            <Minus size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('bulletList'))} onClick={() => editor?.chain().focus().toggleBulletList().run()} title="Bullet List">
-            <List size={18} />
-          </button>
-          <button type="button" className={toolbarButtonClass(editor?.isActive('orderedList'))} onClick={() => editor?.chain().focus().toggleOrderedList().run()} title="Numbered List">
-            <ListOrdered size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('link'))} onClick={insertLink} title="Insert Link (Ctrl+K)">
-            <Link size={18} />
-          </button>
-          <button type="button" className={toolbarButtonClass(editor?.isActive('image'))} onClick={() => fileInputRef.current?.click()} title="Upload Image">
-            <Upload size={18} />
-          </button>
-          <button type="button" className="toolbar-btn" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table">
-            <Grid size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(editor?.isActive('codeBlock'))} onClick={() => editor?.chain().focus().toggleCodeBlock().run()} title="Code Block">
-            <Code size={18} />
-          </button>
-        </div>
-
-        <div className="toolbar-divider" />
-
-        <div className="toolbar-group">
-          <button type="button" className={toolbarButtonClass(showPreview)} onClick={() => setShowPreview((previous) => !previous)} title="Toggle Preview">
-            <Eye size={18} />
-          </button>
-          <button type="button" className="toolbar-btn" onClick={() => setIsFullscreen((previous) => !previous)} title="Toggle Fullscreen">
-            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </button>
-        </div>
+    <div className={`modern-rich-text-editor ${isFullscreen ? 'fullscreen' : ''}`}>
+      <div className="editor-toolbar">
+        <SwipeRow className="editor-toolbar__swipe">
+          <div className="editor-toolbar__row">
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(false)} onClick={() => editor?.chain().focus().undo().run()} title="Undo (Ctrl+Z)">
+                <Undo size={18} />
+              </button>
+              <button type="button" className={toolbarButtonClass(false)} onClick={() => editor?.chain().focus().redo().run()} title="Redo (Ctrl+Shift+Z)">
+                <Redo size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 2 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2">
+                H2
+              </button>
+              <button type="button" className={toolbarButtonClass(editor?.isActive('heading', { level: 3 }))} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3">
+                H3
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('bold'))} onClick={() => editor?.chain().focus().toggleBold().run()} title="Bold (Ctrl+B)">
+                <Bold size={18} />
+              </button>
+              <button type="button" className={toolbarButtonClass(editor?.isActive('italic'))} onClick={() => editor?.chain().focus().toggleItalic().run()} title="Italic (Ctrl+I)">
+                <Italic size={18} />
+              </button>
+              <button type="button" className={toolbarButtonClass(editor?.isActive('strike'))} onClick={() => editor?.chain().focus().toggleStrike().run()} title="Strikethrough (Ctrl+Shift+X)">
+                <Strikethrough size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('blockquote'))} onClick={() => editor?.chain().focus().toggleBlockquote().run()} title="Blockquote">
+                <Quote size={18} />
+              </button>
+              <button type="button" className="toolbar-btn" onClick={() => editor?.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
+                <Minus size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('bulletList'))} onClick={() => editor?.chain().focus().toggleBulletList().run()} title="Bullet List">
+                <List size={18} />
+              </button>
+              <button type="button" className={toolbarButtonClass(editor?.isActive('orderedList'))} onClick={() => editor?.chain().focus().toggleOrderedList().run()} title="Numbered List">
+                <ListOrdered size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('link'))} onClick={insertLink} title="Insert Link (Ctrl+K)">
+                <Link size={18} />
+              </button>
+              <button type="button" className={toolbarButtonClass(editor?.isActive('image'))} onClick={() => fileInputRef.current?.click()} title="Upload Image">
+                <Upload size={18} />
+              </button>
+              <button type="button" className="toolbar-btn" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table">
+                <Grid size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(editor?.isActive('codeBlock'))} onClick={() => editor?.chain().focus().toggleCodeBlock().run()} title="Code Block">
+                <Code size={18} />
+              </button>
+            </div>
+            <div className="toolbar-group">
+              <button type="button" className={toolbarButtonClass(showPreview)} onClick={() => setShowPreview((previous) => !previous)} title="Toggle Preview">
+                <Eye size={18} />
+              </button>
+              <button type="button" className="toolbar-btn" onClick={() => setIsFullscreen((previous) => !previous)} title="Toggle Fullscreen">
+                {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+              </button>
+            </div>
+          </div>
+        </SwipeRow>
       </div>
 
       <input

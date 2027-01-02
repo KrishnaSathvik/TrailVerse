@@ -290,6 +290,29 @@ describe('admin blog publish lifecycle', () => {
     expect(notificationClaims(updateOneSpy)).toBe(0);
   });
 
+  test('a half-written draft saves, and cannot go out until it is whole', async () => {
+    const half = { title: 'Zion in winter', slug: 'zion-in-winter', excerpt: '', content: '', category: null, status: 'draft' };
+    const created = await request(app).post('/api/blogs').send({ ...formPayload(), ...half }).expect(201);
+    const id = created.body.data._id;
+    expect((await reload(id)).category).toBeNull();
+
+    // This app's error handler answers 500; the real one answers 400 for a validation error.
+    for (const way of [{ status: 'published' }, { scheduledAt: new Date(Date.now() + 3600000) }]) {
+      const refused = await request(app).put(`/api/blogs/${id}`).send(way);
+      expect(refused.status).toBe(500);
+      expect(refused.body.error).toMatch(/excerpt/);
+    }
+    await request(app).post('/api/blogs').send({ ...formPayload(), ...half, slug: 'other', status: 'published' }).expect(500);
+
+    const stored = await reload(id);
+    expect(stored.status).toBe('draft');
+    expect(stored.publishedAt).toBeNull();
+    expect(notificationClaims(updateOneSpy)).toBe(0);
+
+    await request(app).put(`/api/blogs/${id}`).send({ ...formPayload(), slug: 'zion-in-winter', status: 'draft' }).expect(200);
+    await request(app).put(`/api/blogs/${id}`).send({ status: 'published' }).expect(200);
+  });
+
   test('first publish of a never-notified post claims the notification exactly once', async () => {
     const draft = await BlogPost.create({ ...formPayload(), status: 'draft' });
 

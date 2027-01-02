@@ -8,8 +8,10 @@ import imageUploadService from '@/services/imageUploadService';
 import ModernRichTextEditor from '@components/ModernRichTextEditor';
 import AdminShell from '@components/admin/AdminShell';
 import { AdminLoading, AdminSection, AdminBadge, AdminFieldError, AdminIconButton } from '@components/admin/AdminUI';
-import { BLOG_CATEGORIES, normalizeBlogCategory } from '@/lib/blogCategories';
+import { BLOG_CATEGORIES, toKnownBlogCategory } from '@/lib/blogCategories';
 import { AUTOSAVE_TARGET, resolveAutosaveTarget, toAutosavePayload } from '@/lib/blogAutosave';
+import { createSlug, parseMarkdownArticle } from '@/lib/blogMarkdownImport';
+import { EXCERPT_MAX, META_MAX, describePostErrors, findPostErrors, readSaveFailure } from '@/lib/blogPostChecks';
 import OptimizedImage from '@components/common/OptimizedImage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import { Upload, X } from '@components/icons';
@@ -33,153 +35,13 @@ const EMPTY_FORM = {
   seoNoindex: false
 };
 
-const createSlug = (value) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+/** A stored date as the local time the date field shows and sends back. */
+const toLocalInput = (value) => {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
 
-/**
- * Parse a .md file string into BlogPost form fields.
- * Strips YAML frontmatter, converts Markdown body to HTML,
- * injects JSON-LD schema if present in frontmatter.
- */
-function parseMarkdownArticle(mdContent) {
-  // --- Strip and parse YAML frontmatter ---
-  const frontmatter = {};
-  let body = mdContent;
-
-  const fmMatch = mdContent.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (fmMatch) {
-    const fmRaw = fmMatch[1];
-    body = fmMatch[2];
-
-    fmRaw.split('\n').forEach(line => {
-      const colonIdx = line.indexOf(':');
-      if (colonIdx === -1) return;
-      const key = line.slice(0, colonIdx).trim();
-      let val = line.slice(colonIdx + 1).trim();
-
-      // Handle array values like: tags: [a, b, c] or tags: ["a","b"]
-      if (val.startsWith('[') && val.endsWith(']')) {
-        val = val.slice(1, -1).split(',').map(v => v.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
-      }
-      // Handle multi-line arrays (- item format) — collect next lines starting with '-'
-      frontmatter[key] = val;
-    });
-
-    // Handle block array style (- item on separate lines)
-    const blockArrayRegex = /^(\w+):\s*\n((?:[ \t]+-[^\n]+\n?)+)/gm;
-    let blockMatch;
-    while ((blockMatch = blockArrayRegex.exec(fmRaw)) !== null) {
-      const key = blockMatch[1];
-      const items = blockMatch[2].match(/- ([^\n]+)/g)?.map(m => m.replace('- ', '').trim()) || [];
-      frontmatter[key] = items;
-    }
-  }
-
-  // --- Convert Markdown to HTML ---
-  // Use a simple but reliable inline converter (no external deps needed)
-  let html = body
-    // Headings
-    .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    // Bold + italic
-    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/__(.+?)__/g, '<strong>$1</strong>')
-    .replace(/_(.+?)_/g, '<em>$1</em>')
-    // Inline code
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-    // Images
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')
-    // Blockquotes
-    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
-    // Horizontal rules
-    .replace(/^[-*_]{3,}$/gm, '<hr />')
-    // Unordered lists — group consecutive li items
-    .replace(/^[-*+] (.+)$/gm, '<li>$1</li>')
-    // Ordered lists
-    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
-
-  // Wrap consecutive <li> items in <ul> or <ol>
-  html = html.replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`);
-
-  // Tables — convert markdown table blocks to HTML
-  html = html.replace(
-    /^(\|.+\|[ \t]*\n)(\|[ \t]*[-:]+[-| :\t]*\n)((\|.+\|[ \t]*\n?)*)/gm,
-    (match, headerLine, separatorLine, bodyBlock) => {
-      const parseRow = (row, tag) =>
-        '<tr>' + row.replace(/^\||\|$/g, '').split('|')
-          .map(cell => `<${tag}>${cell.trim()}</${tag}>`).join('') + '</tr>';
-      const thead = '<thead>' + parseRow(headerLine.trim(), 'th') + '</thead>';
-      const bodyRows = bodyBlock.trim().split('\n')
-        .filter(r => r.trim())
-        .map(r => parseRow(r.trim(), 'td')).join('');
-      const tbody = bodyRows ? '<tbody>' + bodyRows + '</tbody>' : '';
-      return '<table>' + thead + tbody + '</table>\n';
-    }
-  );
-
-  // Paragraphs — wrap non-HTML lines
-  const lines = html.split('\n');
-  const result = [];
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i].trim();
-    if (!line) { i++; continue; }
-    if (/^<(h[1-6]|ul|ol|li|blockquote|hr|pre|div|script|table)/.test(line)) {
-      result.push(line);
-    } else if (line) {
-      result.push(`<p>${line}</p>`);
-    }
-    i++;
-  }
-  html = result.join('\n');
-
-  // --- Extract title from H1 if not in frontmatter ---
-  let title = frontmatter.title || '';
-  if (!title) {
-    const h1Match = body.match(/^# (.+)$/m);
-    if (h1Match) title = h1Match[1];
-  }
-  // Remove H1 from HTML if it duplicates the title field
-  if (title) {
-    html = html.replace(`<h1>${title}</h1>`, '').trim();
-  }
-
-  // --- Build slug ---
-  const slug = frontmatter.slug || createSlug(title);
-
-  // --- Excerpt ---
-  const excerpt = (frontmatter.description || frontmatter.excerpt || '')
-    .toString().slice(0, 295);
-
-  // --- Tags ---
-  let tags = frontmatter.tags || [];
-  if (typeof tags === 'string') {
-    tags = tags.split(',').map(t => t.trim()).filter(Boolean);
-  }
-
-  // --- Category ---
-  const category = frontmatter.category || 'Park Guides';
-
-  // --- Featured image ---
-  const featuredImage = frontmatter.image || frontmatter.featuredImage || '';
-
-  // --- Author ---
-  const author = frontmatter.author || 'Krishna';
-
-  // --- SEO schema (JSON-LD) — store separately, not in HTML content ---
-  const seoSchema = frontmatter.faqSchema || frontmatter.seo_schema || frontmatter.schema || frontmatter.jsonld || '';
-
-  return { title, slug, excerpt, content: html, tags, category, featuredImage, author, seoSchema };
-}
+const clockTime = (date) => date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 const BlogPostForm = ({ mode, postId }) => {
   const isEditMode = mode === 'edit';
@@ -197,6 +59,7 @@ const BlogPostForm = ({ mode, postId }) => {
   const [lastSaved, setLastSaved] = useState(null);
   const [lastSavedTarget, setLastSavedTarget] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
+  const [saveProblem, setSaveProblem] = useState('');
   const [initialLoading, setInitialLoading] = useState(isEditMode);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const mdFileInputRef = useRef(null);
@@ -221,12 +84,12 @@ const BlogPostForm = ({ mode, postId }) => {
           slug: post.slug || '',
           excerpt: post.excerpt || '',
           content: post.content || '',
-          category: normalizeBlogCategory(post.category || 'park-guides'),
+          category: toKnownBlogCategory(post.category),
           tags: post.tags || [],
           featuredImage: post.featuredImage || '',
           featured: post.featured || false,
           status: post.status || 'draft',
-          scheduledAt: post.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0, 16) : '',
+          scheduledAt: post.scheduledAt ? toLocalInput(post.scheduledAt) : '',
           isScheduled: Boolean(post.scheduledAt),
           seoSchema: post.seoSchema || '',
           metaDescription: post.metaDescription || '',
@@ -284,13 +147,15 @@ const BlogPostForm = ({ mode, postId }) => {
     try {
       const draft = JSON.parse(savedDraft);
       if (window.confirm('Found a saved draft. Restore it?')) {
-        setFormData(draft);
+        setFormData({ ...EMPTY_FORM, ...draft, category: toKnownBlogCategory(draft.category) });
         setImagePreview(draft.featuredImage || null);
       }
     } catch {
       window.localStorage.removeItem(draftStorageKey);
     }
   }, [draftStorageKey, isEditMode]);
+
+  const isLivePost = isEditMode && formData.status === 'published';
 
   const wordCount = formData.content
     ? formData.content.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length
@@ -303,13 +168,15 @@ const BlogPostForm = ({ mode, postId }) => {
         [name]: nextValue
       };
 
-      if (name === 'title' && !isEditMode) {
+      // The slug follows the title until it has words of its own
+      if (name === 'title' && !isEditMode && previous.slug === createSlug(previous.title)) {
         updated.slug = createSlug(nextValue);
       }
 
       return updated;
     });
 
+    setSaveProblem('');
     if (validationErrors[name]) {
       setValidationErrors((previous) => {
         const nextErrors = { ...previous };
@@ -344,7 +211,7 @@ const BlogPostForm = ({ mode, postId }) => {
       metaDescription: formData.metaDescription.trim() || null,
       seoNoindex: Boolean(formData.seoNoindex),
       content: formData.content.trim(),
-      category: normalizeBlogCategory(formData.category),
+      category: toKnownBlogCategory(formData.category) || null,
       tags: formData.tags,
       featuredImage: formData.featuredImage || null,
       featured: formData.featured,
@@ -463,26 +330,39 @@ const BlogPostForm = ({ mode, postId }) => {
       try {
         const parsed = parseMarkdownArticle(ev.target.result);
 
-        // Only fill empty fields — don't overwrite existing content
-        setFormData(prev => ({
-          ...prev,
-          title: prev.title || parsed.title,
-          slug: prev.slug || parsed.slug,
-          excerpt: prev.excerpt || parsed.excerpt,
-          content: prev.content || parsed.content,
-          tags: prev.tags?.length > 0 ? prev.tags : parsed.tags,
-          category: prev.category || parsed.category,
-          featuredImage: prev.featuredImage || parsed.featuredImage,
-          author: prev.author || parsed.author,
-          seoSchema: prev.seoSchema || parsed.seoSchema,
-        }));
+        const hasWork = [formData.title, formData.excerpt, formData.content.replace(/<[^>]*>/g, '')].some((value) => value.trim());
+        if (hasWork && !window.confirm(`Replace the title, text and details on this page with "${file.name}"?`)) {
+          return;
+        }
 
-        // Set image preview if parsed a featured image
-        if (!imagePreview && parsed.featuredImage) {
+        // The file wins where it says something; anything it leaves out stays as it is.
+        // A live post keeps its address.
+        setFormData((prev) => ({
+          ...prev,
+          title: parsed.title || prev.title,
+          slug: isLivePost ? prev.slug : parsed.slug || prev.slug,
+          excerpt: parsed.excerpt || prev.excerpt,
+          metaDescription: parsed.metaDescription || prev.metaDescription,
+          content: parsed.content || prev.content,
+          tags: parsed.tags.length > 0 ? parsed.tags : prev.tags,
+          category: parsed.category || prev.category,
+          featuredImage: parsed.featuredImage || prev.featuredImage,
+          featured: parsed.featured || prev.featured,
+          seoNoindex: parsed.seoNoindex || prev.seoNoindex,
+          seoSchema: parsed.seoSchema || prev.seoSchema,
+        }));
+        setValidationErrors({});
+        setSaveProblem('');
+
+        if (parsed.featuredImage) {
           setImagePreview(parsed.featuredImage);
         }
 
-        showToast(`Imported "${parsed.title || file.name}" — review and publish!`, 'success');
+        if (parsed.categoryInFile && !parsed.category) {
+          showToast(`Imported. "${parsed.categoryInFile}" isn't one of the categories here, so pick one.`, 'warning');
+        } else {
+          showToast(`Imported "${parsed.title || file.name}". Nothing is saved yet.`, 'success');
+        }
       } catch (err) {
         console.error('Markdown import error:', err);
         showToast('Failed to parse Markdown file', 'error');
@@ -494,45 +374,19 @@ const BlogPostForm = ({ mode, postId }) => {
     e.target.value = '';
   };
 
-  const validateForm = () => {
-    const errors = {};
-
-    if (!formData.title.trim()) {
-      errors.title = 'Title is required';
-    }
-
-    if (!formData.excerpt.trim()) {
-      errors.excerpt = 'Excerpt is required';
-    } else if (formData.excerpt.length > 300) {
-      errors.excerpt = 'Excerpt cannot exceed 300 characters';
-    }
-
-    if (!formData.content.trim() || formData.content === '<p></p>') {
-      errors.content = 'Content is required';
-    }
-
-    if (!formData.category) {
-      errors.category = 'Please select a category';
-    }
-
-    if (formData.isScheduled && !formData.scheduledAt) {
-      errors.scheduledAt = 'Please select a scheduled date and time';
-    }
-
-    if (formData.isScheduled && formData.scheduledAt && new Date(formData.scheduledAt) <= new Date()) {
-      errors.scheduledAt = 'Scheduled time must be in the future';
-    }
-
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const isLivePost = isEditMode && formData.status === 'published';
-
   const handleSubmit = async (requestedStatus) => {
     // On a live post the secondary action takes the article offline.
     if (isLivePost && requestedStatus === 'draft' && typeof window !== 'undefined'
       && !window.confirm('Unpublish this post? It will be removed from the site until you publish it again.')) {
+      return;
+    }
+
+    const goesOutLater = formData.isScheduled && new Date(formData.scheduledAt) > new Date();
+    const draft = requestedStatus === 'draft' && !goesOutLater;
+    const errors = findPostErrors(formData, { draft });
+    setValidationErrors(errors);
+    setSaveProblem(describePostErrors(errors, { draft }));
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
@@ -565,11 +419,6 @@ const BlogPostForm = ({ mode, postId }) => {
       }
     }
 
-    if (!validateForm()) {
-      showToast('Please fix the errors before submitting', 'error');
-      return;
-    }
-
     setLoading(true);
     try {
       const payload = buildPayload(requestedStatus);
@@ -593,7 +442,12 @@ const BlogPostForm = ({ mode, postId }) => {
       showToast(successMessage, 'success');
       router.push('/admin/content');
     } catch (error) {
-      showToast(error.message || 'Failed to save post', 'error');
+      const failure = readSaveFailure(error);
+      setValidationErrors(failure.errors);
+      setSaveProblem(failure.message);
+      if (!isEditMode && typeof window !== 'undefined') {
+        window.localStorage.setItem(draftStorageKey, JSON.stringify(formData));
+      }
     } finally {
       setLoading(false);
     }
@@ -645,6 +499,12 @@ const BlogPostForm = ({ mode, postId }) => {
   const affiliatePlaceholders = ['{{AFFILIATE_LINK}}', '{{AFFILIATE_URL}}', '[AFFILIATE_LINK]', 'YOUR_AFFILIATE_LINK', '{{REI_LINK}}', '{{BOOKING_LINK}}', '{{RECREATION_GOV_LINK}}'];
   const affiliateCount = affiliatePlaceholders.filter((p) => (formData.content || '').includes(p)).length;
 
+  const saveStatus = autoSaving || savingImage
+    ? (savingImage ? 'Saving image…' : 'Saving…')
+    : lastSaved && (lastSavedTarget === AUTOSAVE_TARGET.LOCAL
+      ? `Kept in this browser at ${clockTime(lastSaved)}. ${isLivePost ? "The live post hasn't changed." : 'Not saved as a draft yet.'}`
+      : `Saved at ${clockTime(lastSaved)}`);
+
   const headerActions = (
     <>
       <input
@@ -655,16 +515,6 @@ const BlogPostForm = ({ mode, postId }) => {
         className="hidden"
         aria-hidden="true"
       />
-
-      {(autoSaving || savingImage || lastSaved) && (
-        <span className="admin-meta mr-1">
-          {autoSaving || savingImage
-            ? (savingImage ? 'Saving image…' : 'Saving…')
-            : `${lastSavedTarget === AUTOSAVE_TARGET.LOCAL && isEditMode ? 'Saved locally' : 'Saved'} ${lastSaved.toLocaleTimeString()}`}
-        </span>
-      )}
-
-      <Link href="/admin/content" className="tv-btn tv-btn--sm">Content</Link>
 
       <button
         type="button"
@@ -698,7 +548,7 @@ const BlogPostForm = ({ mode, postId }) => {
         className="tv-btn tv-btn--sm"
         disabled={loading || uploadingImage || savingImage}
       >
-        {isLivePost ? 'Unpublish' : 'Draft'}
+        {isLivePost ? 'Unpublish' : 'Save draft'}
       </button>
 
       <button
@@ -715,8 +565,9 @@ const BlogPostForm = ({ mode, postId }) => {
   return (
     <AdminShell
       title={isEditMode ? 'Edit post' : 'New post'}
-      subtitle={isEditMode ? 'Update content, SEO, and publishing settings.' : 'Draft and publish a blog article for TrailVerse.'}
+      subtitle={saveStatus || (isEditMode ? 'Update content, SEO, and publishing settings.' : 'Draft and publish a blog article for TrailVerse.')}
       actions={headerActions}
+      problem={saveProblem}
     >
       <div className="mb-8 flex flex-wrap items-center gap-2">
         <AdminBadge tone={statusTone}>{statusLabel}</AdminBadge>
@@ -730,19 +581,23 @@ const BlogPostForm = ({ mode, postId }) => {
       </div>
 
       <div className="blog-editor">
-        <div className="blog-editor__stack">
+        <div className="blog-editor__stack blog-editor__head">
           <AdminSection title="Title & URL" description="Headline and public slug">
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder="Post title"
-              aria-label="Post title"
-              aria-invalid={Boolean(validationErrors.title)}
-              className="blog-title-input"
-              autoFocus={!isEditMode}
-            />
+            <div className="blog-title" data-value={formData.title || 'Post title'}>
+              <textarea
+                name="title"
+                value={formData.title}
+                onChange={(event) => updateFormField('title', event.target.value.replace(/\s*\n\s*/g, ' '))}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                }}
+                placeholder="Post title"
+                aria-label="Post title"
+                aria-invalid={Boolean(validationErrors.title)}
+                rows={1}
+                autoFocus={!isEditMode}
+              />
+            </div>
             <AdminFieldError>{validationErrors.title}</AdminFieldError>
 
             <div className="mt-5">
@@ -757,8 +612,10 @@ const BlogPostForm = ({ mode, postId }) => {
                 value={formData.slug}
                 onChange={handleChange}
                 placeholder={formData.title ? createSlug(formData.title) : 'auto-from-title'}
+                aria-invalid={Boolean(validationErrors.slug)}
                 className="admin-field"
               />
+              <AdminFieldError>{validationErrors.slug}</AdminFieldError>
               {formData.slug && <p className="admin-meta mt-2 break-all">/blog/{formData.slug}</p>}
             </div>
           </AdminSection>
@@ -766,7 +623,7 @@ const BlogPostForm = ({ mode, postId }) => {
           <AdminSection title="Summary" description="Card excerpt and search snippet">
             <label className="admin-label" htmlFor="post-excerpt">
               <span>Excerpt</span>
-              <span>{formData.excerpt.length}/300</span>
+              <span>{formData.excerpt.length}/{EXCERPT_MAX}</span>
             </label>
             <textarea
               id="post-excerpt"
@@ -776,7 +633,7 @@ const BlogPostForm = ({ mode, postId }) => {
               placeholder="Brief summary for blog cards and social previews"
               aria-invalid={Boolean(validationErrors.excerpt)}
               className="admin-field"
-              maxLength={300}
+              maxLength={EXCERPT_MAX}
               rows={3}
             />
             <AdminFieldError>{validationErrors.excerpt}</AdminFieldError>
@@ -784,7 +641,7 @@ const BlogPostForm = ({ mode, postId }) => {
             <div className="mt-5">
               <label className="admin-label" htmlFor="post-meta">
                 <span>Meta description</span>
-                <span>{formData.metaDescription.length}/160</span>
+                <span>{formData.metaDescription.length}/{META_MAX}</span>
               </label>
               <textarea
                 id="post-meta"
@@ -793,29 +650,16 @@ const BlogPostForm = ({ mode, postId }) => {
                 onChange={handleChange}
                 placeholder="Optional — shown in Google results"
                 className="admin-field"
-                maxLength={160}
+                aria-invalid={Boolean(validationErrors.metaDescription)}
+                maxLength={META_MAX}
                 rows={2}
               />
+              <AdminFieldError>{validationErrors.metaDescription}</AdminFieldError>
               <label className="blog-check">
                 <input type="checkbox" name="seoNoindex" checked={formData.seoNoindex} onChange={handleChange} />
                 Hide from search engines (noindex)
               </label>
             </div>
-          </AdminSection>
-
-          <AdminSection
-            title="Body"
-            description="Main article content"
-            action={affiliateCount > 0 ? (
-              <span className="admin-meta">Replace affiliate placeholders before publishing</span>
-            ) : null}
-          >
-            <ModernRichTextEditor
-              value={formData.content}
-              onChange={(content) => updateFormField('content', content)}
-              placeholder="Start writing…"
-            />
-            <AdminFieldError>{validationErrors.content}</AdminFieldError>
           </AdminSection>
         </div>
 
@@ -893,7 +737,7 @@ const BlogPostForm = ({ mode, postId }) => {
                 className="admin-field"
               />
               <button type="button" onClick={handleAddTag} className="tv-btn tv-btn--sm" style={{ minHeight: 48 }}>
-                Add tag
+                Add
               </button>
             </div>
             {formData.tags.length > 0 ? (
@@ -943,6 +787,23 @@ const BlogPostForm = ({ mode, postId }) => {
             )}
           </AdminSection>
         </aside>
+
+        <div className="blog-editor__body">
+          <AdminSection
+            title="Body"
+            description="Main article content"
+            action={affiliateCount > 0 ? (
+              <span className="admin-meta">Replace affiliate placeholders before publishing</span>
+            ) : null}
+          >
+            <ModernRichTextEditor
+              value={formData.content}
+              onChange={(content) => updateFormField('content', content)}
+              placeholder="Start writing…"
+            />
+            <AdminFieldError>{validationErrors.content}</AdminFieldError>
+          </AdminSection>
+        </div>
       </div>
     </AdminShell>
   );
