@@ -347,8 +347,8 @@ const BlogPostForm = ({ mode, postId }) => {
           tags: parsed.tags.length > 0 ? parsed.tags : prev.tags,
           category: parsed.category || prev.category,
           featuredImage: parsed.featuredImage || prev.featuredImage,
-          featured: parsed.featured || prev.featured,
-          seoNoindex: parsed.seoNoindex || prev.seoNoindex,
+          featured: parsed.featured ?? prev.featured,
+          seoNoindex: parsed.seoNoindex ?? prev.seoNoindex,
           seoSchema: parsed.seoSchema || prev.seoSchema,
         }));
         setValidationErrors({});

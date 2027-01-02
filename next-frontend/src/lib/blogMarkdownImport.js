@@ -115,7 +115,8 @@ export function markdownBodyToHtml(body) {
 
 const asText = (value) => (Array.isArray(value) ? value.join(', ') : String(value ?? '')).trim();
 const asList = (value) => (Array.isArray(value) ? value : String(value || '').split(',')).map((item) => item.trim()).filter(Boolean);
-const isYes = (value) => /^(true|yes)$/i.test(asText(value));
+/** true or false when the file says so, null when it leaves the setting out. */
+const yesOrNo = (value) => (asText(value) ? /^(true|yes)$/i.test(asText(value)) : null);
 const sameWords = (a, b) => createSlug(a) === createSlug(b);
 
 export function parseMarkdownArticle(source) {
@@ -140,8 +141,8 @@ export function parseMarkdownArticle(source) {
     category: toKnownBlogCategory(asText(fields.category)),
     categoryInFile: asText(fields.category),
     featuredImage: asText(fields.featuredImage || fields.image),
-    featured: isYes(fields.featured),
-    seoNoindex: isYes(fields.seoNoindex || fields.noindex),
+    featured: yesOrNo(fields.featured),
+    seoNoindex: yesOrNo(fields.seoNoindex ?? fields.noindex),
     seoSchema: asText(fields.faqSchema || fields.seo_schema || fields.schema || fields.jsonld),
   };
 }

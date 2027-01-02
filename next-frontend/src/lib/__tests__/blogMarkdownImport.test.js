@@ -27,8 +27,8 @@ describe('importing a .md article', () => {
       category: 'national-parks',
       tags: ['ocmulgee-mounds', 'georgia', 'macon, ga'],
       featuredImage: '',
-      featured: false,
-      seoNoindex: false,
+      featured: null,
+      seoNoindex: null,
     });
     expect(post).not.toHaveProperty('scheduledAt');
   });
@@ -46,6 +46,11 @@ describe('importing a .md article', () => {
       title: "It's Zion", slug: 'its-zion', category: 'seasonal', tags: ['zion', 'utah'], excerpt: 'First line second line',
       featured: true, seoNoindex: true, featuredImage: 'https://example.com/a_b_c.jpg', content: '<p>Text</p>',
     });
+  });
+
+  test('tells a setting turned off in the file from one the file leaves out', () => {
+    expect(parseMarkdownArticle('---\ntitle: A\nfeatured: false\nseoNoindex: no\n---\nx')).toMatchObject({ featured: false, seoNoindex: false });
+    expect(parseMarkdownArticle('---\ntitle: A\n---\nx')).toMatchObject({ featured: null, seoNoindex: null });
   });
 
   test('uses a description as the excerpt, or as the meta description beside an excerpt', () => {
