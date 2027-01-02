@@ -45,7 +45,16 @@ function shortParkName(fullName) {
     .trim();
 }
 
+/**
+ * Parks with no lodging or campground that a visitor sees in a day, with how long that takes.
+ * OCMU: nps.gov/ocmu says an hour or more for the mounds and museum, no camping, gates close at 5 pm
+ * (read January 2, 2027). Keep in step with server/src/services/parkPlanningService.js and the days needed guide.
+ */
+const DAY_VISIT_PARKS = { ocmu: 'Half day–1 day' };
+
 function inferTripLengthClient(park) {
+  const dayVisit = DAY_VISIT_PARKS[(park?.parkCode || '').toLowerCase()];
+  if (dayVisit) return dayVisit;
   const designation = park?.designation || '';
   const name = park?.fullName || '';
 
@@ -234,7 +243,10 @@ function buildExtraDaysAnswer(short, alertCount, tabCtx) {
   });
 }
 
-function buildLodgingAnswer(short, states) {
+function buildLodgingAnswer(short, states, code) {
+  if (DAY_VISIT_PARKS[code]) {
+    return `There is no lodging or camping inside ${short}. Around This Park on this page lists hotels, food, and services nearby.`;
+  }
   return `In-park lodges and campgrounds at ${short} often book months ahead. Around This Park on this page lists gateway hotels, food, and services in ${states} — reserve early for peak season.`;
 }
 
@@ -303,7 +315,7 @@ function buildFactualFaq(park, parkSlug, alertCount = 0, tabCtxInput = {}) {
     },
     {
       q: `Where should you book lodging for ${short}?`,
-      a: buildLodgingAnswer(short, states),
+      a: buildLodgingAnswer(short, states, code),
     },
   ];
 

@@ -7,6 +7,7 @@ import parkCrowdFacts from '@/data/parkCrowdFacts.json';
 import { GUIDES, getGuideBySlug } from '@/data/guides';
 import { withNewParkSpotlight } from '@/lib/landingSpotlight';
 import { getParkDetails } from '@/lib/parkApi';
+import { getParkPlanningFaq, getParkPlanningSnapshot } from '@/lib/parkPlanningContent';
 import { REDESIGNATED_PARKS, withCurrentParkName } from '@/lib/redesignatedParks.mjs';
 import { slugToParkCode } from '@/utils/parkSlug';
 import { linkifyParkNames } from '@/utils/parkLinkifier';
@@ -114,6 +115,17 @@ describe('Ocmulgee Mounds redesignation', () => {
 
   it('leaves no guide saying 64 parks', () => {
     expect(JSON.stringify(GUIDES)).not.toMatch(/\b64 (national |namesake )?(national )?parks/i);
+  });
+});
+
+describe('Ocmulgee Mounds park page summary', () => {
+  it('is a day visit with nowhere to stay inside, as the days needed guide says', () => {
+    const park = { parkCode: 'ocmu', fullName: 'Ocmulgee Mounds National Park', designation: 'National Park', states: 'GA' };
+    const snapshot = getParkPlanningSnapshot(park, 'ocmulgee-mounds-national-park');
+    expect(snapshot).toMatchObject({ tripLength: 'Half day–1 day', bestTime: 'December to February' });
+    const faq = getParkPlanningFaq(park, 'ocmulgee-mounds-national-park', snapshot);
+    expect(faq.find((item) => item.q.startsWith('Where should you book lodging')).a)
+      .toMatch(/^There is no lodging or camping inside Ocmulgee Mounds\./);
   });
 });
 

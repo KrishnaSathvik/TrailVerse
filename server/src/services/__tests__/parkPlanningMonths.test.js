@@ -52,4 +52,13 @@ describe('best and busiest months on park pages', () => {
     expect(bestTime).toBe('June–August');
     expect(answer).toMatch(/^Crowds and weather vary by season at Test\. Warm days\./);
   });
+
+  it('says Ocmulgee Mounds is a day visit with nowhere to stay inside', async () => {
+    const { snapshot, faqItems } = await buildParkPlanningContent({
+      parkCode: 'ocmu', fullName: 'Ocmulgee Mounds National Park', designation: 'National Park', states: 'GA',
+    });
+    expect(snapshot.tripLength).toBe('Half day–1 day');
+    expect(faqItems.find((item) => item.q.startsWith('Where should you book lodging')).a)
+      .toMatch(/^There is no lodging or camping inside Ocmulgee Mounds\./);
+  });
 });
